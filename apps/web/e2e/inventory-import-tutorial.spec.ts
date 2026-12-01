@@ -8,6 +8,7 @@ import { startTutorial } from "./locators/dashboard.ts";
 import { importDialog, inventory } from "./locators/inventory.ts";
 import { savedItem, serveItems } from "./stubs/items.ts";
 import { ITEMS } from "./data/items.ts";
+import { apiUrl } from "./support/api.ts";
 
 // The guided tour of importing a CSV, from the user menu's Tutoriais: it opens Importar Peças, takes the template, reads
 // the tour's sample file of two test items, imports them and points at them in the list; the test items leave the stock
@@ -53,9 +54,16 @@ function testItems(stock: Item[]): number {
 
 // Runs the tour doing each step on the screen: Importar Peças from Mais ações (a phone's "⋯"), Baixar modelo, the
 // sample file chosen, the preview read with Próximo, Importar 2 itens, whose toast says both were created, and the
-// first test item's row; Concluir takes both test items out of the stock.
+// first test item's row; Concluir takes both test items out of the stock. The list takes a while to load again after
+// the import, and the tour waits for it rather than going back to the start.
 test("Web: Importar um CSV imports the sample file's two test items", { tag: [TEST_TAGS.inventory] }, async ({ page }) => {
   const { stock, imported } = await keepStock(page);
+  await page.route(apiUrl("/items"), async (route) => {
+    if (imported.length > 0 && route.request().method() === "GET") {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+    }
+    return route.fallback();
+  });
   await page.goto("/inventory");
   const guide = tour(page);
   const importer = importDialog(page);
