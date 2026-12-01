@@ -1074,6 +1074,8 @@ export function InventoryTab() {
         onImported={() => {
           setImporter((current) => ({ ...current, open: false }))
           setPage(1)
+          // The import tour waits for the items imported, as for a save.
+          setSentWith(items)
           reload()
           reloadLists()
         }}

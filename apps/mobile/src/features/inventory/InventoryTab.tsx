@@ -825,6 +825,8 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
         onClose={() => setImporter((current) => ({ ...current, open: false }))}
         onImported={() => {
           setImporter((current) => ({ ...current, open: false }));
+          // The import tour waits for the items imported, as for a save.
+          setSentWith(items);
           reload();
         }}
         offline={copy.offline}
