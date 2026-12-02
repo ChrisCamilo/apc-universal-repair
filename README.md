@@ -52,7 +52,7 @@ It runs as a Windows desktop app with the server inside, an Android app on the s
 
 ### Status
 
-🚧 In development, at **v0.9.3** ([releases](https://github.com/ChrisCamilo/apc-universal-repair/releases)). Work is organized in [epics](https://github.com/ChrisCamilo/apc-universal-repair/issues?q=label%3Aepic):
+🚧 In development: download the [latest release](https://github.com/ChrisCamilo/apc-universal-repair/releases/latest). Work is organized in [epics](https://github.com/ChrisCamilo/apc-universal-repair/issues?q=label%3Aepic):
 
 | Epic | Status |
 |---|---|
@@ -189,7 +189,7 @@ Ele roda como um app desktop para Windows com o servidor dentro, um app Android 
 
 ### Status
 
-🚧 Em desenvolvimento, na **v0.9.3** ([releases](https://github.com/ChrisCamilo/apc-universal-repair/releases)). O trabalho é organizado em [épicos](https://github.com/ChrisCamilo/apc-universal-repair/issues?q=label%3Aepic):
+🚧 Em desenvolvimento: baixe a [última release](https://github.com/ChrisCamilo/apc-universal-repair/releases/latest). O trabalho é organizado em [épicos](https://github.com/ChrisCamilo/apc-universal-repair/issues?q=label%3Aepic):
 
 | Épico | Status |
 |---|---|
