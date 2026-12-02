@@ -2,9 +2,9 @@
 
 [🇺🇸 English](#-english-us) · [🇧🇷 Português](#-português-brasil)
 
-APC Universal Repair is a **pnpm + Turborepo** monorepo: a web app and a mobile app built on three shared packages, talking to one API over HTTP. The database is described in [database.md](database.md).
+APC Universal Repair is a **pnpm + Turborepo** monorepo: a web app and a mobile app built on three shared packages, talking to one API over HTTP, and a Windows desktop app that packages the web app and runs the API. The database is described in [database.md](database.md).
 
-O APC Universal Repair é um monorepo **pnpm + Turborepo**: um app web e um app para celular feitos sobre três pacotes compartilhados, conversando com uma API por HTTP. O banco está descrito em [database.md](database.md).
+O APC Universal Repair é um monorepo **pnpm + Turborepo**: um app web e um app para celular feitos sobre três pacotes compartilhados, conversando com uma API por HTTP, e um app desktop para Windows que empacota o app web e roda a API. O banco está descrito em [database.md](database.md).
 
 ## Overview · Visão geral
 
