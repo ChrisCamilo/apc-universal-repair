@@ -104,13 +104,15 @@ A migration `20261106000000_catalog` já trazia alguns destes carros, com as ger
 - O 250-S estreia em julho de 1974 (EN) ou em 1975 (PT). Escolhido: 1975.
 - Diplomata: lançado em novembro de 1979 (EN) como modelo 1980 (PT). Os dois batem com 1980.
 - As potências variam muito: a EN dá números brutos e líquidos e um 151-S com 80 PS que parece errado; a tabela da PT veio do resumo, não do texto. Os resumos dos motores trazem só os números em que as fontes concordam.
+- 250 do G1: 140 hp brutos (EN) contra 130 cv (PT), que deve ser a potência líquida. O resumo não traz a potência.
 - A página da Caravan não foi lida.
 
 ### Gol
 - Fim do motor a ar: fim de 1986 (PT) contra 1985 (EN). Escolhido: 1986 (o BX manteve o boxer).
-- GTS: só álcool desde 1987 (PT) contra 94 cv gasolina / 99 cv álcool (EN). Os dois ficam no resumo.
-- AT-1000: 57 e 69 cv (PT) contra 54 e 76 cv (EN). Os dois ficam no resumo.
-- O 1.0 16V Turbo é EA-111 na PT e AT-1000 na EN.
+- GTS: só álcool desde 1987 (PT) contra 94 cv gasolina / 99 cv álcool (EN). O resumo traz os números da EN.
+- O AP-1600 8V de volta ao CL vem só do resumo da PT. Precisa de confirmação.
+- AT-1000: 57 e 69 cv (PT) contra 54 e 76 cv (EN). Sem uma terceira fonte, o resumo não traz a potência.
+- O 1.0 16V Turbo é EA-111 na PT e AT-1000 na EN. O resumo não traz o nome do motor.
 - A PT não chama a terceira reestilização de G8; a EN a chama de "terceira reestilização (2018–2023)".
 - O EA-211 1.0 de 3 cilindros: as páginas só o citam no G7, mas ele pode ter chegado ao Gol antes. Precisa de confirmação.
 
@@ -124,7 +126,8 @@ A migration `20261106000000_catalog` já trazia alguns destes carros, com as ger
 - Reestilizações: 2001, 2004 e 2008 (PT) contra 2000, 2004 e 2007 (EN).
 - 1.8R: 2006 (PT) ou 2004 (EN). Escolhido: 2006.
 - Novo Palio: lançado em 04/11/2011 (EN) como "Linha 2012" (PT). Escolhido: 2012.
-- O Fire Evo 1.0 de 73/75 cv aparece na ficha da PT sem ano para o G1.
+- O Fire Evo 1.0 de 73/75 cv aparece na ficha da PT sem ano para o G1. Ficou de fora do Catálogo.
+- 1.6 8V SPI do G1: a PT dá 82 cv num trecho e 92 cv em outro. O resumo não traz a potência.
 
 ### Ford Ka
 - Reestilização do G1: 2001 (EN) ou 2002 (PT).

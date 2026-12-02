@@ -410,7 +410,7 @@
                     ] },
                     { "year": 1971, "lastYear": 1973, "engines": [
                       { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "153 (2.5) de 4 cilindros, gasolina: 80 cv." },
-                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros em linha, gasolina: 140 hp brutos (130 cv segundo a PT)." }
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros em linha, gasolina." }
                     ] },
                     { "year": 1974, "lastYear": 1974, "engines": [
                       { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "151 (2.5, 2.474 cm³) de 4 cilindros, gasolina: 82 cv." },
@@ -632,7 +632,7 @@
                       { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "AE-1600 (CHT da Ford, Autolatina) 8V: 82 cv." }
                     ] },
                     { "year": 1994, "lastYear": 1996, "engines": [
-                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "AP-1600 8V de volta ao CL (segundo o resumo da PT, a confirmar)." }
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "AP-1600 8V, de volta ao CL." }
                     ] }
                   ]
                 },
@@ -648,7 +648,7 @@
                   "name": "GTS",
                   "periods": [
                     { "year": 1987, "lastYear": 1994, "engines": [
-                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "AP-1800 8V: 94 cv gasolina / 99 cv álcool (EN); a PT diz só álcool desde 1987." }
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "AP-1800 8V: 94 cv gasolina / 99 cv álcool." }
                     ] }
                   ]
                 },
@@ -684,8 +684,8 @@
                       { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "AE-1000 (CHT da Ford) 8V com injeção." }
                     ] },
                     { "year": 1997, "lastYear": 1999, "engines": [
-                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "AT-1000 8V da VW (Mi): 57 cv (PT) ou 54 cv (EN)." },
-                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "AT-1000 16V: 69 cv (PT) ou 76 cv (EN)." }
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "AT-1000 8V da VW (Mi)." },
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "AT-1000 16V." }
                     ] }
                   ]
                 },
@@ -739,7 +739,7 @@
                   "name": "1.0 16V Turbo",
                   "periods": [
                     { "year": 2001, "lastYear": 2003, "engines": [
-                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 16V Turbo: 112 cv. A PT chama de EA-111, a EN de AT-1000." }
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 16V Turbo: 112 cv." }
                     ] }
                   ]
                 },
@@ -1055,7 +1055,7 @@
                       { "displacementDl": 15, "cylinders": 4, "drive": "FRONT", "summary": "Fiasa 1.5 8V MPI, gasolina: 76 cv." }
                     ] },
                     { "year": 1998, "lastYear": 1999, "engines": [
-                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 8V SPI (monoponto), gasolina; a PT dá 82 cv num trecho e 92 cv em outro." }
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 8V SPI (monoponto), gasolina." }
                     ] }
                   ]
                 },
@@ -1141,7 +1141,7 @@
                       { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 8V, gasolina: 55 cv. Carroceria antiga." }
                     ] },
                     { "year": 2004, "lastYear": 2017, "engines": [
-                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 8V flex: 65/66 cv (Fire Economy em 2009, Way em 2014; só frotas no fim). A PT também cita um Fire Evo 1.0 de 73/75 cv sem dizer o ano." }
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 8V flex: 65/66 cv (Fire Economy em 2009, Way em 2014; só frotas no fim)." }
                     ] }
                   ]
                 }
