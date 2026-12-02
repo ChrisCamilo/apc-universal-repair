@@ -21,11 +21,11 @@ An issue closed as `NOT_PLANNED` (`gh issue view <n> --json stateReason`) is not
 ## 2. Compare and update
 
 - **Features:** grouped by what the app does (Inventory, Catalog, Apps, Everywhere), listing only what shipped; what is planned goes in the *Planned* line.
-- **Status:** the current version, then the epics table, one row per epic or phase, `✅` when its tasks are done or what is left in a few words. Don't change the MVP's table.
+- **Status:** a link to the latest release, never a version number (it would go stale on every release), then the epics table, one row per epic or phase, `✅` when its tasks are done or what is left in a few words. Don't change the MVP's table.
 - Keep AGENTS.md's epic list in mind; if an epic there is out of date, tell the user rather than editing it unasked.
 
 Make the edits with the Edit tool and check the file keeps CRLF (`file README.md`).
 
 ## 3. Commit and open the PR
 
-Branch `docs/readme-update-progress` (or a date suffix). Commits by section, each with both languages, e.g. `docs: List … in the README features`, `docs: Update the README status to v<x>`. Use the `apc-pr` skill for staging and the PR.
+Branch `docs/readme-update-progress` (or a date suffix). Commits by section, each with both languages, e.g. `docs: List … in the README features`, `docs: Update the README status to the epics' state`. Use the `apc-pr` skill for staging and the PR.
