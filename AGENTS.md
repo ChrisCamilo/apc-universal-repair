@@ -1,12 +1,12 @@
 # AGENTS.md
 
-This file defines the working conventions for **APC Universal Repair**: commit messages, branch naming, and the epic structure used to organize work. It applies to any contributor — human or AI agent.
+This file defines the working conventions for **APC Universal Repair**: commits, branches, pull requests, epics and tasks, tests, code, styles, docs and licenses. It applies to any contributor — human or AI agent.
 
 For the full project description, see [README.md](README.md).
 
 ## Project Overview
 
-APC Universal Repair is a catalog of cars organized by brand, letting users browse vehicles, view their spec sheets, and (in a later phase) their 3D model and original assembly/maintenance data (torque, bolt sizes, part codes, diagnostics, reference prices). It also includes an item inventory where users manage the parts they keep in stock.
+APC Universal Repair is a vehicle catalog organized by brand, model, generation, version, years and engine, which later adds each vehicle's 3D model and original assembly and maintenance data (torque, bolt sizes, part codes, diagnostics, reference prices). It also includes a parts inventory where a workshop manages the parts it keeps in stock. It runs as a web app, a Windows desktop app that hosts the API, and an Android app.
 
 ## Commit Message Convention
 
@@ -26,7 +26,7 @@ type: Short imperative description
 | `fix` | Bug fix of any kind |
 | `refactor` | Restructuring existing logic/code without changing external behavior |
 | `dev` | Dev tooling: package management, debug code, inline code comments, local scripts/config |
-| `docs` | Documentation only (README, AGENTS.md, CLAUDE.md) — not inline code comments (that's `dev`) |
+| `docs` | Documentation only (the READMEs, AGENTS.md, CLAUDE.md, `docs/`) — not inline code comments (that's `dev`) |
 | `style` | Formatting/lint only, no logic change (indentation, naming casing, semicolons) |
 | `test` | Adding or updating tests |
 | `perf` | Performance improvements |
@@ -81,30 +81,33 @@ Example, for issue #323 "Fade nested table rows in and out when a row opens and 
 
 Epics group work by product area and are referenced by their slug in branch names and issue tracking.
 
-### MVP epics (build now)
+### MVP epics
 
 | Epic ID | Slug | Scope |
 |---|---|---|
-| EP-01 | `setup` | Project scaffolding, tooling, CI/CD, base config |
+| EP-01 | `setup` | Project scaffolding, tooling, CI/CD, base config, the desktop app's packaging, installer and releases |
 | EP-02 | `design-system` | Reusable UI components, theme, colors, typography |
-| EP-03 | `auth` | Login screen only — mock/static, no real auth backend yet |
-| EP-04 | `dashboard` | Dashboard shell: header, top-level tabs and the user menu. In the MVP the only tab is Inventory; the Catalog tab comes in phase 2 |
-| EP-12 | `inventory` | Inventory tab: item list with search by name or part code and filters, add/edit/delete items persisted through the API, up to 3 photos per item (max 3 MB each) and CSV batch import |
+| EP-03 | `auth` | Login and sign-up screens, first on mocked users, now through the API (EP-10) |
+| EP-04 | `dashboard` | Dashboard shell: header, top-level tabs and the user menu. In the MVP the only tab is Inventory |
+| EP-12 | `inventory` | Inventory tab: item list with search by name or part code and filters, add/edit/delete items persisted through the API, up to 3 photos per item, reduced on saving, and CSV import and export |
+
+### Phase 2 and phase 3 epics
+
+| Epic ID | Slug | Scope |
+|---|---|---|
+| EP-04 | `dashboard` | Phase 2, the Catalog tab: side menu to switch between brands and vehicles, model tree, vehicle detail, and catalog search by brand, model or part code |
+| EP-14 | `notifications` | Phase 3, toasts and notifications: one toast with a kind (success, error, info, warning) and its color, a bell beside the user menu with the latest notifications and the toast's duration, low-stock warnings, and Windows and Android system notifications |
+
+### Epics after the MVP
+
+| Epic ID | Slug | Scope |
+|---|---|---|
 | EP-16 | `mobile` | Phone layout of the screens already built, on the web and in the native app: login and register, a bottom bar for the tabs, the Inventory as cards, filters, sorting and actions in bottom sheets, and full-screen forms and details. The desktop does not change |
+| EP-10 | `backend` | Real authentication and persistence, replacing the MVP's mocks: sessions, login limits, SQLite or PostgreSQL, the encrypted SQLite file, phone pairing over HTTPS, device authorization and the catalog kept in the API |
+| EP-11 | `i18n` | Portuguese and English in every app: the web, desktop and phone screens from shared catalogs, the API's refusals by reason, the desktop's own windows and installer, the *Idioma* switch in the user menu, and a lint guard against Portuguese text written in a component |
+| EP-17 | `offline` | The phone keeps an encrypted copy of the paired server's inventory and catalog, works on it away from the server, and syncs both ways when it is back, settling conflicts on the phone |
 
-### Phase 2 epics (right after the MVP)
-
-| Epic ID | Slug | Scope |
-|---|---|---|
-| EP-04 | `dashboard` | Catalog tab: side menu to switch between brands and vehicles, model tree, vehicle detail, and catalog search by brand, model or part code |
-
-### Phase 3 epics (after phase 2)
-
-| Epic ID | Slug | Scope |
-|---|---|---|
-| EP-14 | `notifications` | Toasts and notifications: one toast with a kind (success, error, info, warning) and its color, faded in and out, a bell beside the user menu with the latest notifications and the toast's duration, low-stock warnings, and Windows and Android system notifications |
-
-### Later epics (deferred, after phase 2)
+### Later epics (not started)
 
 | Epic ID | Slug | Scope |
 |---|---|---|
@@ -112,9 +115,6 @@ Epics group work by product area and are referenced by their slug in branch name
 | EP-07 | `maintenance-specs` | Repair/maintenance ficha técnica: torque values, bolt/screw sizes, original part codes |
 | EP-08 | `diagnostics` | Diagnostic guidance for common issues |
 | EP-09 | `pricing` | Reference price data & display |
-| EP-10 | `backend` | Real authentication + real data persistence, replacing MVP mocks |
-| EP-11 | `i18n` | Portuguese and English in every app: the web, desktop and phone screens from shared catalogs, the API's refusals by reason, the desktop's own windows and installer, the *Idioma* switch in the user menu, and a lint guard against Portuguese text written in a component |
-| EP-17 | `offline` | The phone keeps a copy of the paired server's inventory, works on it away from the server, and syncs both ways when it is back; its password login comes back to open the copy offline |
 
 ### TBD epics (not scheduled yet)
 
@@ -129,7 +129,7 @@ Epics group work by product area and are referenced by their slug in branch name
 | EP-13 | `optimizations` | Refactors that change no behavior: organized, consistent and generic code, such as style recipes beside each component, style ids and shared constants instead of hardcoded values |
 | EP-15 | `qa` | Test quality: shared fixtures, locators and tags for the Playwright suites, reports and traces that explain a failure, and the tooling to write and fix tests, such as Playwright's MCP in Claude Code |
 
-The MVP is scoped to: Setup → Design System → Auth (login) → Dashboard → Inventory, then the Mobile Redesign (EP-16) lays those screens out for phones. Login was mocked/static for the MVP; it now goes through the API, which checks a session token on every call (EP-10), and inventory items, photos included, are persisted through the API. Phase 2 adds the Catalog tab (EP-04), first on mocked/static vehicle data and now on the catalog the API keeps (EP-10), and phase 3 the notifications and toasts (EP-14). Car Specs (EP-05) is TBD: an epic with no phase yet. 3D viewing, maintenance/repair specs, diagnostics, reference pricing, and a real backend are deferred to later epics.
+The MVP was Setup → Design System → Auth → Dashboard → Inventory, then the Mobile Redesign (EP-16) laid those screens out for phones. Phase 2 added the Catalog tab (EP-04) and phase 3 the notifications and toasts (EP-14). Login and the catalog started on mocked data and now go through the API (EP-10). Car Specs (EP-05) has no phase yet; 3D viewing, maintenance specs, diagnostics and pricing come later.
 
 Tasks that belong to phase 2 end their title with `(phase 2)` and state it in the body: `**Phase:** 2 — together with ...`. Phase 3 tasks do the same with `(phase 3)` and `**Phase:** 3 — ...`.
 
@@ -165,10 +165,11 @@ All web tests are written in TypeScript. Each kind of test has one tool:
 | End-to-end (web demo) | Playwright Test, the same projects, on the GitHub Pages site as Pages serves it | `apps/web/e2e-demo/*.spec.ts` |
 | Mobile | Jest with `react-test-renderer` | `apps/mobile/src/**/*.test.tsx`, beside the file |
 | Desktop | Node test runner for the main process, Playwright's Electron support for the smoke test | `apps/desktop/src/**/*.test.ts`, `apps/desktop/e2e/*.spec.ts` |
+| API and shared packages | Node test runner (`node:test`, through `tsx` in the API); the API's database tests run apart, with `test:db` | Beside the file, `*.test.ts`; `apps/api/src/**/*.db-test.ts` |
 
 How the suites are laid out, how to run them, where their reports and traces are and how to keep them up is in [docs/testing.md](docs/testing.md).
 
-- **Component tests** check one component alone: every style (`eighties`, `gt4`, `bmw90`, `fiat90`) and mode (light, dark), keyboard and focus, and the minimum screen sizes. They run in a real browser, so CSS and tokens apply as they do in the app. Vitest is added by the first Design System task that needs a component test.
+- **Component tests** check one component alone: every style (`eighties`, `gt4`, `bmw90`, `fiat90`) and mode (light, dark), keyboard and focus, and the minimum screen sizes. They run in a real browser, so CSS and tokens apply as they do in the app.
 - **E2E tests** check a user flow across the app, with the API and the web app running.
 - Do not use Playwright's experimental component testing (`@playwright/experimental-ct-react`): its API is not stable and props cross a Node/browser boundary.
 
@@ -428,7 +429,7 @@ Every styled element carries a style id, in `data-testid` on web and `testID` on
 Two visual documents describe the project, with Mermaid diagrams that GitHub renders, in English and Portuguese:
 
 - [`docs/database.md`](docs/database.md): every table, its columns and keys, the relationships between the entities and the rules the schema enforces.
-- [`docs/architecture.md`](docs/architecture.md): the apps and packages (`packages/tokens`, `packages/ui-spec`, `packages/domain`, `apps/web`, `apps/mobile`, `apps/api`), how they depend on and talk to each other, and the technologies each one uses.
+- [`docs/architecture.md`](docs/architecture.md): the apps and packages (`packages/tokens`, `packages/ui-spec`, `packages/domain`, `apps/web`, `apps/mobile`, `apps/desktop`, `apps/api`), how they depend on and talk to each other, and the technologies each one uses.
 
 Always keep them up to date, **in the same pull request** as the change:
 
@@ -446,7 +447,6 @@ The project is all rights reserved ([LICENSE](LICENSE), `"license": "UNLICENSED"
 
 ## General Contribution Notes
 
-- Keep commits atomic and `main` always deployable.
 - Prefer reusing existing components/utilities over introducing new ones.
 - Do not add features, abstractions, or error handling beyond what the current task requires.
 - **The Storybook is public:** every merge that changes `apps/web` or `packages/` publishes it on GitHub Pages, at `https://chriscamilo.github.io/apc-universal-repair/storybook/` (`.github/workflows/pages.yml`), so a new story shows there once merged. Stories show their own sample data only: no API, browser storage or desktop bridge, which `apps/web/src/stories/Stories.test.ts` checks. The site's root page is `docs/site/index.html`.

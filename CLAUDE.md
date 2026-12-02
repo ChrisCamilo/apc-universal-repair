@@ -4,15 +4,13 @@ This file gives Claude Code operating instructions for **APC Universal Repair**.
 
 ## Source of Truth
 
-Commit message convention, branch naming, pull request titles, and the epic structure are all defined in [AGENTS.md](AGENTS.md). Always follow it — do not invent new commit types or branch patterns.
+[AGENTS.md](AGENTS.md) defines the commits, branches, pull request titles, epics, tasks and the test, code and style rules. Always follow it — do not invent new commit types or branch patterns.
 
 ## Critical Rules
 
 - **Never make a single bundled commit.** Split work into multiple commits in logical/execution order, one idea per commit, following the types in AGENTS.md.
-- Branch names follow `<type>/<epic-slug>-<short-description>` from AGENTS.md.
-- Commit messages are written in English, following `type: Short imperative description`.
-- A pull request for an issue is titled `APC-<issue number> - <issue title>` from AGENTS.md.
-- The README is bilingual (English/Portuguese). Any change to user-facing content (README, UI copy once built) should keep EN/PT-BR parity.
+- Branch names follow `<type>/<epic-slug>-<short-description>`; commit messages are in English, `type: Short imperative description`; a pull request for an issue is titled `APC-<issue number> - <issue title>`.
+- **Keep English and Portuguese in parity:** the READMEs and the docs have both halves, and the apps' texts live in catalogs with both languages (AGENTS.md "Texts in both languages").
 - Follow the general engineering defaults: no speculative abstractions, no unrequested error handling, reuse existing code before adding new code.
 
 ## Shell Scripts and Heredocs
@@ -41,4 +39,8 @@ Playwright's MCP (`playwright`) and its test agents (`playwright-test-planner`, 
 
 ## Build / Lint / Test
 
-Tech stack not chosen yet. This section will be filled in once the project is scaffolded (EP-01 `setup`).
+A pnpm + Turborepo monorepo; the stack and the setup are in the [README](README.md#tech-stack). From the root:
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm build` and `pnpm test` cover every package.
+- `pnpm test:e2e` runs the web E2E, starting its own API, which fails when port 3333 is taken: never use a server there the session didn't start (see above).
+- One package: `pnpm --filter @apc/<web|mobile|desktop|api> <script>`; each app's scripts are in its README, and the suites in [docs/testing.md](docs/testing.md#running-the-tests).

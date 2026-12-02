@@ -16,14 +16,16 @@ Run them from the repository root with `pnpm --filter @apc/web <script>`, or fro
 |---|---|
 | `dev` | Starts the app on http://localhost:5173 (calls to `/api` go to the API on :3333) |
 | `build` | Type-checks and builds the app into `dist/` |
-| `lint` | Lints with oxlint |
+| `lint` | Lints with oxlint, then the style and text guards |
 | `test` | Runs the component tests with Vitest Browser Mode in Chromium |
 | `test:e2e` | Runs the Playwright E2E tests at 1280×720 and 360×780, starting the API and the app |
 | `test:e2e:ui` | Opens the Playwright UI to run and debug the E2E tests |
 | `storybook` | Opens Storybook on http://localhost:6006 |
 | `build-storybook` | Builds a static Storybook into `storybook-static/` |
+| `build:demo` | Builds the demo, which answers its API in the browser, into `dist-demo/` |
+| `test:e2e:demo` | Runs the demo's E2E tests on the Pages site put together in `site/`, as Pages serves it |
 
-The tests need Chromium once: `pnpm exec playwright install chromium`.
+The tests need Chromium once: `pnpm exec playwright install chromium`. Every merge that changes the web app or the shared packages publishes the Storybook in `/storybook/` and the demo in `/demo/` on [GitHub Pages](https://chriscamilo.github.io/apc-universal-repair/) (`.github/workflows/pages.yml`).
 
 ### Storybook
 
@@ -47,14 +49,16 @@ Rode a partir da raiz do repositório com `pnpm --filter @apc/web <script>`, ou 
 |---|---|
 | `dev` | Sobe o app em http://localhost:5173 (as chamadas para `/api` vão para a API na porta 3333) |
 | `build` | Confere os tipos e gera o build do app em `dist/` |
-| `lint` | Roda o lint com o oxlint |
+| `lint` | Roda o lint com o oxlint, e depois as guardas de estilo e de texto |
 | `test` | Roda os testes de componente com o Vitest Browser Mode no Chromium |
 | `test:e2e` | Roda os testes E2E do Playwright em 1280×720 e 360×780, subindo a API e o app |
 | `test:e2e:ui` | Abre a interface do Playwright para rodar e depurar os testes E2E |
 | `storybook` | Abre o Storybook em http://localhost:6006 |
 | `build-storybook` | Gera um Storybook estático em `storybook-static/` |
+| `build:demo` | Gera a demo, que responde a API no navegador, em `dist-demo/` |
+| `test:e2e:demo` | Roda os testes E2E da demo no site do Pages montado em `site/`, como o Pages o serve |
 
-Os testes precisam do Chromium uma vez: `pnpm exec playwright install chromium`.
+Os testes precisam do Chromium uma vez: `pnpm exec playwright install chromium`. Todo merge que muda o app web ou os pacotes compartilhados publica o Storybook em `/storybook/` e a demo em `/demo/` no [GitHub Pages](https://chriscamilo.github.io/apc-universal-repair/) (`.github/workflows/pages.yml`).
 
 ### Storybook
 

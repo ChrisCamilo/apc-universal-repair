@@ -5,7 +5,7 @@ description: Prepare a new version of APC Universal Repair (desktop app, API and
 
 # Releasing APC
 
-README "Desktop App → Publishing a version" is the source of truth.
+"Publishing a version" in `apps/desktop/README.md` is the source of truth.
 
 How far to go depends on what the user asked:
 
