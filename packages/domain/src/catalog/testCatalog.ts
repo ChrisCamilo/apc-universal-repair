@@ -20,7 +20,8 @@ import {
 // written so far, and four engines with their sheets. The migration that made the catalog tables
 // (apps/api/prisma/migrations/20261106000000_catalog) inserts these same rows with these same ids, and the web demo, the
 // E2E stand-ins and the tests of web and mobile answer it. A server then gets the starting vehicle brands and models
-// too, with empty trees (20261113000000_catalog_starting_brands), which the demo and the stand-ins leave out. The ids
+// too, with empty trees (20261113000000_catalog_starting_brands), and the researched vehicles, which name these
+// generations G1, G2… (20261202000000_catalog_vehicles); the demo and the stand-ins leave both out. The ids
 // are numbered in UUID form in the order below.
 // applyCatalogChange makes the API's changes on a catalog held in memory, for the demo, the E2E stand-ins and the tests:
 // a brand added or deleted, or a node added, renamed, moved or deleted, under the API's rules; catalogChangeOf reads the change a request
