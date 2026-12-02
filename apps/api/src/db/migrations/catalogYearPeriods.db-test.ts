@@ -28,6 +28,8 @@ const opened: PrismaClient[] = [];
 const OWN = { yearId: "00000000-0000-4000-8000-0000000000e1", engineId: "00000000-0000-4000-8000-0000000000e2", year: 1990 };
 /** The sample's Diplomata version (see the catalog migration). */
 const DIPLOMATA = "ca7a1000-0000-4000-8000-000000000008";
+/** How the ids of the researched vehicles' rows start (see 20261202000000_catalog_vehicles). */
+const RESEARCHED = "ca7a5000";
 
 after(async () => {
   delete process.env.APC_MIGRATIONS_DIR;
@@ -89,13 +91,14 @@ async function readHeld(query: (sql: string) => Promise<Record<string, unknown>[
 
 /**
  * Checks the migrated years and engines against the ones from before: the same years, each a period of that year alone,
- * with the same engines and sheets, and the user's own engine among them.
+ * with the same engines and sheets, and the user's own engine among them. The periods the researched vehicles add later
+ * (20261202000000_catalog_vehicles, ids from RESEARCHED) are left out.
  * @param before The years and engines before the migration.
  * @param migrated The years and engines after it.
  */
 function checkMigrated(before: Held, migrated: Held) {
   assert.deepEqual(
-    migrated,
+    migrated.filter((year) => !year.id.startsWith(RESEARCHED)),
     before.map((year) => ({ ...year, lastYear: year.year })),
   );
   assert.ok(migrated.find((year) => year.id === OWN.yearId)!.engines[0].startsWith(OWN.engineId));

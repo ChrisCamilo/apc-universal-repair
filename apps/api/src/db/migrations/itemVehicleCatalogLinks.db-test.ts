@@ -103,7 +103,9 @@ async function writeOld(run: (sql: string, values: unknown[]) => Promise<unknown
 }
 
 /**
- * Reads the migrated item and checks each vehicle's links, what joined the Catalog, and the short description.
+ * Reads the migrated item and checks each vehicle's links, what joined the Catalog, and the short description. The
+ * Opala's third generation is named G3, as the researched vehicles' migration renames it later
+ * (20261202000000_catalog_vehicles).
  * @param client The migrated database.
  */
 async function checkMigrated(client: PrismaClient) {
@@ -115,10 +117,10 @@ async function checkMigrated(client: PrismaClient) {
   assert.deepEqual(
     vehicles.map((vehicle) => [vehicle.generation?.name ?? null, vehicle.generation?.firstYear ?? null, vehicle.generation?.lastYear ?? null, vehicle.version?.name ?? null]),
     [
-      ["Terceira geração", 1980, 1992, "Diplomata"],
+      ["G3", 1980, 1992, "Diplomata"],
       ["1990–", 1990, null, "Nova"],
       ["1985–1986", 1985, 1986, "GT"],
-      ["Terceira geração", 1980, 1992, "SS"],
+      ["G3", 1980, 1992, "SS"],
       [null, null, null, null],
       [null, null, null, null],
     ],
