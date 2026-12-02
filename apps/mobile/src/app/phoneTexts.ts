@@ -2,8 +2,8 @@ import { catalog } from '@apc/domain/locale';
 
 // The texts only the phone writes, which the web has no screen for: connecting to the server and its local network
 // access, the lock, the session that ended, the sync and its conflicts, the update prompt, the notifications' channel
-// in Android's settings, a few screen-reader names of its own components, and what a phone's Inventory says its own
-// way. The texts both apps write live in @apc/domain's catalogs.
+// in Android's settings, why the camera or the gallery gave no photo, a few screen-reader names of its own components,
+// and what a phone's Inventory says its own way. The texts both apps write live in @apc/domain's catalogs.
 
 /** The phone's own labels, messages and screen-reader names. */
 export const PHONE_TEXTS = catalog(
@@ -80,6 +80,13 @@ export const PHONE_TEXTS = catalog(
     },
     login: { connectHint: 'Leia o QR Code do computador', connectOther: 'Conectar a outro servidor' },
     notificationChannel: 'Notificações do APC',
+    photos: {
+      cameraBlocked: 'A câmera está bloqueada para o APC. Libere-a nas configurações do Android, em Permissões > Câmera.',
+      cameraDenied: 'Sem a permissão da câmera, o APC não tira a foto. Toque em Tirar foto de novo e permita.',
+      cameraFailed: 'A câmera não abriu. Tente de novo, ou escolha a foto na Galeria.',
+      galleryFailed: 'A galeria não abriu. Tente de novo.',
+      settings: 'Abrir configurações',
+    },
     session: {
       expired: 'Sua sessão expirou. Leia o código do computador de novo.',
       kept: 'As alterações feitas no celular continuam guardadas e vão para o servidor quando você entrar.',
@@ -184,6 +191,13 @@ export const PHONE_TEXTS = catalog(
     },
     login: { connectHint: "Read the computer's QR code", connectOther: 'Connect to another server' },
     notificationChannel: 'APC notifications',
+    photos: {
+      cameraBlocked: "The camera is blocked for APC. Allow it in Android's settings, under Permissions > Camera.",
+      cameraDenied: "Without the camera permission, APC can't take the photo. Tap Take photo again and allow it.",
+      cameraFailed: "The camera didn't open. Try again, or choose the photo from the Gallery.",
+      galleryFailed: "The gallery didn't open. Try again.",
+      settings: 'Open settings',
+    },
     session: {
       expired: "Your session expired. Read the computer's code again.",
       kept: 'The changes made on the phone stay kept and go to the server when you log in.',
