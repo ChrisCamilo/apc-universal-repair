@@ -1,11 +1,11 @@
 ---
 name: apc-readme-progress
-description: Bring the APC Universal Repair README's progress (Features, Roadmap, Delivery, Status) up to date with the epics on GitHub and the latest release, in English and Portuguese. Use when the user asks to update the APC README, roadmap, progress or status.
+description: Bring the APC Universal Repair README's progress (Features and Status) up to date with the epics on GitHub and the latest release, in English and Portuguese. Use when the user asks to update the APC README, roadmap, progress or status.
 ---
 
 # Updating the APC README's progress
 
-The README is bilingual: every change goes in the English and the Portuguese half, with the same content.
+The README is bilingual: every change goes in the English and the Portuguese half, with the same content. It is the first page anyone reads, so keep it short: one line per feature, one row per epic, and details in the doc that owns them (`docs/`, each app's README).
 
 ## 1. Gather the real state
 
@@ -20,14 +20,12 @@ An issue closed as `NOT_PLANNED` (`gh issue view <n> --json stateReason`) is not
 
 ## 2. Compare and update
 
-- **Features:** each area's block with ✅ on what is done, and what is left. An epic missing from the README gets its own block.
-- **Roadmap:** one line per epic or phase, `(in progress)` / `✅`; move work out of *Later* when it started.
-- **Delivery:** what is done since the MVP and what is still open, with counts of tasks where they help. Don't change the MVP's table.
-- **Status:** the current version and what is underway.
+- **Features:** grouped by what the app does (Inventory, Catalog, Apps, Everywhere), listing only what shipped; what is planned goes in the *Planned* line.
+- **Status:** the current version, then the epics table, one row per epic or phase, `✅` when its tasks are done or what is left in a few words. Don't change the MVP's table.
 - Keep AGENTS.md's epic list in mind; if an epic there is out of date, tell the user rather than editing it unasked.
 
 Make the edits with the Edit tool and check the file keeps CRLF (`file README.md`).
 
 ## 3. Commit and open the PR
 
-Branch `docs/readme-update-progress` (or a date suffix). Commits by section, each with both languages, e.g. `docs: List … in the README features`, `docs: Bring the README roadmap up to the epics' state`, `docs: Update the README delivery summary and status to v<x>`. Use the `apc-pr` skill for staging and the PR.
+Branch `docs/readme-update-progress` (or a date suffix). Commits by section, each with both languages, e.g. `docs: List … in the README features`, `docs: Update the README status to v<x>`. Use the `apc-pr` skill for staging and the PR.
