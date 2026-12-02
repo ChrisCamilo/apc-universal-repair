@@ -3,10 +3,13 @@ import { Image, Pressable, Text as NativeText, View } from 'react-native';
 import { cameraIcon, closeIcon, ICON_SIZES, imageIcon, type IconShape } from '@apc/tokens/icons';
 import { takePhotos, type PhotoFile } from '@apc/domain/photos';
 import { scales } from '@apc/tokens/theme';
+import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { tourTarget } from '../Tour/tourTargets';
 import { useStyles } from './ImageUpload.styles';
 import { useLocale } from '../../app/locale';
+import { openAppSettings } from '../../app/localNetwork';
+import { PHONE_TEXTS } from '../../app/phoneTexts';
 import { useTheme } from '../../app/theme';
 import { Label, Text } from '../Typography/Typography';
 import { COMPONENT_TEXTS } from '@apc/domain/app-texts';
@@ -15,10 +18,17 @@ import { COMPONENT_TEXTS } from '@apc/domain/app-texts';
 // as the cover, each with an × to remove it. The label says how many fit, and under the photos Tirar foto opens the
 // owner's camera and Galeria the owner's photo picker, which may return several photos at once; both disappear once
 // the limit is reached. Only JPG, PNG and WebP up to 3 MB are taken: photos that break the rule or go past the limit
-// are left out, and a message names each one and says why. Read-only, as in the item details, it only shows the
-// photos, or says there are none: no ×, no buttons.
+// are left out, and a message names each one and says why. When the camera or the picker gives no photo for another
+// reason than a cancel (see PhotoSourceError), the message says why instead, and offers Android's settings when the
+// camera is blocked for the app. Read-only, as in the item details, it only shows the photos, or says there are none:
+// no ×, no buttons.
 
 export type PickedPhoto = PhotoFile & { url: string };
+/**
+ * Why the camera or the picker gave no photo, other than a cancel: the camera's permission refused this time or for
+ * good, or the camera or the gallery that didn't open.
+ */
+export type PhotoProblem = 'cameraBlocked' | 'cameraDenied' | 'cameraFailed' | 'galleryFailed';
 /**
  * A photo the field holds: one already saved has only its URL; one just picked also has its file; one of another item,
  * to be copied, also has that photo's id.
@@ -30,9 +40,15 @@ type ImageUploadProps = {
   onPhotosChange: (photos: UploadPhoto[]) => void;
   /** Most photos the field holds, e.g. ITEM_PHOTO_LIMIT. */
   limit: number;
-  /** Opens the phone's photo picker and resolves with the photos chosen, none when the user cancels. */
+  /**
+   * Opens the phone's photo picker and resolves with the photos chosen, none when the user cancels; rejects with a
+   * PhotoSourceError when it doesn't open.
+   */
   onPick: () => Promise<PickedPhoto[]>;
-  /** Opens the phone's camera and resolves with the photo taken, none when the user cancels. */
+  /**
+   * Opens the phone's camera and resolves with the photo taken, none when the user cancels; rejects with a
+   * PhotoSourceError when the camera isn't allowed or doesn't open.
+   */
   onTake: () => Promise<PickedPhoto[]>;
   /** Only shows the photos; nothing can be added or removed. */
   readOnly?: boolean;
@@ -40,20 +56,47 @@ type ImageUploadProps = {
   tour?: string;
 };
 
+/** What the camera or the picker rejects with when it gives no photo for another reason than a cancel. */
+export class PhotoSourceError extends Error {
+  /**
+   * @param problem Why no photo came.
+   */
+  constructor(readonly problem: PhotoProblem) {
+    super(`No photo: ${problem}`);
+  }
+}
+
 export function ImageUpload({ label, photos, onPhotosChange, limit, onPick, onTake, readOnly = false, tour }: ImageUploadProps) {
   const { colors } = useTheme();
   const { locale } = useLocale();
   const texts = COMPONENT_TEXTS[locale].imageUpload;
+  const photoTexts = PHONE_TEXTS[locale].photos;
   const { styles, ids } = useStyles();
   const [problems, setProblems] = useState<string[]>([]);
+  // Why the camera or the picker last gave no photo, said in place of the problems until one of them opens; a blocked
+  // camera also offers Android's settings.
+  const [failed, setFailed] = useState<PhotoProblem | null>(null);
+  const said = failed ? [photoTexts[failed]] : problems;
   const left = limit - photos.length;
 
   /**
-   * Opens the picker or the camera, takes the photos that pass the rules and fit, and says which were left out and why.
+   * Opens the picker or the camera, takes the photos that pass the rules and fit, and says which were left out and why,
+   * or why none came.
    * @param open Opens the picker or the camera.
    */
   const add = async (open: () => Promise<PickedPhoto[]>) => {
-    const picked = await open();
+    let picked: PickedPhoto[];
+    try {
+      picked = await open();
+    } catch (error) {
+      if (!(error instanceof PhotoSourceError)) {
+        throw error;
+      }
+      setProblems([]);
+      setFailed(error.problem);
+      return;
+    }
+    setFailed(null);
     if (picked.length === 0) {
       return;
     }
@@ -91,6 +134,7 @@ export function ImageUpload({ label, photos, onPhotosChange, limit, onPick, onTa
   /** Removes a photo and clears the message. */
   const remove = (index: number) => {
     setProblems([]);
+    setFailed(null);
     onPhotosChange(photos.filter((_, i) => i !== index));
   };
 
@@ -140,13 +184,18 @@ export function ImageUpload({ label, photos, onPhotosChange, limit, onPick, onTa
             {picker(texts.gallery, imageIcon, onPick)}
           </View>
         )}
-        {problems.length > 0 && (
+        {said.length > 0 && (
           <View accessibilityLiveRegion="polite" style={styles.problems} testID={ids.problems}>
-            {problems.map((problem) => (
+            {said.map((problem) => (
               <NativeText key={problem} style={styles.problem} testID={ids.problem}>
                 {problem}
               </NativeText>
             ))}
+            {failed === 'cameraBlocked' && (
+              <Button variant="secondary" size="sm" onPress={openAppSettings}>
+                {photoTexts.settings}
+              </Button>
+            )}
           </View>
         )}
       </View>

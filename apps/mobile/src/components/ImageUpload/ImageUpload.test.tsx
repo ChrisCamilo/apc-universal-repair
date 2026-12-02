@@ -3,11 +3,11 @@
  */
 
 import React, { useState } from 'react';
-import { Image, StyleSheet, Text, type ViewStyle } from 'react-native';
+import { Image, Linking, StyleSheet, Text, type ViewStyle } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import { ITEM_PHOTO_LIMIT } from '@apc/domain/photos';
 import { MODES, STYLES, THEME_STORAGE_KEYS, themes, type Mode, type Style } from '@apc/tokens/theme';
-import { ImageUpload, type PickedPhoto, type UploadPhoto } from './index';
+import { ImageUpload, PhotoSourceError, type PhotoProblem, type PickedPhoto, type UploadPhoto } from './index';
 import { themeStorage, ThemeProvider } from '../../app/theme';
 
 const MB = 1024 * 1024;
@@ -184,17 +184,63 @@ test('Mobile: a read-only photo field only shows the photos', async () => {
   expect(texts(tree)).toEqual(expect.arrayContaining(['Fotos do item', 'Sem fotos']));
 });
 
+// Has the camera refused, then refused for good, and checks each says why, only the second offering Android's settings,
+// which open on a press; once the camera opens, even only to be canceled, the message and the button go.
+test("Mobile: a refused camera says why, and a blocked one offers Android's settings", async () => {
+  const settings = jest.spyOn(Linking, 'openSettings').mockResolvedValue(undefined);
+  const answers: (PhotoProblem | PickedPhoto[])[] = ['cameraDenied', 'cameraBlocked', [], [picked('frente.jpg', 'image/jpeg')]];
+  const take = async () => {
+    const answer = answers.shift()!;
+    if (typeof answer === 'string') {
+      throw new PhotoSourceError(answer);
+    }
+    return answer;
+  };
+  const tree = await mount('bmw90', 'day', <Sample initial={[]} pick={[]} onTake={take} />);
+
+  await pressPicker(tree, 'Tirar foto');
+  expect(texts(tree)).toContain('Sem a permissão da câmera, o APC não tira a foto. Toque em Tirar foto de novo e permita.');
+  expect(texts(tree)).not.toContain('Abrir configurações');
+
+  await pressPicker(tree, 'Tirar foto');
+  expect(texts(tree)).toContain('A câmera está bloqueada para o APC. Libere-a nas configurações do Android, em Permissões > Câmera.');
+  await press(tree, 'common.button');
+  expect(settings).toHaveBeenCalled();
+
+  await pressPicker(tree, 'Tirar foto');
+  expect(tree.root.findAll((n) => n.props.testID === 'common.image-upload.body.problems')).toHaveLength(0);
+  await pressPicker(tree, 'Tirar foto');
+  expect(shown(tree)).toEqual(['Foto 1, capa']);
+  settings.mockRestore();
+});
+
+// Has the gallery and then the camera fail to open, and checks the field says each, with no settings to offer.
+test("Mobile: a gallery or camera that doesn't open is said", async () => {
+  const fail = (problem: PhotoProblem) => async (): Promise<PickedPhoto[]> => {
+    throw new PhotoSourceError(problem);
+  };
+  const tree = await mount('fiat90', 'night', <Sample initial={[]} pick={[]} onPick={fail('galleryFailed')} onTake={fail('cameraFailed')} />);
+  await pressPicker(tree, 'Galeria');
+  expect(texts(tree)).toContain('A galeria não abriu. Tente de novo.');
+  await pressPicker(tree, 'Tirar foto');
+  expect(texts(tree)).toContain('A câmera não abriu. Tente de novo, ou escolha a foto na Galeria.');
+  expect(texts(tree)).not.toContain('A galeria não abriu. Tente de novo.');
+  expect(texts(tree)).not.toContain('Abrir configurações');
+});
+
 function Sample({
   initial,
   pick,
   take = [],
   onPick,
+  onTake,
   onChange,
 }: {
   initial: UploadPhoto[];
   pick: PickedPhoto[];
   take?: PickedPhoto[];
   onPick?: () => Promise<PickedPhoto[]>;
+  onTake?: () => Promise<PickedPhoto[]>;
   onChange?: () => void;
 }) {
   const [photos, setPhotos] = useState(initial);
@@ -208,7 +254,7 @@ function Sample({
       }}
       limit={ITEM_PHOTO_LIMIT}
       onPick={onPick ?? (async () => pick)}
-      onTake={async () => take}
+      onTake={onTake ?? (async () => take)}
     />
   );
 }

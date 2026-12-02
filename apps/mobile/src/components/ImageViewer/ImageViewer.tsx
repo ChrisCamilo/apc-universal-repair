@@ -7,10 +7,11 @@ import { Button } from '../Button/Button';
 import { CloseButton } from '../CloseButton/CloseButton';
 import { Dialog } from '../Dialog/Dialog';
 import { Icon } from '../Icon/Icon';
-import type { PickedPhoto, UploadPhoto } from '../ImageUpload/ImageUpload';
+import { PhotoSourceError, type PhotoProblem, type PickedPhoto, type UploadPhoto } from '../ImageUpload/ImageUpload';
 import { FRAME_MAX_SHARE, useStyles, viewerBox } from './ImageViewer.styles';
 import { useOverlayMotion } from '../../app/motion';
 import { useLocale, useMessages } from '../../app/locale';
+import { PHONE_TEXTS } from '../../app/phoneTexts';
 import { useTheme } from '../../app/theme';
 import { ToastProvider, useToast } from '../Toast/Toast';
 import { Heading, NumericReadout, Text } from '../Typography/Typography';
@@ -23,7 +24,7 @@ import { COMMON_TEXTS, COMPONENT_TEXTS } from '@apc/domain/app-texts';
 // on the ×, on the back button and on a tap outside. "Remover esta foto" asks first, naming the item and
 // warning when the photo is the cover; the next photo takes its place. "Trocar esta foto" replaces the one on
 // screen and "Adicionar foto" shows while there is room, both through the owner's picker and with the
-// ImageUpload rules and messages. The owner may save each change as it happens: when it says the change couldn't be
+// ImageUpload rules and messages, which also say when the picker doesn't open. The owner may save each change as it happens: when it says the change couldn't be
 // saved, the toast says so instead of confirming it. Toasts show inside the viewer, above the rest of the app. It
 // opens and closes as a Dialog does.
 
@@ -42,7 +43,10 @@ type ImageViewerProps = {
   onPhotosChange: (photos: UploadPhoto[]) => void | Promise<boolean>;
   /** Most photos the item holds, e.g. ITEM_PHOTO_LIMIT. */
   limit: number;
-  /** Opens the phone's photo picker and resolves with the photos chosen, none when the user cancels. */
+  /**
+   * Opens the phone's photo picker and resolves with the photos chosen, none when the user cancels; rejects with a
+   * PhotoSourceError when it doesn't open.
+   */
   onPick: () => Promise<PickedPhoto[]>;
 };
 
@@ -83,6 +87,9 @@ function ViewerBody({
   const [index, setIndex] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
+  // Why the picker last gave no photo, said in place of the problems until it opens.
+  const [failed, setFailed] = useState<PhotoProblem | null>(null);
+  const said = failed ? [PHONE_TEXTS[locale].photos[failed]] : problems;
   const count = photos.length;
   // After a removal the index may point past the end; the last photo shows instead.
   const current = Math.min(index, Math.max(0, count - 1));
@@ -103,7 +110,18 @@ function ViewerBody({
 
   /** Opens the picker and adds the photo chosen, or puts it in place of the one on screen. */
   const choose = async (replace: boolean) => {
-    const [file] = await onPick();
+    let file: PickedPhoto | undefined;
+    try {
+      [file] = await onPick();
+    } catch (error) {
+      if (!(error instanceof PhotoSourceError)) {
+        throw error;
+      }
+      setProblems([]);
+      setFailed(error.problem);
+      return;
+    }
+    setFailed(null);
     if (!file) {
       return;
     }
@@ -128,6 +146,7 @@ function ViewerBody({
   const remove = async () => {
     setConfirming(false);
     setProblems([]);
+    setFailed(null);
     await change(
       photos.filter((_, i) => i !== current),
       texts.removed,
@@ -203,9 +222,9 @@ function ViewerBody({
             ))}
           </View>
         )}
-        {problems.length > 0 && (
+        {said.length > 0 && (
           <View accessibilityLiveRegion="polite" style={styles.problems} testID={ids.problems}>
-            {problems.map((problem) => (
+            {said.map((problem) => (
               <NativeText key={problem} style={styles.problem} testID={ids.problem}>
                 {problem}
               </NativeText>
