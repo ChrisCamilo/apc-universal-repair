@@ -38,6 +38,8 @@ Download `APC-Universal-Repair-Setup-<version>.exe` from the latest [release](ht
 - **Banco de dados:** SQLite or PostgreSQL, see step 2.
 - **Iniciar com o Windows:** whether the app starts hidden in the tray when you sign in to Windows, with the server on, so the phone works without opening the app (yes by default). It can be changed later in *Iniciar com o Windows*, in the menu of the APC icon by the clock.
 
+The installer is unsigned, so Windows may show *Windows protected your PC* for a downloaded one: choose *More info → Run anyway*, or unblock the file first in *Properties → Unblock* (or `Unblock-File` in a PowerShell). A newer installer runs over the installed app, keeping its folder, shortcuts and data, and asks to close the app if it is open.
+
 The server runs while the app runs. Closing the window keeps the app in the tray, by the clock, with the server on; *Sair* in the tray's menu quits the app and turns the server off. Its data is in `%APPDATA%\APC Universal Repair\data`, and its log in `%APPDATA%\APC Universal Repair\logs\api.log`. Uninstalling the app asks whether to keep the data, the default, or delete it: see [Uninstalling the app](#13-uninstalling-the-app).
 
 The app updates itself: it checks the releases when it opens and every 6 hours, downloads a new version in the background, and installs it when it closes, or at once from the notice. The server updates with it, along with its database: on its first start after an update that brings new migrations, it copies the SQLite file to `data\backups` before applying them (see step 6).
@@ -90,7 +92,9 @@ Find the computer's address with `ipconfig` in a PowerShell (the *IPv4 Address* 
 
 First turn on **Acesso pelo celular** in *Servidor e banco de dados* (in the user menu or the tray's menu): the server restarts on the network, over HTTPS, and the dialog shows a QR code with the address and the code the phone pairs with. Allow it through the firewall when Windows asks (step 3). With the access off, the tray says *Servidor ligado só neste computador*.
 
-Install the phone app: each [release](https://github.com/ChrisCamilo/apc-universal-repair/releases) carries its APK, and the README's [Phone App (Android)](../README.md#phone-app-android) has the steps. On its first start it opens on **Conectar ao servidor**: log in on this computer, open *Servidor e banco de dados* and point the phone's camera at the QR code, or choose *Digitar manualmente* and type the address, the code and the entry code shown beside it (*Ler QR Code* brings the camera back). The phone checks the server answers and shows *Aguardando autorização* with a 6-character code; this computer asks *Autorizar este dispositivo?* with the same code. Check they match and choose *Autorizar*: the phone keeps the server and logs into the account open on this computer by itself, with no password. It trusts only this computer's certificate, which the app made the first time the access was turned on, so nothing else on the Wi-Fi can read the data or pass for the server.
+**Install the phone app:** open the APK each [release](https://github.com/ChrisCamilo/apc-universal-repair/releases) carries, `apc-universal-repair-<version>.apk`, on the phone, allowing the browser to install unknown apps the first time. It needs Android 7.0 or newer running in 64 bits: a phone on 32-bit Android, as old or entry-level ones and Android Go, can't install it. The app is installed outside the Play Store, so it says itself when a new version is out, *Nova versão X disponível*: *Atualizar* downloads the APK (choose *Download anyway* if Chrome warns), which installs over the app keeping the session, and *Agora não* waits a day. An app built with the debug key must be uninstalled once before a release's APK goes in. Building it is in the [phone app's README](../apps/mobile/README.md).
+
+On its first start it opens on **Conectar ao servidor**: log in on this computer, open *Servidor e banco de dados* and point the phone's camera at the QR code, or choose *Digitar manualmente* and type the address, the code and the entry code shown beside it (*Ler QR Code* brings the camera back). The phone checks the server answers and shows *Aguardando autorização* with a 6-character code; this computer asks *Autorizar este dispositivo?* with the same code. Check they match and choose *Autorizar*: the phone keeps the server and logs into the account open on this computer by itself, with no password. It trusts only this computer's certificate, which the app made the first time the access was turned on, so nothing else on the Wi-Fi can read the data or pass for the server.
 
 On Android 17 and later, the phone first asks to let the app find and connect to nearby devices: allow it, as that is how it reaches this computer on the Wi-Fi. Refused, the app says so and asks again on the next try; refused twice, *Abrir configurações* (or *Permitir acesso* in the Inventory and the Catalog) opens the app's page in Android's settings, where *Permissions > Nearby devices* gives it back.
 
@@ -171,7 +175,7 @@ The server listens on port 3000. When another program already holds it, the app 
 
 With another port:
 - **The firewall** needs nothing new: the rule of step 3 is for the app, whatever its port.
-- **The phone** must use the new address, which the tray's menu shows. The phone app takes its server's address when it is built ([Phone App (Android)](../README.md#phone-app-android)), so it needs a build with the new port until it can change it by itself.
+- **The phone** must use the new address, which the tray's menu shows: scan the code again, as when the computer's address changes (step 5).
 
 ### 11. The data's key doesn't open it
 
@@ -215,6 +219,8 @@ Baixe o `APC-Universal-Repair-Setup-<versão>.exe` da [release](https://github.c
 
 - **Banco de dados:** SQLite ou PostgreSQL, veja o passo 2.
 - **Iniciar com o Windows:** se o app liga escondido na bandeja quando você entra no Windows, com o servidor ligado, para o celular funcionar sem abrir o app (sim por padrão). Dá para trocar depois em *Iniciar com o Windows*, no menu do ícone do APC perto do relógio.
+
+O instalador não é assinado, então o Windows pode mostrar *O Windows protegeu o computador* para um baixado: escolha *Mais informações → Executar assim mesmo*, ou desbloqueie o arquivo antes em *Propriedades → Desbloquear* (ou com o `Unblock-File` num PowerShell). Um instalador mais novo roda por cima do app instalado, mantendo a pasta, os atalhos e os dados, e pede para fechar o app se ele estiver aberto.
 
 O servidor roda enquanto o app roda. Fechar a janela deixa o app na bandeja, perto do relógio, com o servidor ligado; o *Sair* do menu da bandeja fecha o app e desliga o servidor. Os dados ficam em `%APPDATA%\APC Universal Repair\data`, e o log em `%APPDATA%\APC Universal Repair\logs\api.log`. Desinstalar o app pergunta se mantém os dados, o padrão, ou se os apaga: veja [Desinstalar o app](#13-desinstalar-o-app).
 
@@ -268,7 +274,9 @@ Descubra o endereço do computador com o `ipconfig` num PowerShell (o *Endereço
 
 Primeiro ligue o **Acesso pelo celular** no *Servidor e banco de dados* (no menu do usuário ou no menu da bandeja): o servidor religa na rede, com HTTPS, e o diálogo mostra um QR code com o endereço e o código com que o celular pareia. Libere no firewall quando o Windows perguntar (passo 3). Com o acesso desligado, a bandeja diz *Servidor ligado só neste computador*.
 
-Instale o app do celular: cada [release](https://github.com/ChrisCamilo/apc-universal-repair/releases) traz o APK dele, e o [App do Celular (Android)](../README.md#app-do-celular-android) do README tem os passos. Na primeira vez que abre, ele mostra **Conectar ao servidor**: entre na sua conta neste computador, abra *Servidor e banco de dados* e aponte a câmera do celular para o QR code, ou toque em *Digitar manualmente* e digite o endereço, o código e o código de entrada que aparecem ao lado (*Ler QR Code* volta para a câmera). O celular confere se o servidor responde e mostra *Aguardando autorização* com um código de 6 caracteres; este computador pergunta *Autorizar este dispositivo?* com o mesmo código. Confira se são iguais e escolha *Autorizar*: o celular guarda o servidor e entra sozinho na conta aberta neste computador, sem senha. Ele só confia no certificado deste computador, que o app criou na primeira vez que o acesso foi ligado, então nada mais no Wi-Fi consegue ler os dados ou se passar pelo servidor.
+**Instale o app do celular:** abra no celular o APK que cada [release](https://github.com/ChrisCamilo/apc-universal-repair/releases) traz, o `apc-universal-repair-<versão>.apk`, permitindo na primeira vez que o navegador instale apps desconhecidos. Ele precisa do Android 7.0 ou mais novo rodando em 64 bits: um celular com o Android em 32 bits, como os antigos ou de entrada e os Android Go, não consegue instalá-lo. O app é instalado fora da Play Store, então ele mesmo avisa quando sai uma versão nova, *Nova versão X disponível*: o *Atualizar* baixa o APK (escolha baixar mesmo assim se o Chrome avisar), que instala por cima do app mantendo a sessão, e o *Agora não* espera um dia. Um app gerado com a chave de debug precisa ser desinstalado uma vez antes de o APK de uma release entrar. Como gerá-lo está no [README do app do celular](../apps/mobile/README.md#-português-brasil).
+
+Na primeira vez que abre, ele mostra **Conectar ao servidor**: entre na sua conta neste computador, abra *Servidor e banco de dados* e aponte a câmera do celular para o QR code, ou toque em *Digitar manualmente* e digite o endereço, o código e o código de entrada que aparecem ao lado (*Ler QR Code* volta para a câmera). O celular confere se o servidor responde e mostra *Aguardando autorização* com um código de 6 caracteres; este computador pergunta *Autorizar este dispositivo?* com o mesmo código. Confira se são iguais e escolha *Autorizar*: o celular guarda o servidor e entra sozinho na conta aberta neste computador, sem senha. Ele só confia no certificado deste computador, que o app criou na primeira vez que o acesso foi ligado, então nada mais no Wi-Fi consegue ler os dados ou se passar pelo servidor.
 
 No Android 17 e nos seguintes, o celular primeiro pede para deixar o app encontrar e se conectar a dispositivos próximos: permita, porque é assim que ele chega a este computador pelo Wi-Fi. Recusado, o app diz isso e pede de novo na próxima tentativa; recusado duas vezes, o *Abrir configurações* (ou o *Permitir acesso* no Estoque e no Catálogo) abre a página do app nas configurações do Android, onde *Permissões > Dispositivos próximos* o devolve.
 
@@ -349,7 +357,7 @@ O servidor escuta na porta 3000. Quando outro programa já a ocupa, o app não l
 
 Com outra porta:
 - **O firewall** não precisa de nada novo: a regra do passo 3 é para o app, qualquer que seja a porta.
-- **O celular** precisa usar o endereço novo, que aparece no menu da bandeja. O app do celular recebe o endereço do servidor quando é gerado ([App do Celular (Android)](../README.md#app-do-celular-android)), então precisa de uma versão gerada com a porta nova até poder trocá-lo sozinho.
+- **O celular** precisa usar o endereço novo, que aparece no menu da bandeja: escaneie o código de novo, como quando o endereço do computador muda (passo 5).
 
 ### 11. A chave dos dados não os abre
 
