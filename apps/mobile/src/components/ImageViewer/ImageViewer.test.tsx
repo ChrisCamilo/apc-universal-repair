@@ -9,7 +9,7 @@ import ReactTestRenderer from 'react-test-renderer';
 import { ITEM_PHOTO_LIMIT } from '@apc/domain/photos';
 import { MIN_MOBILE_HEIGHT, MIN_MOBILE_WIDTH } from '@apc/ui-spec/screens';
 import { MODES, STYLES, THEME_STORAGE_KEYS, themes, type Mode, type Style } from '@apc/tokens/theme';
-import type { PickedPhoto, UploadPhoto } from '../ImageUpload';
+import { PhotoSourceError, type PickedPhoto, type UploadPhoto } from '../ImageUpload';
 import { ImageViewer } from './index';
 import { themeStorage, ThemeProvider } from '../../app/theme';
 
@@ -228,6 +228,17 @@ test('Mobile: adding and changing photos follow the upload rules', async () => {
   expect(tree.root.findAllByType(Image)[0].props.source.uri).toBe('file:///picked/troca.jpg');
 });
 
+// Has the picker fail to open on "Adicionar foto", and checks the viewer says so and the photos stay as they were;
+// once it opens, even only to be canceled, the message goes.
+test("Mobile: a picker that doesn't open is said in the viewer", async () => {
+  const tree = await mount('gt4', 'night', <Sample initial={PHOTOS.slice(0, 2)} picks={['failed', []]} />);
+  await press(tree.root, 'Adicionar foto');
+  expect(texts(tree.root)).toContain('A galeria não abriu. Tente de novo.');
+  expect(texts(tree.root)).toContain('JPG, PNG ou WebP, até 3 MB · 2 de 3 fotos');
+  await press(tree.root, 'Adicionar foto');
+  expect(texts(tree.root)).not.toContain('A galeria não abriu. Tente de novo.');
+});
+
 function Sample({
   initial,
   caption,
@@ -238,7 +249,8 @@ function Sample({
   initial: UploadPhoto[];
   caption?: string;
   onClose?: () => void;
-  picks?: PickedPhoto[][];
+  /** What the picker gives each time it opens, in order; "failed" when it doesn't open. */
+  picks?: (PickedPhoto[] | 'failed')[];
   failSave?: boolean;
 }) {
   const [photos, setPhotos] = useState(initial);
@@ -253,7 +265,13 @@ function Sample({
       photos={photos}
       onPhotosChange={failSave ? async () => false : setPhotos}
       limit={ITEM_PHOTO_LIMIT}
-      onPick={async () => queue.shift() ?? []}
+      onPick={async () => {
+        const pick = queue.shift() ?? [];
+        if (pick === 'failed') {
+          throw new PhotoSourceError('galleryFailed');
+        }
+        return pick;
+      }}
     />
   );
 }
