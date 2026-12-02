@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { after, before, test } from "node:test";
 import { brandMark, catalogSchema } from "@apc/domain/catalog";
 import { optionKey } from "@apc/domain/items";
@@ -56,10 +58,57 @@ function call(method: "GET" | "POST" | "PATCH" | "DELETE", url: string, payload?
   return app.inject({ method, url, payload, headers: { authorization: `Bearer ${token}` } });
 }
 
+/** A researched vehicle's generations, as docs/catalog-research/catalog-vehicles.json has them. */
+type ResearchedModel = { name: string; generations: { name: string; firstYear: number; lastYear: number | null }[] };
+/** The vehicles researched for the Catalog, which a migration added to it (20261202000000_catalog_vehicles). */
+const RESEARCH = JSON.parse(
+  readFileSync(path.join(import.meta.dirname, "..", "..", "..", "..", "..", "docs", "catalog-research", "catalog-vehicles.json"), "utf8"),
+) as { brands: { name: string; models: ResearchedModel[] }[] };
+/** The generation names in words the researched vehicles' migration turned into G1, G2…, in their order. */
+const ORDINALS = ["Primeira", "Segunda", "Terceira", "Quarta", "Quinta", "Sexta", "Sétima", "Oitava"];
+
+/**
+ * Names a sample generation as the Catalog holds it: "Segunda geração" is G2.
+ * @param name The name in the sample catalog.
+ * @returns The name held.
+ */
+function renamed(name: string): string {
+  const place = ORDINALS.indexOf(name.replace(/ geração$/, ""));
+  return place < 0 ? name : `G${place + 1}`;
+}
+
+/**
+ * Finds a model among the researched vehicles.
+ * @param brand The brand's name.
+ * @param model The model's name.
+ * @returns The researched model, if it was researched.
+ */
+function researchedOf(brand: string, model: string): ResearchedModel | undefined {
+  return RESEARCH.brands.find((each) => optionKey(each.name) === optionKey(brand))?.models.find((each) => optionKey(each.name) === optionKey(model));
+}
+
+/**
+ * Keeps, in each list of a tree, only the nodes another tree has, by id, so a tree the researched vehicles added to
+ * compares with the sample's.
+ * @param held The tree as the API answers it.
+ * @param like The tree whose nodes to keep.
+ * @returns The held tree with only those nodes, missing ones as undefined.
+ */
+function trimmed(held: unknown, like: unknown): unknown {
+  if (Array.isArray(like)) {
+    return like.map((each: { id: string }) => trimmed((held as { id: string }[]).find((node) => node.id === each.id), each));
+  }
+  if (held && like && typeof like === "object") {
+    return Object.fromEntries(Object.entries(held).map(([key, value]) => [key, key in like ? trimmed(value, (like as Record<string, unknown>)[key]) : value]));
+  }
+  return held;
+}
+
 // Loads the catalog and checks it is the starting one: the sample catalog's brands first, each by the id of its vehicle
-// brand in the lists, with their models, generations, versions, years and engines with their sheets, ids included, and
-// then each brand's other listed models with empty trees; then the other listed brands in the list's order, with their
-// letters and their models, with empty trees.
+// brand in the lists, with their models, generations (named G1, G2…), versions, years and engines with their sheets, ids
+// included, and then each brand's other listed models; then the other listed brands in the list's order, with their
+// letters and their models. A listed model has an empty tree unless it was researched: then it has the researched
+// generations, and a sample model researched keeps its tree among them, its generations widened to the researched years.
 test("API: the catalog holds the one a new database starts with", async () => {
   const answer = await call("GET", "/catalog");
   assert.equal(answer.statusCode, 200);
@@ -71,19 +120,44 @@ test("API: the catalog holds the one a new database starts with", async () => {
     catalog.brands.map((brand) => [brand.name, brand.mark]),
     [...sample.map((brand) => [brand.name, brand.mark]), ...others.map((brand) => [brand.name, brandMark(brand.name)])],
   );
+  /** The names of a listed model's generations: the researched ones, or none. */
+  const generationsOf = (brand: string, model: string) => (researchedOf(brand, model)?.generations.map((generation) => generation.name) ?? []).sort();
   for (const [index, brand] of sample.entries()) {
     const held = catalog.brands[index];
     const extra = (listedOf(brand.name)?.models ?? []).filter((model) => !brand.models.some((each) => optionKey(each.name) === optionKey(model)));
-    assert.deepEqual(held.models.slice(0, brand.models.length), brand.models);
+    for (const [place, model] of brand.models.entries()) {
+      const researched = researchedOf(brand.name, model.name);
+      const expected = {
+        ...model,
+        generations: model.generations.map((generation) => {
+          const name = renamed(generation.name);
+          const twin = researched?.generations.find((each) => each.name === name);
+          const widened = twin && {
+            firstYear: Math.min(generation.firstYear, twin.firstYear),
+            lastYear: generation.lastYear === null || twin.lastYear === null ? null : Math.max(generation.lastYear, twin.lastYear),
+          };
+          return { ...generation, name, ...widened };
+        }),
+      };
+      if (!researched) {
+        assert.deepEqual(held.models[place], expected);
+        continue;
+      }
+      assert.deepEqual(trimmed(held.models[place], expected), expected);
+      assert.deepEqual(
+        held.models[place].generations.map((generation) => generation.name).sort(),
+        [...new Set([...expected.generations.map((generation) => generation.name), ...generationsOf(brand.name, model.name)])].sort(),
+      );
+    }
     assert.deepEqual(
-      held.models.slice(brand.models.length).map((model) => [model.name, model.generations]),
-      extra.map((model) => [model, []]),
+      held.models.slice(brand.models.length).map((model) => [model.name, model.generations.map((generation) => generation.name).sort()]),
+      extra.map((model) => [model, generationsOf(brand.name, model)]),
     );
   }
   for (const [index, brand] of others.entries()) {
     assert.deepEqual(
-      catalog.brands[sample.length + index].models.map((model) => [model.name, model.generations]),
-      brand.models.map((model) => [model, []]),
+      catalog.brands[sample.length + index].models.map((model) => [model.name, model.generations.map((generation) => generation.name).sort()]),
+      brand.models.map((model) => [model, generationsOf(brand.name, model)]),
     );
   }
 });

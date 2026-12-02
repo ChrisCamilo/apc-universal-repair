@@ -77,6 +77,12 @@ The vehicle brands and models a server starts with (`STARTING_VEHICLE_BRANDS` in
 - **FENABRAVE's public report of December 2025:** the names of the 21 brands most sold in Brazil in 2025, to choose the brands. No figure was kept.
 - **Left out:** a model no such source confirmed. Not used: FIPE (all rights reserved, and its full table is sold), the APIs and copies of its table that others publish, TecDoc, Car2DB, Teoalida and FENABRAVE's members-only data.
 
+The researched vehicles the Catalog gets in migrations (`20261202000000_catalog_vehicles`, from `docs/catalog-research/catalog-vehicles.json`) are facts too. Their generations and years, version names, and engines (displacement, cylinders, drive, power and torque) come with a short summary of each engine, written for APC from those numbers. No license covers facts, and Brazil has no right over databases as such. The [research report](catalog-research/README.md#fontes) lists every page read, each read once, one page at a time, with no scraping:
+
+- **Wikipedia in Portuguese and English:** each vehicle's articles, used for the facts only, under the same Terms of Use as above. No sentence, table or photo of theirs was copied.
+- **The automotive press and spec sheets** (Autopapo, iCarros, Motor Show, AutoEntusiastas, O Mecânico, Webmotors, Garagem360, Gazeta SP, Autoo, Carzin, auto-data.net): a few articles, only to settle the points where the Wikipedias were weak or disagreed. Their terms restrict reproducing their content, and none of it was reproduced: only facts confirmed in them were kept.
+- **Brand and model names** are trademarks, used only to say which vehicle a part fits, which the Brazilian industrial property law allows to makers and sellers of parts and accessories (Lei 9.279/96, art. 132). No logo is used, and nothing says APC is tied to a carmaker.
+
 ### Contributions
 
 Outside contributions are only taken with a signed assignment of their rights (CLA), so the code keeps one author and can be relicensed or sold.
@@ -155,6 +161,12 @@ As marcas e modelos de veículos com que um servidor começa (`STARTING_VEHICLE_
 - **Wikipédia em português:** o artigo de cada modelo, ou o da marca dele, lido pela API da Wikimedia uma requisição por vez, como a etiqueta dela pede, para confirmar que o modelo foi vendido no Brasil. Os [Termos de Uso da Wikimedia](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use) deixam os fatos serem reusados livremente, sem atribuição; o texto dos artigos (CC BY-SA 4.0) não foi copiado.
 - **O informativo público da FENABRAVE de dezembro de 2025:** os nomes das 21 marcas mais vendidas no Brasil em 2025, para escolher as marcas. Nenhum número foi guardado.
 - **Deixados de fora:** um modelo que nenhuma dessas fontes confirmou. Não usados: a FIPE (todos os direitos reservados, e a tabela completa dela é vendida), as APIs e cópias da tabela dela que outros publicam, TecDoc, Car2DB, Teoalida e os dados exclusivos de associados da FENABRAVE.
+
+Os veículos pesquisados que o Catálogo recebe em migrações (`20261202000000_catalog_vehicles`, a partir do `docs/catalog-research/catalog-vehicles.json`) também são fatos. As gerações e os anos delas, os nomes das versões e os motores (cilindrada, cilindros, tração, potência e torque) vêm com um resumo curto de cada motor, escrito para o APC a partir desses números. Nenhuma licença cobre fatos, e o Brasil não tem um direito sobre bases de dados em si. O [relatório da pesquisa](catalog-research/README.md#fontes) lista cada página lida, cada uma lida uma vez, uma página por vez, sem raspagem:
+
+- **Wikipédia em português e em inglês:** os artigos de cada veículo, usados só pelos fatos, sob os mesmos Termos de Uso de acima. Nenhuma frase, tabela ou foto deles foi copiada.
+- **A imprensa automotiva e fichas técnicas** (Autopapo, iCarros, Motor Show, AutoEntusiastas, O Mecânico, Webmotors, Garagem360, Gazeta SP, Autoo, Carzin, auto-data.net): poucas matérias, só para resolver os pontos em que as Wikipédias eram fracas ou discordavam. Os termos delas restringem a reprodução do conteúdo, e nada dele foi reproduzido: só ficaram fatos confirmados nelas.
+- **Os nomes das marcas e dos modelos** são marcas registradas, usadas só para dizer a que veículo uma peça serve, o que a Lei da Propriedade Industrial permite a quem faz e vende peças e acessórios (Lei 9.279/96, art. 132). Nenhum logotipo é usado, e nada diz que o APC tem ligação com uma montadora.
 
 ### Contribuições
 

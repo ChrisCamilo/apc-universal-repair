@@ -1,0 +1,1467 @@
+{
+  "about": "Pesquisa para popular o Catálogo do APC. Mesma árvore do Catálogo: marca > modelo > geração > versão > período > motor (displacementDl em decilitros, cylinders, drive FRONT/REAR/ALL, summary). Anos são anos-modelo do mercado brasileiro sempre que as fontes permitem. 'confidence' e 'notes' não existem no banco: servem só para revisão antes de importar. Fontes e conflitos em README.md, ao lado deste arquivo.",
+  "brands": [
+    {
+      "name": "Chevrolet",
+      "mark": "CH",
+      "models": [
+        {
+          "name": "Corsa",
+          "generations": [
+            {
+              "name": "G1",
+              "firstYear": 1994,
+              "lastYear": 2003,
+              "confidence": "alta",
+              "notes": "Corsa B (S93). Hatch 1994–2002, sedan 1996–2002 (segue como Classic), Wagon 1997–2001, Pick-up 1995–2003. Anos e motores da lista da Wikipedia PT.",
+              "versions": [
+                {
+                  "name": "Wind (hatch)",
+                  "periods": [
+                    { "year": 1994, "lastYear": 1996, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 EFI (injeção monoponto), gasolina: 50 cv a 5.800 rpm, 7,8 kgfm." }
+                    ] },
+                    { "year": 1997, "lastYear": 1999, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 MPFI 8V (multiponto), gasolina: 60 cv a 6.000 rpm, 8,3 kgfm." }
+                    ] },
+                    { "year": 2000, "lastYear": 2002, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 MPFI 8V, gasolina: 60 cv a 6.000 rpm, 8,3 kgfm." },
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 MPFI 8V a álcool: 64 cv a 6.200 rpm, 8,4 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Super (hatch)",
+                  "periods": [
+                    { "year": 1996, "lastYear": 2000, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 MPFI 8V, gasolina: 60 cv a 6.000 rpm, 8,3 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "GL (hatch)",
+                  "periods": [
+                    { "year": 1995, "lastYear": 1996, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 EFI (monoponto), gasolina: 60 cv a 5.200 rpm, 11,1 kgfm." }
+                    ] },
+                    { "year": 1997, "lastYear": 1999, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 MPFI 8V, gasolina: 92 cv a 5.600 rpm, 13 kgfm. Câmbio manual de 5 ou automático Aisin de 4 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "GSi (hatch)",
+                  "periods": [
+                    { "year": 1995, "lastYear": 1996, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 16V SFI, gasolina: 109 cv a 6.200 rpm, 15,1 kgfm. A versão esportiva do primeiro Corsa." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "GLS (hatch)",
+                  "periods": [
+                    { "year": 1998, "lastYear": 2002, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 MPFI 8V, gasolina: 92 cv a 5.600 rpm, 13 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Wind / Super 16V (Sedan)",
+                  "periods": [
+                    { "year": 1999, "lastYear": 2002, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 MPFI 8V, gasolina: 60 cv (Sedan Wind)." },
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 16V MPFI, gasolina: 68 cv a 6.000 rpm, 9,2 kgfm (Super 16V, 1999–2001)." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "GL / GLS (Sedan e Wagon)",
+                  "periods": [
+                    { "year": 1996, "lastYear": 2002, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 MPFI 8V, gasolina: 92 cv a 5.600 rpm, 13 kgfm. Manual de 5 ou automático de 4 marchas." },
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 16V MPFI, gasolina: 102 cv a 6.000 rpm, 14,8 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Pick-up (GL / ST / Sport)",
+                  "periods": [
+                    { "year": 1995, "lastYear": 1996, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 EFI (monoponto), gasolina: 79 cv a 5.400 rpm, 12,8 kgfm." }
+                    ] },
+                    { "year": 1997, "lastYear": 2003, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 MPFI 8V, gasolina: 92 cv a 5.200 rpm, 13 kgfm." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G2",
+              "firstYear": 2002,
+              "lastYear": 2012,
+              "confidence": "alta",
+              "notes": "Corsa C, o 'Novo Corsa', hatch e sedan. Hatch saiu de linha em 26/07/2012. Os anos dos motores variam um a dois anos entre a lista da PT, a ficha da PT e a EN (ver README).",
+              "versions": [
+                {
+                  "name": "1.0 VHC / 1.8",
+                  "periods": [
+                    { "year": 2002, "lastYear": 2003, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC 8V (Família I, alta compressão), gasolina: 71 cv a 6.400 rpm, 8,8 kgfm." },
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "1.8 MPFI 8V, gasolina: 102 cv a 5.200 rpm, 16,8 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Joy",
+                  "periods": [
+                    { "year": 2004, "lastYear": 2005, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC 8V, gasolina: 71 cv a 6.400 rpm." }
+                    ] },
+                    { "year": 2006, "lastYear": 2008, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC Flexpower 8V: 77 cv gasolina / 79 cv etanol a 6.400 rpm, 9,4 kgfm." },
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "1.8 MPFI Flexpower 8V: 112 cv gasolina / 114 cv etanol a 5.400 rpm, 17,7 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Maxx",
+                  "periods": [
+                    { "year": 2004, "lastYear": 2005, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC 8V, gasolina: 71 cv." },
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "1.8 MPFI Flexpower 8V: 105 cv gasolina / 109 cv etanol a 5.400 rpm." }
+                    ] },
+                    { "year": 2006, "lastYear": 2009, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC Flexpower 8V: 77 cv gasolina / 79 cv etanol." },
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "1.8 MPFI Flexpower 8V: 112 cv gasolina / 114 cv etanol." }
+                    ] },
+                    { "year": 2008, "lastYear": 2012, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Econo.Flex 8V (Família I): 99 cv gasolina / 105 cv etanol a 6.000 rpm, 13,4 kgfm. Único motor a partir de 2010." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Premium",
+                  "periods": [
+                    { "year": 2004, "lastYear": 2009, "engines": [
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "1.8 MPFI Flexpower 8V: 105/109 cv até 2005, depois 112/114 cv (gasolina/etanol)." }
+                    ] },
+                    { "year": 2008, "lastYear": 2012, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Econo.Flex 8V: 99 cv gasolina / 105 cv etanol. Hatch Premium até 2010, sedan até 2012." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "SS",
+                  "periods": [
+                    { "year": 2006, "lastYear": 2009, "engines": [
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "1.8 MPFI Flexpower 8V: 112 cv gasolina / 114 cv etanol, 17,7 kgfm." }
+                    ] }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Classic",
+          "generations": [
+            {
+              "name": "G1",
+              "firstYear": 2003,
+              "lastYear": 2016,
+              "confidence": "média",
+              "notes": "O sedan do Corsa G1 rebatizado; nas listas do APC ele é um modelo próprio. A EN diz que a produção acabou em outubro de 2016; a PT diz que o sedan saiu do Brasil no fim de 2011, o que parece confundir com o Classic argentino.",
+              "versions": [
+                {
+                  "name": "Super",
+                  "periods": [
+                    { "year": 2003, "lastYear": 2005, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC 8V, gasolina: 70 cv a 6.400 rpm, 8,8 kgfm." },
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 MPFI 8V, gasolina: 92 cv a 5.600 rpm, 13 kgfm. Manual ou automático de 4 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Joy / Life / Super",
+                  "periods": [
+                    { "year": 2006, "lastYear": 2009, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC Flexpower 8V: 71 cv gasolina / 72 cv etanol a 6.400 rpm, 9 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Life / LS",
+                  "periods": [
+                    { "year": 2010, "lastYear": 2016, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC-E Flexpower 8V: 77 cv gasolina / 78 cv etanol a 6.400 rpm, 9,7 kgfm." }
+                    ] }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Celta",
+          "generations": [
+            {
+              "name": "G1",
+              "firstYear": 2000,
+              "lastYear": 2015,
+              "confidence": "média",
+              "notes": "Uma geração só, com reestilizações em 2006 e em 2011/2012 (a PT diz 2012, a EN diz 2011). 3 portas de 2000, 5 portas de 2002. Fim da produção em abril de 2015. As páginas não dão os anos de cada versão antes de 2012, por isso as versões vêm juntas.",
+              "versions": [
+                {
+                  "name": "Life / Spirit / Super / Energy",
+                  "periods": [
+                    { "year": 2000, "lastYear": 2001, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 MPFI 8V, gasolina: 60 cv. Motor herdado do Corsa." }
+                    ] },
+                    { "year": 2002, "lastYear": 2002, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC 8V, gasolina: 70 cv a 6.400 rpm, 8,6 kgfm." }
+                    ] },
+                    { "year": 2003, "lastYear": 2005, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC 8V, gasolina: 70 cv a 6.400 rpm, 8,6 kgfm." },
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 MPFI 8V, gasolina: 85 cv (Spirit, Super, Energy). Câmbio com relações mais longas que o do 1.0." }
+                    ] },
+                    { "year": 2006, "lastYear": 2008, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC Flexpower 8V: 70 cv com gasolina ou etanol. Flex desde junho de 2005." }
+                    ] },
+                    { "year": 2009, "lastYear": 2011, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC-E Flexpower 8V: 77 cv gasolina / 78 cv etanol, 9,5/9,7 kgfm. A versão Super saiu de linha em 2009." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "LS",
+                  "periods": [
+                    { "year": 2012, "lastYear": 2015, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC-E Flexpower 8V: 77 cv gasolina / 78 cv etanol. 2 ou 4 portas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "LT",
+                  "periods": [
+                    { "year": 2012, "lastYear": 2015, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC-E Flexpower 8V: 77 cv gasolina / 78 cv etanol. Só 4 portas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Advantage",
+                  "periods": [
+                    { "year": 2014, "lastYear": 2015, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC-E Flexpower 8V: 77 cv gasolina / 78 cv etanol. Série especial com ar, direção hidráulica e vidros elétricos." }
+                    ] }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Agile",
+          "generations": [
+            {
+              "name": "G1",
+              "firstYear": 2010,
+              "lastYear": 2014,
+              "confidence": "alta",
+              "notes": "Feito em Rosário (Argentina). Lançado em outubro de 2009 como 2010; importação para o Brasil até setembro de 2014. Reestilização em agosto de 2013 (EN). A versão Effect (2014) aparece só na EN, sem dizer se veio ao Brasil.",
+              "versions": [
+                {
+                  "name": "LT",
+                  "periods": [
+                    { "year": 2010, "lastYear": 2014, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Econo.Flex 8V (Família I, 1.389 cm³), MPFI e acelerador eletrônico: 97 cv gasolina / 102 cv etanol. Manual de 5 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "LTZ",
+                  "periods": [
+                    { "year": 2010, "lastYear": 2012, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Econo.Flex 8V: 97 cv gasolina / 102 cv etanol. Manual de 5 marchas." }
+                    ] },
+                    { "year": 2013, "lastYear": 2014, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Econo.Flex 8V: 97 cv gasolina / 102 cv etanol. Manual de 5 ou automatizado Easytronic de 5 marchas (desde novembro de 2012)." }
+                    ] }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Montana",
+          "generations": [
+            {
+              "name": "G1",
+              "firstYear": 2004,
+              "lastYear": 2010,
+              "confidence": "média",
+              "notes": "Picape derivada do Corsa C, feita em São José dos Campos. Lançada em 2003 como 2004; a EN diz até 2010 no texto e 2011 na ficha. O ano de entrada do 1.8 Flexpower não aparece nas páginas.",
+              "versions": [
+                {
+                  "name": "Conquest",
+                  "periods": [
+                    { "year": 2004, "lastYear": 2007, "engines": [
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "1.8 Flexpower 8V (Família I): 112 cv gasolina / 114 cv etanol a 5.600 rpm, 17,7 kgfm. Câmbio do Corsa com diferencial 4,19:1." }
+                    ] },
+                    { "year": 2008, "lastYear": 2010, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Econo.Flex 8V: 99 cv gasolina / 105 cv etanol a 6.000 rpm, 13,2/13,4 kgfm. Acelerador eletrônico, motor vindo do Prisma." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Sport",
+                  "periods": [
+                    { "year": 2004, "lastYear": 2010, "engines": [
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "1.8 Flexpower 8V: 112 cv gasolina / 114 cv etanol, 17,7 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Off-Road",
+                  "periods": [
+                    { "year": 2004, "lastYear": 2005, "engines": [
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "1.8 Flexpower 8V: 112 cv gasolina / 114 cv etanol." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G2",
+              "firstYear": 2011,
+              "lastYear": 2021,
+              "confidence": "alta",
+              "notes": "Derivada do Agile, feita em São Caetano do Sul. Lançada em outubro de 2010. A Conquest virou LS; a Sport continuou. O 1.3 Multijet diesel da EN não foi vendido no Brasil.",
+              "versions": [
+                {
+                  "name": "LS",
+                  "periods": [
+                    { "year": 2011, "lastYear": 2021, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Econo.Flex 8V (1.389 cm³): 97 cv gasolina / 102 cv etanol, 13,4 kgfm. Manual de 5 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Sport",
+                  "periods": [
+                    { "year": 2011, "lastYear": 2021, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Econo.Flex 8V (1.389 cm³): 97 cv gasolina / 102 cv etanol. Manual de 5 marchas." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G3",
+              "firstYear": 2023,
+              "lastYear": null,
+              "confidence": "alta",
+              "notes": "Picape compacta na plataforma GEM (a de Onix e Tracker). Revelada em dezembro de 2022, nas lojas em fevereiro de 2023. Ainda em produção.",
+              "versions": [
+                {
+                  "name": "Entrada / LT",
+                  "periods": [
+                    { "year": 2023, "lastYear": 2024, "engines": [
+                      { "displacementDl": 12, "cylinders": 3, "drive": "FRONT", "summary": "1.2 Turbo flex de 3 cilindros (L4H): 133 cv, 21 kgfm. Manual ou automático de 6 marchas." }
+                    ] },
+                    { "year": 2025, "lastYear": 2026, "engines": [
+                      { "displacementDl": 12, "cylinders": 3, "drive": "FRONT", "summary": "1.2 Turbo flex de 3 cilindros, agora com injeção direta: até 141 cv." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "LTZ / Premier",
+                  "periods": [
+                    { "year": 2023, "lastYear": 2024, "engines": [
+                      { "displacementDl": 12, "cylinders": 3, "drive": "FRONT", "summary": "1.2 Turbo flex de 3 cilindros: 133 cv, 21 kgfm. Automático de 6 marchas." }
+                    ] },
+                    { "year": 2025, "lastYear": 2026, "engines": [
+                      { "displacementDl": 12, "cylinders": 3, "drive": "FRONT", "summary": "1.2 Turbo flex de 3 cilindros com injeção direta: até 141 cv. Automático de 6 marchas." }
+                    ] }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Opala",
+          "generations": [
+            {
+              "name": "G1",
+              "firstYear": 1969,
+              "lastYear": 1974,
+              "confidence": "média",
+              "notes": "Mesmas três fases que o Catálogo já tem (1968–1974, 1975–1979, 1980–1992). Apresentado em 23/11/1968 como modelo 1969. A potência dos 4,1 varia entre bruta (EN) e líquida (PT).",
+              "versions": [
+                {
+                  "name": "Especial / Luxo",
+                  "periods": [
+                    { "year": 1969, "lastYear": 1970, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "153 (2.5, 2.509 cm³) de 4 cilindros, carburado, gasolina: 80 cv, 18 kgfm." },
+                      { "displacementDl": 38, "cylinders": 6, "drive": "REAR", "summary": "230 (3.8) de 6 cilindros em linha, carburado, gasolina: 125 cv." }
+                    ] },
+                    { "year": 1971, "lastYear": 1973, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "153 (2.5) de 4 cilindros, gasolina: 80 cv." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros em linha, gasolina." }
+                    ] },
+                    { "year": 1974, "lastYear": 1974, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "151 (2.5, 2.474 cm³) de 4 cilindros, gasolina: 82 cv." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros em linha, gasolina." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Gran Luxo",
+                  "periods": [
+                    { "year": 1971, "lastYear": 1974, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "153 (até 1973) e 151 (1974) de 2.5 L e 4 cilindros, gasolina." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros em linha, gasolina." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "SS",
+                  "periods": [
+                    { "year": 1971, "lastYear": 1973, "engines": [
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros em linha, gasolina. O SS saiu primeiro só com o seis-cilindros e câmbio de 4 marchas." }
+                    ] },
+                    { "year": 1974, "lastYear": 1974, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "151 (2.5) de 4 cilindros no SS-4: 88 cv." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros em linha, gasolina." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G2",
+              "firstYear": 1975,
+              "lastYear": 1979,
+              "confidence": "média",
+              "notes": "Reestilização da linha toda e chegada da Caravan. O Comodoro substitui o Gran Luxo. O 250-S estreia em julho de 1974 segundo a EN e em 1975 segundo a PT.",
+              "versions": [
+                {
+                  "name": "Especial / Luxo",
+                  "periods": [
+                    { "year": 1975, "lastYear": 1979, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "151 (2.5) de 4 cilindros, gasolina: 82 cv; o 151-S rende 98 cv." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros em linha, gasolina." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Comodoro",
+                  "periods": [
+                    { "year": 1975, "lastYear": 1979, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "151 (2.5) de 4 cilindros, gasolina: 88 cv no Comodoro-4." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros em linha, gasolina." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "SS",
+                  "periods": [
+                    { "year": 1975, "lastYear": 1979, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "151-S (2.5) de 4 cilindros, carburador Weber 446: 98 cv, 19,8 kgfm." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250-S (4.1) de 6 cilindros em linha: 171 cv, 32,5 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Caravan",
+                  "periods": [
+                    { "year": 1975, "lastYear": 1979, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "151 (2.5) de 4 cilindros, gasolina." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros; a Caravan SS (1978) tem o 250-S." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G3",
+              "firstYear": 1980,
+              "lastYear": 1992,
+              "confidence": "média",
+              "notes": "Diplomata em 1980 (lançado em novembro de 1979), reestilizações em 1985 e 1988 (versões viram SL, Comodoro SL/E, Diplomata SE). Cupê sai de linha no modelo 1989. Fim em 16/04/1992. Etanol no 2.5 desde 1980 e no 4.1 desde 1984/1985. Potências variam muito entre as páginas (ver README).",
+              "versions": [
+                {
+                  "name": "Comodoro",
+                  "periods": [
+                    { "year": 1980, "lastYear": 1987, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "151 (2.5) de 4 cilindros, gasolina ou etanol (etanol: 103 cv até 1984, 112 cv depois)." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros em linha, gasolina; a etanol a partir de 1984/1985." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Diplomata",
+                  "periods": [
+                    { "year": 1980, "lastYear": 1987, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "151 (2.5) de 4 cilindros, gasolina ou etanol." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros em linha, gasolina ou etanol (DIN: 121 cv gasolina, 132 cv etanol)." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "SS",
+                  "periods": [
+                    { "year": 1980, "lastYear": 1981, "engines": [
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250-S (4.1) de 6 cilindros em linha, gasolina." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "L / SL",
+                  "periods": [
+                    { "year": 1988, "lastYear": 1992, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "151 (2.5) de 4 cilindros, gasolina (88–92 cv) ou etanol (112 cv)." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros em linha, gasolina ou etanol. L só para frotas e governo." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Comodoro SL/E",
+                  "periods": [
+                    { "year": 1988, "lastYear": 1992, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "151 (2.5) de 4 cilindros, gasolina ou etanol." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros, gasolina ou etanol; 'biela longa' a partir de 1990." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Diplomata SE",
+                  "periods": [
+                    { "year": 1988, "lastYear": 1990, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "151 (2.5) de 4 cilindros, gasolina ou etanol. Sai do Diplomata no 2º semestre de 1990." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros, gasolina ou etanol." }
+                    ] },
+                    { "year": 1991, "lastYear": 1992, "engines": [
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros, 'biela longa': 121 cv gasolina / 141 cv etanol. Automático ZF de 4 marchas no Collectors (último lote, 100 carros)." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Caravan",
+                  "periods": [
+                    { "year": 1980, "lastYear": 1992, "engines": [
+                      { "displacementDl": 25, "cylinders": 4, "drive": "REAR", "summary": "151 (2.5) de 4 cilindros, gasolina ou etanol." },
+                      { "displacementDl": 41, "cylinders": 6, "drive": "REAR", "summary": "250 (4.1) de 6 cilindros, gasolina ou etanol. Caravan Comodoro e Diplomata (1985/1986)." }
+                    ] }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Volkswagen",
+      "mark": "VW",
+      "models": [
+        {
+          "name": "Gol",
+          "generations": [
+            {
+              "name": "G1",
+              "firstYear": 1980,
+              "lastYear": 1996,
+              "confidence": "média",
+              "notes": "O 'quadrado'. O Catálogo já tem essa geração como 1980–1994; as duas páginas dizem 1980–1996 (o Gol 1000 seguiu até 1996). Reestilizações em 1987 e 1991. Motor a ar até 1986 (EN diz troca em 1985).",
+              "versions": [
+                {
+                  "name": "Básica / S",
+                  "periods": [
+                    { "year": 1980, "lastYear": 1980, "engines": [
+                      { "displacementDl": 13, "cylinders": 4, "drive": "FRONT", "summary": "1300 boxer a ar (BM), carburado, gasolina ou álcool: 47 cv. O mesmo do Fusca, o 'Gol Chaleira'." }
+                    ] },
+                    { "year": 1981, "lastYear": 1984, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1600 boxer a ar (BP), carburado, gasolina ou álcool: 65 cv." }
+                    ] },
+                    { "year": 1985, "lastYear": 1986, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "MD-270 1.6 8V refrigerado a água, longitudinal: 81 cv. Câmbio de 4 ou 5 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "L / LS",
+                  "periods": [
+                    { "year": 1980, "lastYear": 1980, "engines": [
+                      { "displacementDl": 13, "cylinders": 4, "drive": "FRONT", "summary": "1300 boxer a ar, carburado: 47 cv. Câmbio de 4 marchas." }
+                    ] },
+                    { "year": 1981, "lastYear": 1984, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1600 boxer a ar, carburado: 65 cv." }
+                    ] },
+                    { "year": 1985, "lastYear": 1986, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "MD-270 1.6 8V refrigerado a água: 81 cv." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "BX",
+                  "periods": [
+                    { "year": 1984, "lastYear": 1986, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1600 boxer a ar, carburado: 65 cv. A versão de entrada que manteve o motor a ar até o fim de 1986." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "GT",
+                  "periods": [
+                    { "year": 1984, "lastYear": 1986, "engines": [
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "AP-1800 (EA-827) 8V: 99 cv declarados." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "CL",
+                  "periods": [
+                    { "year": 1987, "lastYear": 1989, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "AP-1600 (EA-827) 8V, carburado, gasolina ou álcool." }
+                    ] },
+                    { "year": 1990, "lastYear": 1993, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "AE-1600 (CHT da Ford, Autolatina) 8V: 82 cv." }
+                    ] },
+                    { "year": 1994, "lastYear": 1996, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "AP-1600 8V, de volta ao CL." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "GL",
+                  "periods": [
+                    { "year": 1987, "lastYear": 1994, "engines": [
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "AP-1800 (EA-827) 8V, gasolina ou álcool: 91 a 106 cv conforme ano e combustível." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "GTS",
+                  "periods": [
+                    { "year": 1987, "lastYear": 1994, "engines": [
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "AP-1800 8V: 94 cv gasolina / 99 cv álcool." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "GTi",
+                  "periods": [
+                    { "year": 1989, "lastYear": 1994, "engines": [
+                      { "displacementDl": 20, "cylinders": 4, "drive": "FRONT", "summary": "AP-2000i 8V, injeção Bosch LE-Jetronic, só gasolina: 120 cv. Primeiro carro nacional com injeção eletrônica." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Gol 1000",
+                  "periods": [
+                    { "year": 1992, "lastYear": 1996, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "AE-1000 (CHT da Ford) 8V, 997 cm³: 50 cv." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G2",
+              "firstYear": 1995,
+              "lastYear": 1999,
+              "confidence": "média",
+              "notes": "O 'bolinha' (projeto AB9), lançado em setembro de 1994. A PT conta G2, G3 e G4 como uma geração só; aqui ficam separados porque mudam a carroceria. Potências do AT-1000 divergem entre as páginas.",
+              "versions": [
+                {
+                  "name": "1000i / 1000i Plus / Special",
+                  "periods": [
+                    { "year": 1995, "lastYear": 1996, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "AE-1000 (CHT da Ford) 8V com injeção." }
+                    ] },
+                    { "year": 1997, "lastYear": 1999, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "AT-1000 8V da VW (Mi)." },
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "AT-1000 16V." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "CL / CLi",
+                  "periods": [
+                    { "year": 1995, "lastYear": 1999, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "AP-1600 (EA-827) 8V, gasolina ou álcool; monoponto em 1994, multiponto (Mi) a partir de 1997." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "GL / GLi / GLS",
+                  "periods": [
+                    { "year": 1995, "lastYear": 1999, "engines": [
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "AP-1800 (EA-827) 8V, gasolina ou álcool." },
+                      { "displacementDl": 20, "cylinders": 4, "drive": "FRONT", "summary": "AP-2000 8V Mi (GLS 2.0, 1997/1998)." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "GTi",
+                  "periods": [
+                    { "year": 1995, "lastYear": 1996, "engines": [
+                      { "displacementDl": 20, "cylinders": 4, "drive": "FRONT", "summary": "AP-2000 8V, gasolina: 112 a 125 cv." }
+                    ] },
+                    { "year": 1997, "lastYear": 1999, "engines": [
+                      { "displacementDl": 20, "cylinders": 4, "drive": "FRONT", "summary": "2.0 16V importado da Alemanha: 145 a 153 cv." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G3",
+              "firstYear": 2000,
+              "lastYear": 2005,
+              "confidence": "baixa",
+              "notes": "Reestilização de 1999 para o modelo 2000. As versões viram pacotes (Básico, Luxo, Conforto, Estilo) e séries (City, Special, Sport, Rallye, Power). Quase tudo aqui vem do resumo da página PT, que não foi lido palavra por palavra.",
+              "versions": [
+                {
+                  "name": "Special / City / Plus (1.0)",
+                  "periods": [
+                    { "year": 2000, "lastYear": 2005, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 8V, gasolina; City Total Flex em 2004–2005." },
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 16V (até 2002)." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "1.0 16V Turbo",
+                  "periods": [
+                    { "year": 2001, "lastYear": 2003, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 16V Turbo: 112 cv." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Power / Sport / Rallye (1.6 e 1.8)",
+                  "periods": [
+                    { "year": 2000, "lastYear": 2002, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "AP-1600 8V, gasolina." },
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "AP-1800 8V, gasolina." }
+                    ] },
+                    { "year": 2003, "lastYear": 2005, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "AP 1.6 8V Total Flex: o Gol Power 1.6 de 2003 foi o primeiro flex do Brasil." },
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "AP-1800 8V (Rallye 2005)." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "GTi / GTS 2.0",
+                  "periods": [
+                    { "year": 2000, "lastYear": 2002, "engines": [
+                      { "displacementDl": 20, "cylinders": 4, "drive": "FRONT", "summary": "2.0 16V (sai em 2002) e AP 2.0 8V." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G4",
+              "firstYear": 2006,
+              "lastYear": 2014,
+              "confidence": "baixa",
+              "notes": "Reestilização de agosto de 2005. Conviveu com o G5 como opção mais barata (3 portas) até o começo de 2014. Só com 1.0 a partir de 2008 (EN) ou 2010 (PT).",
+              "versions": [
+                {
+                  "name": "City / Trend / Plus / Ecomotion (1.0)",
+                  "periods": [
+                    { "year": 2006, "lastYear": 2008, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "EA-111 1.0 8V Total Flex: 68/71 cv (gasolina/etanol)." }
+                    ] },
+                    { "year": 2009, "lastYear": 2014, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "EA-111 1.0 8V Total Flex: 72/76 cv depois da revisão de 2008." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Power / Rallye (1.6)",
+                  "periods": [
+                    { "year": 2006, "lastYear": 2008, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 8V Total Flex: 97/99 cv (gasolina/etanol); Rallye 2007 com 103 cv." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G5",
+              "firstYear": 2009,
+              "lastYear": 2012,
+              "confidence": "média",
+              "notes": "Typ 5U, lançado em 29/06/2008 como 2009. Começou só com 5 portas. Câmbio automatizado I-Motion no 1.6 a partir de 2009/2010.",
+              "versions": [
+                {
+                  "name": "Gol / Trend / Ecomotion (1.0)",
+                  "periods": [
+                    { "year": 2009, "lastYear": 2012, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "EA-111 1.0 8V VHT Total Flex: 72 cv gasolina / 76 cv etanol." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Power / Rallye (1.6)",
+                  "periods": [
+                    { "year": 2009, "lastYear": 2012, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "EA-111 1.6 8V VHT Total Flex: 101 cv gasolina / 104 cv etanol. Manual ou I-Motion." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G6",
+              "firstYear": 2013,
+              "lastYear": 2016,
+              "confidence": "média",
+              "notes": "Primeira reestilização do G5 (a VW chamou só de 'Gol'). 3 portas de volta no fim de 2012. O 1.0 de 3 cilindros EA-211 pode ter chegado antes de 2017; as páginas só o citam no G7.",
+              "versions": [
+                {
+                  "name": "City / Trendline / Track (1.0)",
+                  "periods": [
+                    { "year": 2013, "lastYear": 2016, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "EA-111 1.0 8V VHT Total Flex: 72/76 cv." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Comfortline / Highline / Rallye (1.6)",
+                  "periods": [
+                    { "year": 2013, "lastYear": 2016, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "EA-111 1.6 8V VHT Total Flex: 101/104 cv, 15,6 kgfm. Manual ou I-Motion." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G7",
+              "firstYear": 2017,
+              "lastYear": 2018,
+              "confidence": "média",
+              "notes": "Segunda reestilização do G5 (2016).",
+              "versions": [
+                {
+                  "name": "Trendline / Track (1.0)",
+                  "periods": [
+                    { "year": 2017, "lastYear": 2018, "engines": [
+                      { "displacementDl": 10, "cylinders": 3, "drive": "FRONT", "summary": "EA-211 1.0 MPI 12V de 3 cilindros, flex: 76 cv gasolina / 82 cv etanol." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Comfortline (1.6)",
+                  "periods": [
+                    { "year": 2017, "lastYear": 2018, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "EA-111 1.6 8V VHT flex: 104 cv. Manual." },
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "EA-211 1.6 MSI 16V flex: 110 cv gasolina / 120 cv etanol." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G8",
+              "firstYear": 2019,
+              "lastYear": 2023,
+              "confidence": "média",
+              "notes": "Terceira reestilização do G5 (EN: 2018–2023). A PT não usa o nome G8. Fim da produção em 2023 com a Last Edition (1.000 unidades); sucedido pelo Polo Track.",
+              "versions": [
+                {
+                  "name": "1.0",
+                  "periods": [
+                    { "year": 2019, "lastYear": 2023, "engines": [
+                      { "displacementDl": 10, "cylinders": 3, "drive": "FRONT", "summary": "EA-211 1.0 MPI 12V de 3 cilindros, flex: 75 a 82 cv." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "1.6",
+                  "periods": [
+                    { "year": 2019, "lastYear": 2023, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "EA-211 1.6 MSI 16V flex: 110/120 cv, 15,8/16,8 kgfm. Manual ou automático de 6 marchas (desde julho de 2018)." }
+                    ] }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Fiat",
+      "mark": "FI",
+      "models": [
+        {
+          "name": "Uno",
+          "generations": [
+            {
+              "name": "G1",
+              "firstYear": 1984,
+              "lastYear": 2013,
+              "confidence": "média",
+              "notes": "Lançado em 17/08/1984. A PT diz fim em 2013, a EN em 01/01/2014 (regras de airbag e ABS). Igual ao que o Catálogo já tem. Muitos anos de versões vêm do resumo da EN (tabela de motores brasileiros).",
+              "versions": [
+                {
+                  "name": "S / CS",
+                  "periods": [
+                    { "year": 1984, "lastYear": 1991, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.050 (1.048 cm³) do 147, gasolina: 52 cv, 7,8 kgfm (S)." },
+                      { "displacementDl": 13, "cylinders": 4, "drive": "FRONT", "summary": "1.3 (1.297 cm³) do 147: 58 cv gasolina / 59,7 cv álcool, 10 kgfm." }
+                    ] },
+                    { "year": 1992, "lastYear": 1995, "engines": [
+                      { "displacementDl": 15, "cylinders": 4, "drive": "FRONT", "summary": "1.5 i.e. (1.497 cm³) com injeção monoponto: 67 cv, 12 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "SX",
+                  "periods": [
+                    { "year": 1985, "lastYear": 1987, "engines": [
+                      { "displacementDl": 13, "cylinders": 4, "drive": "FRONT", "summary": "1.3 (1.297 cm³): 58 cv, 10 kgfm. A versão esportiva do lançamento." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "1.5R / 1.6R",
+                  "periods": [
+                    { "year": 1987, "lastYear": 1989, "engines": [
+                      { "displacementDl": 15, "cylinders": 4, "drive": "FRONT", "summary": "1.5R (1.497 cm³): 85 cv gasolina / 86 cv álcool, 13,5/13,7 kgfm." }
+                    ] },
+                    { "year": 1990, "lastYear": 1992, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6R (1.581 cm³): 84 cv gasolina ou álcool, 13,2/13,7 kgfm." }
+                    ] },
+                    { "year": 1993, "lastYear": 1995, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6R MPI: 94 cv a 5.750 rpm, 13 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Turbo i.e.",
+                  "periods": [
+                    { "year": 1994, "lastYear": 1995, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Turbo (1.372 cm³): 118 cv a 5.750 rpm, 17,5 kgfm. Primeiro carro nacional com turbo de fábrica; 1.801 unidades." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Mille",
+                  "periods": [
+                    { "year": 1990, "lastYear": 1994, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 Fiasa (994 cm³), carburado: 48 cv, 7,4 kgfm. O primeiro carro popular de mil cilindradas." }
+                    ] },
+                    { "year": 1995, "lastYear": 2000, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 Fiasa (994 cm³) Mille Electronic / ELX / EP / Smart: 56 cv, 8,2 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Mille Fire / Economy / Way",
+                  "periods": [
+                    { "year": 2001, "lastYear": 2005, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 8V (999 cm³), gasolina." }
+                    ] },
+                    { "year": 2006, "lastYear": 2013, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 8V Flex (999 cm³): 65 cv gasolina / 66 cv etanol, 9,1/9,2 kgfm. Economy (2008) com 5ª mais longa; Grazie Mille, edição de despedida." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G2",
+              "firstYear": 2011,
+              "lastYear": 2021,
+              "confidence": "baixa",
+              "notes": "Novo Uno (Tipo 327), lançado em 2010 como 2011, fim das vendas em 2021. Não há artigo próprio na PT; quase tudo vem dos resumos das páginas. Reestilização em 2014 e outra com os motores Firefly em 2016/2017.",
+              "versions": [
+                {
+                  "name": "Vivace / Attractive / Economy (1.0)",
+                  "periods": [
+                    { "year": 2011, "lastYear": 2016, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire Evo 1.0 8V flex: 73 cv gasolina / 75 cv etanol." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Way / Sporting / Attractive / Evolution (1.4)",
+                  "periods": [
+                    { "year": 2011, "lastYear": 2016, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "Fire Evo 1.4 8V flex: 85 cv gasolina / 88 cv etanol. Start-Stop desde 2014; Dualogic a partir de 2015." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Attractive / Drive / Way (1.0 Firefly)",
+                  "periods": [
+                    { "year": 2017, "lastYear": 2020, "engines": [
+                      { "displacementDl": 10, "cylinders": 3, "drive": "FRONT", "summary": "Firefly 1.0 6V de 3 cilindros, flex: 72 cv gasolina / 77 cv etanol." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Way / Sporting (1.3 Firefly)",
+                  "periods": [
+                    { "year": 2017, "lastYear": 2020, "engines": [
+                      { "displacementDl": 13, "cylinders": 4, "drive": "FRONT", "summary": "Firefly 1.3 8V flex: 101 cv gasolina / 109 cv etanol. Câmbio automatizado GSR desde 2018." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Attractive / Ciao (2021)",
+                  "periods": [
+                    { "year": 2021, "lastYear": 2021, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire Evo 1.0 8V flex: 73/75 cv. Ciao: série de despedida com 250 unidades numeradas." }
+                    ] }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Palio",
+          "generations": [
+            {
+              "name": "G1",
+              "firstYear": 1996,
+              "lastYear": 2017,
+              "confidence": "média",
+              "notes": "Tipo 178, lançado em abril de 1996. Reestilizações em 2001, 2004 e 2008 (a EN diz 2000, 2004 e 2007). O Palio Fire com carroceria antiga seguiu até janeiro de 2017. Anos são os 'Linha' da PT (ano-modelo). Weekend, Siena e Strada ficam de fora.",
+              "versions": [
+                {
+                  "name": "ED / EDX",
+                  "periods": [
+                    { "year": 1997, "lastYear": 1999, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fiasa 1.0 8V MPI, gasolina: 60 cv. Viraram EX e ELX no começo de 1999." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "EL",
+                  "periods": [
+                    { "year": 1996, "lastYear": 1997, "engines": [
+                      { "displacementDl": 15, "cylinders": 4, "drive": "FRONT", "summary": "Fiasa 1.5 8V MPI, gasolina: 76 cv." }
+                    ] },
+                    { "year": 1998, "lastYear": 1999, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 8V SPI (monoponto), gasolina." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "16V / Stile",
+                  "periods": [
+                    { "year": 1996, "lastYear": 2003, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 16V Torque, gasolina: 106 cv. No lançamento era importado da Itália; Stile desde 2000." }
+                    ] },
+                    { "year": 2003, "lastYear": 2004, "engines": [
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "1.8 8V GM Powertrain no lugar do 1.6 16V." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "EX",
+                  "periods": [
+                    { "year": 1998, "lastYear": 2000, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fiasa 1.0 8V MPI, gasolina: 60 cv." }
+                    ] },
+                    { "year": 2001, "lastYear": 2002, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 16V, gasolina: 69 cv." }
+                    ] },
+                    { "year": 2003, "lastYear": 2003, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 8V, gasolina: 55 cv." },
+                      { "displacementDl": 13, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.3 8V, gasolina: 70 cv." }
+                    ] },
+                    { "year": 2004, "lastYear": 2006, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 8V flex: 65/66 cv. Toda a linha virou flex em 2004." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "ELX / Attractive",
+                  "periods": [
+                    { "year": 1998, "lastYear": 1999, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fiasa 1.0 8V MPI, gasolina: 60 cv." },
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "1.6 8V MPI Sevel (argentino), gasolina: 92 cv." }
+                    ] },
+                    { "year": 2000, "lastYear": 2003, "engines": [
+                      { "displacementDl": 13, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.3 16V, gasolina: 80 cv." },
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 16V, gasolina: 69 cv (2001–2003)." }
+                    ] },
+                    { "year": 2004, "lastYear": 2005, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 8V flex: 65/66 cv." },
+                      { "displacementDl": 13, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.3 8V flex: 70/71 cv." }
+                    ] },
+                    { "year": 2006, "lastYear": 2011, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 8V flex: 65/66 cv." },
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.4 8V flex: 80/81 cv, depois 85/86 cv." },
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "1.8 8V GM Powertrain flex: 112/114 cv (ELX 1.8 de 2009; Dualogic em 2010). Em 2011 o ELX virou Attractive." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Young",
+                  "periods": [
+                    { "year": 2001, "lastYear": 2002, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 8V, gasolina: 55 cv. Carroceria antiga." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "HLX / Essence",
+                  "periods": [
+                    { "year": 2004, "lastYear": 2011, "engines": [
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "1.8 8V GM Powertrain flex: 112/114 cv. Só 5 portas; em 2011 virou Essence." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "1.8R",
+                  "periods": [
+                    { "year": 2006, "lastYear": 2010, "engines": [
+                      { "displacementDl": 18, "cylinders": 4, "drive": "FRONT", "summary": "1.8 8V GM Powertrain flex: 113/115 cv. Versão esportiva, sai em 2011." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Fire / Fire Economy / Way",
+                  "periods": [
+                    { "year": 2002, "lastYear": 2003, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 8V, gasolina: 55 cv. Carroceria antiga." }
+                    ] },
+                    { "year": 2004, "lastYear": 2017, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire 1.0 8V flex: 65/66 cv (Fire Economy em 2009, Way em 2014; só frotas no fim)." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G2",
+              "firstYear": 2012,
+              "lastYear": 2017,
+              "confidence": "alta",
+              "notes": "Novo Palio (projeto 326, plataforma Economy), lançado em 04/11/2011 como 2012. Produção levada para a Argentina em 2016; Attractive 1.4, Essence e Sporting saem em 2017 com a chegada do Argo; fim anunciado em fevereiro de 2018.",
+              "versions": [
+                {
+                  "name": "Attractive 1.0",
+                  "periods": [
+                    { "year": 2012, "lastYear": 2017, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Fire Evo 1.0 8V flex: 73 cv gasolina / 75 cv etanol. Manual de 5 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Attractive 1.4",
+                  "periods": [
+                    { "year": 2012, "lastYear": 2017, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "Fire Evo 1.4 8V flex: 85 cv gasolina / 88 cv etanol. Airbags e ABS de série desde 2013." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Essence",
+                  "periods": [
+                    { "year": 2012, "lastYear": 2017, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "E.torQ 1.6 16V flex (1.598 cm³): 115 cv gasolina / 117 cv etanol, 16,2/16,8 kgfm. Manual ou Dualogic." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Sporting",
+                  "periods": [
+                    { "year": 2012, "lastYear": 2017, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "E.torQ 1.6 16V flex: 115/117 cv, 16,2/16,8 kgfm. Manual ou Dualogic." }
+                    ] }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ford",
+      "mark": "FO",
+      "models": [
+        {
+          "name": "Ka",
+          "generations": [
+            {
+              "name": "G1",
+              "firstYear": 1997,
+              "lastYear": 2007,
+              "confidence": "média",
+              "notes": "Feito em São Bernardo do Campo; só 3 portas. Reestilização em 2001 (EN) ou 2002 (PT). A EN chama o Endura-E de flex, o que não bate com 1997 (o flex só chegou em 2003). Se houve 1.3 no Brasil, as páginas não dizem.",
+              "versions": [
+                {
+                  "name": "Ka / Image / Action / MP3",
+                  "periods": [
+                    { "year": 1997, "lastYear": 1999, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Endura-E 1.0 8V (998 cm³, comando no bloco), gasolina: 53,5 cv a 5.200 rpm, 7,9 kgfm." }
+                    ] },
+                    { "year": 2000, "lastYear": 2007, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Zetec RoCam 1.0 8V (corrente de comando, balancins roletados): 65 cv a 6.000 rpm, 8,9 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "XR / Action 1.6",
+                  "periods": [
+                    { "year": 2001, "lastYear": 2007, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "Zetec RoCam 1.6 8V (1.598 cm³): 95 cv a 5.800 rpm, 14,5 kgfm. Estreou no Ka XR 2001." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G2",
+              "firstYear": 2008,
+              "lastYear": 2013,
+              "confidence": "média",
+              "notes": "Projeto B402, desenhado no Brasil (não é o Ka europeu feito pela Fiat). Lançado em dezembro de 2007. Reestilização no modelo 2012 (PT) ou em 2011 (EN). A PT diz que o 1.6 vinha no pacote Performer, a EN que só no Sport.",
+              "versions": [
+                {
+                  "name": "Ka 1.0 (Fly / Class / Pulse / Performer)",
+                  "periods": [
+                    { "year": 2008, "lastYear": 2011, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Zetec RoCam 1.0 8V Flex: 69 cv gasolina / 73 cv etanol a 6.000 rpm, 8,9/9,3 kgfm." }
+                    ] },
+                    { "year": 2012, "lastYear": 2013, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "Zetec RoCam 1.0 8V Flex revisado: 68,5 cv gasolina / 72,7 cv etanol a 6.000 rpm, 9/9,4 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Sport / Ka 1.6",
+                  "periods": [
+                    { "year": 2008, "lastYear": 2013, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "Zetec RoCam 1.6 8V Flex: 102 cv gasolina / 107 cv etanol a 5.500 rpm, 14,5/15,3 kgfm." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G3",
+              "firstYear": 2015,
+              "lastYear": 2021,
+              "confidence": "média",
+              "notes": "Projeto B562, feito em Camaçari (BA), hatch e sedan (Ka+, depois Ka Sedan). Lançado em setembro de 2014 como 2015. Reestilização no modelo 2019, quando o 1.5 Dragon de 3 cilindros substitui o Sigma e chega o automático de 6 marchas. Fim da produção em janeiro de 2021.",
+              "versions": [
+                {
+                  "name": "SE / SE Plus / SEL (1.0)",
+                  "periods": [
+                    { "year": 2015, "lastYear": 2018, "engines": [
+                      { "displacementDl": 10, "cylinders": 3, "drive": "FRONT", "summary": "1.0 Ti-VCT 12V de 3 cilindros, flex: 80 cv gasolina / 85 cv etanol, 10,2/10,7 kgfm. Manual de 5 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "SE / SEL / Trail (1.5 Sigma)",
+                  "periods": [
+                    { "year": 2015, "lastYear": 2018, "engines": [
+                      { "displacementDl": 15, "cylinders": 4, "drive": "FRONT", "summary": "1.5 Sigma 16V flex: 105 cv gasolina / 110 cv etanol, 14,6/14,9 kgfm. Manual de 5 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "S / SE / SE Plus (1.0)",
+                  "periods": [
+                    { "year": 2019, "lastYear": 2021, "engines": [
+                      { "displacementDl": 10, "cylinders": 3, "drive": "FRONT", "summary": "1.0 Ti-VCT 12V de 3 cilindros, flex: 80/85 cv, 10,2/10,7 kgfm. Manual de 5 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "SE / Titanium / FreeStyle (1.5 Dragon)",
+                  "periods": [
+                    { "year": 2019, "lastYear": 2021, "engines": [
+                      { "displacementDl": 15, "cylinders": 3, "drive": "FRONT", "summary": "1.5 Dragon 12V de 3 cilindros, flex: até 136 cv, 16,1 kgfm. Manual de 5 ou automático de 6 marchas." }
+                    ] }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Hyundai",
+      "mark": "HY",
+      "models": [
+        {
+          "name": "HB20",
+          "generations": [
+            {
+              "name": "G1",
+              "firstYear": 2013,
+              "lastYear": 2019,
+              "confidence": "média",
+              "notes": "Lançado em 12/09/2012 como 2013; HB20X em janeiro e HB20S em abril de 2013. Reestilização em 2015 para o modelo 2016. A PT lista um 1.0 turbo flex nesta geração e a EN não; a potência dele não foi achada.",
+              "versions": [
+                {
+                  "name": "Comfort / Comfort Plus / Unique (1.0)",
+                  "periods": [
+                    { "year": 2013, "lastYear": 2019, "engines": [
+                      { "displacementDl": 10, "cylinders": 3, "drive": "FRONT", "summary": "Kappa 1.0 12V de 3 cilindros, flex: 75 cv gasolina / 80 cv etanol a 6.200 rpm, 9,6/10,2 kgfm. Só manual de 5 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Comfort Plus / Premium / R spec (1.6)",
+                  "periods": [
+                    { "year": 2013, "lastYear": 2019, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "Gamma 1.6 16V flex: até 128 cv com etanol. Manual de 5 ou automático de 4 marchas (depois 6)." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G2",
+              "firstYear": 2020,
+              "lastYear": null,
+              "confidence": "média",
+              "notes": "Lançada em 17/09/2019 como 2020. Reestilização em julho de 2022 para o modelo 2023 (a PT a trata como 'terceira geração'; a imprensa e a EN dizem que é a mesma). O 1.6 sai na linha 2023. HB20X sai em 2022. Ainda em produção.",
+              "versions": [
+                {
+                  "name": "Sense / Vision / Evolution (1.0)",
+                  "periods": [
+                    { "year": 2020, "lastYear": 2022, "engines": [
+                      { "displacementDl": 10, "cylinders": 3, "drive": "FRONT", "summary": "Kappa 1.0 12V de 3 cilindros aspirado, flex: 75/80 cv, 9,6/10,2 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "1.6",
+                  "periods": [
+                    { "year": 2020, "lastYear": 2022, "engines": [
+                      { "displacementDl": 16, "cylinders": 4, "drive": "FRONT", "summary": "Gamma 1.6 16V flex: até 130 cv. Automático de 6 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "1.0 TGDI (Evolution / Diamond / Platinum)",
+                  "periods": [
+                    { "year": 2020, "lastYear": 2022, "engines": [
+                      { "displacementDl": 10, "cylinders": 3, "drive": "FRONT", "summary": "Kappa 1.0 T-GDi 12V turbo, flex: 115 cv gasolina / 120 cv etanol a 6.000 rpm, 17,5 kgfm a 1.500 rpm. Automático de 6 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Sense / Comfort / Limited (1.0)",
+                  "periods": [
+                    { "year": 2023, "lastYear": 2026, "engines": [
+                      { "displacementDl": 10, "cylinders": 3, "drive": "FRONT", "summary": "Kappa 1.0 12V de 3 cilindros aspirado, flex: 80 cv, 10,2 kgfm. Só manual de 5 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Comfort / Platinum / Platinum Plus (1.0 TGDI)",
+                  "periods": [
+                    { "year": 2023, "lastYear": 2026, "engines": [
+                      { "displacementDl": 10, "cylinders": 3, "drive": "FRONT", "summary": "Kappa 1.0 T-GDi 12V turbo, flex: 120 cv, 17,5 kgfm. Manual ou automático de 6 marchas." }
+                    ] }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Honda",
+      "mark": "HO",
+      "models": [
+        {
+          "name": "Fit",
+          "generations": [
+            {
+              "name": "G1",
+              "firstYear": 2003,
+              "lastYear": 2008,
+              "confidence": "média",
+              "notes": "GD. Produção e vendas no Brasil desde abril de 2003. Os anos de entrada do EX e do 1.4 flex não aparecem nas fontes.",
+              "versions": [
+                {
+                  "name": "LX / LXL",
+                  "periods": [
+                    { "year": 2003, "lastYear": 2008, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "L13A i-DSI 8V (1.339 cm³, vendido como 1.4), duas velas por cilindro: 80 cv gasolina; 83 cv com etanol no flex do fim da geração. Manual de 5 ou CVT." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "EX",
+                  "periods": [
+                    { "year": 2003, "lastYear": 2008, "engines": [
+                      { "displacementDl": 15, "cylinders": 4, "drive": "FRONT", "summary": "1.5 VTEC 16V, só gasolina: 105 cv. Manual de 5 ou CVT." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G2",
+              "firstYear": 2009,
+              "lastYear": 2014,
+              "confidence": "alta",
+              "notes": "GE, feito em Sumaré (SP), apresentado no Salão de São Paulo em outubro de 2008. Os dois motores são flex. Manual de 5 ou automático de 5 marchas; sem CVT.",
+              "versions": [
+                {
+                  "name": "DX / LX / LXL (1.4)",
+                  "periods": [
+                    { "year": 2009, "lastYear": 2014, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 i-VTEC 16V flex (1.339 cm³): 100 cv gasolina / 101 cv etanol a 6.000 rpm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "EX / EXL (1.5)",
+                  "periods": [
+                    { "year": 2009, "lastYear": 2014, "engines": [
+                      { "displacementDl": 15, "cylinders": 4, "drive": "FRONT", "summary": "1.5 i-VTEC 16V flex: 115 cv gasolina / 116 cv etanol a 6.000 rpm." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G3",
+              "firstYear": 2015,
+              "lastYear": 2021,
+              "confidence": "alta",
+              "notes": "GK, lançado em abril de 2014 como 2015. Feito em Sumaré e, desde 2019, em Itirapina (SP). Saiu de linha no fim de 2021, substituído pelo City Hatchback; o G4 não veio ao Brasil.",
+              "versions": [
+                {
+                  "name": "DX / LX / Personal / EX / EXL / Twist",
+                  "periods": [
+                    { "year": 2015, "lastYear": 2021, "engines": [
+                      { "displacementDl": 15, "cylinders": 4, "drive": "FRONT", "summary": "1.5 i-VTEC FlexOne 16V SOHC: 115 cv gasolina / 116 cv etanol a 6.000 rpm, 15,2/15,3 kgfm. Sem tanquinho de partida a frio. Manual ou CVT." }
+                    ] }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
