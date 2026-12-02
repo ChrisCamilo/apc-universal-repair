@@ -2,9 +2,9 @@
 
 [🇺🇸 English](#-english-us) · [🇧🇷 Português](#-português-brasil)
 
-How the project's tests are laid out, how to run them, where to read their reports and how to keep them up. The rules every test follows (titles, the comment above each test, reduced motion, screen sizes) are in [AGENTS.md](../AGENTS.md#testing); this page explains how they are put in place, mostly for the Playwright suites.
+How the project's tests are laid out, how to run them, where to read their reports and how to keep them up. The rules every test follows (titles, the comment above each test, reduced motion, screen sizes) are in [AGENTS.md](../AGENTS.md#testing); this page explains how they are put in place, mostly for the Playwright suites. The QA process as a whole, from the task to the installed app, with the gates, checklists, bug and release routines and the known gaps, is the site's [QA page](https://chriscamilo.github.io/apc-universal-repair/qa.html) (`docs/site/qa.html`): a rule changed here or in AGENTS.md changes there too.
 
-Como os testes do projeto estão organizados, como rodá-los, onde ler os relatórios e como mantê-los. As regras que todo teste segue (títulos, o comentário acima de cada teste, movimento reduzido, tamanhos de tela) estão no [AGENTS.md](../AGENTS.md#testing); esta página explica como elas são aplicadas, sobretudo nas suítes do Playwright.
+Como os testes do projeto estão organizados, como rodá-los, onde ler os relatórios e como mantê-los. As regras que todo teste segue (títulos, o comentário acima de cada teste, movimento reduzido, tamanhos de tela) estão no [AGENTS.md](../AGENTS.md#testing); esta página explica como elas são aplicadas, sobretudo nas suítes do Playwright. O processo de QA como um todo, da task ao app instalado, com os gates, os checklists, as rotinas de bug e de release e os riscos conhecidos, está na [página de QA](https://chriscamilo.github.io/apc-universal-repair/qa.html) do site (`docs/site/qa.html`): uma regra mudada aqui ou no AGENTS.md muda lá também.
 
 ```mermaid
 flowchart LR
