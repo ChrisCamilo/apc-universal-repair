@@ -24,8 +24,11 @@ import { pruneTombstones } from "./sync/changes.js";
 import { API_VERSION } from "./health/routes/health.js";
 
 const { HTTPS_CERT: cert, HTTPS_KEY: key } = process.env;
-const app = buildApp({ https: cert && key ? { cert, key } : undefined });
-const port = Number(process.env.PORT ?? (process.argv.includes("--dev") ? DEV_SERVER_PORT : SERVER_PORT));
+const dev = process.argv.includes("--dev");
+// The API's docs at /docs only in development: imported here, so the desktop app and `pnpm start` never load them.
+const docs = dev ? (await import("./docs/apiDocs.js")).registerApiDocs : undefined;
+const app = buildApp({ https: cert && key ? { cert, key } : undefined, docs });
+const port = Number(process.env.PORT ?? (dev ? DEV_SERVER_PORT : SERVER_PORT));
 const host = process.env.APC_HOST || NETWORK_HOST;
 
 Promise.resolve()
