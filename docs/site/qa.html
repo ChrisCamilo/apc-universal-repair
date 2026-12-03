@@ -1524,9 +1524,13 @@
           tool: 'Vitest Browser Mode · Chromium', where: 'apps/web/src/**/*.test.tsx', cmd: 'pnpm test',
           catches: [
             { pt: 'Um componente sozinho em cada estilo (`eighties`, `gt4`, `bmw90`, `fiat90`) e modo, com CSS e tokens de verdade', en: 'One component alone in every style (`eighties`, `gt4`, `bmw90`, `fiat90`) and mode, with real CSS and tokens' },
-            { pt: 'Teclado, foco e as telas mínimas', en: 'Keyboard, focus and the minimum sizes' }
+            { pt: 'Teclado, foco e as telas mínimas', en: 'Keyboard, focus and the minimum sizes' },
+            { pt: 'A aparência dos componentes base (botão, campo, select, chip, diálogo, toast, linha de tabela), comparada com a imagem de referência em cada estilo e modo (`test:screenshots`, na imagem do Playwright no CI)', en: 'The base components’ look (button, text field, select, chip, dialog, toast, table row), compared with its reference image in every style and mode (`test:screenshots`, in Playwright’s image on CI)' }
           ],
-          misses: [{ pt: 'Como as telas se juntam num fluxo', en: 'How screens come together in a flow' }]
+          misses: [
+            { pt: 'Como as telas se juntam num fluxo', en: 'How screens come together in a flow' },
+            { pt: 'A aparência das telas inteiras: só os componentes base são comparados por imagem', en: 'Whole screens’ look: only the base components are compared by image' }
+          ]
         },
         {
           id: 'mobile', name: { pt: 'Celular', en: 'Phone' }, count: '62', w: '80%', tint: '13%',
@@ -1583,6 +1587,7 @@
           id: 'ui', name: { pt: 'Tela ou componente', en: 'Screen or component' }, wf: ['ci', 'desk', 'pages'],
           items: [
             { pt: 'Teste de componente ao lado dele, em cada estilo e modo, teclado e telas mínimas', en: 'A component test beside it, in every style and mode, keyboard and minimum sizes' },
+            { pt: 'Um componente base com a aparência mudada de propósito: referências de screenshot novas, do artefato do CI, conferidas antes do commit', en: 'A base component whose look changed on purpose: new screenshot references, from CI’s artifact, looked at before the commit' },
             { pt: 'O spec E2E da tela atualizado, nos projetos `desktop` e `mobile`, com o teste `@a11y` de uma tela nova', en: 'The screen E2E spec updated, in the `desktop` and `mobile` projects, with an `@a11y` test for a new screen' },
             { pt: 'Locators novos em `e2e/locators/<escopo>.ts`, sem asserções', en: 'New locators in `e2e/locators/<scope>.ts`, with no assertions' },
             { pt: 'Linha no mapa de cobertura de `docs/testing.md`', en: 'A row in the coverage map of `docs/testing.md`' },
@@ -1680,6 +1685,7 @@
             { pt: 'Typecheck', en: 'Typecheck' },
             { pt: 'Build', en: 'Build' },
             { pt: 'Testes unitários: pacotes, API, componentes web, celular, processo principal', en: 'Unit tests: packages, API, web components, phone, main process' },
+            { pt: 'Screenshots dos componentes base contra as referências, que vão num artefato quando faltam ou mudam', en: 'The base components’ screenshots against their references, which go in an artifact when missing or changed' },
             { pt: 'E2E da web nos dois projetos, 2 novas tentativas, um teste que só passa numa delas falha, relatório guardado se falhar', en: 'Web E2E in both projects, 2 retries, a test that only passes on one of them fails, report kept on failure' }
           ]
         },
@@ -1860,8 +1866,6 @@
       var GAPS = [
         { p: { pt: 'Não há E2E do app de celular num aparelho ou emulador; o workflow Android só compila e confere licenças.', en: 'There is no phone app E2E on a device or emulator; the Android workflow only builds and checks licenses.' },
           f: { pt: 'Sessões exploratórias de pareamento e offline a cada release, até haver uma suíte num emulador.', en: 'Pairing and offline exploratory sessions on every release, until there is a suite on an emulator.' } },
-        { p: { pt: 'Não há regressão visual por imagem; os temas são conferidos por cores calculadas.', en: 'There is no image-based visual regression; themes are checked by computed colors.' },
-          f: { pt: 'Avaliar screenshots só dos componentes base, com a imagem do Playwright fixa no CI.', en: 'Consider screenshots of the base components only, with the Playwright image pinned on CI.' } },
         { p: { pt: 'Nenhum teste automático de atualização de uma versão para a seguinte.', en: 'No automated test of updating from one version to the next.' },
           f: { pt: 'Item manual no checklist de release, depois um job que instala a anterior e atualiza.', en: 'A manual release checklist item, then a job that installs the previous one and updates.' } },
         { p: { pt: 'Não há documentação navegável da API.', en: 'There is no browsable API documentation.' },
@@ -1871,7 +1875,7 @@
       var SOURCES = ['AGENTS.md', 'CLAUDE.md', 'docs/testing.md', '.claude/skills', '.github/workflows'];
 
       // The task that turns each gap, in GAPS' order, into practice.
-      var GAP_ISSUES = [591, 589, 590, 592];
+      var GAP_ISSUES = [591, 590, 592];
       var BUG_FORM = 'https://github.com/ChrisCamilo/apc-universal-repair/issues/new?template=bug.yml';
       function issueLink(n) {
         return '<a class="issue" href="https://github.com/ChrisCamilo/apc-universal-repair/issues/' + n + '">' + L(UI.task) + ' #' + n + '</a>';
