@@ -19,8 +19,11 @@ import { build } from "esbuild";
 const DESKTOP = path.join(import.meta.dirname, "..");
 /** The API's folder. */
 const API = path.join(DESKTOP, "..", "api");
-/** The modules the bundle leaves out: native ones, and pg's optional native driver, which isn't used. */
-const EXTERNAL = ["better-sqlite3", "sharp", "pg-native"];
+/**
+ * The modules the bundle leaves out: native ones, pg's optional native driver, which isn't used, and the API's docs,
+ * which it loads only in development (apps/api/src/docs/apiDocs.ts).
+ */
+const EXTERNAL = ["better-sqlite3", "sharp", "pg-native", "@fastify/swagger", "@fastify/swagger-ui"];
 /** The native modules the server's node_modules holds. */
 const NATIVE = ["better-sqlite3", "sharp"];
 /** Where the server is bundled. */
