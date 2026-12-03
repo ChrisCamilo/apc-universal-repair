@@ -297,6 +297,12 @@
       .badge.gap {
         color: var(--gap);
       }
+      a.issue {
+        font: 600 0.78rem var(--display);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
       .legend {
         display: flex;
         flex-wrap: wrap;
@@ -1188,6 +1194,7 @@
         timeUp: { pt: 'Tempo da sessão esgotado', en: 'Session time is up' },
         pickCharter: { pt: 'Escolha uma missão acima.', en: 'Pick a charter above.' },
         minutes: { pt: 'min', en: 'min' },
+        task: { pt: 'Task', en: 'Task' },
         heroEyebrow: { pt: 'Processo de QA', en: 'QA process' },
         heroTitle: { pt: 'Toda mudança passa pela <span>revisão</span>', en: 'Every change goes through <span>inspection</span>' },
         heroLede: {
@@ -1261,8 +1268,8 @@
         gapsEyebrow: { pt: 'Riscos conhecidos', en: 'Known risks' },
         gapsTitle: { pt: 'O que ainda não está coberto', en: 'What is not covered yet' },
         gapsLede: {
-          pt: 'Lacunas que já sabemos que existem, com o caminho proposto para cada uma. Cada uma pode virar uma task do épico EP-15 `qa`.',
-          en: 'Gaps we already know about, each with its proposed way out. Each one can become a task of epic EP-15 `qa`.'
+          pt: 'Lacunas que já sabemos que existem, com o caminho proposto para cada uma e a task que o leva adiante, no épico EP-15 `qa` (a da documentação da API, no EP-10 `backend`).',
+          en: 'Gaps we already know about, each with its proposed way out and the task that takes it forward, in epic EP-15 `qa` (the API documentation one, in EP-10 `backend`).'
         },
         footer: {
           pt: 'Esta página resume as fontes acima, que continuam sendo a verdade: quando uma regra muda lá, ela muda aqui também. · Os dados do site são de exemplo.',
@@ -1867,6 +1874,14 @@
 
       var SOURCES = ['AGENTS.md', 'CLAUDE.md', 'docs/testing.md', '.claude/skills', '.github/workflows'];
 
+      // The task that turns each gap, in GAPS' order, and each proposal into practice.
+      var GAP_ISSUES = [584, 591, 588, 589, 590, 585, 586, 592];
+      var ISSUE_SEVERITY = 585;
+      var ISSUE_RELEASE = 587;
+      function issueLink(n) {
+        return '<a class="issue" href="https://github.com/ChrisCamilo/apc-universal-repair/issues/' + n + '">' + L(UI.task) + ' #' + n + '</a>';
+      }
+
       // State kept in this browser.
       var state = {
         station: 0,
@@ -2042,9 +2057,9 @@
           return '<button type="button" data-sev="' + s.id + '" aria-pressed="' + (s.id === state.sev) + '" aria-controls="sev-detail" style="--c:' + s.c + '"><b>' + s.id + ' · ' + L(s.name) + '</b><span class="muted small">' + L(UI.sevPrio) + ': ' + s.prio + '</span></button>';
         }).join('');
         var s = SEVERITY.filter(function (x) { return x.id === state.sev; })[0];
-        $('sev-detail').innerHTML = '<div class="detail-head"><h3>' + s.id + ' · ' + L(s.name) + '</h3>' + badge('proposed') + '</div>' +
+        $('sev-detail').innerHTML = '<div class="detail-head"><h3>' + s.id + ' · ' + L(s.name) + '</h3><span>' + badge('proposed') + ' ' + issueLink(ISSUE_SEVERITY) + '</span></div>' +
           '<div class="cols"><div><h4>' + L(UI.sevWhat) + '</h4>' + dots(s.ex) + '</div><div><h4>' + L(UI.sevDo) + '</h4><p style="margin:0">' + rich(s.act) + '</p></div></div>';
-        $('report').innerHTML = '<div class="detail-head"><span class="muted small">' + (lang === 'pt' ? 'Modelo para o corpo da issue' : 'Template for the issue body') + '</span>' + badge('proposed') + '</div>' +
+        $('report').innerHTML = '<div class="detail-head"><span class="muted small">' + (lang === 'pt' ? 'Modelo para o corpo da issue' : 'Template for the issue body') + '</span><span>' + badge('proposed') + ' ' + issueLink(ISSUE_SEVERITY) + '</span></div>' +
           '<pre style="margin:0;white-space:pre-wrap;font:.85rem/1.5 var(--mono);color:var(--text-muted)">' + esc(L(REPORT)) + '</pre>' +
           '<div><button class="btn primary" type="button" data-copy-report>' + L(UI.copyMd) + '</button></div>';
       }
@@ -2063,7 +2078,7 @@
             var key = gi + ':' + ii;
             total++;
             if (state.release[key]) done++;
-            return '<li><label><input type="checkbox" data-release="' + key + '"' + (state.release[key] ? ' checked' : '') + '><span>' + rich(it.t) + ' ' + badge(it.s) + '</span></label></li>';
+            return '<li><label><input type="checkbox" data-release="' + key + '"' + (state.release[key] ? ' checked' : '') + '><span>' + rich(it.t) + ' ' + badge(it.s) + (it.s === 'proposed' ? ' ' + issueLink(ISSUE_RELEASE) : '') + '</span></label></li>';
           }).join('') + '</ul>';
         }).join('');
         $('release-out').innerHTML =
@@ -2082,7 +2097,8 @@
           return '<button class="panel charter" type="button" data-charter="' + c.id + '" aria-pressed="' + (c.id === state.charter) + '"><div class="row"><b>' + L(c.n) + '</b>' + badge('proposed') + '</div><span class="muted">' + rich(c.m) + '</span><span class="wf">' + c.min + ' ' + L(UI.minutes) + '</span></button>';
         }).join('');
         var c = CHARTERS.filter(function (x) { return x.id === state.charter; })[0];
-        $('charter-now').innerHTML = c ? '<h3>' + L(c.n) + '</h3><p class="muted small" style="margin:4px 0 0">' + rich(c.m) + '</p>' : '<p class="muted" style="margin:0">' + L(UI.pickCharter) + '</p>';
+        $('charter-now').innerHTML = (c ? '<h3>' + L(c.n) + '</h3><p class="muted small" style="margin:4px 0 0">' + rich(c.m) + '</p>' : '<p class="muted" style="margin:0">' + L(UI.pickCharter) + '</p>') +
+          '<p class="small" style="margin:6px 0 0">' + badge('proposed') + ' ' + issueLink(ISSUE_RELEASE) + '</p>';
         $('t-start').textContent = timer.run ? L(UI.pause) : L(UI.start);
         $('t-start').disabled = !c;
         $('clock').textContent = fmt(timer.left);
@@ -2109,8 +2125,8 @@
       }
 
       function renderGaps() {
-        $('gap-list').innerHTML = GAPS.map(function (g) {
-          return '<div class="panel gaprow"><p>' + badge('gap') + ' ' + rich(g.p) + '</p><p class="fix">' + rich(g.f) + '</p></div>';
+        $('gap-list').innerHTML = GAPS.map(function (g, i) {
+          return '<div class="panel gaprow"><p>' + badge('gap') + ' ' + rich(g.p) + '</p><p class="fix">' + rich(g.f) + ' ' + issueLink(GAP_ISSUES[i]) + '</p></div>';
         }).join('');
       }
 
