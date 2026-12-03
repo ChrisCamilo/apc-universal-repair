@@ -20,6 +20,8 @@ export const TEST_TAGS = {
   layout: "@layout",
   /** The styles and modes. */
   theme: "@theme",
+  /** The screen's accessibility, checked by axe: no serious or critical violation. */
+  a11y: "@a11y",
   /** A motion, with reduced motion off. */
   motion: "@motion",
   /** The web app's demo, as GitHub Pages serves it. */
