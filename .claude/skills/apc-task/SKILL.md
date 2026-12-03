@@ -7,6 +7,8 @@ description: Create or fill in a task or epic issue in the APC Universal Repair 
 
 AGENTS.md ("Epic Structure" and "Task Conventions") is the source of truth. Read it first; this skill is the procedure.
 
+A bug follows the same steps, labeled `bug` instead of `task`: its first paragraph says what happened and what was expected, and the body adds the fields of `.github/ISSUE_TEMPLATE/bug.yml` (steps, version, app, style and mode, size, language, evidence) and its severity (AGENTS.md "Bugs"). Its `### Tests` names the test that fails before the fix.
+
 ## 1. Draft the issue and show it to the user
 
 Never create the issue before the user approves the draft. The draft has:
