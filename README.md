@@ -115,7 +115,7 @@ pnpm install
 cp apps/api/.env.example apps/api/.env   # SQLite by default
 pnpm --filter @apc/api db:migrate         # creates the tables
 pnpm --filter @apc/api db:seed            # test users, default lists and sample items
-pnpm dev                                  # API on :3333, web on :5173
+pnpm dev                                  # API on :3333 (its docs at /docs), web on :5173
 pnpm --filter @apc/web exec playwright install chromium   # once, before the first test run
 ```
 
@@ -253,7 +253,7 @@ pnpm install
 cp apps/api/.env.example apps/api/.env   # SQLite por padrão
 pnpm --filter @apc/api db:migrate         # cria as tabelas
 pnpm --filter @apc/api db:seed            # usuários de teste, listas padrão e itens de exemplo
-pnpm dev                                  # API na porta 3333, web na 5173
+pnpm dev                                  # API na porta 3333 (a documentação em /docs), web na 5173
 pnpm --filter @apc/web exec playwright install chromium   # uma vez, antes de rodar os testes
 ```
 
