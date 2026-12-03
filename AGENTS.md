@@ -154,6 +154,19 @@ Blocked by #21, #27
 Part of #20
 ```
 
+### Bugs
+
+A bug is reported with the bug form (`.github/ISSUE_TEMPLATE/bug.yml`), labeled `bug`: what happened, what was expected, the steps, the version, the app, the style and mode, the screen size, the language, the evidence and a severity. Triage adds the area label, the epic and the project fields, as for a task, and the `### Deliverables`, `### Tests` and `### Definition of Done` sections. The severity says how urgent the bug is; the priority says where it goes in the epic.
+
+| Severity | Examples | Response | Priority |
+|---|---|---|---|
+| `S1` Blocker | Data lost or corrupted; the app or the server won't open; an update breaks the install; a security flaw (session, SQLite key, pairing) | Stops other work: fixed next, with a patch release | `P0` |
+| `S2` Major | A `@smoke` flow broken with no workaround: login, the Inventory's list, creating or editing an item, the Catalog down to an engine sheet | The next pull request; goes in the next release | `P1` |
+| `S3` Moderate | Works with a workaround, or fails in only one style, mode, screen size or language | In its area's epic | `P1` or `P2` |
+| `S4` Minor | Visual or text, with no effect on use | With the next work in the same area | `P2` |
+
+A bug is closed by a test that failed before the fix and passes after it, in the cheapest layer that catches the bug (a shared or API test before a component test, a component test before an E2E). The test stays in the project, with its row in the coverage map when it is a Playwright test. The fix is a `fix:` commit, and the release notes list it under *Fixes* / *Correções*.
+
 ## Testing
 
 All web tests are written in TypeScript. Each kind of test has one tool:

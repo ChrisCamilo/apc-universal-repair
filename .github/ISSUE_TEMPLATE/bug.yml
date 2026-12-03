@@ -1,0 +1,103 @@
+# The bug report: what reproduces the bug and how bad it is. AGENTS.md "Bugs" has the severities and what happens
+# after the report (triage, the failing test, the fix); the QA page shows the same routine.
+name: Bug · Defeito
+description: Something in APC doesn't work as it should · Algo no APC não funciona como deveria
+labels: [bug]
+assignees: [ChrisCamilo]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Fill in what you know; the triage adds the area, the epic and the project fields. Use the [demo](https://chriscamilo.github.io/apc-universal-repair/demo/) to reproduce it when you can, and never paste real workshop data.
+        Preencha o que souber; a triagem acrescenta a área, o épico e os campos do projeto. Use a [demo](https://chriscamilo.github.io/apc-universal-repair/demo/) para reproduzir quando der, e nunca cole dados reais de uma oficina.
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened · O que aconteceu
+      description: What you saw, with the exact message or text on screen · O que você viu, com a mensagem ou o texto exato da tela
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What was expected · O que era esperado
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce · Passos para reproduzir
+      description: From a screen anyone can open, such as the login or the Dashboard · A partir de uma tela que qualquer um abre, como o login ou o Dashboard
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version · Versão
+      description: User menu → About this version, or the commit for a local build · Menu do usuário → Sobre esta versão, ou o commit num build local
+      placeholder: 0.9.3
+    validations:
+      required: true
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      multiple: true
+      options:
+        - Web
+        - Desktop (Windows)
+        - Phone · Celular (Android)
+        - Demo (GitHub Pages)
+        - API
+    validations:
+      required: true
+  - type: dropdown
+    id: style
+    attributes:
+      label: Style and mode · Estilo e modo
+      description: Pick every one where it happens · Marque todos em que acontece
+      multiple: true
+      options:
+        - Any · Qualquer um
+        - Anos 80 · Night/Noite
+        - Anos 80 · Day/Dia
+        - GT4 · Night/Noite
+        - GT4 · Day/Dia
+        - BMW 90 · Night/Noite
+        - BMW 90 · Day/Dia
+        - Fiat 90 · Night/Noite
+        - Fiat 90 · Day/Dia
+  - type: input
+    id: size
+    attributes:
+      label: Screen size · Tamanho da tela
+      placeholder: 360×780, 1280×720, 1360×689…
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language · Idioma
+      multiple: true
+      options:
+        - Português
+        - English
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence · Evidência
+      description: A Playwright trace or report, a screenshot, a recording or a demo link · Um trace ou relatório do Playwright, um print, uma gravação ou um link da demo
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity · Severidade
+      description: See AGENTS.md "Bugs"; the triage may change it · Veja "Bugs" no AGENTS.md; a triagem pode mudá-la
+      options:
+        - S1 · Blocker/Bloqueia — data lost, the app or server won't open, an update breaks the install, a security flaw
+        - S2 · Major/Grave — a smoke flow broken with no workaround
+        - S3 · Moderate/Moderado — works with a workaround, or fails in only one style, mode, size or language
+        - S4 · Minor/Leve — visual or text, with no effect on use
+    validations:
+      required: true

@@ -1195,6 +1195,7 @@
         pickCharter: { pt: 'Escolha uma missão acima.', en: 'Pick a charter above.' },
         minutes: { pt: 'min', en: 'min' },
         task: { pt: 'Task', en: 'Task' },
+        openForm: { pt: 'Abrir o formulário de bug', en: 'Open the bug form' },
         heroEyebrow: { pt: 'Processo de QA', en: 'QA process' },
         heroTitle: { pt: 'Toda mudança passa pela <span>revisão</span>', en: 'Every change goes through <span>inspection</span>' },
         heroLede: {
@@ -1220,8 +1221,8 @@
         impactEyebrow: { pt: 'Interativo', en: 'Interactive' },
         impactTitle: { pt: 'O que a sua mudança precisa levar', en: 'What your change must bring' },
         impactLede: {
-          pt: 'Marque o que a mudança toca. A lista junta o que cada parte exige no mesmo PR e mostra quais workflows vão rodar. Copie em Markdown para o corpo do PR.',
-          en: 'Pick what the change touches. The list puts together what each part requires in the same pull request and shows which workflows will run. Copy it as Markdown into the pull request body.'
+          pt: 'Marque o que a mudança toca. A lista junta o que cada parte exige no mesmo PR e mostra quais workflows vão rodar. O template de PR traz o mesmo checklist; copie este, já marcado, em Markdown para o corpo do PR.',
+          en: 'Pick what the change touches. The list puts together what each part requires in the same pull request and shows which workflows will run. The pull request template has the same checklist; copy this one, already ticked, as Markdown into the pull request body.'
         },
         gatesEyebrow: { pt: 'Gates de qualidade', en: 'Quality gates' },
         gatesTitle: { pt: 'O que roda, e quando', en: 'What runs, and when' },
@@ -1397,7 +1398,8 @@
           },
           checks: [
             { pt: 'O GitHub liga o PR à issue (`closingIssuesReferences`)', en: 'GitHub links the pull request to the issue (`closingIssuesReferences`)' },
-            { pt: 'Nenhum `<` solto no corpo, que esconderia o `Closes`', en: 'No bare `<` in the body, which would hide the `Closes`' }
+            { pt: 'Nenhum `<` solto no corpo, que esconderia o `Closes`', en: 'No bare `<` in the body, which would hide the `Closes`' },
+            { pt: 'O checklist de QA do template de PR, só com os grupos que a mudança toca', en: 'The pull request template’s QA checklist, with only the groups the change touches' }
           ],
           blocks: { pt: 'Um PR sem issue ligada não fecha nada ao ser mergeado.', en: 'A pull request with no linked issue closes nothing when merged.' },
           src: ['.claude/skills/apc-pr/SKILL.md']
@@ -1748,7 +1750,7 @@
         { n: { pt: 'Encontrar', en: 'Find' }, d: { pt: 'CI na linha do PR, sessão exploratória, ou relato de quem usa.', en: 'CI on the pull request line, an exploratory session, or a user report.' } },
         { n: { pt: 'Reproduzir', en: 'Reproduce' }, d: { pt: 'Trace e relatório do Playwright; no demo, quando der, para qualquer um ver.', en: 'Playwright trace and report; in the demo when possible, so anyone can see it.' } },
         { n: { pt: 'Classificar', en: 'Classify' }, d: { pt: 'Severidade, área e épico.', en: 'Severity, area and epic.' } },
-        { n: { pt: 'Registrar', en: 'Report' }, d: { pt: 'Issue com o modelo abaixo.', en: 'An issue with the template below.' } },
+        { n: { pt: 'Registrar', en: 'Report' }, d: { pt: 'Issue pelo formulário de bug, abaixo.', en: 'An issue through the bug form, below.' } },
         { n: { pt: 'Teste primeiro', en: 'Test first' }, d: { pt: 'Um teste que falha, na camada mais barata que pega o bug.', en: 'A failing test, in the cheapest layer that catches the bug.' } },
         { n: { pt: 'Corrigir', en: 'Fix' }, d: { pt: 'Commit `fix:`; o teste passa sem ser afrouxado.', en: 'A `fix:` commit; the test passes without being loosened.' } },
         { n: { pt: 'Fechar', en: 'Close' }, d: { pt: '`Closes #n`, linha no mapa de cobertura, item em Correções nas notas.', en: '`Closes #n`, a coverage map row, an item under Fixes in the notes.' } }
@@ -1864,8 +1866,6 @@
           f: { pt: 'Avaliar screenshots só dos componentes base, com a imagem do Playwright fixa no CI.', en: 'Consider screenshots of the base components only, with the Playwright image pinned on CI.' } },
         { p: { pt: 'Nenhum teste automático de atualização de uma versão para a seguinte.', en: 'No automated test of updating from one version to the next.' },
           f: { pt: 'Item manual no checklist de release, depois um job que instala a anterior e atualiza.', en: 'A manual release checklist item, then a job that installs the previous one and updates.' } },
-        { p: { pt: 'Não há modelo de issue de bug nem de PR no repositório.', en: 'There is no bug issue or pull request template in the repository.' },
-          f: { pt: 'Levar o modelo desta página para `.github/ISSUE_TEMPLATE/` e um `pull_request_template.md` com o checklist da sua mudança.', en: 'Move this page’s template to `.github/ISSUE_TEMPLATE/`, and add a `pull_request_template.md` with the checklist of your change.' } },
         { p: { pt: 'As 2 novas tentativas do CI podem esconder um teste flaky.', en: 'CI’s 2 retries can hide a flaky test.' },
           f: { pt: 'Ler os flaky do relatório a cada semana, ou falhar o CI quando um teste só passou na nova tentativa.', en: 'Read the flaky tests in the report each week, or fail CI when a test only passed on a retry.' } },
         { p: { pt: 'Não há documentação navegável da API.', en: 'There is no browsable API documentation.' },
@@ -1875,9 +1875,9 @@
       var SOURCES = ['AGENTS.md', 'CLAUDE.md', 'docs/testing.md', '.claude/skills', '.github/workflows'];
 
       // The task that turns each gap, in GAPS' order, and each proposal into practice.
-      var GAP_ISSUES = [584, 591, 588, 589, 590, 585, 586, 592];
-      var ISSUE_SEVERITY = 585;
+      var GAP_ISSUES = [584, 591, 588, 589, 590, 586, 592];
       var ISSUE_RELEASE = 587;
+      var BUG_FORM = 'https://github.com/ChrisCamilo/apc-universal-repair/issues/new?template=bug.yml';
       function issueLink(n) {
         return '<a class="issue" href="https://github.com/ChrisCamilo/apc-universal-repair/issues/' + n + '">' + L(UI.task) + ' #' + n + '</a>';
       }
@@ -2057,11 +2057,11 @@
           return '<button type="button" data-sev="' + s.id + '" aria-pressed="' + (s.id === state.sev) + '" aria-controls="sev-detail" style="--c:' + s.c + '"><b>' + s.id + ' · ' + L(s.name) + '</b><span class="muted small">' + L(UI.sevPrio) + ': ' + s.prio + '</span></button>';
         }).join('');
         var s = SEVERITY.filter(function (x) { return x.id === state.sev; })[0];
-        $('sev-detail').innerHTML = '<div class="detail-head"><h3>' + s.id + ' · ' + L(s.name) + '</h3><span>' + badge('proposed') + ' ' + issueLink(ISSUE_SEVERITY) + '</span></div>' +
+        $('sev-detail').innerHTML = '<div class="detail-head"><h3>' + s.id + ' · ' + L(s.name) + '</h3><span>' + badge('live') + ' <a class="issue" href="' + REPO + 'AGENTS.md#bugs">AGENTS.md</a></span></div>' +
           '<div class="cols"><div><h4>' + L(UI.sevWhat) + '</h4>' + dots(s.ex) + '</div><div><h4>' + L(UI.sevDo) + '</h4><p style="margin:0">' + rich(s.act) + '</p></div></div>';
-        $('report').innerHTML = '<div class="detail-head"><span class="muted small">' + (lang === 'pt' ? 'Modelo para o corpo da issue' : 'Template for the issue body') + '</span><span>' + badge('proposed') + ' ' + issueLink(ISSUE_SEVERITY) + '</span></div>' +
+        $('report').innerHTML = '<div class="detail-head"><span class="muted small">' + (lang === 'pt' ? 'O que o formulário de bug pede' : 'What the bug form asks for') + '</span><span>' + badge('live') + ' <a class="issue" href="' + REPO + '.github/ISSUE_TEMPLATE/bug.yml">bug.yml</a></span></div>' +
           '<pre style="margin:0;white-space:pre-wrap;font:.85rem/1.5 var(--mono);color:var(--text-muted)">' + esc(L(REPORT)) + '</pre>' +
-          '<div><button class="btn primary" type="button" data-copy-report>' + L(UI.copyMd) + '</button></div>';
+          '<div><a class="btn primary" href="' + BUG_FORM + '" style="text-decoration:none;display:inline-block">' + L(UI.openForm) + '</a></div>';
       }
 
       function renderFlaky() {
@@ -2204,7 +2204,6 @@
           state.sev = d.sev;
           return renderBugs();
         }
-        if (b.hasAttribute('data-copy-report')) return copy(L(REPORT));
         if (b.id === 'release-reset') {
           state.release = {};
           save('release', {});
