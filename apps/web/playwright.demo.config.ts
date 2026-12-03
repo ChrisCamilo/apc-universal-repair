@@ -13,6 +13,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
+  // A test that passes only on a retry fails the run on CI, as in the app's end-to-end tests.
+  failOnFlakyTests: isCI,
   // A failed test leaves a trace, a screenshot and the HTML report, as in the app's end-to-end tests, in folders of
   // their own so a run of either suite keeps the other's.
   outputDir: "test-results-demo",
