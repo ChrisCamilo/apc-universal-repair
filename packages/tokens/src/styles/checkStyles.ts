@@ -3,8 +3,8 @@ import { join, relative } from "node:path";
 import { findStyleProblems, type StylePlatform } from "./styleGuard.ts";
 
 // The `lint:styles` check of the apps: `node checkStyles.ts <web|mobile> <dir>` reads every component file under the
-// directory (the .tsx files, not tests or stories) and fails, listing each place, when one breaks the style
-// conventions (see styleGuard.ts).
+// directory (the .tsx files, not tests, their helpers such as src/test-screenshots.tsx, or stories) and fails, listing
+// each place, when one breaks the style conventions (see styleGuard.ts).
 
 const [platform, dir] = process.argv.slice(2) as [StylePlatform, string];
 
@@ -15,7 +15,7 @@ const [platform, dir] = process.argv.slice(2) as [StylePlatform, string];
  */
 function componentFiles(root: string): string[] {
   return readdirSync(root, { recursive: true, encoding: "utf8" })
-    .filter((path) => path.endsWith(".tsx") && !/\.(test|stories)\.tsx$/.test(path))
+    .filter((path) => path.endsWith(".tsx") && !/\.(test|stories)\.tsx$/.test(path) && !/(^|[\\/])test-[^\\/]+\.tsx$/.test(path))
     .sort()
     .map((path) => join(root, path));
 }

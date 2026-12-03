@@ -18,6 +18,7 @@ Run them from the repository root with `pnpm --filter @apc/web <script>`, or fro
 | `build` | Type-checks and builds the app into `dist/` |
 | `lint` | Lints with oxlint, then the style and text guards |
 | `test` | Runs the component tests with Vitest Browser Mode in Chromium |
+| `test:screenshots` | Compares the base components' screenshots with their references, in every style and mode; the references are Linux images, made on CI ([docs/testing.md](../../docs/testing.md#screenshot-tests)) |
 | `test:e2e` | Runs the Playwright E2E tests at 1280×720 and 360×780, starting the API and the app |
 | `test:e2e:ui` | Opens the Playwright UI to run and debug the E2E tests |
 | `storybook` | Opens Storybook on http://localhost:6006 |
@@ -51,6 +52,7 @@ Rode a partir da raiz do repositório com `pnpm --filter @apc/web <script>`, ou 
 | `build` | Confere os tipos e gera o build do app em `dist/` |
 | `lint` | Roda o lint com o oxlint, e depois as guardas de estilo e de texto |
 | `test` | Roda os testes de componente com o Vitest Browser Mode no Chromium |
+| `test:screenshots` | Compara os screenshots dos componentes base com as referências, em todos os estilos e modos; as referências são imagens Linux, feitas no CI ([docs/testing.md](../../docs/testing.md#testes-de-screenshot)) |
 | `test:e2e` | Roda os testes E2E do Playwright em 1280×720 e 360×780, subindo a API e o app |
 | `test:e2e:ui` | Abre a interface do Playwright para rodar e depurar os testes E2E |
 | `storybook` | Abre o Storybook em http://localhost:6006 |

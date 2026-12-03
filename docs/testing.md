@@ -35,6 +35,7 @@ flowchart LR
 | Unit (shared, API) | Node test runner (`tsx --test` on the API) | `packages/*/src/**/*.test.ts`, `apps/api/src/**/*.test.ts` | `pnpm test` |
 | API against a database | Node test runner, one file at a time | `apps/api/src/**/*.db-test.ts` | `pnpm --filter @apc/api test:db` |
 | Component (web) | Vitest Browser Mode, Chromium through the Playwright provider | next to the component, in its folder, `apps/web/src/**/*.test.tsx` | `pnpm test` |
+| Screenshot (web) | Vitest Browser Mode's `toMatchScreenshot`, in Playwright's image on CI | next to the component, `apps/web/src/**/*.screenshot.test.tsx` | `pnpm --filter @apc/web test:screenshots` ([Screenshot tests](#screenshot-tests)) |
 | Mobile | Jest with `react-test-renderer` | beside each file, `apps/mobile/src/**/*.test.tsx` | `pnpm test` |
 | Desktop main process | Node test runner | `apps/desktop/src/**/*.test.ts` | `pnpm test` |
 | **E2E (web)** | Playwright Test | `apps/web/e2e/*.spec.ts` | `pnpm --filter @apc/web test:e2e` |
@@ -459,6 +460,55 @@ pnpm turbo run build --filter=@apc/web --filter=@apc/desktop
 pnpm --filter @apc/desktop test:e2e
 ```
 
+### Screenshot tests
+
+The base components' look is compared with reference images: the button, the text field, the select, the filter chip, the confirm dialog, the toast and the table row, each in the 4 styles and the 2 modes, 56 screenshots. Each test renders a story of the component with Storybook's preview (`composeStory`), with its theme, fonts and decorators, so the screenshot shows what the story shows, and Vitest Browser Mode's `toMatchScreenshot` fails when it differs from its reference.
+
+| Component | Story | What it shows |
+|---|---|---|
+| Button | `States` | each variant at rest, disabled and busy |
+| Text field | `States` | empty, filled, with help, with an error, disabled, a number, several lines and a search |
+| Select | `States` | nothing, one and several chosen, a single choice and disabled |
+| Filter chip | `States` | each chip on and off, in both sizes |
+| Confirm dialog | `Confirm` | the dialog, opened from Excluir item |
+| Toast | `Kinds` | a success, an error, a warning and an info toast |
+| Table row | `Inventory` | items with photos, below their minimum and out of stock |
+
+```
+apps/web/
+├── vitest.screenshots.config.ts    # the screenshot tests, apart from `pnpm test`, on a 1280×720 page
+└── src/
+    ├── test-screenshots.tsx        # screenshotInEveryTheme(): a story compared in each style and mode
+    └── components/<Component>/
+        ├── <Component>.screenshot.test.tsx
+        └── __screenshots__/<Component>.screenshot.test.tsx/
+            └── <story>-<style>-<mode>-chromium-linux.png   # the references
+```
+
+A new base component gets its file, with `screenshotInEveryTheme("<what it shows, in the plural>", stories, "<story>")` and the comment above it, as any test. A story that must open something first passes `open`, and the `element` to take, as the dialog's does.
+
+**The references are Linux images, made in Playwright's image** (`mcr.microsoft.com/playwright:v1.63.0-noble`, the one CI's `lint-build-test` job runs in). Fonts and anti-aliasing differ from one system to another, so a reference only holds where it was made: that is why the screenshot tests stay out of `pnpm test` and run in their own step of `ci.yml`. On Windows or macOS,
+
+```bash
+pnpm --filter @apc/web test:screenshots
+```
+
+writes references of that system (`-win32.png`, `-darwin.png`) on its first run and compares with them after, which shows what a change does to a component before it is pushed. `.gitignore` leaves them out; only the Linux ones are committed.
+
+**A screenshot that changed fails** with the reference, the screenshot taken and their diff attached, in `apps/web/.vitest/attachments/` locally. On CI the job uploads them, with any reference it wrote, in the `screenshots` artifact, kept 7 days.
+
+**Adding or updating references** needs no Docker, as CI makes them:
+
+1. A new test has no reference yet. For a component whose look changed on purpose, delete the references that failed (`git rm` their `-linux.png` files).
+2. Push. CI's step runs with `--update=new`: it writes each missing reference and fails its test, so a pull request never passes with a reference missing.
+3. Download the artifact into `apps/web`, which puts each image in place (the run's id is in its URL, or in `gh run list --branch <branch>`):
+
+   ```bash
+   gh run download <run-id> -n screenshots -D apps/web
+   ```
+
+4. Look at each new reference, and at the diff of each that changed, before committing it: a reference is what the test holds as right. Commit the `-linux.png` files and push; the step passes.
+
 ### Reports and traces
 
 - **A failed test leaves a trace, a screenshot and the HTML report,** locally and on CI. Locally every test records a trace, kept only when it fails (`retain-on-failure`); on CI the first retry records one (`on-first-retry`). The terminal still lists the results; the HTML report is written on every run and never opens by itself:
@@ -498,9 +548,10 @@ pnpm --filter @apc/desktop test:e2e
 - **UI copy changes:** the E2E find elements by their Portuguese names. Rename the text in the test too, or better, read it from the shared module that already holds it (`LOGIN_MESSAGES`, `REGISTER_MESSAGES`, `ENGINE_SHEETS`), as the login and sign-up specs do.
 - **API changes:** a route added or changed reaches three stand-ins: `apps/web/e2e/stubs/items.ts`/`users.ts` (web E2E), `apps/desktop/e2e/stubApi.ts` (desktop E2E) and `apps/web/src/demo/demoApi.ts` (the demo). CI checks all three against `@apc/domain/api-routes`: `e2e/stand-ins.spec.ts`, `e2e/stub-api.spec.ts` and `demoRoutes.test.ts` call each route a stand-in answers and read its body with the API's schema, and fail on a route of the list that is neither called nor named as one the stand-in leaves out. Update the stand-ins, or that list, in the same pull request.
 - **Style ids change** with a component's file name or slots. A test that reads one fails with "element not found": search the id in `e2e/locators/` and follow the new one there, and the specs follow too. A renamed label is changed there the same way.
+- **A base component's look changes:** its screenshot tests fail on CI, with the diffs in the `screenshots` artifact. When the change is meant, update the references as [Screenshot tests](#screenshot-tests) says; when it isn't, fix the component.
 - **A work-in-progress tab** keeps its tests skipped, behind a `test.skip` that reads the tab's `wip` mark (as the Catalog's specs did until #449). They come back by themselves once `wip` is gone.
 - **A flaky test:** CI fails a test that passed only on a retry and names it as flaky in the report, with its retry's trace. Run it many times to see it fail (`--repeat-each=20 --workers=4`), record a trace (`--trace on`), and fix the wait, not the timeout: wait for what the user would see (`toBeVisible`, `toHaveURL`, `expect.poll`), never `waitForTimeout`. When the app is what's wrong, open a bug with its severity (AGENTS.md "Bugs").
-- **Upgrading Playwright:** `@playwright/test` and `playwright` in `apps/web`, `@playwright/test` in `apps/desktop` and `@vitest/browser-playwright` move together. Then download the browser again (`playwright install chromium`), and change the tag of Playwright's image in `.github/workflows/ci.yml` and `pages.yml` (`mcr.microsoft.com/playwright:v<version>-noble`) to the new version: CI's jobs with Playwright run in that image, which brings its browser and the libraries it needs, and `scripts/playwright-image.mjs` fails CI while the tag and the lockfile differ.
+- **Upgrading Playwright:** `@playwright/test` and `playwright` in `apps/web`, `@playwright/test` in `apps/desktop` and `@vitest/browser-playwright` move together. Then download the browser again (`playwright install chromium`), and change the tag of Playwright's image in `.github/workflows/ci.yml` and `pages.yml` (`mcr.microsoft.com/playwright:v<version>-noble`) to the new version: CI's jobs with Playwright run in that image, which brings its browser and the libraries it needs, and `scripts/playwright-image.mjs` fails CI while the tag and the lockfile differ. A new image brings a new Chromium, which may draw the components a little differently: update the screenshot references the run fails on, as [Screenshot tests](#screenshot-tests) says.
 
 ---
 
@@ -513,6 +564,7 @@ pnpm --filter @apc/desktop test:e2e
 | Unitário (shared, API) | test runner do Node (`tsx --test` na API) | `packages/*/src/**/*.test.ts`, `apps/api/src/**/*.test.ts` | `pnpm test` |
 | API contra um banco | test runner do Node, um arquivo por vez | `apps/api/src/**/*.db-test.ts` | `pnpm --filter @apc/api test:db` |
 | Componente (web) | Vitest Browser Mode, Chromium pelo provider do Playwright | ao lado do componente, na pasta dele, `apps/web/src/**/*.test.tsx` | `pnpm test` |
+| Screenshot (web) | `toMatchScreenshot` do Vitest Browser Mode, na imagem do Playwright no CI | ao lado do componente, `apps/web/src/**/*.screenshot.test.tsx` | `pnpm --filter @apc/web test:screenshots` ([Testes de screenshot](#testes-de-screenshot)) |
 | Celular | Jest com `react-test-renderer` | ao lado de cada arquivo, `apps/mobile/src/**/*.test.tsx` | `pnpm test` |
 | Processo principal do desktop | test runner do Node | `apps/desktop/src/**/*.test.ts` | `pnpm test` |
 | **E2E (web)** | Playwright Test | `apps/web/e2e/*.spec.ts` | `pnpm --filter @apc/web test:e2e` |
@@ -936,6 +988,55 @@ pnpm turbo run build --filter=@apc/web --filter=@apc/desktop
 pnpm --filter @apc/desktop test:e2e
 ```
 
+### Testes de screenshot
+
+A aparência dos componentes base é comparada com imagens de referência: o botão, o campo de texto, o select, o chip de filtro, o diálogo de confirmação, o toast e a linha de tabela, cada um nos 4 estilos e nos 2 modos, 56 screenshots. Cada teste renderiza uma story do componente com o preview do Storybook (`composeStory`), com o tema, as fontes e os decorators dele, então o screenshot mostra o que a story mostra, e o `toMatchScreenshot` do Vitest Browser Mode reprova quando ele difere da referência.
+
+| Componente | Story | O que mostra |
+|---|---|---|
+| Botão | `States` | cada variante em repouso, desabilitada e ocupada |
+| Campo de texto | `States` | vazio, preenchido, com ajuda, com erro, desabilitado, um número, várias linhas e uma busca |
+| Select | `States` | nada, uma e várias escolhas, uma escolha única e desabilitado |
+| Chip de filtro | `States` | cada chip ligado e desligado, nos dois tamanhos |
+| Diálogo de confirmação | `Confirm` | o diálogo, aberto pelo Excluir item |
+| Toast | `Kinds` | um toast de sucesso, um de erro, um de aviso e um de informação |
+| Linha de tabela | `Inventory` | itens com fotos, abaixo do mínimo e sem estoque |
+
+```
+apps/web/
+├── vitest.screenshots.config.ts    # os testes de screenshot, à parte do `pnpm test`, numa página de 1280×720
+└── src/
+    ├── test-screenshots.tsx        # screenshotInEveryTheme(): uma story comparada em cada estilo e modo
+    └── components/<Componente>/
+        ├── <Componente>.screenshot.test.tsx
+        └── __screenshots__/<Componente>.screenshot.test.tsx/
+            └── <story>-<estilo>-<modo>-chromium-linux.png   # as referências
+```
+
+Um componente base novo ganha o seu arquivo, com `screenshotInEveryTheme("<o que mostra, no plural, em inglês>", stories, "<story>")` e o comentário acima, como qualquer teste. Uma story que precisa abrir algo antes passa o `open`, e o `element` a fotografar, como a do diálogo faz.
+
+**As referências são imagens Linux, feitas na imagem do Playwright** (`mcr.microsoft.com/playwright:v1.63.0-noble`, a mesma em que o job `lint-build-test` do CI roda). Fontes e anti-aliasing mudam de um sistema para outro, então uma referência só vale onde foi feita: por isso os testes de screenshot ficam fora do `pnpm test` e rodam num passo próprio do `ci.yml`. No Windows ou no macOS,
+
+```bash
+pnpm --filter @apc/web test:screenshots
+```
+
+grava referências daquele sistema (`-win32.png`, `-darwin.png`) na primeira execução e compara com elas depois, o que mostra o que uma mudança faz num componente antes do push. O `.gitignore` as deixa de fora; só as Linux são commitadas.
+
+**Um screenshot que mudou reprova** com a referência, o screenshot tirado e a diferença entre eles anexados, em `apps/web/.vitest/attachments/` localmente. No CI o job os sobe, com toda referência que gravou, no artefato `screenshots`, guardado por 7 dias.
+
+**Adicionar ou atualizar referências** não precisa de Docker, porque o CI as faz:
+
+1. Um teste novo ainda não tem referência. Para um componente cuja aparência mudou de propósito, apague as referências que reprovaram (`git rm` nos arquivos `-linux.png` delas).
+2. Faça o push. O passo do CI roda com `--update=new`: grava cada referência que falta e reprova o teste dela, então um pull request nunca passa com uma referência faltando.
+3. Baixe o artefato em `apps/web`, o que põe cada imagem no lugar (o id da execução está na URL dela, ou no `gh run list --branch <branch>`):
+
+   ```bash
+   gh run download <run-id> -n screenshots -D apps/web
+   ```
+
+4. Olhe cada referência nova, e a diferença de cada uma que mudou, antes de commitá-la: a referência é o que o teste tem como certo. Commite os arquivos `-linux.png` e faça o push; o passo passa.
+
 ### Relatórios e traces
 
 - **Um teste que falha deixa um trace, um screenshot e o relatório HTML,** localmente e no CI. Localmente todo teste grava um trace, guardado só quando falha (`retain-on-failure`); no CI a primeira retentativa grava um (`on-first-retry`). O terminal continua listando os resultados; o relatório HTML é gerado a cada execução e nunca abre sozinho:
@@ -975,6 +1076,7 @@ pnpm --filter @apc/desktop test:e2e
 - **Mudou um texto da interface:** o E2E encontra os elementos pelos nomes em português. Troque o texto no teste também, ou melhor, leia-o do módulo compartilhado que já o guarda (`LOGIN_MESSAGES`, `REGISTER_MESSAGES`, `ENGINE_SHEETS`), como as specs de login e cadastro fazem.
 - **Mudou a API:** uma rota nova ou alterada chega a três substitutos: `apps/web/e2e/stubs/items.ts`/`users.ts` (E2E da web), `apps/desktop/e2e/stubApi.ts` (E2E do desktop) e `apps/web/src/demo/demoApi.ts` (a demo). O CI confere os três contra o `@apc/domain/api-routes`: `e2e/stand-ins.spec.ts`, `e2e/stub-api.spec.ts` e `demoRoutes.test.ts` chamam cada rota que um substituto responde e leem o corpo com o schema da API, e reprovam uma rota da lista que nem é chamada nem está nomeada como uma que o substituto deixa de fora. Atualize os substitutos, ou essa lista, no mesmo pull request.
 - **Style ids mudam** com o nome do arquivo de um componente ou seus slots. Um teste que lê um deles falha com "element not found": procure o id em `e2e/locators/` e siga o novo ali, que as specs seguem junto. Um rótulo renomeado muda ali do mesmo jeito.
+- **Mudou a aparência de um componente base:** os testes de screenshot dele reprovam no CI, com as diferenças no artefato `screenshots`. Quando a mudança é de propósito, atualize as referências como diz [Testes de screenshot](#testes-de-screenshot); quando não é, corrija o componente.
 - **Uma aba em construção** deixa seus testes pulados, atrás de um `test.skip` que lê a marca `wip` da aba (como as specs do Catálogo fizeram até a #449). Eles voltam sozinhos quando o `wip` sai.
 - **Um teste instável:** o CI derruba um teste que só passou numa retentativa e o marca como flaky no relatório, com o trace da retentativa. Rode-o muitas vezes para vê-lo falhar (`--repeat-each=20 --workers=4`), grave um trace (`--trace on`) e corrija a espera, não o timeout: espere pelo que o usuário veria (`toBeVisible`, `toHaveURL`, `expect.poll`), nunca `waitForTimeout`. Quando o errado é o app, abra um bug com a sua severidade ("Bugs" no AGENTS.md).
-- **Atualizando o Playwright:** `@playwright/test` e `playwright` no `apps/web`, `@playwright/test` no `apps/desktop` e `@vitest/browser-playwright` andam juntos. Depois baixe o navegador de novo (`playwright install chromium`) e troque a tag da imagem do Playwright no `.github/workflows/ci.yml` e no `pages.yml` (`mcr.microsoft.com/playwright:v<versão>-noble`) pela versão nova: os jobs do CI com Playwright rodam nessa imagem, que traz o navegador e as bibliotecas de que ele precisa, e o `scripts/playwright-image.mjs` reprova o CI enquanto a tag e o lockfile forem diferentes.
+- **Atualizando o Playwright:** `@playwright/test` e `playwright` no `apps/web`, `@playwright/test` no `apps/desktop` e `@vitest/browser-playwright` andam juntos. Depois baixe o navegador de novo (`playwright install chromium`) e troque a tag da imagem do Playwright no `.github/workflows/ci.yml` e no `pages.yml` (`mcr.microsoft.com/playwright:v<versão>-noble`) pela versão nova: os jobs do CI com Playwright rodam nessa imagem, que traz o navegador e as bibliotecas de que ele precisa, e o `scripts/playwright-image.mjs` reprova o CI enquanto a tag e o lockfile forem diferentes. Uma imagem nova traz um Chromium novo, que pode desenhar os componentes um pouco diferente: atualize as referências de screenshot em que a execução reprovar, como diz [Testes de screenshot](#testes-de-screenshot).

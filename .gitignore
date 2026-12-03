@@ -37,6 +37,10 @@ storybook-static/
 
 # Vitest (failure screenshots)
 .vitest/
+# The base components' screenshot references are Linux images, made in Playwright's image (docs/testing.md); a run
+# on another system writes its own, which stay out.
+**/__screenshots__/**/*-win32.png
+**/__screenshots__/**/*-darwin.png
 
 # Playwright
 test-results/

@@ -72,6 +72,25 @@ jobs:
       - name: Unit tests
         run: pnpm turbo run test
 
+      # The base components' screenshots against their references, which this image made (vitest.screenshots.config.ts).
+      # --update=new writes a reference that is missing and fails its test: the artifact below brings it, with the diff
+      # of each screenshot that changed, to commit after a look (docs/testing.md).
+      - name: Screenshot tests (web)
+        run: pnpm --filter @apc/web run test:screenshots --update=new
+
+      # The config file keeps the artifact's root at apps/web, so `gh run download -D apps/web` puts each image in place.
+      - name: Upload the screenshots
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: |
+            apps/web/vitest.screenshots.config.ts
+            apps/web/src/**/__screenshots__/**/*-linux.png
+            apps/web/.vitest/attachments/
+          include-hidden-files: true
+          retention-days: 7
+
       - name: Playwright E2E (web)
         run: pnpm --filter @apc/web run test:e2e
 

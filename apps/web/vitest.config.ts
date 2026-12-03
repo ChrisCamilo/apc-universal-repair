@@ -25,6 +25,8 @@ export default mergeConfig(
     optimizeDeps: { entries: ['src/**/*.{ts,tsx}'], include: ['react-dom/client'] },
     test: {
       include: ['src/**/*.test.{ts,tsx}'],
+      // The screenshot tests run on their own, in Playwright's image (vitest.screenshots.config.ts).
+      exclude: ['src/**/*.screenshot.test.tsx'],
       setupFiles: ['./src/test-setup.ts'],
       browser: {
         enabled: true,
