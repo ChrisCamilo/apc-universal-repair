@@ -1295,7 +1295,7 @@
       ];
 
       var GAUGES = [
-        { n: 110, max: 120, l: { pt: 'testes E2E da web, em 34 specs, nas 2 telas', en: 'web E2E tests, in 34 specs, at 2 sizes' } },
+        { n: 118, max: 120, l: { pt: 'testes E2E da web, em 34 specs, nas 2 telas', en: 'web E2E tests, in 34 specs, at 2 sizes' } },
         { n: 26, max: 120, l: { pt: 'testes E2E do app desktop (Electron)', en: 'desktop app E2E tests (Electron)' } },
         { n: 6, max: 120, l: { pt: 'testes E2E do demo no Pages', en: 'demo E2E tests on Pages' } },
         { n: 62, max: 120, l: { pt: 'arquivos de teste de componente web', en: 'web component test files' } },
@@ -1505,16 +1505,18 @@
           misses: [{ pt: 'A API real e o banco', en: 'The real API and the database' }]
         },
         {
-          id: 'e2e-web', name: { pt: 'E2E web', en: 'Web E2E' }, count: '110', w: '66%', tint: '22%',
+          id: 'e2e-web', name: { pt: 'E2E web', en: 'Web E2E' }, count: '118', w: '66%', tint: '22%',
           tool: 'Playwright · desktop 1280×720 + mobile 360×780', where: 'apps/web/e2e/*.spec.ts', cmd: 'pnpm --filter @apc/web test:e2e',
           catches: [
             { pt: 'Os fluxos de usuário de cada tela, nas duas telas mínimas, em português e num teste em inglês', en: 'The user flows of each screen, at both minimum sizes, in Portuguese and in one English test' },
             { pt: 'Toda chamada à API respondida por um stand-in; uma esquecida falha o teste (guarda 501)', en: 'Every API call answered by a stand-in; a forgotten one fails the test (501 guard)' },
             { pt: 'Um stand-in atrás da API: `stand-ins.spec.ts` confere cada um contra a lista de rotas e os schemas dela', en: 'A stand-in falling behind the API: `stand-ins.spec.ts` checks each one against the route list and its schemas' },
-            { pt: 'Layout sem rolagem lateral, estilos e modos, tutoriais', en: 'Layout without sideways scrolling, styles and modes, tutorials' }
+            { pt: 'Layout sem rolagem lateral, estilos e modos, tutoriais', en: 'Layout without sideways scrolling, styles and modes, tutorials' },
+            { pt: 'A acessibilidade de cada tela (`@a11y`): rótulos, papéis ARIA e contraste, pelo axe', en: 'Each screen’s accessibility (`@a11y`): labels, ARIA roles and contrast, through axe' }
           ],
           misses: [
-            { pt: 'O banco e a API real (só `health.spec.ts` chega nela)', en: 'The database and the real API (only `health.spec.ts` reaches it)' }
+            { pt: 'O banco e a API real (só `health.spec.ts` chega nela)', en: 'The database and the real API (only `health.spec.ts` reaches it)' },
+            { pt: 'O axe só roda no estilo e modo padrão; o contraste dos outros fica com o teste dos tokens', en: 'axe runs in the default style and mode only; the others’ contrast is left to the tokens’ test' }
           ]
         },
         {
@@ -1581,7 +1583,7 @@
           id: 'ui', name: { pt: 'Tela ou componente', en: 'Screen or component' }, wf: ['ci', 'desk', 'pages'],
           items: [
             { pt: 'Teste de componente ao lado dele, em cada estilo e modo, teclado e telas mínimas', en: 'A component test beside it, in every style and mode, keyboard and minimum sizes' },
-            { pt: 'O spec E2E da tela atualizado, nos projetos `desktop` e `mobile`', en: 'The screen E2E spec updated, in the `desktop` and `mobile` projects' },
+            { pt: 'O spec E2E da tela atualizado, nos projetos `desktop` e `mobile`, com o teste `@a11y` de uma tela nova', en: 'The screen E2E spec updated, in the `desktop` and `mobile` projects, with an `@a11y` test for a new screen' },
             { pt: 'Locators novos em `e2e/locators/<escopo>.ts`, sem asserções', en: 'New locators in `e2e/locators/<scope>.ts`, with no assertions' },
             { pt: 'Linha no mapa de cobertura de `docs/testing.md`', en: 'A row in the coverage map of `docs/testing.md`' },
             { pt: 'Receita de estilo e style ids, sem valores fixos', en: 'Style recipe and style ids, with no hardcoded values' },
@@ -1736,6 +1738,7 @@
         { t: '@smoke', d: { pt: 'Os fluxos que uma release precisa: API, login, lista do estoque, criar e editar item, catálogo até a ficha, login do desktop', en: 'The flows a release needs: API, login, inventory list, create and edit an item, catalog down to a sheet, desktop login' } },
         { t: '@layout', d: { pt: 'Tamanhos e rolagem', en: 'Sizes and scrolling' } },
         { t: '@theme', d: { pt: 'Estilos e modos', en: 'Styles and modes' } },
+        { t: '@a11y', d: { pt: 'A acessibilidade de cada tela, pelo axe: nenhuma violação séria ou crítica fora das que já têm issue', en: 'Each screen’s accessibility, through axe: no serious or critical violation besides those that have their issue' } },
         { t: '@motion', d: { pt: 'Uma animação, com o movimento reduzido desligado', en: 'A motion, with reduced motion off' } },
         { t: '@demo', d: { pt: 'O demo, como o Pages serve', en: 'The demo, as Pages serves it' } },
         { t: '@bundled', d: { pt: 'O desktop com o servidor que vem junto, bem mais lento', en: 'The desktop with the server it ships, much slower' } },
@@ -1857,8 +1860,6 @@
       var GAPS = [
         { p: { pt: 'Não há E2E do app de celular num aparelho ou emulador; o workflow Android só compila e confere licenças.', en: 'There is no phone app E2E on a device or emulator; the Android workflow only builds and checks licenses.' },
           f: { pt: 'Sessões exploratórias de pareamento e offline a cada release, até haver uma suíte num emulador.', en: 'Pairing and offline exploratory sessions on every release, until there is a suite on an emulator.' } },
-        { p: { pt: 'Não há verificação automática de acessibilidade.', en: 'There is no automated accessibility check.' },
-          f: { pt: 'Uma checagem axe por tela no E2E da web, falhando só em violações sérias.', en: 'One axe check per screen in the web E2E, failing only on serious violations.' } },
         { p: { pt: 'Não há regressão visual por imagem; os temas são conferidos por cores calculadas.', en: 'There is no image-based visual regression; themes are checked by computed colors.' },
           f: { pt: 'Avaliar screenshots só dos componentes base, com a imagem do Playwright fixa no CI.', en: 'Consider screenshots of the base components only, with the Playwright image pinned on CI.' } },
         { p: { pt: 'Nenhum teste automático de atualização de uma versão para a seguinte.', en: 'No automated test of updating from one version to the next.' },
@@ -1870,7 +1871,7 @@
       var SOURCES = ['AGENTS.md', 'CLAUDE.md', 'docs/testing.md', '.claude/skills', '.github/workflows'];
 
       // The task that turns each gap, in GAPS' order, into practice.
-      var GAP_ISSUES = [591, 588, 589, 590, 592];
+      var GAP_ISSUES = [591, 589, 590, 592];
       var BUG_FORM = 'https://github.com/ChrisCamilo/apc-universal-repair/issues/new?template=bug.yml';
       function issueLink(n) {
         return '<a class="issue" href="https://github.com/ChrisCamilo/apc-universal-repair/issues/' + n + '">' + L(UI.task) + ' #' + n + '</a>';
