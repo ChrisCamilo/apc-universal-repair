@@ -1300,8 +1300,8 @@
       ];
 
       var GAUGES = [
-        { n: 107, max: 120, l: { pt: 'testes E2E da web, em 33 specs, nas 2 telas', en: 'web E2E tests, in 33 specs, at 2 sizes' } },
-        { n: 24, max: 120, l: { pt: 'testes E2E do app desktop (Electron)', en: 'desktop app E2E tests (Electron)' } },
+        { n: 110, max: 120, l: { pt: 'testes E2E da web, em 34 specs, nas 2 telas', en: 'web E2E tests, in 34 specs, at 2 sizes' } },
+        { n: 26, max: 120, l: { pt: 'testes E2E do app desktop (Electron)', en: 'desktop app E2E tests (Electron)' } },
         { n: 6, max: 120, l: { pt: 'testes E2E do demo no Pages', en: 'demo E2E tests on Pages' } },
         { n: 62, max: 120, l: { pt: 'arquivos de teste de componente web', en: 'web component test files' } },
         { n: 62, max: 120, l: { pt: 'arquivos de teste do app de celular', en: 'phone app test files' } },
@@ -1484,14 +1484,15 @@
       // Widest at the base: w is the bar's width, tint how much accent it carries.
       var LAYERS = [
         {
-          id: 'e2e-desktop', name: { pt: 'E2E desktop', en: 'Desktop E2E' }, count: '24', w: '46%', tint: '34%',
+          id: 'e2e-desktop', name: { pt: 'E2E desktop', en: 'Desktop E2E' }, count: '26', w: '46%', tint: '34%',
           tool: 'Playwright · Electron',
           where: 'apps/desktop/e2e/*.spec.ts',
           cmd: 'pnpm --filter @apc/desktop test:e2e',
           catches: [
             { pt: 'O app compilado: login, reinício, janela de notebook, notificações do Windows', en: 'The compiled app: login, restart, notebook window, Windows notifications' },
             { pt: 'O servidor que vem junto (`@bundled`): SQLite criptografado e sua chave, importação, portas, bandeja, PostgreSQL, backup antes de migrations', en: 'The server it ships (`@bundled`): the encrypted SQLite and its key, import, ports, tray, PostgreSQL, a backup before migrations' },
-            { pt: 'A página recebe só a ponte, nunca o Node', en: 'The page gets only the bridge, never Node' }
+            { pt: 'A página recebe só a ponte, nunca o Node', en: 'The page gets only the bridge, never Node' },
+            { pt: 'A API stand-in atrás da API real: `stub-api.spec.ts` a confere contra a lista de rotas', en: 'The stand-in API falling behind the real one: `stub-api.spec.ts` checks it against the route list' }
           ],
           misses: [
             { pt: 'O instalador NSIS e uma atualização de verdade', en: 'The NSIS installer and a real update' },
@@ -1508,16 +1509,16 @@
           misses: [{ pt: 'A API real e o banco', en: 'The real API and the database' }]
         },
         {
-          id: 'e2e-web', name: { pt: 'E2E web', en: 'Web E2E' }, count: '107', w: '66%', tint: '22%',
+          id: 'e2e-web', name: { pt: 'E2E web', en: 'Web E2E' }, count: '110', w: '66%', tint: '22%',
           tool: 'Playwright · desktop 1280×720 + mobile 360×780', where: 'apps/web/e2e/*.spec.ts', cmd: 'pnpm --filter @apc/web test:e2e',
           catches: [
             { pt: 'Os fluxos de usuário de cada tela, nas duas telas mínimas, em português e num teste em inglês', en: 'The user flows of each screen, at both minimum sizes, in Portuguese and in one English test' },
             { pt: 'Toda chamada à API respondida por um stand-in; uma esquecida falha o teste (guarda 501)', en: 'Every API call answered by a stand-in; a forgotten one fails the test (501 guard)' },
+            { pt: 'Um stand-in atrás da API: `stand-ins.spec.ts` confere cada um contra a lista de rotas e os schemas dela', en: 'A stand-in falling behind the API: `stand-ins.spec.ts` checks each one against the route list and its schemas' },
             { pt: 'Layout sem rolagem lateral, estilos e modos, tutoriais', en: 'Layout without sideways scrolling, styles and modes, tutorials' }
           ],
           misses: [
-            { pt: 'O banco e a API real (só `health.spec.ts` chega nela)', en: 'The database and the real API (only `health.spec.ts` reaches it)' },
-            { pt: 'Os stand-ins da web não são conferidos contra a lista de rotas', en: 'The web stand-ins are not checked against the route list' }
+            { pt: 'O banco e a API real (só `health.spec.ts` chega nela)', en: 'The database and the real API (only `health.spec.ts` reaches it)' }
           ]
         },
         {
@@ -1606,7 +1607,7 @@
             { pt: 'A rota com os schemas Zod de `@apc/domain` e testes `API:` ao lado', en: 'The route with its `@apc/domain` Zod schemas and `API:` tests beside it' },
             { pt: 'A entrada em `@apc/domain/api-routes`', en: 'Its entry in `@apc/domain/api-routes`' },
             { pt: 'O stand-in do demo em `demoApi.ts` e a chamada em `demoRoutes.test.ts`', en: 'The demo stand-in in `demoApi.ts` and its call in `demoRoutes.test.ts`' },
-            { pt: 'Os stand-ins do E2E: `e2e/stubs/items.ts`/`users.ts` e `apps/desktop/e2e/stubApi.ts` (o CI não confere estes)', en: 'The E2E stand-ins: `e2e/stubs/items.ts`/`users.ts` and `apps/desktop/e2e/stubApi.ts` (CI does not check these)' },
+            { pt: 'Os stand-ins do E2E: `e2e/stubs/items.ts`/`users.ts` e `apps/desktop/e2e/stubApi.ts`, que `stand-ins.spec.ts` e `stub-api.spec.ts` conferem', en: 'The E2E stand-ins: `e2e/stubs/items.ts`/`users.ts` and `apps/desktop/e2e/stubApi.ts`, which `stand-ins.spec.ts` and `stub-api.spec.ts` check' },
             { pt: 'Sessão exigida, salvo saúde, login e cadastro', en: 'A session required, except health, login and sign-up' }
           ]
         },
@@ -1856,8 +1857,6 @@
       ];
 
       var GAPS = [
-        { p: { pt: 'Os stand-ins da web (`e2e/stubs/`) e do desktop (`stubApi.ts`) não são conferidos contra a lista de rotas; só o do demo é.', en: 'The web (`e2e/stubs/`) and desktop (`stubApi.ts`) stand-ins are not checked against the route list; only the demo one is.' },
-          f: { pt: 'Um teste que compara as respostas deles com os schemas de `@apc/domain/api-routes`, como `demoRoutes.test.ts`.', en: 'A test that checks their answers against the `@apc/domain/api-routes` schemas, as `demoRoutes.test.ts` does.' } },
         { p: { pt: 'Não há E2E do app de celular num aparelho ou emulador; o workflow Android só compila e confere licenças.', en: 'There is no phone app E2E on a device or emulator; the Android workflow only builds and checks licenses.' },
           f: { pt: 'Sessões exploratórias de pareamento e offline a cada release, até haver uma suíte num emulador.', en: 'Pairing and offline exploratory sessions on every release, until there is a suite on an emulator.' } },
         { p: { pt: 'Não há verificação automática de acessibilidade.', en: 'There is no automated accessibility check.' },
@@ -1873,7 +1872,7 @@
       var SOURCES = ['AGENTS.md', 'CLAUDE.md', 'docs/testing.md', '.claude/skills', '.github/workflows'];
 
       // The task that turns each gap, in GAPS' order, and each proposal into practice.
-      var GAP_ISSUES = [584, 591, 588, 589, 590, 592];
+      var GAP_ISSUES = [591, 588, 589, 590, 592];
       var ISSUE_RELEASE = 587;
       var BUG_FORM = 'https://github.com/ChrisCamilo/apc-universal-repair/issues/new?template=bug.yml';
       function issueLink(n) {
