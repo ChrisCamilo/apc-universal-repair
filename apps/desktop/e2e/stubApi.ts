@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { initials } from "@apc/domain/auth";
@@ -6,7 +7,8 @@ import type { Item } from "@apc/domain/items";
 import { ITEM_LIST_PATHS } from "@apc/domain/lists";
 import { TEST_USERS } from "@apc/domain/test-users";
 
-// A stand-in for the API, on a free port of this computer, for the desktop smoke test: the health check, the login
+// A stand-in for the API, on a free port of this computer, for the desktop smoke test: the health check, at the app's
+// own version (so the app doesn't warn about a server at another one), the login
 // of the test users (who have seen the Inventory tutorial, so it doesn't start over the screen), answering the token
 // "token-<id>", and, as the API does, only for a request carrying a test user's token: marking the tutorial seen,
 // logging out, the item list (empty unless the test gives items), empty item lists, and the devices the test gives,
@@ -16,6 +18,9 @@ import { TEST_USERS } from "@apc/domain/test-users";
 
 /** The paths of the item lists (categories, part brands…), answered with an empty list. */
 const LIST_PATHS = new Set(Object.values(ITEM_LIST_PATHS));
+
+/** The desktop app's version, from its package.json, which GET /health answers as an API of the same release does. */
+const APP_VERSION = (JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string }).version;
 
 /**
  * Starts the stand-in API.
@@ -34,7 +39,7 @@ export async function startStubApi(items: readonly Item[] = [], devices: Device[
       return reply(403, { statusCode: 403, message: "This server doesn't answer for that host." });
     }
     if (request.method === "GET" && pathname === "/health") {
-      return reply(200, { status: "ok", timestamp: new Date().toISOString() });
+      return reply(200, { status: "ok", timestamp: new Date().toISOString(), version: APP_VERSION });
     }
     if (request.method === "GET" && pathname === "/devices/challenge") {
       return reply(200, { nonce: "stub-nonce" });
