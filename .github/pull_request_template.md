@@ -17,7 +17,7 @@ Keep the groups this change touches and delete the rest. Tick what is done; an i
 
 **Screen or component**
 - [ ] A component test beside it, in every style and mode, keyboard and minimum sizes
-- [ ] The screen's E2E spec, in the `desktop` and `mobile` projects
+- [ ] The screen's E2E spec, in the `desktop` and `mobile` projects, with an `@a11y` test for a new screen
 - [ ] New locators in `e2e/locators/` (scope file), with no assertions
 - [ ] A row in the coverage map of `docs/testing.md`
 - [ ] Texts in the catalogs, in Portuguese and English
