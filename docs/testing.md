@@ -88,6 +88,7 @@ apps/web/
 │   │   ├── catalog.ts          # catalog()
 │   │   └── setup.ts            # what only the desktop shows: serverSettings(), recoveryKey(), devices()…
 │   ├── api-guard.spec.ts       # checks the guard fails a call no stand-in answers
+│   ├── stand-ins.spec.ts       # checks the stand-ins against @apc/domain/api-routes
 │   ├── seed.spec.ts            # where Playwright's test agents start (below)
 │   └── <screen-or-flow>.spec.ts # one per screen or flow: inventory-list, inventory-form, inventory-details,
 │                               # catalog-tree-editing, login, register, user-menu…
@@ -101,6 +102,7 @@ apps/desktop/
     ├── support/fixtures.ts     # test and expect for every spec: launchApp, stubApi, logIn()
     ├── reducedMotion.ts        # reduceMotion(app): every window reports reduced motion
     ├── stubApi.ts              # startStubApi(items): a stand-in API on a free port
+    ├── stub-api.spec.ts        # checks stubApi.ts against @apc/domain/api-routes
     ├── smoke.spec.ts           # sign in, restart, bridge without Node, installer's database choice
     ├── window.spec.ts          # the 1360×689 notebook window
     ├── notifications.spec.ts   # Windows notifications
@@ -147,7 +149,7 @@ test("Desktop: …", { tag: [TEST_TAGS.setup] }, async ({ launchApp }) => {
 - **It returns** the running app, its `userData` and the address of the server it uses.
 - **Each launch gets its own `userData`** under the system's temporary folder (`apc-desktop-*`), so a test never touches the installed app's data. It also deletes `ELECTRON_RUN_AS_NODE` from the app's environment (with it set, Electron runs as plain Node) and makes every window report reduced motion.
 - **Once the test ends, passed or failed,** every app it opened that is still running is closed, with the server it ships, and the `userData` folders it made are removed. So a failed assertion leaves no Electron, port or file for the next test on the one worker, and a test needs no `try/finally` and no last `app.close()`. It still closes an app itself to open the same `userData` again, or to check what quitting does.
-- **Stand-in API** (the default, `smoke`, `window`, `notifications`): the worker-scoped `stubApi` fixture, started once for the spec's tests, whose address the app gets in `APC_API_URL`. It answers health, the test users' login, the tutorial, logout, `/items` and empty item lists, only for requests that carry a test user's token and are addressed to `127.0.0.1`/`localhost`. `test.use({ stubStock: { items: ITEMS } })` gives `GET /items` its items.
+- **Stand-in API** (the default, `smoke`, `window`, `notifications`): the worker-scoped `stubApi` fixture, started once for the spec's tests, whose address the app gets in `APC_API_URL`. It answers health (at the app's own version, so the app doesn't warn about a server at another one), the test users' login, the tutorial, logout, `/items` and empty item lists, only for requests that carry a test user's token and are addressed to `127.0.0.1`/`localhost`. `test.use({ stubStock: { items: ITEMS } })` gives `GET /items` its items.
 - **The server the app ships** (`bundled`): `test.use({ server: "bundled" })`. No `APC_API_URL`, a free port in `APC_SERVER_PORT`, and the app's own SQLite in its `userData`. A fresh install shows its recovery key first, which `keepRecoveryKey()` keeps.
 - **`logIn(page, user)`** types a user into the login and waits for the Inventory.
 - **Elements come from the web E2E's locators** (`apps/web/e2e/locators/`), as an Electron window is a Playwright `Page`: `dashboard()`, `userMenu()`, `inventory()` and the rest, and `setup.ts` for what only the desktop shows, such as the Servidor dialog, the recovery key, the update notice and a device waiting for approval.
@@ -315,7 +317,12 @@ What each Playwright test checks, by area and by screen or flow, so a test that 
 |---|---|---|---|---|
 | API | the web app reaches the API | `health` | both | `@smoke` |
 |  | a call no stand-in answers fails the test | `api-guard` | both |  |
-| Desktop app | the page gets only the bridge, no Node | `desktop/smoke` | Electron |  |
+|  | the stand-ins cover the shared route list | `stand-ins` | both |  |
+|  | the stand-ins answer with the API's bodies | `stand-ins` | both |  |
+|  | savedItem answers as the API's item | `stand-ins` | both |  |
+| Desktop app | the stand-in API covers the shared route list | `desktop/stub-api` | Electron |  |
+|  | the stand-in API answers with the API's bodies | `desktop/stub-api` | Electron |  |
+|  | the page gets only the bridge, no Node | `desktop/smoke` | Electron |  |
 |  | the installer's database choice | `desktop/smoke` | Electron |  |
 |  | runs the server it ships, data in userData | `desktop/bundled` | Electron | `@bundled` |
 |  | a fresh install's offer to import | `desktop/bundled` | Electron | `@bundled` |
@@ -479,7 +486,7 @@ pnpm --filter @apc/desktop test:e2e
 ### Keeping the tests up
 
 - **UI copy changes:** the E2E find elements by their Portuguese names. Rename the text in the test too, or better, read it from the shared module that already holds it (`LOGIN_MESSAGES`, `REGISTER_MESSAGES`, `ENGINE_SHEETS`), as the login and sign-up specs do.
-- **API changes:** a route added or changed reaches three stand-ins: `apps/web/e2e/stubs/items.ts`/`users.ts` (web E2E), `apps/desktop/e2e/stubApi.ts` (desktop E2E) and `apps/web/src/demo/demoApi.ts` (the demo; CI checks this one against `@apc/domain/api-routes`). The first two are not checked: update them in the same pull request.
+- **API changes:** a route added or changed reaches three stand-ins: `apps/web/e2e/stubs/items.ts`/`users.ts` (web E2E), `apps/desktop/e2e/stubApi.ts` (desktop E2E) and `apps/web/src/demo/demoApi.ts` (the demo). CI checks all three against `@apc/domain/api-routes`: `e2e/stand-ins.spec.ts`, `e2e/stub-api.spec.ts` and `demoRoutes.test.ts` call each route a stand-in answers and read its body with the API's schema, and fail on a route of the list that is neither called nor named as one the stand-in leaves out. Update the stand-ins, or that list, in the same pull request.
 - **Style ids change** with a component's file name or slots. A test that reads one fails with "element not found": search the id in `e2e/locators/` and follow the new one there, and the specs follow too. A renamed label is changed there the same way.
 - **A work-in-progress tab** keeps its tests skipped, behind a `test.skip` that reads the tab's `wip` mark (as the Catalog's specs did until #449). They come back by themselves once `wip` is gone.
 - **A flaky test:** CI fails a test that passed only on a retry and names it as flaky in the report, with its retry's trace. Run it many times to see it fail (`--repeat-each=20 --workers=4`), record a trace (`--trace on`), and fix the wait, not the timeout: wait for what the user would see (`toBeVisible`, `toHaveURL`, `expect.poll`), never `waitForTimeout`. When the app is what's wrong, open a bug with its severity (AGENTS.md "Bugs").
@@ -549,6 +556,7 @@ apps/web/
 │   │   ├── catalog.ts          # catalog()
 │   │   └── setup.ts            # o que só o desktop mostra: serverSettings(), recoveryKey(), devices()…
 │   ├── api-guard.spec.ts       # confere que a guarda reprova uma chamada que nenhum substituto responde
+│   ├── stand-ins.spec.ts       # confere os substitutos contra o @apc/domain/api-routes
 │   ├── seed.spec.ts            # de onde partem os agentes de teste do Playwright (abaixo)
 │   └── <tela-ou-fluxo>.spec.ts # uma por tela ou fluxo: inventory-list, inventory-form, inventory-details,
 │                               # catalog-tree-editing, login, register, user-menu…
@@ -562,6 +570,7 @@ apps/desktop/
     ├── support/fixtures.ts     # test e expect de toda spec: launchApp, stubApi, logIn()
     ├── reducedMotion.ts        # reduceMotion(app): toda janela informa movimento reduzido
     ├── stubApi.ts              # startStubApi(items): uma API substituta numa porta livre
+    ├── stub-api.spec.ts        # confere o stubApi.ts contra o @apc/domain/api-routes
     ├── smoke.spec.ts           # login, reinício, ponte sem Node, banco escolhido no instalador
     ├── window.spec.ts          # a janela de 1360×689 do notebook
     ├── notifications.spec.ts   # notificações do Windows
@@ -608,7 +617,7 @@ test("Desktop: …", { tag: [TEST_TAGS.setup] }, async ({ launchApp }) => {
 - **Ela devolve** o app rodando, o `userData` dele e o endereço do servidor que ele usa.
 - **Cada abertura ganha seu próprio `userData`** na pasta temporária do sistema (`apc-desktop-*`), então um teste nunca mexe nos dados do app instalado. Ela também apaga `ELECTRON_RUN_AS_NODE` do ambiente do app (com ela definida, o Electron roda como Node puro) e faz toda janela informar movimento reduzido.
 - **Quando o teste termina, passando ou falhando,** todo app que ele abriu e ainda está rodando é fechado, com o servidor que traz, e as pastas `userData` que ele criou são apagadas. Assim uma asserção que falha não deixa Electron, porta nem arquivo para o próximo teste no único worker, e um teste não precisa de `try/finally` nem de um último `app.close()`. Ele ainda fecha um app por conta própria para abrir o mesmo `userData` de novo, ou para conferir o que sair do app faz.
-- **API substituta** (o padrão; `smoke`, `window`, `notifications`): a fixture `stubApi`, com escopo de worker, iniciada uma vez para os testes da spec; o app recebe o endereço dela em `APC_API_URL`. Responde health, o login dos usuários de teste, o tutorial, o logout, `/items` e listas de itens vazias, só para requisições que levam o token de um usuário de teste e são endereçadas a `127.0.0.1`/`localhost`. O `test.use({ stubStock: { items: ITEMS } })` dá os itens do `GET /items`.
+- **API substituta** (o padrão; `smoke`, `window`, `notifications`): a fixture `stubApi`, com escopo de worker, iniciada uma vez para os testes da spec; o app recebe o endereço dela em `APC_API_URL`. Responde health (na versão do próprio app, para ele não avisar de um servidor em outra), o login dos usuários de teste, o tutorial, o logout, `/items` e listas de itens vazias, só para requisições que levam o token de um usuário de teste e são endereçadas a `127.0.0.1`/`localhost`. O `test.use({ stubStock: { items: ITEMS } })` dá os itens do `GET /items`.
 - **O servidor que o app traz** (`bundled`): `test.use({ server: "bundled" })`. Sem `APC_API_URL`, uma porta livre em `APC_SERVER_PORT` e o SQLite do próprio app no `userData` dele. Uma instalação nova mostra primeiro a chave de recuperação, que o `keepRecoveryKey()` guarda.
 - **`logIn(page, user)`** digita um usuário no login e espera o Estoque.
 - **Os elementos vêm dos locators do E2E da web** (`apps/web/e2e/locators/`), já que uma janela do Electron é uma `Page` do Playwright: `dashboard()`, `userMenu()`, `inventory()` e os demais, e o `setup.ts` para o que só o desktop mostra, como o diálogo Servidor, a chave de recuperação, o aviso de atualização e um dispositivo esperando aprovação.
@@ -775,7 +784,12 @@ O que cada teste do Playwright confere, por área e por tela ou fluxo, para que 
 |---|---|---|---|---|
 | API | o app web alcança a API | `health` | ambos | `@smoke` |
 |  | uma chamada sem substituto reprova o teste | `api-guard` | ambos |  |
-| App desktop | a página só recebe a ponte, sem Node | `desktop/smoke` | Electron |  |
+|  | os substitutos cobrem a lista de rotas compartilhada | `stand-ins` | ambos |  |
+|  | os substitutos respondem com os corpos da API | `stand-ins` | ambos |  |
+|  | o savedItem responde como o item da API | `stand-ins` | ambos |  |
+| App desktop | a API substituta cobre a lista de rotas compartilhada | `desktop/stub-api` | Electron |  |
+|  | a API substituta responde com os corpos da API | `desktop/stub-api` | Electron |  |
+|  | a página só recebe a ponte, sem Node | `desktop/smoke` | Electron |  |
 |  | a escolha de banco do instalador | `desktop/smoke` | Electron |  |
 |  | roda o servidor que traz, dados no userData | `desktop/bundled` | Electron | `@bundled` |
 |  | a oferta de importar de uma instalação nova | `desktop/bundled` | Electron | `@bundled` |
@@ -939,7 +953,7 @@ pnpm --filter @apc/desktop test:e2e
 ### Mantendo os testes
 
 - **Mudou um texto da interface:** o E2E encontra os elementos pelos nomes em português. Troque o texto no teste também, ou melhor, leia-o do módulo compartilhado que já o guarda (`LOGIN_MESSAGES`, `REGISTER_MESSAGES`, `ENGINE_SHEETS`), como as specs de login e cadastro fazem.
-- **Mudou a API:** uma rota nova ou alterada chega a três substitutos: `apps/web/e2e/stubs/items.ts`/`users.ts` (E2E da web), `apps/desktop/e2e/stubApi.ts` (E2E do desktop) e `apps/web/src/demo/demoApi.ts` (a demo; o CI confere este contra o `@apc/domain/api-routes`). Os dois primeiros não são conferidos: atualize-os no mesmo pull request.
+- **Mudou a API:** uma rota nova ou alterada chega a três substitutos: `apps/web/e2e/stubs/items.ts`/`users.ts` (E2E da web), `apps/desktop/e2e/stubApi.ts` (E2E do desktop) e `apps/web/src/demo/demoApi.ts` (a demo). O CI confere os três contra o `@apc/domain/api-routes`: `e2e/stand-ins.spec.ts`, `e2e/stub-api.spec.ts` e `demoRoutes.test.ts` chamam cada rota que um substituto responde e leem o corpo com o schema da API, e reprovam uma rota da lista que nem é chamada nem está nomeada como uma que o substituto deixa de fora. Atualize os substitutos, ou essa lista, no mesmo pull request.
 - **Style ids mudam** com o nome do arquivo de um componente ou seus slots. Um teste que lê um deles falha com "element not found": procure o id em `e2e/locators/` e siga o novo ali, que as specs seguem junto. Um rótulo renomeado muda ali do mesmo jeito.
 - **Uma aba em construção** deixa seus testes pulados, atrás de um `test.skip` que lê a marca `wip` da aba (como as specs do Catálogo fizeram até a #449). Eles voltam sozinhos quando o `wip` sai.
 - **Um teste instável:** o CI derruba um teste que só passou numa retentativa e o marca como flaky no relatório, com o trace da retentativa. Rode-o muitas vezes para vê-lo falhar (`--repeat-each=20 --workers=4`), grave um trace (`--trace on`) e corrija a espera, não o timeout: espere pelo que o usuário veria (`toBeVisible`, `toHaveURL`, `expect.poll`), nunca `waitForTimeout`. Quando o errado é o app, abra um bug com a sua severidade ("Bugs" no AGENTS.md).
