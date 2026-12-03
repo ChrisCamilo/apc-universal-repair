@@ -840,7 +840,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### @fastify/swagger 9.8.1
+### @fastify/swagger 9.9.5
 
 MIT
 
