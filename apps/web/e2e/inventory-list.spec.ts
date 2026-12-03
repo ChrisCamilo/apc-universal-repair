@@ -521,3 +521,12 @@ test.describe(() => {
     await expect(actions).toContainText("Export parts");
   });
 });
+
+// Opens the Inventory with items in stock, below their minimum and out of stock, and checks axe finds no serious or
+// critical violation on its list.
+test("Web: the Inventory passes the accessibility check", { tag: [TEST_TAGS.inventory, TEST_TAGS.a11y] }, async ({ page }) => {
+  await serveItems(page, [...ITEMS]);
+  await page.goto("/inventory");
+  await expect(inventory(page).name("Amortecedor")).toBeVisible();
+  await expect(page).toBeAccessible();
+});

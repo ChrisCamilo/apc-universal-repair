@@ -116,3 +116,10 @@ test.describe(() => {
     await expect(inventory(page, "en-US").empty).toBeVisible();
   });
 });
+
+// Opens the login and checks axe finds no serious or critical violation on it.
+test("Web: the login screen passes the accessibility check", { tag: [TEST_TAGS.auth, TEST_TAGS.a11y] }, async ({ page }) => {
+  await page.goto("/login");
+  await expect(loginForm(page).submit).toBeVisible();
+  await expect(page).toBeAccessible();
+});

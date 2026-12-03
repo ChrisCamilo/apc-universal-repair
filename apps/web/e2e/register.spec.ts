@@ -90,3 +90,10 @@ test("Web: the sign-up checks its fields and leads back to the login", { tag: [T
     await expect(page).toHaveURL(/\/login$/);
   }
 });
+
+// Opens the sign-up and checks axe finds no serious or critical violation on it.
+test("Web: the sign-up screen passes the accessibility check", { tag: [TEST_TAGS.auth, TEST_TAGS.a11y] }, async ({ page }) => {
+  await page.goto("/register");
+  await expect(registerForm(page).submit).toBeVisible();
+  await expect(page).toBeAccessible();
+});
