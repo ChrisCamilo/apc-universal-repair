@@ -219,3 +219,20 @@ test("Web: items reaching their minimum stock are warned about once", { tag: [TE
   const warnings = bell.entries.filter({ hasText: "Estoque baixo" });
   await expect(warnings).toHaveText([/^Estoque baixo em 2 itens/, /^Estoque baixo: “Filtro de óleo” \(2 de 2\)/, /^Estoque baixo: “Correia dentada” \(0 de 0\)/]);
 });
+
+// Deletes an item so the bell has a notification, opens the bell (its menu on the desktop, Alertas' full screen on a
+// phone) and checks axe finds no serious or critical violation, with the count on the bell and with the list open.
+test("Web: the bell passes the accessibility check", { tag: [TEST_TAGS.notifications, TEST_TAGS.a11y] }, async ({ page, isMobile }) => {
+  await page.route("**/api/items/*", (route) => route.fulfill({ status: 204, body: "" }));
+  await page.goto("/inventory");
+  const bell = bellOf(page);
+  await deleteItem(page, "Filtro de óleo");
+  await expect(toasts(page).named("Item “Filtro de óleo” excluído.")).toBeVisible();
+  await expect(bell.badge).toHaveText("1");
+  await expect(page).toBeAccessible();
+
+  await bell.button.click();
+  await expect(isMobile ? bell.screen : bell.menu).toBeVisible();
+  await expect(bell.entries).toHaveCount(1);
+  await expect(page).toBeAccessible();
+});

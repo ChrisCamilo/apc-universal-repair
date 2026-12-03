@@ -241,3 +241,13 @@ test("Web: an item is deleted after confirming", { tag: [TEST_TAGS.inventory] },
   await expect(inventory(page).count).toHaveText("3 de 3 itens · 1 baixo · 0 esgotados");
   expect(deleted).toEqual([`DELETE ${id}`]);
 });
+
+// Opens an item's details, a dialog on the desktop and a full screen on a phone, and checks axe finds no serious or
+// critical violation on them.
+test("Web: the item details pass the accessibility check", { tag: [TEST_TAGS.inventory, TEST_TAGS.a11y] }, async ({ page }) => {
+  await serveItems(page, [...ITEMS]);
+  await page.goto("/inventory");
+  await inventory(page).name("Amortecedor").click();
+  await expect(itemDetails(page).edit).toBeVisible();
+  await expect(page).toBeAccessible();
+});

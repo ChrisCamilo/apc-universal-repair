@@ -130,3 +130,16 @@ test("Web: on a 1360×768 notebook the Catalog tab doesn't scroll the page", { t
     expect((await shell.header.boundingBox())!.y, size).toBe(0);
   });
 });
+
+// Opens the Catalog, on the desktop with the first brand's tree and engine sheet, on a phone with its brands, and checks
+// axe finds no serious or critical violation on it.
+test("Web: the Catalog passes the accessibility check", { tag: [TEST_TAGS.catalog, TEST_TAGS.a11y] }, async ({ page, isMobile }) => {
+  const tab = catalog(page);
+  await page.goto("/catalog");
+  if (isMobile) {
+    await expect(tab.brandLines).toHaveCount(4);
+  } else {
+    await expect(tab.sheet("opala25")).toBeVisible();
+  }
+  await expect(page).toBeAccessible();
+});

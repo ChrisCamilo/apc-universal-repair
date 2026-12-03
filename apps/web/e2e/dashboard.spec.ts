@@ -133,3 +133,16 @@ test("Web: a tab still being built opens behind the work-in-progress notice", { 
   await expect(page.getByTestId("common.work-in-progress.content")).toHaveJSProperty("inert", true);
   await expect(page).not.toScrollSideways();
 });
+
+// Opens the Dashboard, then its user menu (Conta on a phone), and checks axe finds no serious or critical violation on
+// the shell either time.
+test("Web: the Dashboard passes the accessibility check", { tag: [TEST_TAGS.dashboard, TEST_TAGS.a11y] }, async ({ page }) => {
+  await page.goto("/inventory");
+  await expect(dashboard(page).panel("inventory")).toBeVisible();
+  await expect(page).toBeAccessible();
+
+  const menu = userMenu(page);
+  await menu.trigger.click();
+  await expect(menu.menu.or(menu.sheet).first()).toBeVisible();
+  await expect(page).toBeAccessible();
+});

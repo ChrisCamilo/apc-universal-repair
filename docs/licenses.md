@@ -17,7 +17,7 @@ APC Universal Repair is all rights reserved ([LICENSE](../LICENSE), `UNLICENSED`
 
 ### Every installed package, by license
 
-1396 packages, development ones included:
+1398 packages, development ones included:
 
 | License | Packages |
 |---|---|
@@ -27,9 +27,9 @@ APC Universal Repair is all rights reserved ([LICENSE](../LICENSE), `UNLICENSED`
 | BSD-3-Clause | 38 |
 | BSD-2-Clause | 27 |
 | BlueOak-1.0.0 | 11 |
+| MPL-2.0 | 6 |
 | OFL-1.1 | 6 |
 | (MIT OR CC0-1.0) | 4 |
-| MPL-2.0 | 4 |
 | 0BSD | 3 |
 | Unlicense | 2 |
 | (BSD-2-Clause OR MIT OR Apache-2.0) | 1 |
@@ -49,12 +49,14 @@ APC Universal Repair is all rights reserved ([LICENSE](../LICENSE), `UNLICENSED`
 
 | Package | License | Ships | Why it's fine |
 |---|---|---|---|
-| @img/sharp-win32-x64 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | yes | sharp's prebuilt binary, with libvips under the LGPL as its own DLLs (libvips-42.dll). They ship unchanged, as separate libraries the user can replace, with their notice and their source at https://github.com/libvips/libvips, which the LGPL allows in a closed product. |
-| elkjs 0.11.1 | EPL-2.0 | no | The graph layout of Prisma Studio, in the Prisma CLI, a development tool: it doesn't ship. |
+| @axe-core/playwright 4.14.1 | MPL-2.0 | no | The accessibility rules the web E2E run on each screen, unchanged and used only by the tests: they don't ship. |
+| axe-core 4.14.1 | MPL-2.0 | no | The accessibility rules the web E2E run on each screen, unchanged and used only by the tests: they don't ship. |
 | lightningcss 1.32.0 | MPL-2.0 | no | Tailwind's CSS compiler, used only while building: the CSS it writes is the project's own, and the compiler doesn't ship. |
 | lightningcss 1.33.0 | MPL-2.0 | no | Tailwind's CSS compiler, used only while building: the CSS it writes is the project's own, and the compiler doesn't ship. |
 | lightningcss-win32-x64-msvc 1.32.0 | MPL-2.0 | no | Tailwind's CSS compiler, used only while building: the CSS it writes is the project's own, and the compiler doesn't ship. |
 | lightningcss-win32-x64-msvc 1.33.0 | MPL-2.0 | no | Tailwind's CSS compiler, used only while building: the CSS it writes is the project's own, and the compiler doesn't ship. |
+| @img/sharp-win32-x64 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | yes | sharp's prebuilt binary, with libvips under the LGPL as its own DLLs (libvips-42.dll). They ship unchanged, as separate libraries the user can replace, with their notice and their source at https://github.com/libvips/libvips, which the LGPL allows in a closed product. |
+| elkjs 0.11.1 | EPL-2.0 | no | The graph layout of Prisma Studio, in the Prisma CLI, a development tool: it doesn't ship. |
 
 ### Android libraries
 
@@ -102,7 +104,7 @@ O APC Universal Repair tem todos os direitos reservados ([LICENSE](../LICENSE), 
 
 ### Todos os pacotes instalados, por licença
 
-1396 pacotes, os de desenvolvimento inclusive:
+1398 pacotes, os de desenvolvimento inclusive:
 
 | Licença | Pacotes |
 |---|---|
@@ -112,9 +114,9 @@ O APC Universal Repair tem todos os direitos reservados ([LICENSE](../LICENSE), 
 | BSD-3-Clause | 38 |
 | BSD-2-Clause | 27 |
 | BlueOak-1.0.0 | 11 |
+| MPL-2.0 | 6 |
 | OFL-1.1 | 6 |
 | (MIT OR CC0-1.0) | 4 |
-| MPL-2.0 | 4 |
 | 0BSD | 3 |
 | Unlicense | 2 |
 | (BSD-2-Clause OR MIT OR Apache-2.0) | 1 |
@@ -134,12 +136,14 @@ O APC Universal Repair tem todos os direitos reservados ([LICENSE](../LICENSE), 
 
 | Pacote | Licença | Vai junto | Por que serve |
 |---|---|---|---|
-| @img/sharp-win32-x64 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | sim | O binário pronto do sharp, com a libvips sob a LGPL nas próprias DLLs (libvips-42.dll). Elas vão sem mudanças, como bibliotecas separadas que o usuário pode trocar, com o aviso delas e o código-fonte em https://github.com/libvips/libvips, o que a LGPL permite num produto fechado. |
-| elkjs 0.11.1 | EPL-2.0 | não | O layout de grafos do Prisma Studio, no CLI do Prisma, uma ferramenta de desenvolvimento: ele não vai junto. |
+| @axe-core/playwright 4.14.1 | MPL-2.0 | não | As regras de acessibilidade que o E2E da web roda em cada tela, sem mudanças e usadas só pelos testes: elas não vão junto. |
+| axe-core 4.14.1 | MPL-2.0 | não | As regras de acessibilidade que o E2E da web roda em cada tela, sem mudanças e usadas só pelos testes: elas não vão junto. |
 | lightningcss 1.32.0 | MPL-2.0 | não | O compilador de CSS do Tailwind, usado só no build: o CSS que ele escreve é do projeto, e o compilador não vai junto. |
 | lightningcss 1.33.0 | MPL-2.0 | não | O compilador de CSS do Tailwind, usado só no build: o CSS que ele escreve é do projeto, e o compilador não vai junto. |
 | lightningcss-win32-x64-msvc 1.32.0 | MPL-2.0 | não | O compilador de CSS do Tailwind, usado só no build: o CSS que ele escreve é do projeto, e o compilador não vai junto. |
 | lightningcss-win32-x64-msvc 1.33.0 | MPL-2.0 | não | O compilador de CSS do Tailwind, usado só no build: o CSS que ele escreve é do projeto, e o compilador não vai junto. |
+| @img/sharp-win32-x64 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | sim | O binário pronto do sharp, com a libvips sob a LGPL nas próprias DLLs (libvips-42.dll). Elas vão sem mudanças, como bibliotecas separadas que o usuário pode trocar, com o aviso delas e o código-fonte em https://github.com/libvips/libvips, o que a LGPL permite num produto fechado. |
+| elkjs 0.11.1 | EPL-2.0 | não | O layout de grafos do Prisma Studio, no CLI do Prisma, uma ferramenta de desenvolvimento: ele não vai junto. |
 
 ### Bibliotecas Android
 

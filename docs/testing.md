@@ -69,7 +69,8 @@ apps/web/
 ├── e2e/
 │   ├── support/
 │   │   ├── fixtures.ts         # test and expect for every spec: session, stock, users, API guard
-│   │   ├── expect.ts           # expect with not.toScrollSideways(); rgb() for computed colors
+│   │   ├── expect.ts           # expect with not.toScrollSideways() and toBeAccessible(); rgb() for computed colors
+│   │   ├── accessibility.ts    # KNOWN_VIOLATIONS: axe's violations that have their bug issue
 │   │   ├── sizes.ts            # atNotebookSizes(): a check at 1360×768 and 1360×689
 │   │   ├── api.ts              # apiUrl(): the RegExp a stand-in routes an API path by
 │   │   └── inventory.ts        # openInventory(), layout(): the Inventory specs' shared steps
@@ -169,6 +170,7 @@ test("Web: items are added and edited through the item form", { tag: [TEST_TAGS.
 | `@smoke` | The flows a release needs: the web app reaching the API, the login, the Inventory's list, creating and editing an item, browsing the Catalog down to an engine sheet, the desktop's sign-in |
 | `@layout` | Sizes and scrolling |
 | `@theme` | The styles and modes |
+| `@a11y` | A screen's accessibility: `await expect(page).toBeAccessible()` runs axe and fails on a serious or critical violation, listing each with its elements. A violation that has its bug issue is in `KNOWN_VIOLATIONS` (`e2e/support/accessibility.ts`): the check leaves it out and names the issue in an `issue` annotation, until the pull request that fixes it removes the entry |
 | `@motion` | A motion, with reduced motion off |
 | `@demo` | The demo, as Pages serves it |
 | `@bundled` | The desktop app with the server it ships, much slower than with the stand-in API |
@@ -199,6 +201,8 @@ What each Playwright test checks, by area and by screen or flow, so a test that 
 |  | an expired session, said on the login | `guard` | both |  |
 | Desktop app | signs in; window size; session, theme and tab kept after a restart | `desktop/smoke` | Electron | `@smoke` |
 |  | a waiting phone is authorized and listed | `desktop/devices` | Electron |  |
+| Accessibility | the login: axe finds no serious violation | `login` | both | `@a11y` |
+|  | the sign-up: axe finds no serious violation | `register` | both | `@a11y` |
 
 #### Dashboard (`@dashboard`)
 
@@ -219,6 +223,7 @@ What each Playwright test checks, by area and by screen or flow, so a test that 
 |  | Sobre esta versão: the version and its notes | `desktop/bundled` | Electron | `@bundled` |
 |  | with English chosen, About this version shows the English notes | `desktop/bundled` | Electron | `@bundled` |
 | Theme | each style and mode's colors and display font | `theme` | both | `@theme` |
+| Accessibility | the shell and its user menu: axe finds no serious violation | `dashboard` | both | `@a11y` |
 
 #### Inventory (`@inventory`)
 
@@ -275,6 +280,9 @@ What each Playwright test checks, by area and by screen or flow, so a test that 
 |  | the tour of the lists from Tutoriais: two test categories added, the first renamed, joined into the second and the second deleted, by hand and with Fazer por mim, and skipped; the other categories left as they were | `inventory-lists-tutorial` | both |  |
 |  | the tour of a model's tree in the Catalog from Tutoriais: a test model built down to an engine with its sheet, a second version moved up, by hand on the desktop's tree and a phone's sheets and with Fazer por mim, and skipped; the test model taken out of the catalog | `catalog-tree-tutorial` | both |  |
 | Demo | the demo's find, filter, add, edit, delete | `demo` | both | `@demo` |
+| Accessibility | the list, with stock alerts: axe finds no serious violation | `inventory-list` | both | `@a11y` |
+|  | the item form: axe finds no serious violation | `inventory-form` | both | `@a11y` |
+|  | the item details: axe finds no serious violation | `inventory-details` | both | `@a11y` |
 
 #### Catalog (`@catalog`)
 
@@ -294,6 +302,7 @@ What each Playwright test checks, by area and by screen or flow, so a test that 
 |  | the demo merges a brand into another | `demo` | both | `@demo` |
 | Car sheets | a sheet's part opens its details | `catalog-car-parts` | both |  |
 |  | a sheet opens the Inventory filtered | `catalog-car-parts` | both |  |
+| Accessibility | the tree and a sheet, or a phone's brands: axe finds no serious violation | `catalog` | both | `@a11y` |
 
 #### Notifications (`@notifications`)
 
@@ -310,6 +319,7 @@ What each Playwright test checks, by area and by screen or flow, so a test that 
 |  | the info toast in every style and mode | `toast` | both | `@theme` |
 |  | a toast's motion | `toast` | both | `@motion` |
 |  | a toast with reduced motion | `toast` | both | `@motion` |
+| Accessibility | the bell with a count and open: axe finds no serious violation | `notifications` | both | `@a11y` |
 
 #### Setup (`@setup`)
 
@@ -347,7 +357,7 @@ What each Playwright test checks, by area and by screen or flow, so a test that 
 2. Title it with the prefix, `Web:` or `Desktop:`, and the behavior in English; write what it checks and why in a comment right above it ([AGENTS.md](../AGENTS.md#writing-tests)). Give it its area tag and the kind tags that apply ([Tags](#tags)).
 3. Import `test` and `expect` from `./support/fixtures.ts` and start from the state it needs: the Dashboard with a test user is the default, `test.use({ signedIn: false })` for the screens before the login, `test.use({ stock: { items } })` or `serveItems()` with only the items that matter (`item()` from `./data/items.ts` fills in the rest). Answer every API call the test makes: the guard fails any it doesn't.
 4. Find elements through `./locators/<scope>.ts`, the file of the scope of the element's style id: `itemForm(page, "Novo item").save`, `dataTable(page).rows`, and flows many specs repeat, such as `logIn()`, `fillItem()` and `deleteItem()`. An element a spec reaches more than once is added there, with no assertions. A locator finds an element as a user does, in this order: `getByRole` with the accessible name, `getByLabel`, `getByText`. It uses the style id (`getByTestId("inventory.inventory-tab.filters.count")`) for an element with no role or text of its own, and CSS only for what has none of these (`html`, `body`, `header`). The demo's spec and the desktop E2E use the same locators.
-5. Assert with Playwright's web-first assertions (`toBeVisible`, `toHaveText`, `toHaveURL`), `expect.poll` for a value read from the page. Never wait a fixed time. A color in `toHaveCSS` comes from the theme through `rgb()`, and a page that must not scroll sideways is checked with `await expect(page).not.toScrollSideways()`, both from `./support/expect.ts`.
+5. Assert with Playwright's web-first assertions (`toBeVisible`, `toHaveText`, `toHaveURL`), `expect.poll` for a value read from the page. Never wait a fixed time. A color in `toHaveCSS` comes from the theme through `rgb()`, a page that must not scroll sideways is checked with `await expect(page).not.toScrollSideways()`, and a new screen gets an `@a11y` test with `await expect(page).toBeAccessible()`, all from `./support/expect.ts`.
 6. Check the minimum sizes: the test runs in both projects. A test that only holds on a desktop screen gets `TEST_TAGS.desktopOnly`, and the `mobile` project leaves it out; one that only holds on a phone's gets `TEST_TAGS.mobileOnly`, and the `desktop` project leaves it out. A test that differs on the phone reads Playwright's `isMobile` fixture, never the project's name. Screens that fill the window are also checked on a notebook, in full screen and in a window, with `atNotebookSizes(page, async (size) => …)` from `./support/sizes.ts`, naming `size` in each assertion's message.
 7. A test about a motion turns it on for itself: `page.emulateMedia({ reducedMotion: "no-preference" })`.
 8. Split a test with more than one idea, or longer than about 30 lines, into `test.step`s titled in English after what each checks (`await test.step("the copy keeps the photos", async () => { … })`). A failure's report and trace then name the step it broke in, not only a list of actions. The comment above the test keeps the why, in up to 3 lines. A flow in `./locators/` runs as a boxed step (`test.step(title, body, { box: true })`), so a failure inside `logIn()` or `fillItem()` points at the test's line, not into the locator file.
@@ -537,7 +547,8 @@ apps/web/
 ├── e2e/
 │   ├── support/
 │   │   ├── fixtures.ts         # test e expect de toda spec: sessão, estoque, usuários, guarda da API
-│   │   ├── expect.ts           # expect com not.toScrollSideways(); rgb() para cores calculadas
+│   │   ├── expect.ts           # expect com not.toScrollSideways() e toBeAccessible(); rgb() para cores calculadas
+│   │   ├── accessibility.ts    # KNOWN_VIOLATIONS: as violações do axe que já têm issue de bug
 │   │   ├── sizes.ts            # atNotebookSizes(): uma conferência em 1360×768 e 1360×689
 │   │   ├── api.ts              # apiUrl(): a RegExp pela qual uma substituta roteia um caminho da API
 │   │   └── inventory.ts        # openInventory(), layout(): os passos que as specs do Estoque dividem
@@ -637,6 +648,7 @@ test("Web: items are added and edited through the item form", { tag: [TEST_TAGS.
 | `@smoke` | Os fluxos de que uma versão precisa: o app web alcançando a API, o login, a lista do Estoque, criar e editar um item, navegar pelo Catálogo até uma ficha de motor, o login do desktop |
 | `@layout` | Tamanhos e rolagem |
 | `@theme` | Os estilos e modos |
+| `@a11y` | A acessibilidade de uma tela: `await expect(page).toBeAccessible()` roda o axe e reprova uma violação séria ou crítica, listando cada uma com os elementos dela. Uma violação que já tem issue de bug fica em `KNOWN_VIOLATIONS` (`e2e/support/accessibility.ts`): a checagem a deixa de fora e cita a issue numa anotação `issue`, até o pull request que a corrige tirar a entrada |
 | `@motion` | Um movimento, com o movimento reduzido desligado |
 | `@demo` | A demo, como o Pages a serve |
 | `@bundled` | O app desktop com o servidor que ele traz, bem mais lento que com a API substituta |
@@ -667,6 +679,8 @@ O que cada teste do Playwright confere, por área e por tela ou fluxo, para que 
 |  | uma sessão expirada, avisada no login | `guard` | ambos |  |
 | App desktop | entra; tamanho da janela; sessão, tema e aba mantidos após reiniciar | `desktop/smoke` | Electron | `@smoke` |
 |  | um celular esperando é autorizado e listado | `desktop/devices` | Electron |  |
+| Acessibilidade | o login: o axe não acha violação séria | `login` | ambos | `@a11y` |
+|  | o cadastro: o axe não acha violação séria | `register` | ambos | `@a11y` |
 
 #### Dashboard (`@dashboard`)
 
@@ -687,6 +701,7 @@ O que cada teste do Playwright confere, por área e por tela ou fluxo, para que 
 |  | Sobre esta versão: a versão e as notas | `desktop/bundled` | Electron | `@bundled` |
 |  | com o inglês escolhido, About this version mostra as notas em inglês | `desktop/bundled` | Electron | `@bundled` |
 | Tema | as cores e a fonte de cada estilo e modo | `theme` | ambos | `@theme` |
+| Acessibilidade | a moldura e o menu do usuário: o axe não acha violação séria | `dashboard` | ambos | `@a11y` |
 
 #### Estoque (`@inventory`)
 
@@ -742,6 +757,9 @@ O que cada teste do Playwright confere, por área e por tela ou fluxo, para que 
 |  | o tour das listas pelo Tutoriais: duas categorias de teste criadas, a primeira renomeada, juntada à segunda e a segunda excluída, à mão e com Fazer por mim, e pulado; as outras categorias como estavam | `inventory-lists-tutorial` | ambos |  |
 |  | o tour da árvore de um modelo no Catálogo pelo Tutoriais: um modelo de teste montado até um motor com a ficha, uma segunda versão movida para cima, à mão na árvore do desktop e nas folhas do celular e com Fazer por mim, e pulado; o modelo de teste tirado do catálogo | `catalog-tree-tutorial` | ambos |  |
 | Demo | buscar, filtrar, cadastrar, editar, excluir na demo | `demo` | ambos | `@demo` |
+| Acessibilidade | a lista, com os alertas de estoque: o axe não acha violação séria | `inventory-list` | ambos | `@a11y` |
+|  | o formulário do item: o axe não acha violação séria | `inventory-form` | ambos | `@a11y` |
+|  | os detalhes do item: o axe não acha violação séria | `inventory-details` | ambos | `@a11y` |
 
 #### Catálogo (`@catalog`)
 
@@ -761,6 +779,7 @@ O que cada teste do Playwright confere, por área e por tela ou fluxo, para que 
 |  | a demo mescla uma marca em outra | `demo` | ambos | `@demo` |
 | Fichas de carro | uma peça da ficha abre os detalhes | `catalog-car-parts` | ambos |  |
 |  | uma ficha abre o Estoque filtrado | `catalog-car-parts` | ambos |  |
+| Acessibilidade | a árvore e uma ficha, ou as marcas no celular: o axe não acha violação séria | `catalog` | ambos | `@a11y` |
 
 #### Notificações (`@notifications`)
 
@@ -777,6 +796,7 @@ O que cada teste do Playwright confere, por área e por tela ou fluxo, para que 
 |  | o aviso informativo em cada estilo e modo | `toast` | ambos | `@theme` |
 |  | o movimento de um aviso | `toast` | ambos | `@motion` |
 |  | um aviso com movimento reduzido | `toast` | ambos | `@motion` |
+| Acessibilidade | o sino com contagem e aberto: o axe não acha violação séria | `notifications` | ambos | `@a11y` |
 
 #### Instalação (`@setup`)
 
@@ -814,7 +834,7 @@ O que cada teste do Playwright confere, por área e por tela ou fluxo, para que 
 2. Dê o título com o prefixo, `Web:` ou `Desktop:`, e o comportamento em inglês; escreva o que ele confere e por quê num comentário logo acima ([AGENTS.md](../AGENTS.md#writing-tests)). Dê a ele a tag da área e as tags de tipo que se aplicam ([Tags](#tags-1)).
 3. Importe `test` e `expect` de `./support/fixtures.ts` e comece do estado de que ele precisa: o Dashboard com um usuário de teste é o padrão, `test.use({ signedIn: false })` para as telas antes do login, `test.use({ stock: { items } })` ou `serveItems()` só com os itens que importam (o `item()` de `./data/items.ts` completa o resto). Responda toda chamada à API que o teste faz: a guarda reprova as que ficarem sem resposta.
 4. Encontre os elementos por `./locators/<escopo>.ts`, o arquivo do escopo do style id do elemento: `itemForm(page, "Novo item").save`, `dataTable(page).rows`, e fluxos que muitas specs repetem, como `logIn()`, `fillItem()` e `deleteItem()`. Um elemento que uma spec alcança mais de uma vez entra lá, sem asserções. Um locator encontra o elemento como um usuário encontra, nesta ordem: `getByRole` com o nome acessível, `getByLabel`, `getByText`. Ele usa o style id (`getByTestId("inventory.inventory-tab.filters.count")`) para um elemento sem papel ou texto próprio, e CSS só para o que não tem nenhum deles (`html`, `body`, `header`). A spec da demo e o E2E do desktop usam os mesmos locators.
-5. Verifique com as asserções web-first do Playwright (`toBeVisible`, `toHaveText`, `toHaveURL`), e `expect.poll` para um valor lido da página. Nunca espere um tempo fixo. Uma cor no `toHaveCSS` vem do tema pelo `rgb()`, e uma página que não pode rolar para o lado é conferida com `await expect(page).not.toScrollSideways()`, os dois de `./support/expect.ts`.
+5. Verifique com as asserções web-first do Playwright (`toBeVisible`, `toHaveText`, `toHaveURL`), e `expect.poll` para um valor lido da página. Nunca espere um tempo fixo. Uma cor no `toHaveCSS` vem do tema pelo `rgb()`, uma página que não pode rolar para o lado é conferida com `await expect(page).not.toScrollSideways()`, e uma tela nova ganha um teste `@a11y` com `await expect(page).toBeAccessible()`, todos de `./support/expect.ts`.
 6. Confira os tamanhos mínimos: o teste roda nos dois projetos. Um teste que só vale numa tela de desktop ganha `TEST_TAGS.desktopOnly`, e o projeto `mobile` o deixa de fora; um que só vale na de um celular ganha `TEST_TAGS.mobileOnly`, e o projeto `desktop` o deixa de fora. Um teste que muda no celular lê a fixture `isMobile` do Playwright, nunca o nome do projeto. Telas que ocupam a janela também são conferidas num notebook, em tela cheia e numa janela, com `atNotebookSizes(page, async (size) => …)` de `./support/sizes.ts`, citando `size` na mensagem de cada asserção.
 7. Um teste sobre um movimento o liga para si: `page.emulateMedia({ reducedMotion: "no-preference" })`.
 8. Divida um teste com mais de uma ideia, ou com mais de umas 30 linhas, em `test.step`s com títulos em inglês, cada um dizendo o que confere (`await test.step("the copy keeps the photos", async () => { … })`). O relatório e o trace de uma falha mostram então o passo em que ela quebrou, não só uma lista de ações. O comentário acima do teste guarda o porquê, em até 3 linhas. Um fluxo em `./locators/` roda como um passo encaixotado (`test.step(título, corpo, { box: true })`), então uma falha dentro de `logIn()` ou `fillItem()` aponta para a linha do teste, não para dentro do arquivo de locators.

@@ -304,3 +304,12 @@ test("Web: a new item's brand takes photos of other items from the photo picker"
     expect(sent).toEqual([[filterPhotos[1].id, filterPhotos[0].id, padPhotos[0].id]]);
   });
 });
+
+// Opens Novo item and checks axe finds no serious or critical violation on the form.
+test("Web: the item form passes the accessibility check", { tag: [TEST_TAGS.inventory, TEST_TAGS.a11y] }, async ({ page }) => {
+  await serveItems(page, [...ITEMS]);
+  await page.goto("/inventory");
+  await inventory(page).newItem.first().click();
+  await expect(itemForm(page, "Novo item").name).toBeVisible();
+  await expect(page).toBeAccessible();
+});
