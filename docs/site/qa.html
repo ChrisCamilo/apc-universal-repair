@@ -1300,7 +1300,7 @@
         { n: 6, max: 120, l: { pt: 'testes E2E do demo no Pages', en: 'demo E2E tests on Pages' } },
         { n: 62, max: 120, l: { pt: 'arquivos de teste de componente web', en: 'web component test files' } },
         { n: 62, max: 120, l: { pt: 'arquivos de teste do app de celular', en: 'phone app test files' } },
-        { n: 44, max: 120, l: { pt: 'arquivos de teste da API (21 contra o banco)', en: 'API test files (21 against the database)' } },
+        { n: 45, max: 120, l: { pt: 'arquivos de teste da API (21 contra o banco)', en: 'API test files (21 against the database)' } },
         { n: 40, max: 120, l: { pt: 'arquivos de teste dos pacotes compartilhados', en: 'shared package test files' } },
         { n: 8, max: 8, l: { pt: 'combinações de estilo e modo em cada componente', en: 'style and mode combinations on every component' } }
       ];
@@ -1539,10 +1539,11 @@
           misses: [{ pt: 'Um aparelho ou emulador de verdade: não há E2E do celular', en: 'A real device or emulator: there is no phone E2E' }]
         },
         {
-          id: 'api', name: { pt: 'API + banco', en: 'API + database' }, count: '44', w: '86%', tint: '10%',
+          id: 'api', name: { pt: 'API + banco', en: 'API + database' }, count: '45', w: '86%', tint: '10%',
           tool: 'node:test · tsx', where: 'apps/api/src/**/*.test.ts · *.db-test.ts', cmd: 'pnpm --filter @apc/api test:db',
           catches: [
             { pt: 'Rotas, sessões e recusas; `apiRoutes.test.ts` falha quando as rotas diferem da lista', en: 'Routes, sessions and refusals; `apiRoutes.test.ts` fails when the routes differ from the list' },
+            { pt: 'O documento OpenAPI, gerado dos schemas das rotas: `apiDocs.test.ts` falha quando ele difere da lista; o Swagger UI em `/docs` só no `pnpm dev`', en: 'The OpenAPI document, generated from the routes’ schemas: `apiDocs.test.ts` fails when it differs from the list; Swagger UI at `/docs` only in `pnpm dev`' },
             { pt: 'No CI, contra PostgreSQL e SQLite de verdade, depois das migrations e do seed', en: 'On CI, against real PostgreSQL and SQLite, after the migrations and the seed' }
           ],
           misses: [{ pt: 'Como as telas usam as respostas', en: 'How screens use the answers' }]
@@ -1609,6 +1610,7 @@
           items: [
             { pt: 'A rota com os schemas Zod de `@apc/domain` e testes `API:` ao lado', en: 'The route with its `@apc/domain` Zod schemas and `API:` tests beside it' },
             { pt: 'A entrada em `@apc/domain/api-routes`', en: 'Its entry in `@apc/domain/api-routes`' },
+            { pt: 'Um corpo que nenhum schema declara, como um multipart, descrito à mão em `src/docs/apiDocs.ts`', en: 'A body no schema declares, such as a multipart one, described by hand in `src/docs/apiDocs.ts`' },
             { pt: 'O stand-in do demo em `demoApi.ts` e a chamada em `demoRoutes.test.ts`', en: 'The demo stand-in in `demoApi.ts` and its call in `demoRoutes.test.ts`' },
             { pt: 'Os stand-ins do E2E: `e2e/stubs/items.ts`/`users.ts` e `apps/desktop/e2e/stubApi.ts`, que `stand-ins.spec.ts` e `stub-api.spec.ts` conferem', en: 'The E2E stand-ins: `e2e/stubs/items.ts`/`users.ts` and `apps/desktop/e2e/stubApi.ts`, which `stand-ins.spec.ts` and `stub-api.spec.ts` check' },
             { pt: 'Sessão exigida, salvo saúde, login e cadastro', en: 'A session required, except health, login and sign-up' }
@@ -1867,15 +1869,13 @@
         { p: { pt: 'Não há E2E do app de celular num aparelho ou emulador; o workflow Android só compila e confere licenças.', en: 'There is no phone app E2E on a device or emulator; the Android workflow only builds and checks licenses.' },
           f: { pt: 'Sessões exploratórias de pareamento e offline a cada release, até haver uma suíte num emulador.', en: 'Pairing and offline exploratory sessions on every release, until there is a suite on an emulator.' } },
         { p: { pt: 'Nenhum teste automático de atualização de uma versão para a seguinte.', en: 'No automated test of updating from one version to the next.' },
-          f: { pt: 'Item manual no checklist de release, depois um job que instala a anterior e atualiza.', en: 'A manual release checklist item, then a job that installs the previous one and updates.' } },
-        { p: { pt: 'Não há documentação navegável da API.', en: 'There is no browsable API documentation.' },
-          f: { pt: 'OpenAPI gerado dos schemas Zod que as rotas já declaram, com a interface só em desenvolvimento.', en: 'OpenAPI generated from the Zod schemas the routes already declare, with the UI only in development.' } }
+          f: { pt: 'Item manual no checklist de release, depois um job que instala a anterior e atualiza.', en: 'A manual release checklist item, then a job that installs the previous one and updates.' } }
       ];
 
       var SOURCES = ['AGENTS.md', 'CLAUDE.md', 'docs/testing.md', '.claude/skills', '.github/workflows'];
 
       // The task that turns each gap, in GAPS' order, into practice.
-      var GAP_ISSUES = [591, 590, 592];
+      var GAP_ISSUES = [591, 590];
       var BUG_FORM = 'https://github.com/ChrisCamilo/apc-universal-repair/issues/new?template=bug.yml';
       function issueLink(n) {
         return '<a class="issue" href="https://github.com/ChrisCamilo/apc-universal-repair/issues/' + n + '">' + L(UI.task) + ' #' + n + '</a>';
