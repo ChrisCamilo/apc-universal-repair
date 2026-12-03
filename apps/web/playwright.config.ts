@@ -18,6 +18,9 @@ export default defineConfig({
   workers: Math.min(4, Math.max(1, Math.floor(availableParallelism() / 2))),
   forbidOnly: isCI,
   retries: isCI ? 2 : 0,
+  // A test that passes only on a retry fails the run on CI, with the trace of its retry: a flaky test is a bug, in the
+  // test or in the app, not something the retries hide.
+  failOnFlakyTests: isCI,
   // A failed test leaves a trace, a screenshot and the HTML report, which never opens by itself: on CI the trace of its
   // first retry, locally of its one run.
   reporter: [[isCI ? "github" : "list"], ["html", { open: "never" }]],

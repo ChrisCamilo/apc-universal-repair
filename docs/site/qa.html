@@ -1247,8 +1247,8 @@
         flakyEyebrow: { pt: 'Testes instáveis', en: 'Flaky tests' },
         flakyTitle: { pt: 'Protocolo para um teste flaky', en: 'Protocol for a flaky test' },
         flakyLede: {
-          pt: 'Um teste que às vezes falha é um bug: do teste ou do app. O CI tenta de novo até 2 vezes, então um flaky pode passar escondido; o relatório o marca como flaky.',
-          en: 'A test that sometimes fails is a bug, in the test or in the app. CI retries up to 2 times, so a flaky test can pass unnoticed; the report marks it as flaky.'
+          pt: 'Um teste que às vezes falha é um bug: do teste ou do app. O CI tenta de novo até 2 vezes, para gravar o trace, mas um teste que só passa numa nova tentativa derruba o job (`failOnFlakyTests`) e aparece como flaky no relatório.',
+          en: 'A test that sometimes fails is a bug, in the test or in the app. CI retries up to 2 times to record a trace, but a test that only passes on a retry fails the job (`failOnFlakyTests`) and shows as flaky in the report.'
         },
         releaseEyebrow: { pt: 'Release', en: 'Release' },
         releaseTitle: { pt: 'Checklist de uma versão', en: 'Checklist of a version' },
@@ -1681,7 +1681,7 @@
             { pt: 'Typecheck', en: 'Typecheck' },
             { pt: 'Build', en: 'Build' },
             { pt: 'Testes unitários: pacotes, API, componentes web, celular, processo principal', en: 'Unit tests: packages, API, web components, phone, main process' },
-            { pt: 'E2E da web nos dois projetos, 2 novas tentativas, relatório guardado se falhar', en: 'Web E2E in both projects, 2 retries, report kept on failure' }
+            { pt: 'E2E da web nos dois projetos, 2 novas tentativas, um teste que só passa numa delas falha, relatório guardado se falhar', en: 'Web E2E in both projects, 2 retries, a test that only passes on one of them fails, report kept on failure' }
           ]
         },
         {
@@ -1866,8 +1866,6 @@
           f: { pt: 'Avaliar screenshots só dos componentes base, com a imagem do Playwright fixa no CI.', en: 'Consider screenshots of the base components only, with the Playwright image pinned on CI.' } },
         { p: { pt: 'Nenhum teste automático de atualização de uma versão para a seguinte.', en: 'No automated test of updating from one version to the next.' },
           f: { pt: 'Item manual no checklist de release, depois um job que instala a anterior e atualiza.', en: 'A manual release checklist item, then a job that installs the previous one and updates.' } },
-        { p: { pt: 'As 2 novas tentativas do CI podem esconder um teste flaky.', en: 'CI’s 2 retries can hide a flaky test.' },
-          f: { pt: 'Ler os flaky do relatório a cada semana, ou falhar o CI quando um teste só passou na nova tentativa.', en: 'Read the flaky tests in the report each week, or fail CI when a test only passed on a retry.' } },
         { p: { pt: 'Não há documentação navegável da API.', en: 'There is no browsable API documentation.' },
           f: { pt: 'OpenAPI gerado dos schemas Zod que as rotas já declaram, com a interface só em desenvolvimento.', en: 'OpenAPI generated from the Zod schemas the routes already declare, with the UI only in development.' } }
       ];
@@ -1875,7 +1873,7 @@
       var SOURCES = ['AGENTS.md', 'CLAUDE.md', 'docs/testing.md', '.claude/skills', '.github/workflows'];
 
       // The task that turns each gap, in GAPS' order, and each proposal into practice.
-      var GAP_ISSUES = [584, 591, 588, 589, 590, 586, 592];
+      var GAP_ISSUES = [584, 591, 588, 589, 590, 592];
       var ISSUE_RELEASE = 587;
       var BUG_FORM = 'https://github.com/ChrisCamilo/apc-universal-repair/issues/new?template=bug.yml';
       function issueLink(n) {
