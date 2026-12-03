@@ -5,7 +5,7 @@
   app, the layers of tests, the gates each workflow runs, what a kind of change must bring, the bug and flaky-test
   routines, the release checklist, exploratory sessions and the known gaps. In Portuguese and English, in the app's
   four styles, day and night (packages/tokens/src/theme/tokens.ts). The Pages workflow copies it beside index.html and
-  the fonts, so it loads nothing from outside the site. Each item says whether it is in place or only proposed; what is
+  the fonts, so it loads nothing from outside the site. Each item says whether it is in place or a known gap; what is
   in place comes from AGENTS.md, CLAUDE.md, docs/testing.md, the skills in .claude/skills and .github/workflows, which
   stay the source of truth. Checklists and choices are kept in this browser only.
 -->
@@ -268,7 +268,7 @@
         font-size: 0.88rem;
       }
 
-      /* Badges: in place, proposed, gap. */
+      /* Badges: in place, gap. */
       .badge {
         display: inline-flex;
         align-items: center;
@@ -290,9 +290,6 @@
       }
       .badge.live {
         color: var(--ok);
-      }
-      .badge.proposed {
-        color: var(--warn);
       }
       .badge.gap {
         color: var(--gap);
@@ -1162,10 +1159,8 @@
         copyFail: { pt: 'Não deu para copiar', en: 'Could not copy' },
         copyMd: { pt: 'Copiar em Markdown', en: 'Copy as Markdown' },
         st_live: { pt: 'Em vigor', en: 'In place' },
-        st_proposed: { pt: 'Proposta', en: 'Proposed' },
         st_gap: { pt: 'Lacuna', en: 'Gap' },
         legendLive: { pt: 'já acontece hoje e está escrito no repositório', en: 'happens today and is written down in the repository' },
-        legendProposed: { pt: 'proposta desta página, ainda não adotada', en: 'proposed by this page, not adopted yet' },
         legendGap: { pt: 'risco conhecido, sem cobertura', en: 'known risk, not covered' },
         prev: { pt: '← Anterior', en: '← Previous' },
         next: { pt: 'Próxima →', en: 'Next →' },
@@ -1259,8 +1254,8 @@
         exploreEyebrow: { pt: 'Testes exploratórios', en: 'Exploratory testing' },
         exploreTitle: { pt: 'Sessões com missão e tempo', en: 'Sessions with a charter and a timebox' },
         exploreLede: {
-          pt: 'O que a automação não alcança: o app instalado, o celular de verdade, a rede da oficina, arquivos reais. Escolha uma missão, inicie o tempo e anote o que encontrar. Cada problema vira issue; cada risco que se repete vira teste automático.',
-          en: 'What automation does not reach: the installed app, a real phone, the workshop network, real files. Pick a charter, start the timer and write down what you find. Each problem becomes an issue; each risk that comes back becomes an automated test.'
+          pt: 'O que a automação não alcança: o app instalado, o celular de verdade, a rede da oficina, arquivos reais. Antes de cada release, uma sessão por área que ela muda, com as anotações no PR de release. Escolha uma missão, inicie o tempo e anote o que encontrar. Cada problema vira issue; cada risco que se repete vira teste automático.',
+          en: 'What automation does not reach: the installed app, a real phone, the workshop network, real files. Before each release, one session for each area it changes, with the notes in the release pull request. Pick a charter, start the timer and write down what you find. Each problem becomes an issue; each risk that comes back becomes an automated test.'
         },
         notesPh: { pt: 'Anotações da sessão: o que testou, o que encontrou, perguntas…', en: 'Session notes: what you tested, what you found, questions…' },
         notesHint: { pt: 'As anotações ficam só neste navegador.', en: 'Notes stay in this browser only.' },
@@ -1459,10 +1454,11 @@
           checks: [
             { pt: 'Revisão do que quebra uma atualização: instalador e registro, migrations, `config.json`, ponte entre o processo principal e a página', en: 'A look at what breaks an update: the installer and its registry, migrations, `config.json`, the bridge between the main process and the page' },
             { pt: 'A versão recusada se repetida ou diferente entre os três apps', en: 'The version refused when repeated or different across the three apps' },
-            { pt: 'Os arquivos da release e o corpo igual às notas', en: 'The release files, and a body equal to the notes' }
+            { pt: 'Os arquivos da release e o corpo igual às notas', en: 'The release files, and a body equal to the notes' },
+            { pt: 'Antes do merge, uma sessão exploratória por área mudada; depois de publicar, a atualização, o app instalado e o celular conferidos nos aparelhos', en: 'Before the merge, an exploratory session for each area changed; after publishing, the update, the installed app and the phone checked on the devices' }
           ],
-          blocks: { pt: 'Um problema achado na revisão é corrigido no seu próprio PR antes do PR de release.', en: 'A problem found in the review is fixed in its own pull request before the release one.' },
-          src: ['.claude/skills/apc-release/SKILL.md', '.github/workflows/desktop.yml']
+          blocks: { pt: 'Um problema achado na revisão é corrigido no seu próprio PR antes do PR de release; um `S1` achado nos aparelhos ganha uma release de correção.', en: 'A problem found in the review is fixed in its own pull request before the release one; an `S1` found on the devices gets a patch release.' },
+          src: ['apps/desktop/README.md', '.claude/skills/apc-release/SKILL.md', '.github/workflows/desktop.yml']
         },
         {
           name: { pt: 'App instalado', en: 'Installed app' },
@@ -1806,6 +1802,7 @@
             { s: 'live', t: { pt: 'Mudanças revisadas para o que quebra uma atualização: instalador, migrations, `config.json`, ponte', en: 'Changes reviewed for what breaks an update: installer, migrations, `config.json`, bridge' } },
             { s: 'live', t: { pt: 'Desktop, API e celular com a mesma versão', en: 'Desktop, API and phone on the same version' } },
             { s: 'live', t: { pt: 'Notas em `docs/releases/v<x.y.z>.md`, inglês e português, sem `<` soltos', en: 'Notes in `docs/releases/v<x.y.z>.md`, English and Portuguese, no bare `<`' } },
+            { s: 'live', t: { pt: 'Uma sessão exploratória por área que a release muda, com as anotações no PR de release', en: 'An exploratory session for each area the release changes, with its notes in the release pull request' } },
             { s: 'live', t: { pt: 'PR de release verde em todos os workflows', en: 'Release pull request green on every workflow' } }
           ]
         },
@@ -1821,9 +1818,10 @@
           g: { pt: 'Conferir no aparelho', en: 'Check on the device' },
           items: [
             { s: 'live', t: { pt: 'Instalador testado isolado quando o instalador ou as migrations mudaram', en: 'Installer tested in isolation when the installer or migrations changed' } },
-            { s: 'proposed', t: { pt: 'Atualização sobre a versão anterior num `appId` de teste, com os dados intactos', en: 'An update over the previous version under a test `appId`, with data intact' } },
-            { s: 'proposed', t: { pt: 'Smoke manual de 10 min no app instalado: login, estoque, um item, catálogo, sino', en: 'A 10 min manual smoke on the installed app: login, inventory, an item, catalog, bell' } },
-            { s: 'proposed', t: { pt: 'Celular avisa da versão, instala o APK e continua pareado', en: 'The phone says a version is out, installs the APK and stays paired' } }
+            { s: 'live', t: { pt: 'Atualização sobre a versão anterior num `appId` de teste, com os dados intactos', en: 'An update over the previous version under a test `appId`, with data intact' } },
+            { s: 'live', t: { pt: 'Smoke manual de 10 min no app instalado: login, estoque, um item, catálogo, sino', en: 'A 10 min manual smoke on the installed app: login, inventory, an item, catalog, bell' } },
+            { s: 'live', t: { pt: 'Celular avisa da versão, instala o APK e continua pareado', en: 'The phone says a version is out, installs the APK and stays paired' } },
+            { s: 'live', t: { pt: 'Resultados num comentário no PR da release; o que falhar vira issue de bug com severidade', en: 'Results in a comment on the release pull request; what fails becomes a bug issue with its severity' } }
           ]
         }
       ];
@@ -1871,9 +1869,8 @@
 
       var SOURCES = ['AGENTS.md', 'CLAUDE.md', 'docs/testing.md', '.claude/skills', '.github/workflows'];
 
-      // The task that turns each gap, in GAPS' order, and each proposal into practice.
+      // The task that turns each gap, in GAPS' order, into practice.
       var GAP_ISSUES = [591, 588, 589, 590, 592];
-      var ISSUE_RELEASE = 587;
       var BUG_FORM = 'https://github.com/ChrisCamilo/apc-universal-repair/issues/new?template=bug.yml';
       function issueLink(n) {
         return '<a class="issue" href="https://github.com/ChrisCamilo/apc-universal-repair/issues/' + n + '">' + L(UI.task) + ' #' + n + '</a>';
@@ -1922,7 +1919,6 @@
         }).join('');
         $('legend').innerHTML =
           '<span>' + badge('live') + ' ' + L(UI.legendLive) + '</span>' +
-          '<span>' + badge('proposed') + ' ' + L(UI.legendProposed) + '</span>' +
           '<span>' + badge('gap') + ' ' + L(UI.legendGap) + '</span>';
         $('t-reset').textContent = L(UI.restart);
         $('sources').innerHTML = '<b>' + L(UI.sources) + ':</b> ' + srcLinks(SOURCES);
@@ -2075,7 +2071,7 @@
             var key = gi + ':' + ii;
             total++;
             if (state.release[key]) done++;
-            return '<li><label><input type="checkbox" data-release="' + key + '"' + (state.release[key] ? ' checked' : '') + '><span>' + rich(it.t) + ' ' + badge(it.s) + (it.s === 'proposed' ? ' ' + issueLink(ISSUE_RELEASE) : '') + '</span></label></li>';
+            return '<li><label><input type="checkbox" data-release="' + key + '"' + (state.release[key] ? ' checked' : '') + '><span>' + rich(it.t) + ' ' + badge(it.s) + '</span></label></li>';
           }).join('') + '</ul>';
         }).join('');
         $('release-out').innerHTML =
@@ -2091,11 +2087,10 @@
       }
       function renderCharters() {
         $('charters').innerHTML = CHARTERS.map(function (c) {
-          return '<button class="panel charter" type="button" data-charter="' + c.id + '" aria-pressed="' + (c.id === state.charter) + '"><div class="row"><b>' + L(c.n) + '</b>' + badge('proposed') + '</div><span class="muted">' + rich(c.m) + '</span><span class="wf">' + c.min + ' ' + L(UI.minutes) + '</span></button>';
+          return '<button class="panel charter" type="button" data-charter="' + c.id + '" aria-pressed="' + (c.id === state.charter) + '"><div class="row"><b>' + L(c.n) + '</b>' + badge('live') + '</div><span class="muted">' + rich(c.m) + '</span><span class="wf">' + c.min + ' ' + L(UI.minutes) + '</span></button>';
         }).join('');
         var c = CHARTERS.filter(function (x) { return x.id === state.charter; })[0];
-        $('charter-now').innerHTML = (c ? '<h3>' + L(c.n) + '</h3><p class="muted small" style="margin:4px 0 0">' + rich(c.m) + '</p>' : '<p class="muted" style="margin:0">' + L(UI.pickCharter) + '</p>') +
-          '<p class="small" style="margin:6px 0 0">' + badge('proposed') + ' ' + issueLink(ISSUE_RELEASE) + '</p>';
+        $('charter-now').innerHTML = (c ? '<h3>' + L(c.n) + '</h3><p class="muted small" style="margin:4px 0 0">' + rich(c.m) + '</p>' : '<p class="muted" style="margin:0">' + L(UI.pickCharter) + '</p>');
         $('t-start').textContent = timer.run ? L(UI.pause) : L(UI.start);
         $('t-start').disabled = !c;
         $('clock').textContent = fmt(timer.left);
