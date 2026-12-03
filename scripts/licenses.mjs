@@ -77,6 +77,12 @@ export const REVIEWED = [
     pt: "O compilador de CSS do Tailwind, usado só no build: o CSS que ele escreve é do projeto, e o compilador não vai junto.",
   },
   {
+    name: /^(@axe-core\/playwright|axe-core)$/,
+    license: "MPL-2.0",
+    en: "The accessibility rules the web E2E run on each screen, unchanged and used only by the tests: they don't ship.",
+    pt: "As regras de acessibilidade que o E2E da web roda em cada tela, sem mudanças e usadas só pelos testes: elas não vão junto.",
+  },
+  {
     name: /^elkjs$/,
     license: "EPL-2.0",
     en: "The graph layout of Prisma Studio, in the Prisma CLI, a development tool: it doesn't ship.",
