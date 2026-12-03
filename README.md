@@ -101,6 +101,7 @@ Web tests use **Vitest Browser Mode** for components and **Playwright** end to e
 | [Architecture](docs/architecture.md) | How the apps and packages fit together, and the technologies of each |
 | [Database](docs/database.md) | The tables, their relations and the migrations |
 | [Testing](docs/testing.md) | How to run the tests, read their reports and keep them up |
+| [QA process](https://chriscamilo.github.io/apc-universal-repair/qa.html) | How each change is checked, from its task to the installed app, as an interactive page: test layers, CI gates, checklists, bugs, releases and known gaps |
 | [Home server](docs/home-server.md) | Installing the desktop app and the phone at home, backups and troubleshooting |
 | [Desktop app](apps/desktop/README.md) · [Phone app](apps/mobile/README.md) · [Web app](apps/web/README.md) | Building, releasing and each app's own scripts |
 | [Licenses](docs/licenses.md) | The license audit of every package |
@@ -238,6 +239,7 @@ Os testes da web usam o **Vitest Browser Mode** para os componentes e o **Playwr
 | [Arquitetura](docs/architecture.md#-português-brasil) | Como os apps e pacotes se encaixam, e as tecnologias de cada um |
 | [Banco de dados](docs/database.md#-português-brasil) | As tabelas, como se relacionam e as migrações |
 | [Testes](docs/testing.md#-português-brasil) | Como rodar os testes, ler os relatórios e mantê-los |
+| [Processo de QA](https://chriscamilo.github.io/apc-universal-repair/qa.html) | Como cada mudança é verificada, da task ao app instalado, numa página interativa: camadas de teste, gates do CI, checklists, bugs, releases e riscos conhecidos |
 | [Servidor em casa](docs/home-server.md#-português-brasil) | Instalar o app desktop e o celular em casa, backup e solução de problemas |
 | [App desktop](apps/desktop/README.md#-português-brasil) · [App do celular](apps/mobile/README.md#-português-brasil) · [App web](apps/web/README.md#-português-brasil) | Build, publicação e os scripts de cada app |
 | [Licenças](docs/licenses.md#-português-brasil) | A auditoria da licença de cada pacote |

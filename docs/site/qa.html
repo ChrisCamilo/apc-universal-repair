@@ -1,0 +1,2275 @@
+<!doctype html>
+<!--
+  The QA process of APC Universal Repair as one interactive page of the GitHub Pages site,
+  https://chriscamilo.github.io/apc-universal-repair/qa.html: how a change is checked from its task to the installed
+  app, the layers of tests, the gates each workflow runs, what a kind of change must bring, the bug and flaky-test
+  routines, the release checklist, exploratory sessions and the known gaps. In Portuguese and English, in the app's
+  four styles, day and night (packages/tokens/src/theme/tokens.ts). The Pages workflow copies it beside index.html and
+  the fonts, so it loads nothing from outside the site. Each item says whether it is in place or only proposed; what is
+  in place comes from AGENTS.md, CLAUDE.md, docs/testing.md, the skills in .claude/skills and .github/workflows, which
+  stay the source of truth. Checklists and choices are kept in this browser only.
+-->
+<html lang="pt-BR" data-style="eighties" data-mode="night">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Processo de QA · APC Universal Repair</title>
+    <meta name="description" content="Como o APC Universal Repair verifica cada mudança, da task ao app instalado." />
+    <style>
+      @font-face {
+        font-family: 'Barlow';
+        font-weight: 400;
+        src: url('fonts/barlow-latin-400-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Barlow';
+        font-weight: 600;
+        src: url('fonts/barlow-latin-600-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Barlow Condensed';
+        font-weight: 600;
+        src: url('fonts/barlow-condensed-latin-600-normal.woff2') format('woff2');
+      }
+      @font-face {
+        font-family: 'Barlow Condensed';
+        font-weight: 700;
+        src: url('fonts/barlow-condensed-latin-700-normal.woff2') format('woff2');
+      }
+      :root {
+        --canvas: #0b0c0e;
+        --panel: #15171a;
+        --panel-raised: #1c1f23;
+        --hairline: #3a3f45;
+        --text: #e8e6e1;
+        --text-muted: #8a9198;
+        --accent: #ffa31a;
+        --on-accent: #0b0c0e;
+        --sheen: rgba(255, 255, 255, 0.045);
+        --ok: #4caf7a;
+        --warn: #e0b030;
+        --gap: #e0605a;
+        --display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+        --body: 'Barlow', system-ui, sans-serif;
+        --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+        --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+        color-scheme: dark;
+      }
+      [data-style='eighties'][data-mode='day'] {
+        --canvas: #e3d5ba; --panel: #efe5d2; --panel-raised: #f6f0e4; --hairline: #b9a684;
+        --text: #1a1c1f; --text-muted: #4f5458; --accent: #7f4800; --on-accent: #ffffff;
+      }
+      [data-style='gt4'][data-mode='night'] {
+        --canvas: #0e1114; --panel: #171c21; --panel-raised: #1e242a; --hairline: #7c8894;
+        --text: #edf1f4; --text-muted: #93a1ad; --accent: #4fa3d9; --on-accent: #0e1114;
+      }
+      [data-style='gt4'][data-mode='day'] {
+        --canvas: #ccdae7; --panel: #e0e9f2; --panel-raised: #ecf2f8; --hairline: #98aec3;
+        --text: #12171b; --text-muted: #465260; --accent: #165c85; --on-accent: #ffffff;
+      }
+      [data-style='bmw90'][data-mode='night'] {
+        --canvas: #0a0a0b; --panel: #141415; --panel-raised: #1c1b1c; --hairline: #463c3a;
+        --text: #f2e9e4; --text-muted: #a0918c; --accent: #ff5a1f; --on-accent: #0a0a0b;
+      }
+      [data-style='bmw90'][data-mode='day'] {
+        --canvas: #e2d3cd; --panel: #efe4e0; --panel-raised: #f6efec; --hairline: #bca59c;
+        --text: #1a1718; --text-muted: #4f4644; --accent: #9a3208; --on-accent: #ffffff;
+      }
+      [data-style='fiat90'][data-mode='night'] {
+        --canvas: #070a08; --panel: #101511; --panel-raised: #161d18; --hairline: #33463a;
+        --text: #e2efe5; --text-muted: #8aa293; --accent: #62e38a; --on-accent: #070a08;
+      }
+      [data-style='fiat90'][data-mode='day'] {
+        --canvas: #ccddcf; --panel: #e0ebe2; --panel-raised: #ecf3ed; --hairline: #98b39f;
+        --text: #121a14; --text-muted: #45524a; --accent: #14652f; --on-accent: #ffffff;
+      }
+      [data-mode='day'] {
+        --sheen: rgba(0, 0, 0, 0.035);
+        --ok: #1d7a48;
+        --warn: #8a6300;
+        --gap: #b02a24;
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 120px;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--text);
+        font: 400 1rem/1.6 var(--body);
+        transition: background-color 240ms var(--ease), color 240ms var(--ease);
+      }
+      a {
+        color: var(--accent);
+      }
+      code {
+        font: 0.86em var(--mono);
+        padding: 1px 5px;
+        border-radius: 5px;
+        background: color-mix(in srgb, var(--accent) 12%, transparent);
+        overflow-wrap: anywhere;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        font-family: var(--display);
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        line-height: 1.1;
+      }
+      h2 {
+        font-size: clamp(1.4rem, 3.6vw, 1.9rem);
+      }
+      h3 {
+        font-size: 1.1rem;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent);
+      }
+
+      /* Top bar: back home, language, style and mode, as the app's user menu offers them. */
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: color-mix(in srgb, var(--canvas) 88%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
+      }
+      .top-inner {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 10px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 16px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .home {
+        font: 700 1rem var(--display);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--text);
+        text-decoration: none;
+      }
+      .home span {
+        color: var(--accent);
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .seg {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 60%, transparent);
+        background: var(--panel);
+      }
+      .seg button {
+        border: 0;
+        background: transparent;
+        padding: 4px 11px;
+        border-radius: 999px;
+        cursor: pointer;
+        font: 600 0.78rem var(--display);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .seg button[aria-pressed='true'] {
+        background: var(--accent);
+        color: var(--on-accent);
+      }
+      .swatch {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        display: inline-block;
+        border: 1px solid rgba(0, 0, 0, 0.25);
+      }
+      .toc {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 16px 8px;
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        scrollbar-width: thin;
+      }
+      .toc a {
+        flex: none;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font: 600 0.76rem var(--display);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: var(--text-muted);
+        border: 1px solid transparent;
+      }
+      .toc a:hover,
+      .toc a.on {
+        color: var(--accent);
+        border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+      }
+
+      main {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 28px 16px 56px;
+        display: grid;
+        gap: 56px;
+      }
+      section {
+        display: grid;
+        gap: 16px;
+        min-width: 0;
+      }
+      .eyebrow {
+        font: 600 0.78rem var(--display);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      .lede {
+        margin: 0;
+        color: var(--text-muted);
+        max-width: 72ch;
+      }
+      .panel {
+        border-radius: 14px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
+        background: var(--panel) linear-gradient(180deg, var(--sheen), transparent 42%);
+        padding: 18px;
+        min-width: 0;
+      }
+      .muted {
+        color: var(--text-muted);
+      }
+      .small {
+        font-size: 0.88rem;
+      }
+
+      /* Badges: in place, proposed, gap. */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 1px 9px;
+        border-radius: 999px;
+        font: 600 0.7rem var(--display);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border: 1px solid currentColor;
+      }
+      .badge::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+      .badge.live {
+        color: var(--ok);
+      }
+      .badge.proposed {
+        color: var(--warn);
+      }
+      .badge.gap {
+        color: var(--gap);
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        align-items: center;
+        font-size: 0.88rem;
+        color: var(--text-muted);
+      }
+
+      /* Hero gauges: an instrument panel of the suites. */
+      .hero h1 {
+        font-size: clamp(2rem, 6vw, 3.2rem);
+      }
+      .hero h1 span {
+        color: var(--accent);
+      }
+      .gauges {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+      }
+      .gauge {
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        padding: 14px 10px 12px;
+        text-align: center;
+      }
+      .gauge svg {
+        width: 92px;
+        height: 56px;
+      }
+      .gauge .track {
+        stroke: color-mix(in srgb, var(--hairline) 60%, transparent);
+      }
+      .gauge .fill {
+        stroke: var(--accent);
+        transition: stroke-dashoffset 900ms var(--ease);
+      }
+      .gauge .num {
+        font: 700 1.7rem/1 var(--display);
+        margin-top: -22px;
+      }
+      .gauge .lbl {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        line-height: 1.3;
+      }
+
+      /* Pipeline: the stations a change goes through. */
+      .stations {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+        gap: 8px;
+        counter-reset: station;
+      }
+      .station {
+        position: relative;
+        text-align: left;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
+        background: var(--panel);
+        cursor: pointer;
+        display: grid;
+        gap: 2px;
+        transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+      }
+      .station::before {
+        counter-increment: station;
+        content: counter(station, decimal-leading-zero);
+        font: 700 0.78rem var(--display);
+        letter-spacing: 0.1em;
+        color: var(--text-muted);
+      }
+      .station span {
+        font: 600 0.95rem/1.2 var(--display);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .station:hover {
+        border-color: var(--accent);
+      }
+      .station[aria-pressed='true'] {
+        background: var(--accent);
+        color: var(--on-accent);
+        border-color: var(--accent);
+      }
+      .station[aria-pressed='true']::before {
+        color: inherit;
+      }
+      .detail {
+        display: grid;
+        gap: 14px;
+      }
+      .detail-head {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+      }
+      .cols h4 {
+        margin: 0 0 6px;
+        font: 600 0.8rem var(--display);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      ul.dots {
+        margin: 0;
+        padding-left: 18px;
+        display: grid;
+        gap: 4px;
+      }
+      .cmd {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        margin: 6px 0 0;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--panel-raised);
+        border: 1px solid color-mix(in srgb, var(--hairline) 40%, transparent);
+      }
+      .cmd code {
+        flex: 1;
+        background: none;
+        padding: 0;
+        font-size: 0.82rem;
+      }
+      .copy {
+        flex: none;
+        border: 1px solid color-mix(in srgb, var(--hairline) 70%, transparent);
+        background: transparent;
+        border-radius: 8px;
+        padding: 1px 8px;
+        cursor: pointer;
+        font: 600 0.7rem var(--display);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+      .copy:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .src {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        font-size: 0.85rem;
+      }
+      .nav-steps {
+        display: flex;
+        gap: 8px;
+      }
+      .btn {
+        border: 1px solid color-mix(in srgb, var(--hairline) 70%, transparent);
+        background: var(--panel-raised);
+        border-radius: 999px;
+        padding: 5px 14px;
+        cursor: pointer;
+        font: 600 0.78rem var(--display);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .btn.primary {
+        background: var(--accent);
+        color: var(--on-accent);
+        border-color: var(--accent);
+      }
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      /* Layers: the test pyramid, cheapest at the base. */
+      .layers-wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .pyramid {
+        display: grid;
+        gap: 6px;
+        justify-items: center;
+      }
+      .layer {
+        width: var(--w);
+        min-width: 0;
+        max-width: 100%;
+        padding: 8px 12px;
+        border-radius: 10px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
+        background: color-mix(in srgb, var(--accent) var(--tint), var(--panel));
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        align-items: baseline;
+        text-align: left;
+        transition: transform 160ms var(--ease), border-color 160ms var(--ease);
+      }
+      .layer b {
+        font: 600 0.9rem/1.2 var(--display);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .layer small {
+        color: var(--text-muted);
+        font-size: 0.75rem;
+        white-space: nowrap;
+      }
+      .layer:hover {
+        border-color: var(--accent);
+      }
+      .layer[aria-pressed='true'] {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent);
+      }
+      .layer.static {
+        border-style: dashed;
+      }
+      .axis {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      /* Change impact: chips to pick, then the checklist they add up to. */
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        border: 1px solid color-mix(in srgb, var(--hairline) 70%, transparent);
+        background: var(--panel);
+        border-radius: 999px;
+        padding: 5px 13px;
+        cursor: pointer;
+        font-size: 0.9rem;
+      }
+      .chip:hover {
+        border-color: var(--accent);
+      }
+      .chip[aria-pressed='true'] {
+        background: color-mix(in srgb, var(--accent) 20%, var(--panel));
+        border-color: var(--accent);
+        color: var(--text);
+        font-weight: 600;
+      }
+      .wf {
+        display: inline-block;
+        padding: 1px 8px;
+        border-radius: 6px;
+        font: 0.78rem var(--mono);
+        background: var(--panel-raised);
+        border: 1px solid color-mix(in srgb, var(--hairline) 50%, transparent);
+      }
+      .checklist {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+      }
+      .checklist label {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+        align-items: start;
+        padding: 8px 10px;
+        border-radius: 10px;
+        cursor: pointer;
+        background: var(--panel-raised);
+        border: 1px solid transparent;
+      }
+      .checklist label:hover {
+        border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      }
+      .checklist input {
+        accent-color: var(--accent);
+        width: 18px;
+        height: 18px;
+        margin: 3px 0 0;
+      }
+      .checklist input:checked + span {
+        color: var(--text-muted);
+        text-decoration: line-through;
+        text-decoration-color: color-mix(in srgb, var(--text-muted) 60%, transparent);
+      }
+      .checklist .why {
+        display: block;
+        font-size: 0.82rem;
+        color: var(--text-muted);
+        text-decoration: none;
+      }
+      .group-title {
+        margin: 12px 0 6px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        font: 600 0.82rem var(--display);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+      .progress {
+        display: grid;
+        gap: 6px;
+      }
+      .bar {
+        height: 8px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--hairline) 45%, transparent);
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--accent);
+        border-radius: inherit;
+        transition: width 300ms var(--ease);
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      /* Gates: the workflows as rows that open. */
+      details.gate {
+        border-radius: 12px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
+        background: var(--panel);
+      }
+      details.gate + details.gate {
+        margin-top: 8px;
+      }
+      details.gate summary {
+        cursor: pointer;
+        padding: 12px 14px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 12px;
+        align-items: center;
+        list-style: none;
+      }
+      details.gate summary::-webkit-details-marker {
+        display: none;
+      }
+      details.gate summary::after {
+        content: '+';
+        font: 700 1.2rem var(--display);
+        color: var(--accent);
+        grid-row: 1 / span 2;
+        grid-column: 2;
+      }
+      details.gate[open] summary::after {
+        content: '–';
+      }
+      details.gate summary b {
+        font: 600 1rem var(--display);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      details.gate summary small {
+        color: var(--text-muted);
+      }
+      .gate-body {
+        padding: 0 14px 14px;
+      }
+      .steps-line {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 6px;
+        counter-reset: s;
+      }
+      .steps-line li {
+        counter-increment: s;
+        display: grid;
+        grid-template-columns: 28px 1fr;
+        gap: 8px;
+        align-items: start;
+      }
+      .steps-line li::before {
+        content: counter(s);
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font: 700 0.75rem var(--display);
+        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        color: var(--accent);
+      }
+
+      /* Severity selector and bug lifecycle. */
+      .sev {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 8px;
+      }
+      .sev button {
+        text-align: left;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
+        border-left: 5px solid var(--c);
+        background: var(--panel);
+        cursor: pointer;
+        display: grid;
+        gap: 2px;
+      }
+      .sev button b {
+        font: 700 1rem var(--display);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .sev button[aria-pressed='true'] {
+        background: color-mix(in srgb, var(--c) 18%, var(--panel));
+        border-color: var(--c);
+      }
+      .lifecycle {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 8px;
+      }
+      .life {
+        padding: 12px;
+        border-radius: 12px;
+        background: var(--panel);
+        border: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
+        display: grid;
+        gap: 4px;
+        align-content: start;
+      }
+      .life b {
+        font: 600 0.95rem var(--display);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      .life p {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--text-muted);
+      }
+
+      /* Tags explorer. */
+      .tag-chip {
+        font-family: var(--mono);
+        font-size: 0.82rem;
+      }
+
+      /* Exploratory charters and the session timer. */
+      .charters {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 10px;
+      }
+      .charter {
+        text-align: left;
+        cursor: pointer;
+        display: grid;
+        gap: 6px;
+        align-content: start;
+        transition: border-color 160ms var(--ease);
+      }
+      .charter:hover {
+        border-color: var(--accent);
+      }
+      .charter[aria-pressed='true'] {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent);
+      }
+      .charter b {
+        font: 600 1rem var(--display);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .charter .muted {
+        font-size: 0.88rem;
+      }
+      .timer {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 16px;
+        align-items: center;
+      }
+      .clock {
+        font: 700 clamp(2.2rem, 8vw, 3.4rem)/1 var(--display);
+        letter-spacing: 0.04em;
+        font-variant-numeric: tabular-nums;
+        color: var(--accent);
+      }
+      .notes {
+        width: 100%;
+        min-height: 90px;
+        resize: vertical;
+        padding: 10px;
+        border-radius: 10px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 60%, transparent);
+        background: var(--panel-raised);
+        color: var(--text);
+        font: 0.92rem/1.5 var(--body);
+      }
+
+      /* Golden rules and gaps. */
+      .rules {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 10px;
+      }
+      .rule {
+        display: grid;
+        gap: 6px;
+        align-content: start;
+      }
+      .rule .n {
+        font: 700 1.6rem/1 var(--display);
+        color: var(--accent);
+      }
+      .rule b {
+        font-weight: 600;
+      }
+      .rule p {
+        margin: 0;
+        font-size: 0.88rem;
+        color: var(--text-muted);
+      }
+      .gaps {
+        display: grid;
+        gap: 8px;
+      }
+      .gaprow {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 6px 18px;
+      }
+      .gaprow p {
+        margin: 0;
+      }
+      .gaprow .fix {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+      }
+      .gaprow .fix::before {
+        content: '→ ';
+        color: var(--accent);
+      }
+
+      footer {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 0 16px 40px;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        display: grid;
+        gap: 8px;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 20px;
+        transform: translate(-50%, 20px);
+        opacity: 0;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--on-accent);
+        font: 600 0.85rem var(--display);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        pointer-events: none;
+        transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+        z-index: 20;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      @media (max-width: 760px) {
+        .layers-wrap,
+        .gaprow,
+        .timer {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        html {
+          scroll-padding-top: 130px;
+        }
+        .panel {
+          padding: 14px;
+        }
+        /* The styles show only their swatch on a phone, so the bar keeps to two rows. */
+        .seg .sname {
+          display: none;
+        }
+        .seg button {
+          padding: 4px 9px;
+        }
+        .top-inner {
+          padding: 8px 16px;
+          gap: 8px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-inner">
+        <a class="home" href="./">APC <span>Universal Repair</span> · QA</a>
+        <div class="controls">
+          <div class="seg" role="group" data-t-label="lang" id="lang"></div>
+          <div class="seg" role="group" data-t-label="style" id="styles"></div>
+          <div class="seg" role="group" data-t-label="mode" id="modes"></div>
+        </div>
+      </div>
+      <nav class="toc" id="toc" data-t-label="toc"></nav>
+    </header>
+
+    <main>
+      <section class="hero" id="top">
+        <span class="eyebrow" data-t="heroEyebrow"></span>
+        <h1 data-t-html="heroTitle"></h1>
+        <p class="lede" data-t="heroLede"></p>
+        <div class="legend" id="legend"></div>
+        <div class="gauges" id="gauges"></div>
+        <p class="muted small" data-t="gaugesNote"></p>
+      </section>
+
+      <section id="pipeline">
+        <span class="eyebrow" data-t="pipeEyebrow"></span>
+        <h2 data-t="pipeTitle"></h2>
+        <p class="lede" data-t="pipeLede"></p>
+        <div class="stations" id="stations"></div>
+        <div class="panel detail" id="station-detail" aria-live="polite"></div>
+      </section>
+
+      <section id="layers">
+        <span class="eyebrow" data-t="layersEyebrow"></span>
+        <h2 data-t="layersTitle"></h2>
+        <p class="lede" data-t="layersLede"></p>
+        <div class="layers-wrap">
+          <div class="panel">
+            <div class="pyramid" id="pyramid"></div>
+          </div>
+          <div class="panel detail" id="layer-detail" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section id="impact">
+        <span class="eyebrow" data-t="impactEyebrow"></span>
+        <h2 data-t="impactTitle"></h2>
+        <p class="lede" data-t="impactLede"></p>
+        <div class="chips" id="impact-chips"></div>
+        <div class="panel" id="impact-out" aria-live="polite"></div>
+      </section>
+
+      <section id="gates">
+        <span class="eyebrow" data-t="gatesEyebrow"></span>
+        <h2 data-t="gatesTitle"></h2>
+        <p class="lede" data-t="gatesLede"></p>
+        <div id="gate-list"></div>
+      </section>
+
+      <section id="tags">
+        <span class="eyebrow" data-t="tagsEyebrow"></span>
+        <h2 data-t="tagsTitle"></h2>
+        <p class="lede" data-t="tagsLede"></p>
+        <div class="chips" id="tag-chips"></div>
+        <div class="panel detail" id="tag-detail" aria-live="polite"></div>
+      </section>
+
+      <section id="bugs">
+        <span class="eyebrow" data-t="bugsEyebrow"></span>
+        <h2 data-t="bugsTitle"></h2>
+        <p class="lede" data-t="bugsLede"></p>
+        <div class="lifecycle" id="lifecycle"></div>
+        <h3 data-t="sevTitle"></h3>
+        <div class="sev" id="sev"></div>
+        <div class="panel detail" id="sev-detail" aria-live="polite"></div>
+        <h3 data-t="reportTitle"></h3>
+        <div class="panel detail" id="report"></div>
+      </section>
+
+      <section id="flaky">
+        <span class="eyebrow" data-t="flakyEyebrow"></span>
+        <h2 data-t="flakyTitle"></h2>
+        <p class="lede" data-t="flakyLede"></p>
+        <div class="panel"><ol class="steps-line" id="flaky-steps"></ol></div>
+      </section>
+
+      <section id="release">
+        <span class="eyebrow" data-t="releaseEyebrow"></span>
+        <h2 data-t="releaseTitle"></h2>
+        <p class="lede" data-t="releaseLede"></p>
+        <div class="panel" id="release-out"></div>
+      </section>
+
+      <section id="explore">
+        <span class="eyebrow" data-t="exploreEyebrow"></span>
+        <h2 data-t="exploreTitle"></h2>
+        <p class="lede" data-t="exploreLede"></p>
+        <div class="charters" id="charters"></div>
+        <div class="panel timer" id="timer">
+          <div>
+            <div class="clock" id="clock">00:00</div>
+            <div class="nav-steps" style="margin-top: 10px">
+              <button class="btn primary" id="t-start" type="button"></button>
+              <button class="btn" id="t-reset" type="button"></button>
+            </div>
+          </div>
+          <div class="detail">
+            <div id="charter-now"></div>
+            <textarea class="notes" id="notes" data-t-ph="notesPh"></textarea>
+            <div class="row">
+              <span class="muted small" data-t="notesHint"></span>
+              <button class="btn" id="notes-copy" type="button" data-t="copyMd"></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="rules">
+        <span class="eyebrow" data-t="rulesEyebrow"></span>
+        <h2 data-t="rulesTitle"></h2>
+        <div class="rules" id="rule-list"></div>
+      </section>
+
+      <section id="gaps">
+        <span class="eyebrow" data-t="gapsEyebrow"></span>
+        <h2 data-t="gapsTitle"></h2>
+        <p class="lede" data-t="gapsLede"></p>
+        <div class="gaps" id="gap-list"></div>
+      </section>
+    </main>
+
+    <footer>
+      <div id="sources"></div>
+      <div data-t="footer"></div>
+    </footer>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      var REPO = 'https://github.com/ChrisCamilo/apc-universal-repair/blob/main/';
+      var lang = 'pt';
+      var KEY = 'apc-qa:';
+
+      // The viewer's choices live in this browser only; a blocked storage leaves the page as it starts.
+      function load(name, fallback) {
+        try {
+          var v = localStorage.getItem(KEY + name);
+          return v === null ? fallback : JSON.parse(v);
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function save(name, value) {
+        try {
+          localStorage.setItem(KEY + name, JSON.stringify(value));
+        } catch (e) {}
+      }
+      function L(o) {
+        return typeof o === 'string' ? o : o[lang];
+      }
+      function esc(s) {
+        return String(s).replace(/[&<>"]/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+        });
+      }
+      // Text with `code` spans: escaped, then the backticks become <code>.
+      function rich(s) {
+        return esc(L(s)).replace(/`([^`]+)`/g, '<code>$1</code>');
+      }
+      function $(id) {
+        return document.getElementById(id);
+      }
+      function toast(msg) {
+        var t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toast.t);
+        toast.t = setTimeout(function () {
+          t.classList.remove('show');
+        }, 1600);
+      }
+      function copy(text) {
+        var done = function () {
+          toast(L(UI.copied));
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () {
+            toast(L(UI.copyFail));
+          });
+        } else {
+          toast(L(UI.copyFail));
+        }
+      }
+      function cmdBlock(c) {
+        return '<div class="cmd"><code>' + esc(c) + '</code><button class="copy" type="button" data-copy="' + esc(c) + '">' + L(UI.copy) + '</button></div>';
+      }
+      function badge(status) {
+        return '<span class="badge ' + status + '">' + L(UI['st_' + status]) + '</span>';
+      }
+      function srcLinks(list) {
+        return '<div class="src">' + list.map(function (p) {
+          var href = /^https?:/.test(p) ? p : REPO + p;
+          return '<a href="' + href + '">' + esc(p.replace(/^https:\/\/github.com\/ChrisCamilo\/apc-universal-repair\//, '')) + '</a>';
+        }).join('') + '</div>';
+      }
+      function dots(list) {
+        return '<ul class="dots">' + list.map(function (x) {
+          return '<li>' + rich(x) + '</li>';
+        }).join('') + '</ul>';
+      }
+
+      var UI = {
+        lang: { pt: 'Idioma', en: 'Language' },
+        style: { pt: 'Estilo', en: 'Style' },
+        mode: { pt: 'Modo', en: 'Mode' },
+        toc: { pt: 'Seções da página', en: 'Page sections' },
+        night: { pt: 'Noite', en: 'Night' },
+        day: { pt: 'Dia', en: 'Day' },
+        copy: { pt: 'Copiar', en: 'Copy' },
+        copied: { pt: 'Copiado', en: 'Copied' },
+        copyFail: { pt: 'Não deu para copiar', en: 'Could not copy' },
+        copyMd: { pt: 'Copiar em Markdown', en: 'Copy as Markdown' },
+        st_live: { pt: 'Em vigor', en: 'In place' },
+        st_proposed: { pt: 'Proposta', en: 'Proposed' },
+        st_gap: { pt: 'Lacuna', en: 'Gap' },
+        legendLive: { pt: 'já acontece hoje e está escrito no repositório', en: 'happens today and is written down in the repository' },
+        legendProposed: { pt: 'proposta desta página, ainda não adotada', en: 'proposed by this page, not adopted yet' },
+        legendGap: { pt: 'risco conhecido, sem cobertura', en: 'known risk, not covered' },
+        prev: { pt: '← Anterior', en: '← Previous' },
+        next: { pt: 'Próxima →', en: 'Next →' },
+        what: { pt: 'O que acontece', en: 'What happens' },
+        checks: { pt: 'O que é conferido', en: 'What is checked' },
+        blocks: { pt: 'O que barra', en: 'What stops it' },
+        sources: { pt: 'Fonte', en: 'Source' },
+        catches: { pt: 'Pega', en: 'Catches' },
+        misses: { pt: 'Não pega', en: 'Misses' },
+        where: { pt: 'Onde', en: 'Where' },
+        run: { pt: 'Rodar', en: 'Run' },
+        tests: { pt: 'testes', en: 'tests' },
+        cheap: { pt: 'rápido e barato', en: 'fast and cheap' },
+        costly: { pt: 'lento e realista', en: 'slow and realistic' },
+        pickChange: { pt: 'Escolha acima o que a mudança toca para montar o checklist dela.', en: 'Pick above what the change touches to build its checklist.' },
+        runs: { pt: 'Workflows que rodam no PR', en: 'Workflows that run on the pull request' },
+        ready: { pt: 'prontos', en: 'done' },
+        reset: { pt: 'Limpar', en: 'Clear' },
+        trigger: { pt: 'Quando roda', en: 'When it runs' },
+        sevWhat: { pt: 'Exemplos', en: 'Examples' },
+        sevDo: { pt: 'Resposta', en: 'Response' },
+        sevPrio: { pt: 'Prioridade no projeto', en: 'Project priority' },
+        start: { pt: 'Iniciar', en: 'Start' },
+        pause: { pt: 'Pausar', en: 'Pause' },
+        restart: { pt: 'Zerar', en: 'Reset' },
+        timeUp: { pt: 'Tempo da sessão esgotado', en: 'Session time is up' },
+        pickCharter: { pt: 'Escolha uma missão acima.', en: 'Pick a charter above.' },
+        minutes: { pt: 'min', en: 'min' },
+        heroEyebrow: { pt: 'Processo de QA', en: 'QA process' },
+        heroTitle: { pt: 'Toda mudança passa pela <span>revisão</span>', en: 'Every change goes through <span>inspection</span>' },
+        heroLede: {
+          pt: 'Como o APC verifica uma mudança, da task até o app instalado na oficina: quem confere o quê, o que barra o merge e a release, e o que ainda é risco. É uma página de trabalho: escolha o que você mudou, marque o checklist, abra uma sessão exploratória.',
+          en: 'How APC checks a change, from its task to the app installed in the workshop: who checks what, what stops a merge or a release, and what is still a risk. It is a working page: pick what you changed, tick the checklist, open an exploratory session.'
+        },
+        gaugesNote: {
+          pt: 'Contagem de 2 de dezembro de 2026, no main. Os números de E2E são testes; os outros, arquivos de teste.',
+          en: 'Counted on December 2, 2026, on main. The E2E numbers are tests; the others are test files.'
+        },
+        pipeEyebrow: { pt: 'Linha de revisão', en: 'Inspection line' },
+        pipeTitle: { pt: 'Da task ao app instalado', en: 'From the task to the installed app' },
+        pipeLede: {
+          pt: 'Onze estações. Clique numa para ver o que acontece nela, o que é conferido e o que faz a mudança parar ali.',
+          en: 'Eleven stations. Click one to see what happens there, what is checked and what stops the change there.'
+        },
+        layersEyebrow: { pt: 'Estratégia', en: 'Strategy' },
+        layersTitle: { pt: 'As camadas de teste', en: 'The layers of tests' },
+        layersLede: {
+          pt: 'Cada defeito deve ser pego pela camada mais barata que consegue pegá-lo. A base roda em segundos a cada mudança; o topo abre o app de verdade. Clique numa camada.',
+          en: 'Each defect should be caught by the cheapest layer that can catch it. The base runs in seconds on every change; the top opens the real app. Click a layer.'
+        },
+        impactEyebrow: { pt: 'Interativo', en: 'Interactive' },
+        impactTitle: { pt: 'O que a sua mudança precisa levar', en: 'What your change must bring' },
+        impactLede: {
+          pt: 'Marque o que a mudança toca. A lista junta o que cada parte exige no mesmo PR e mostra quais workflows vão rodar. Copie em Markdown para o corpo do PR.',
+          en: 'Pick what the change touches. The list puts together what each part requires in the same pull request and shows which workflows will run. Copy it as Markdown into the pull request body.'
+        },
+        gatesEyebrow: { pt: 'Gates de qualidade', en: 'Quality gates' },
+        gatesTitle: { pt: 'O que roda, e quando', en: 'What runs, and when' },
+        gatesLede: {
+          pt: 'Os workflows do GitHub Actions e o que cada um confere. Um PR só é mergeado com todos os que rodaram verdes; quem merge é sempre o dono do repositório, nunca um agente por conta própria.',
+          en: 'The GitHub Actions workflows and what each one checks. A pull request is merged only with every workflow that ran green; the repository owner merges, never an agent on its own.'
+        },
+        tagsEyebrow: { pt: 'Tags do Playwright', en: 'Playwright tags' },
+        tagsTitle: { pt: 'Rodar só o que importa', en: 'Run only what matters' },
+        tagsLede: {
+          pt: 'Todo teste do Playwright tem uma tag de área e as tags de tipo que se aplicam, vindas de `TEST_TAGS`. Clique numa tag para ver o que ela cobre e o comando.',
+          en: 'Every Playwright test has one area tag and the kind tags that apply, from `TEST_TAGS`. Click a tag to see what it covers and its command.'
+        },
+        bugsEyebrow: { pt: 'Defeitos', en: 'Defects' },
+        bugsTitle: { pt: 'Do bug ao teste de regressão', en: 'From bug to regression test' },
+        bugsLede: {
+          pt: 'Um bug só está resolvido quando um teste que falhava passa a passar e fica no projeto. A severidade diz quão rápido; a prioridade do projeto (P0–P2) diz onde entra.',
+          en: 'A bug is only fixed when a test that failed now passes and stays in the project. Severity says how fast; the project priority (P0–P2) says where it goes.'
+        },
+        sevTitle: { pt: 'Severidade', en: 'Severity' },
+        reportTitle: { pt: 'Como reportar', en: 'How to report' },
+        flakyEyebrow: { pt: 'Testes instáveis', en: 'Flaky tests' },
+        flakyTitle: { pt: 'Protocolo para um teste flaky', en: 'Protocol for a flaky test' },
+        flakyLede: {
+          pt: 'Um teste que às vezes falha é um bug: do teste ou do app. O CI tenta de novo até 2 vezes, então um flaky pode passar escondido; o relatório o marca como flaky.',
+          en: 'A test that sometimes fails is a bug, in the test or in the app. CI retries up to 2 times, so a flaky test can pass unnoticed; the report marks it as flaky.'
+        },
+        releaseEyebrow: { pt: 'Release', en: 'Release' },
+        releaseTitle: { pt: 'Checklist de uma versão', en: 'Checklist of a version' },
+        releaseLede: {
+          pt: 'Do PR de release à versão instalada no Windows e no celular. As marcas ficam salvas neste navegador; limpe ao começar a próxima.',
+          en: 'From the release pull request to the version installed on Windows and on the phone. The ticks stay in this browser; clear them when starting the next one.'
+        },
+        exploreEyebrow: { pt: 'Testes exploratórios', en: 'Exploratory testing' },
+        exploreTitle: { pt: 'Sessões com missão e tempo', en: 'Sessions with a charter and a timebox' },
+        exploreLede: {
+          pt: 'O que a automação não alcança: o app instalado, o celular de verdade, a rede da oficina, arquivos reais. Escolha uma missão, inicie o tempo e anote o que encontrar. Cada problema vira issue; cada risco que se repete vira teste automático.',
+          en: 'What automation does not reach: the installed app, a real phone, the workshop network, real files. Pick a charter, start the timer and write down what you find. Each problem becomes an issue; each risk that comes back becomes an automated test.'
+        },
+        notesPh: { pt: 'Anotações da sessão: o que testou, o que encontrou, perguntas…', en: 'Session notes: what you tested, what you found, questions…' },
+        notesHint: { pt: 'As anotações ficam só neste navegador.', en: 'Notes stay in this browser only.' },
+        rulesEyebrow: { pt: 'Regras de ouro', en: 'Golden rules' },
+        rulesTitle: { pt: 'O que nunca se negocia', en: 'What is never negotiated' },
+        gapsEyebrow: { pt: 'Riscos conhecidos', en: 'Known risks' },
+        gapsTitle: { pt: 'O que ainda não está coberto', en: 'What is not covered yet' },
+        gapsLede: {
+          pt: 'Lacunas que já sabemos que existem, com o caminho proposto para cada uma. Cada uma pode virar uma task do épico EP-15 `qa`.',
+          en: 'Gaps we already know about, each with its proposed way out. Each one can become a task of epic EP-15 `qa`.'
+        },
+        footer: {
+          pt: 'Esta página resume as fontes acima, que continuam sendo a verdade: quando uma regra muda lá, ela muda aqui também. · Os dados do site são de exemplo.',
+          en: 'This page sums up the sources above, which stay the source of truth: when a rule changes there, it changes here too. · The data on this site is sample data.'
+        }
+      };
+
+      var STYLES = [
+        { id: 'eighties', name: { pt: 'Anos 80', en: '80s' }, sw: '#ffa31a' },
+        { id: 'gt4', name: 'GT4', sw: '#4fa3d9' },
+        { id: 'bmw90', name: 'BMW 90', sw: '#ff5a1f' },
+        { id: 'fiat90', name: 'Fiat 90', sw: '#62e38a' }
+      ];
+
+      var SECTIONS = [
+        ['pipeline', { pt: 'Linha', en: 'Line' }],
+        ['layers', { pt: 'Camadas', en: 'Layers' }],
+        ['impact', { pt: 'Sua mudança', en: 'Your change' }],
+        ['gates', { pt: 'Gates', en: 'Gates' }],
+        ['tags', { pt: 'Tags', en: 'Tags' }],
+        ['bugs', { pt: 'Bugs', en: 'Bugs' }],
+        ['flaky', { pt: 'Flaky', en: 'Flaky' }],
+        ['release', { pt: 'Release', en: 'Release' }],
+        ['explore', { pt: 'Exploratório', en: 'Exploratory' }],
+        ['rules', { pt: 'Regras', en: 'Rules' }],
+        ['gaps', { pt: 'Riscos', en: 'Risks' }]
+      ];
+
+      var GAUGES = [
+        { n: 107, max: 120, l: { pt: 'testes E2E da web, em 33 specs, nas 2 telas', en: 'web E2E tests, in 33 specs, at 2 sizes' } },
+        { n: 24, max: 120, l: { pt: 'testes E2E do app desktop (Electron)', en: 'desktop app E2E tests (Electron)' } },
+        { n: 6, max: 120, l: { pt: 'testes E2E do demo no Pages', en: 'demo E2E tests on Pages' } },
+        { n: 62, max: 120, l: { pt: 'arquivos de teste de componente web', en: 'web component test files' } },
+        { n: 62, max: 120, l: { pt: 'arquivos de teste do app de celular', en: 'phone app test files' } },
+        { n: 44, max: 120, l: { pt: 'arquivos de teste da API (21 contra o banco)', en: 'API test files (21 against the database)' } },
+        { n: 40, max: 120, l: { pt: 'arquivos de teste dos pacotes compartilhados', en: 'shared package test files' } },
+        { n: 8, max: 8, l: { pt: 'combinações de estilo e modo em cada componente', en: 'style and mode combinations on every component' } }
+      ];
+
+      var STATIONS = [
+        {
+          name: { pt: 'Task', en: 'Task' },
+          status: 'live',
+          what: {
+            pt: 'Toda mudança nasce numa issue com rótulo `task`, ligada ao seu épico. O rascunho é aprovado antes de a issue existir.',
+            en: 'Every change starts as an issue labeled `task`, linked to its epic. The draft is approved before the issue exists.'
+          },
+          checks: [
+            { pt: 'Seção `### Tests`: quais suítes e arquivos vão cobrir a mudança, antes de começar', en: 'A `### Tests` section: which suites and files will cover the change, before work starts' },
+            { pt: '`### Definition of Done` como checklist `- [ ]`', en: '`### Definition of Done` as a `- [ ]` checklist' },
+            { pt: 'Estimativa (Fibonacci modificado), prioridade P0–P2 e tamanho XS–XL', en: 'Estimate (modified Fibonacci), priority P0–P2 and size XS–XL' },
+            { pt: '`Part of #épico` e `Blocked by #n` também registrados no GitHub', en: '`Part of #epic` and `Blocked by #n`, also registered on GitHub' }
+          ],
+          blocks: { pt: 'Sem o que testar definido, a task não está pronta para começar.', en: 'Without what to test defined, the task is not ready to start.' },
+          src: ['AGENTS.md', '.claude/skills/apc-task/SKILL.md']
+        },
+        {
+          name: { pt: 'Branch', en: 'Branch' },
+          status: 'live',
+          what: {
+            pt: 'Uma branch sai do `main` com `<tipo>/<épico>-<descrição>`. O `main` é a única branch longa e precisa estar sempre pronto para publicar.',
+            en: 'A branch leaves `main` as `<type>/<epic>-<description>`. `main` is the only long-lived branch and must always be ready to ship.'
+          },
+          checks: [
+            { pt: 'Nome em inglês, kebab-case, com os mesmos tipos dos commits', en: 'English, kebab-case name with the same types as commits' },
+            { pt: 'Nada de branches longas por épico', en: 'No long-lived epic branches' }
+          ],
+          blocks: { pt: 'Trabalho direto no `main`.', en: 'Work straight on `main`.' },
+          src: ['AGENTS.md']
+        },
+        {
+          name: { pt: 'Código + testes', en: 'Code + tests' },
+          status: 'live',
+          what: {
+            pt: 'O teste entra no mesmo PR que o código, na camada mais barata que pega o defeito. Antes de escrever um E2E, consulta-se o mapa de cobertura: um comportamento, um teste.',
+            en: 'The test goes in the same pull request as the code, in the cheapest layer that catches the defect. Before writing an E2E, the coverage map is checked: one behavior, one test.'
+          },
+          checks: [
+            { pt: 'Título com prefixo (`Web:`, `API:`, `Mobile:`…) e um comentário de até 3 linhas acima do teste', en: 'Title with a prefix (`Web:`, `API:`, `Mobile:`…) and a comment of up to 3 lines above the test' },
+            { pt: 'Telas lidas em português, e um teste em inglês por tela', en: 'Screens read in Portuguese, and one English test per screen' },
+            { pt: 'Movimento reduzido; um teste de animação liga a sua', en: 'Reduced motion; a motion test turns its own on' },
+            { pt: 'As duas telas mínimas: 360×780 e 1280×720, e o notebook 1360×768 e 1360×689', en: 'Both minimum sizes: 360×780 and 1280×720, and the 1360×768 and 1360×689 notebook' },
+            { pt: 'Elementos por `e2e/locators/<escopo>.ts`, como o usuário os vê', en: 'Elements through `e2e/locators/<scope>.ts`, as the user sees them' },
+            { pt: 'Teste longo dividido em `test.step` com títulos do que confere', en: 'A long test split into `test.step`s titled after what they check' }
+          ],
+          blocks: { pt: 'Um comportamento novo sem teste, ou um teste que repete outro.', en: 'A new behavior without a test, or a test that repeats another.' },
+          src: ['AGENTS.md', 'docs/testing.md', '.claude/skills/apc-test/SKILL.md']
+        },
+        {
+          name: { pt: 'Conferência local', en: 'Local checks' },
+          status: 'live',
+          what: {
+            pt: 'Antes de cada commit roda-se o que a mudança toca. O E2E da web sobe a própria API e o próprio web app, e nunca usa uma porta 3333 que outra pessoa abriu.',
+            en: 'Before each commit, run what the change touches. The web E2E starts its own API and web app, and never uses a port 3333 someone else opened.'
+          },
+          checks: [
+            { pt: '`pnpm lint`, `pnpm typecheck` e `pnpm test`', en: '`pnpm lint`, `pnpm typecheck` and `pnpm test`' },
+            { pt: 'Os `@smoke` da web e do desktop quando o fluxo principal muda', en: 'The web and desktop `@smoke` tests when the main flow changes' },
+            { pt: '`git diff --cached` sem linhas que só mudaram de fim de linha (CRLF)', en: '`git diff --cached` with no lines that only changed their line endings (CRLF)' }
+          ],
+          cmd: ['pnpm lint && pnpm typecheck && pnpm test', 'pnpm --filter @apc/web test:e2e:smoke'],
+          blocks: { pt: 'Qualquer falha local: não se faz commit de algo quebrado.', en: 'Any local failure: nothing broken is committed.' },
+          src: ['docs/testing.md', '.claude/skills/apc-pr/SKILL.md']
+        },
+        {
+          name: { pt: 'Commits', en: 'Commits' },
+          status: 'live',
+          what: {
+            pt: 'Uma ideia por commit, na ordem em que foram feitas, nunca um commit único. Testes vão em commits `test:`.',
+            en: 'One idea per commit, in the order they were made, never one bundled commit. Tests go in `test:` commits.'
+          },
+          checks: [
+            { pt: '`tipo: Descrição imperativa`, em inglês', en: '`type: Imperative description`, in English' },
+            { pt: 'README alterado com EN e PT-BR no mesmo commit', en: 'A README change with EN and PT-BR in the same commit' }
+          ],
+          blocks: { pt: 'Um commit que mistura ideias é refeito.', en: 'A commit that mixes ideas is redone.' },
+          src: ['AGENTS.md', 'CLAUDE.md']
+        },
+        {
+          name: { pt: 'Pull request', en: 'Pull request' },
+          status: 'live',
+          what: {
+            pt: 'O PR leva o título `APC-<n> - <título da issue>`, `Closes #n` numa linha só e prints quando muda tela ou instalador.',
+            en: 'The pull request is titled `APC-<n> - <issue title>`, with `Closes #n` on its own line and screenshots when a screen or the installer changes.'
+          },
+          checks: [
+            { pt: 'O GitHub liga o PR à issue (`closingIssuesReferences`)', en: 'GitHub links the pull request to the issue (`closingIssuesReferences`)' },
+            { pt: 'Nenhum `<` solto no corpo, que esconderia o `Closes`', en: 'No bare `<` in the body, which would hide the `Closes`' }
+          ],
+          blocks: { pt: 'Um PR sem issue ligada não fecha nada ao ser mergeado.', en: 'A pull request with no linked issue closes nothing when merged.' },
+          src: ['.claude/skills/apc-pr/SKILL.md']
+        },
+        {
+          name: { pt: 'CI', en: 'CI' },
+          status: 'live',
+          what: {
+            pt: 'Os workflows rodam conforme os caminhos que o PR toca: lint, tipos, build, testes unitários, E2E da web, migrations nos dois bancos, o app desktop no Windows, o demo e o APK.',
+            en: 'The workflows run according to the paths the pull request touches: lint, types, build, unit tests, web E2E, migrations on both databases, the desktop app on Windows, the demo and the APK.'
+          },
+          checks: [
+            { pt: 'A falha aparece na linha do PR (reporter `github`), com o relatório HTML e os traces guardados por 7 dias', en: 'A failure shows on the pull request line (`github` reporter), with the HTML report and traces kept for 7 days' },
+            { pt: '`test.only` esquecido falha a execução (`forbidOnly`)', en: 'A forgotten `test.only` fails the run (`forbidOnly`)' },
+            { pt: 'Detalhes na seção Gates', en: 'Details in the Gates section' }
+          ],
+          blocks: { pt: 'Qualquer job vermelho.', en: 'Any red job.' },
+          src: ['.github/workflows/ci.yml', '.github/workflows/desktop.yml', '.github/workflows/pages.yml', '.github/workflows/android.yml']
+        },
+        {
+          name: { pt: 'Revisão', en: 'Review' },
+          status: 'live',
+          what: {
+            pt: 'O diff é lido como qualquer outro, inclusive o que os agentes do Playwright escreveram ou consertaram.',
+            en: 'The diff is read like any other, including what the Playwright agents wrote or fixed.'
+          },
+          checks: [
+            { pt: 'Toda asserção continua lá, com os mesmos valores esperados, a menos que o comportamento pretendido tenha mudado', en: 'Every assertion is still there, with the same expected values, unless the intended behavior changed' },
+            { pt: 'Nenhum `waitForTimeout`, timeout maior, `test.fixme()` ou `test.skip()`', en: 'No `waitForTimeout`, longer timeout, `test.fixme()` or `test.skip()`' },
+            { pt: 'Locators de `e2e/locators/`, estado vindo das fixtures', en: 'Locators from `e2e/locators/`, state from the fixtures' },
+            { pt: 'O teste novo tem a sua linha no mapa de cobertura', en: 'The new test has its row in the coverage map' }
+          ],
+          blocks: { pt: 'Um teste enfraquecido para passar.', en: 'A test weakened to pass.' },
+          src: ['docs/testing.md', 'CLAUDE.md']
+        },
+        {
+          name: { pt: 'Merge + Pages', en: 'Merge + Pages' },
+          status: 'live',
+          what: {
+            pt: 'Com tudo verde, o dono do repositório faz o merge. O Pages refaz o Storybook e o demo, roda o E2E do demo no site montado e só então publica.',
+            en: 'With everything green, the repository owner merges. Pages rebuilds the Storybook and the demo, runs the demo E2E on the assembled site and only then publishes.'
+          },
+          checks: [
+            { pt: 'Um build que falha nunca substitui o site que está no ar', en: 'A failed build never replaces the site already up' },
+            { pt: 'A issue fica `CLOSED` depois do merge', en: 'The issue is `CLOSED` after the merge' }
+          ],
+          blocks: { pt: 'Nunca um merge ou auto-merge feito por um agente sem o pedido do dono.', en: 'Never a merge or auto-merge by an agent without the owner asking.' },
+          src: ['.github/workflows/pages.yml']
+        },
+        {
+          name: { pt: 'Release', en: 'Release' },
+          status: 'live',
+          what: {
+            pt: 'Um PR sobe a versão do desktop, da API e do celular juntas e traz as notas bilíngues. O workflow Desktop confere a versão, roda o smoke, empacota e publica com o APK.',
+            en: 'A pull request bumps the desktop, API and phone versions together and brings the bilingual notes. The Desktop workflow checks the version, runs the smoke test, packages and publishes with the APK.'
+          },
+          checks: [
+            { pt: 'Revisão do que quebra uma atualização: instalador e registro, migrations, `config.json`, ponte entre o processo principal e a página', en: 'A look at what breaks an update: the installer and its registry, migrations, `config.json`, the bridge between the main process and the page' },
+            { pt: 'A versão recusada se repetida ou diferente entre os três apps', en: 'The version refused when repeated or different across the three apps' },
+            { pt: 'Os arquivos da release e o corpo igual às notas', en: 'The release files, and a body equal to the notes' }
+          ],
+          blocks: { pt: 'Um problema achado na revisão é corrigido no seu próprio PR antes do PR de release.', en: 'A problem found in the review is fixed in its own pull request before the release one.' },
+          src: ['.claude/skills/apc-release/SKILL.md', '.github/workflows/desktop.yml']
+        },
+        {
+          name: { pt: 'App instalado', en: 'Installed app' },
+          status: 'live',
+          what: {
+            pt: 'Os apps do Windows se atualizam pelo `latest.yml`; o celular avisa da versão e abre o APK. O instalador é testado no Windows de verdade, longe dos dados reais.',
+            en: 'Windows apps update themselves through `latest.yml`; the phone says when a version is out and opens its APK. The installer is tested on a real Windows, away from real data.'
+          },
+          checks: [
+            { pt: 'Riscos explicados e aceitos antes de qualquer teste de instalação', en: 'Risks explained and accepted before any install test' },
+            { pt: 'Backup de `%APPDATA%\\APC Universal Repair` com hashes, conferidos no fim', en: 'A backup of `%APPDATA%\\APC Universal Repair` with hashes, checked at the end' },
+            { pt: 'Instalador de teste com outro `appId`, páginas vistas numa instalação limpa e na desinstalação', en: 'A test installer under another `appId`, pages seen on a fresh install and on uninstall' }
+          ],
+          blocks: { pt: 'Hash diferente no fim: os dados reais foram tocados.', en: 'A different hash at the end: real data was touched.' },
+          src: ['.claude/skills/apc-installer/SKILL.md']
+        }
+      ];
+
+      // Widest at the base: w is the bar's width, tint how much accent it carries.
+      var LAYERS = [
+        {
+          id: 'e2e-desktop', name: { pt: 'E2E desktop', en: 'Desktop E2E' }, count: '24', w: '46%', tint: '34%',
+          tool: 'Playwright · Electron',
+          where: 'apps/desktop/e2e/*.spec.ts',
+          cmd: 'pnpm --filter @apc/desktop test:e2e',
+          catches: [
+            { pt: 'O app compilado: login, reinício, janela de notebook, notificações do Windows', en: 'The compiled app: login, restart, notebook window, Windows notifications' },
+            { pt: 'O servidor que vem junto (`@bundled`): SQLite criptografado e sua chave, importação, portas, bandeja, PostgreSQL, backup antes de migrations', en: 'The server it ships (`@bundled`): the encrypted SQLite and its key, import, ports, tray, PostgreSQL, a backup before migrations' },
+            { pt: 'A página recebe só a ponte, nunca o Node', en: 'The page gets only the bridge, never Node' }
+          ],
+          misses: [
+            { pt: 'O instalador NSIS e uma atualização de verdade', en: 'The NSIS installer and a real update' },
+            { pt: 'Roda no CI só em PRs que tocam desktop, web ou pacotes', en: 'Runs on CI only for pull requests that touch the desktop, web or packages' }
+          ]
+        },
+        {
+          id: 'e2e-demo', name: { pt: 'E2E demo', en: 'Demo E2E' }, count: '6', w: '56%', tint: '28%',
+          tool: 'Playwright', where: 'apps/web/e2e-demo/*.spec.ts', cmd: 'pnpm --filter @apc/web test:e2e:demo',
+          catches: [
+            { pt: 'O site como o Pages serve: caminhos, 404 que volta ao demo, a API no navegador', en: 'The site as Pages serves it: paths, the 404 that sends back to the demo, the API in the browser' },
+            { pt: 'O stand-in do demo atrás da API (o CI confere contra a lista de rotas)', en: 'The demo stand-in falling behind the API (CI checks it against the route list)' }
+          ],
+          misses: [{ pt: 'A API real e o banco', en: 'The real API and the database' }]
+        },
+        {
+          id: 'e2e-web', name: { pt: 'E2E web', en: 'Web E2E' }, count: '107', w: '66%', tint: '22%',
+          tool: 'Playwright · desktop 1280×720 + mobile 360×780', where: 'apps/web/e2e/*.spec.ts', cmd: 'pnpm --filter @apc/web test:e2e',
+          catches: [
+            { pt: 'Os fluxos de usuário de cada tela, nas duas telas mínimas, em português e num teste em inglês', en: 'The user flows of each screen, at both minimum sizes, in Portuguese and in one English test' },
+            { pt: 'Toda chamada à API respondida por um stand-in; uma esquecida falha o teste (guarda 501)', en: 'Every API call answered by a stand-in; a forgotten one fails the test (501 guard)' },
+            { pt: 'Layout sem rolagem lateral, estilos e modos, tutoriais', en: 'Layout without sideways scrolling, styles and modes, tutorials' }
+          ],
+          misses: [
+            { pt: 'O banco e a API real (só `health.spec.ts` chega nela)', en: 'The database and the real API (only `health.spec.ts` reaches it)' },
+            { pt: 'Os stand-ins da web não são conferidos contra a lista de rotas', en: 'The web stand-ins are not checked against the route list' }
+          ]
+        },
+        {
+          id: 'component', name: { pt: 'Componente web', en: 'Web component' }, count: '62', w: '74%', tint: '17%',
+          tool: 'Vitest Browser Mode · Chromium', where: 'apps/web/src/**/*.test.tsx', cmd: 'pnpm test',
+          catches: [
+            { pt: 'Um componente sozinho em cada estilo (`eighties`, `gt4`, `bmw90`, `fiat90`) e modo, com CSS e tokens de verdade', en: 'One component alone in every style (`eighties`, `gt4`, `bmw90`, `fiat90`) and mode, with real CSS and tokens' },
+            { pt: 'Teclado, foco e as telas mínimas', en: 'Keyboard, focus and the minimum sizes' }
+          ],
+          misses: [{ pt: 'Como as telas se juntam num fluxo', en: 'How screens come together in a flow' }]
+        },
+        {
+          id: 'mobile', name: { pt: 'Celular', en: 'Phone' }, count: '62', w: '80%', tint: '13%',
+          tool: 'Jest · react-test-renderer', where: 'apps/mobile/src/**/*.test.tsx', cmd: 'pnpm test',
+          catches: [{ pt: 'Componentes e telas do app nativo, sync e pareamento em lógica', en: 'Components and screens of the native app, sync and pairing logic' }],
+          misses: [{ pt: 'Um aparelho ou emulador de verdade: não há E2E do celular', en: 'A real device or emulator: there is no phone E2E' }]
+        },
+        {
+          id: 'api', name: { pt: 'API + banco', en: 'API + database' }, count: '44', w: '86%', tint: '10%',
+          tool: 'node:test · tsx', where: 'apps/api/src/**/*.test.ts · *.db-test.ts', cmd: 'pnpm --filter @apc/api test:db',
+          catches: [
+            { pt: 'Rotas, sessões e recusas; `apiRoutes.test.ts` falha quando as rotas diferem da lista', en: 'Routes, sessions and refusals; `apiRoutes.test.ts` fails when the routes differ from the list' },
+            { pt: 'No CI, contra PostgreSQL e SQLite de verdade, depois das migrations e do seed', en: 'On CI, against real PostgreSQL and SQLite, after the migrations and the seed' }
+          ],
+          misses: [{ pt: 'Como as telas usam as respostas', en: 'How screens use the answers' }]
+        },
+        {
+          id: 'desktop-unit', name: { pt: 'Processo principal', en: 'Main process' }, count: '20', w: '90%', tint: '8%',
+          tool: 'node:test', where: 'apps/desktop/src/**/*.test.ts', cmd: 'pnpm test',
+          catches: [{ pt: 'Configuração, servidor, atualizações e janelas do Electron, sem abrir o app', en: 'Electron configuration, server, updates and windows, without opening the app' }],
+          misses: [{ pt: 'O app empacotado', en: 'The packaged app' }]
+        },
+        {
+          id: 'shared', name: { pt: 'Pacotes compartilhados', en: 'Shared packages' }, count: '40', w: '95%', tint: '6%',
+          tool: 'node:test', where: 'packages/*/src/**/*.test.ts', cmd: 'pnpm test',
+          catches: [
+            { pt: 'As regras de `@apc/domain`: busca e ordenação, CSV, checagens de formulário, a lista de rotas', en: 'The `@apc/domain` rules: search and sort, CSV, form checks, the route list' },
+            { pt: 'Tokens, guarda de estilos e style ids', en: 'Tokens, the style guard and style ids' }
+          ],
+          misses: [{ pt: 'Qualquer coisa desenhada na tela', en: 'Anything drawn on screen' }]
+        },
+        {
+          id: 'static', name: { pt: 'Estático', en: 'Static' }, count: '', w: '100%', tint: '3%', static: true,
+          tool: 'oxlint · ESLint · tsc · scripts', where: 'eslint.config.js · scripts/', cmd: 'pnpm lint && pnpm typecheck',
+          catches: [
+            { pt: 'Tipos e lint em todo o monorepo', en: 'Types and lint across the monorepo' },
+            { pt: 'Guarda de estilos (`lint:styles`) e de texto em português escrito num componente (`lint:texts`)', en: 'The style guard (`lint:styles`) and Portuguese text written in a component (`lint:texts`)' },
+            { pt: 'Os dois schemas Prisma iguais; licenças das dependências; imagem do Playwright igual ao lockfile', en: 'Both Prisma schemas alike; dependency licenses; the Playwright image matching the lockfile' }
+          ],
+          misses: [{ pt: 'Comportamento em execução', en: 'Behavior at run time' }]
+        }
+      ];
+
+      var WF = {
+        ci: 'ci.yml',
+        mig: 'ci.yml · migrations',
+        desk: 'desktop.yml',
+        pages: 'pages.yml',
+        android: 'android.yml'
+      };
+
+      var CHANGES = [
+        {
+          id: 'ui', name: { pt: 'Tela ou componente', en: 'Screen or component' }, wf: ['ci', 'desk', 'pages'],
+          items: [
+            { pt: 'Teste de componente ao lado dele, em cada estilo e modo, teclado e telas mínimas', en: 'A component test beside it, in every style and mode, keyboard and minimum sizes' },
+            { pt: 'O spec E2E da tela atualizado, nos projetos `desktop` e `mobile`', en: 'The screen E2E spec updated, in the `desktop` and `mobile` projects' },
+            { pt: 'Locators novos em `e2e/locators/<escopo>.ts`, sem asserções', en: 'New locators in `e2e/locators/<scope>.ts`, with no assertions' },
+            { pt: 'Linha no mapa de cobertura de `docs/testing.md`', en: 'A row in the coverage map of `docs/testing.md`' },
+            { pt: 'Receita de estilo e style ids, sem valores fixos', en: 'Style recipe and style ids, with no hardcoded values' },
+            { pt: 'Prints no PR', en: 'Screenshots in the pull request' }
+          ]
+        },
+        {
+          id: 'copy', name: { pt: 'Texto da interface', en: 'UI copy' }, wf: ['ci', 'pages'],
+          items: [
+            { pt: 'Português e inglês nos catálogos da área (`lint:texts` barra texto solto)', en: 'Portuguese and English in the area catalogs (`lint:texts` stops loose text)' },
+            { pt: 'Testes lendo o texto do módulo que o guarda, não repetindo a string', en: 'Tests reading the text from the module that holds it, not repeating the string' },
+            { pt: 'O teste em inglês da tela ainda passa', en: 'The screen English test still passes' },
+            { pt: 'README e docs com paridade EN/PT-BR, se o texto aparece lá', en: 'README and docs with EN/PT-BR parity, if the text appears there' }
+          ]
+        },
+        {
+          id: 'api', name: { pt: 'Rota da API', en: 'API route' }, wf: ['ci', 'mig', 'pages'],
+          items: [
+            { pt: 'A rota com os schemas Zod de `@apc/domain` e testes `API:` ao lado', en: 'The route with its `@apc/domain` Zod schemas and `API:` tests beside it' },
+            { pt: 'A entrada em `@apc/domain/api-routes`', en: 'Its entry in `@apc/domain/api-routes`' },
+            { pt: 'O stand-in do demo em `demoApi.ts` e a chamada em `demoRoutes.test.ts`', en: 'The demo stand-in in `demoApi.ts` and its call in `demoRoutes.test.ts`' },
+            { pt: 'Os stand-ins do E2E: `e2e/stubs/items.ts`/`users.ts` e `apps/desktop/e2e/stubApi.ts` (o CI não confere estes)', en: 'The E2E stand-ins: `e2e/stubs/items.ts`/`users.ts` and `apps/desktop/e2e/stubApi.ts` (CI does not check these)' },
+            { pt: 'Sessão exigida, salvo saúde, login e cadastro', en: 'A session required, except health, login and sign-up' }
+          ]
+        },
+        {
+          id: 'db', name: { pt: 'Schema do banco', en: 'Database schema' }, wf: ['ci', 'mig'],
+          items: [
+            { pt: 'Os dois `schema.prisma` (PostgreSQL e SQLite) mudados igual', en: 'Both `schema.prisma` files (PostgreSQL and SQLite) changed alike' },
+            { pt: 'Uma migration para cada banco, aplicada num banco vazio', en: 'One migration per database, applied to an empty database' },
+            { pt: 'SQLite: recriar uma tabela-pai apaga as filhas (a transação ignora `foreign_keys=OFF`)', en: 'SQLite: redefining a parent table deletes its children (the transaction ignores `foreign_keys=OFF`)' },
+            { pt: '`docs/database.md` em EN e PT, com o diagrama Mermaid renderizando', en: '`docs/database.md` in EN and PT, with the Mermaid diagram rendering' },
+            { pt: 'Lembrar na release: migrations entram na revisão do que quebra uma atualização', en: 'Remember at release: migrations are part of the look at what breaks an update' }
+          ]
+        },
+        {
+          id: 'desktop', name: { pt: 'App desktop', en: 'Desktop app' }, wf: ['ci', 'desk'],
+          items: [
+            { pt: 'Testes do processo principal ao lado do arquivo', en: 'Main process tests beside the file' },
+            { pt: 'E2E desktop com a API stand-in, ou `@bundled` quando toca o servidor que vem junto', en: 'Desktop E2E with the stand-in API, or `@bundled` when it touches the shipped server' },
+            { pt: 'A página continua recebendo só a ponte, sem Node', en: 'The page still gets only the bridge, no Node' }
+          ]
+        },
+        {
+          id: 'installer', name: { pt: 'Instalador', en: 'Installer' }, wf: ['desk'],
+          items: [
+            { pt: 'Riscos explicados e aceitos; backup dos dados reais com hashes', en: 'Risks explained and accepted; a backup of the real data with hashes' },
+            { pt: 'Instalador de teste com outro `appId`', en: 'A test installer under another `appId`' },
+            { pt: 'Cada página tocada vista numa instalação limpa, e na desinstalação se ela mudou', en: 'Each page touched seen on a fresh install, and on uninstall when it changed' },
+            { pt: '`installer.nsh` em UTF-8 com BOM, sem `""` dentro de textos', en: '`installer.nsh` in UTF-8 with a BOM, no `""` inside texts' },
+            { pt: 'Print de cada página no PR; hashes conferidos no fim', en: 'A screenshot of each page in the pull request; hashes checked at the end' }
+          ]
+        },
+        {
+          id: 'mobile', name: { pt: 'App de celular', en: 'Phone app' }, wf: ['ci', 'android'],
+          items: [
+            { pt: 'Teste Jest ao lado do arquivo', en: 'A Jest test beside the file' },
+            { pt: 'O layout de celular da web também, quando a tela existe nos dois', en: 'The web phone layout too, when the screen exists in both' },
+            { pt: 'Uma passada num aparelho de verdade (não há E2E do celular)', en: 'A pass on a real device (there is no phone E2E)' }
+          ]
+        },
+        {
+          id: 'dep', name: { pt: 'Dependência', en: 'Dependency' }, wf: ['ci', 'desk', 'android'],
+          items: [
+            { pt: 'Auditoria de licença e avisos atualizados', en: 'License audit and notices updated' },
+            { pt: '`docs/architecture.md` quando é uma tecnologia principal', en: '`docs/architecture.md` when it is a main technology' },
+            { pt: 'Playwright: os quatro pacotes juntos e a tag da imagem no `ci.yml` e no `pages.yml`', en: 'Playwright: the four packages together and the image tag in `ci.yml` and `pages.yml`' }
+          ]
+        },
+        {
+          id: 'tests', name: { pt: 'Só testes', en: 'Tests only' }, wf: ['ci'],
+          items: [
+            { pt: 'Rodado nos dois projetos e com a suíte inteira', en: 'Run in both projects and with the whole suite' },
+            { pt: 'Acrescenta cobertura que nenhum outro tem; senão sai, com o plano', en: 'Adds coverage no other test has; otherwise it goes, with its plan' },
+            { pt: 'Nenhuma asserção removida ou afrouxada', en: 'No assertion removed or loosened' }
+          ]
+        },
+        {
+          id: 'docs', name: { pt: 'Só documentação', en: 'Docs only' }, wf: [],
+          items: [
+            { pt: 'Paridade EN/PT-BR', en: 'EN/PT-BR parity' },
+            { pt: 'Diagramas Mermaid renderizando', en: 'Mermaid diagrams rendering' }
+          ]
+        }
+      ];
+
+      var GATES = [
+        {
+          name: 'ci.yml · lint-build-test', trigger: { pt: 'todo pull request', en: 'every pull request' },
+          steps: [
+            { pt: 'Imagem do Playwright igual à versão do lockfile', en: 'Playwright image equal to the lockfile version' },
+            { pt: 'Licenças das dependências', en: 'Dependency licenses' },
+            { pt: 'Lint, com a guarda de estilos, a de textos e os schemas Prisma iguais', en: 'Lint, with the style guard, the text guard and alike Prisma schemas' },
+            { pt: 'Typecheck', en: 'Typecheck' },
+            { pt: 'Build', en: 'Build' },
+            { pt: 'Testes unitários: pacotes, API, componentes web, celular, processo principal', en: 'Unit tests: packages, API, web components, phone, main process' },
+            { pt: 'E2E da web nos dois projetos, 2 novas tentativas, relatório guardado se falhar', en: 'Web E2E in both projects, 2 retries, report kept on failure' }
+          ]
+        },
+        {
+          name: 'ci.yml · migrations', trigger: { pt: 'todo pull request, em PostgreSQL e SQLite', en: 'every pull request, on PostgreSQL and SQLite' },
+          steps: [
+            { pt: 'Aplicar as migrations num banco vazio', en: 'Apply the migrations to an empty database' },
+            { pt: 'Conferir que o banco bate com o schema', en: 'Check the database matches its schema' },
+            { pt: 'Popular com o seed', en: 'Seed it' },
+            { pt: 'Testes da API contra o banco', en: 'API tests against the database' }
+          ]
+        },
+        {
+          name: 'desktop.yml · smoke', trigger: { pt: 'PRs que tocam desktop, web, pacotes ou o lockfile', en: 'pull requests that touch the desktop, web, packages or the lockfile' },
+          steps: [
+            { pt: 'No `windows-latest`', en: 'On `windows-latest`' },
+            { pt: 'Build do web app e do app desktop', en: 'Build the web app and the desktop app' },
+            { pt: 'E2E desktop com Electron', en: 'Desktop E2E with Electron' }
+          ]
+        },
+        {
+          name: 'pages.yml · build', trigger: { pt: 'PRs que tocam API, web, pacotes ou o site; no main, também publica', en: 'pull requests that touch the API, web, packages or the site; on main it also publishes' },
+          steps: [
+            { pt: 'Build do Storybook e do demo', en: 'Build the Storybook and the demo' },
+            { pt: 'Montar o site com a página inicial e esta página', en: 'Put the site together with the root page and this one' },
+            { pt: 'E2E do demo no site montado', en: 'Demo E2E on the assembled site' },
+            { pt: 'Publicar só se tudo passou', en: 'Publish only when everything passed' }
+          ]
+        },
+        {
+          name: 'android.yml', trigger: { pt: 'PRs que tocam celular, pacotes, licenças ou o lockfile', en: 'pull requests that touch the phone app, packages, licenses or the lockfile' },
+          steps: [
+            { pt: 'Licenças das bibliotecas Android', en: 'Android library licenses' },
+            { pt: 'Build do APK de release', en: 'Build the release APK' },
+            { pt: 'O APK leva os avisos de licença', en: 'The APK carries the license notices' }
+          ]
+        },
+        {
+          name: 'desktop.yml · release', trigger: { pt: 'manual, no main (Actions → Desktop → Run workflow)', en: 'by hand, on main (Actions → Desktop → Run workflow)' },
+          steps: [
+            { pt: 'Recusar versão já publicada ou diferente entre desktop, API e celular', en: 'Refuse a version already released or different across desktop, API and phone' },
+            { pt: 'Build e smoke test', en: 'Build and smoke test' },
+            { pt: 'Empacotar: instalador, `latest.yml`, blockmap, exe portátil', en: 'Package: installer, `latest.yml`, blockmap, portable exe' },
+            { pt: 'Publicar a release com o APK da mesma versão', en: 'Publish the release with the APK of the same version' }
+          ]
+        }
+      ];
+
+      var TAGS = [
+        { t: '@auth', d: { pt: 'Login, cadastro, guarda de rotas, autorização de dispositivos', en: 'Login, sign-up, route guard, device authorization' } },
+        { t: '@dashboard', d: { pt: 'Abas e rotas, menu do usuário, tema, idioma', en: 'Tabs and routes, user menu, theme, language' } },
+        { t: '@inventory', d: { pt: 'Lista, busca e filtros, formulário, detalhes, fotos, listas, CSV, tutoriais', en: 'List, search and filters, form, details, photos, lists, CSV, tutorials' } },
+        { t: '@catalog', d: { pt: 'Navegação, busca, edição da árvore, fichas', en: 'Browsing, search, tree editing, sheets' } },
+        { t: '@notifications', d: { pt: 'Sino, toasts e notificações do Windows', en: 'Bell, toasts and Windows notifications' } },
+        { t: '@setup', d: { pt: 'Saúde da API, guarda de API, app desktop e o servidor que vem junto', en: 'API health, API guard, desktop app and the server it ships' } },
+        { t: '@smoke', d: { pt: 'Os fluxos que uma release precisa: API, login, lista do estoque, criar e editar item, catálogo até a ficha, login do desktop', en: 'The flows a release needs: API, login, inventory list, create and edit an item, catalog down to a sheet, desktop login' } },
+        { t: '@layout', d: { pt: 'Tamanhos e rolagem', en: 'Sizes and scrolling' } },
+        { t: '@theme', d: { pt: 'Estilos e modos', en: 'Styles and modes' } },
+        { t: '@motion', d: { pt: 'Uma animação, com o movimento reduzido desligado', en: 'A motion, with reduced motion off' } },
+        { t: '@demo', d: { pt: 'O demo, como o Pages serve', en: 'The demo, as Pages serves it' } },
+        { t: '@bundled', d: { pt: 'O desktop com o servidor que vem junto, bem mais lento', en: 'The desktop with the server it ships, much slower' } },
+        { t: '@desktop-only', d: { pt: 'Tela de desktop: o projeto `mobile` a deixa de fora', en: 'A desktop screen: the `mobile` project leaves it out' } },
+        { t: '@mobile-only', d: { pt: 'Tela de celular: o projeto `desktop` a deixa de fora', en: 'A phone screen: the `desktop` project leaves it out' } }
+      ];
+
+      var LIFECYCLE = [
+        { n: { pt: 'Encontrar', en: 'Find' }, d: { pt: 'CI na linha do PR, sessão exploratória, ou relato de quem usa.', en: 'CI on the pull request line, an exploratory session, or a user report.' } },
+        { n: { pt: 'Reproduzir', en: 'Reproduce' }, d: { pt: 'Trace e relatório do Playwright; no demo, quando der, para qualquer um ver.', en: 'Playwright trace and report; in the demo when possible, so anyone can see it.' } },
+        { n: { pt: 'Classificar', en: 'Classify' }, d: { pt: 'Severidade, área e épico.', en: 'Severity, area and epic.' } },
+        { n: { pt: 'Registrar', en: 'Report' }, d: { pt: 'Issue com o modelo abaixo.', en: 'An issue with the template below.' } },
+        { n: { pt: 'Teste primeiro', en: 'Test first' }, d: { pt: 'Um teste que falha, na camada mais barata que pega o bug.', en: 'A failing test, in the cheapest layer that catches the bug.' } },
+        { n: { pt: 'Corrigir', en: 'Fix' }, d: { pt: 'Commit `fix:`; o teste passa sem ser afrouxado.', en: 'A `fix:` commit; the test passes without being loosened.' } },
+        { n: { pt: 'Fechar', en: 'Close' }, d: { pt: '`Closes #n`, linha no mapa de cobertura, item em Correções nas notas.', en: '`Closes #n`, a coverage map row, an item under Fixes in the notes.' } }
+      ];
+
+      var SEVERITY = [
+        {
+          id: 'S1', c: '#e0605a', name: { pt: 'Bloqueia', en: 'Blocker' }, prio: 'P0',
+          ex: [
+            { pt: 'Dado perdido ou corrompido', en: 'Data lost or corrupted' },
+            { pt: 'App ou servidor não abre; atualização que quebra a instalação', en: 'App or server does not open; an update that breaks the install' },
+            { pt: 'Falha de segurança: sessão, chave do SQLite, pareamento', en: 'Security flaw: session, SQLite key, pairing' }
+          ],
+          act: { pt: 'Para o resto. Correção com teste de regressão e release de patch.', en: 'Stop everything else. A fix with a regression test and a patch release.' }
+        },
+        {
+          id: 'S2', c: '#e08a30', name: { pt: 'Grave', en: 'Major' }, prio: 'P1',
+          ex: [{ pt: 'Um fluxo `@smoke` quebrado sem contorno: login, estoque, criar ou editar item, catálogo até a ficha', en: 'A `@smoke` flow broken with no workaround: login, inventory, create or edit an item, catalog down to a sheet' }],
+          act: { pt: 'Próximo PR; entra na próxima release.', en: 'Next pull request; goes in the next release.' }
+        },
+        {
+          id: 'S3', c: '#d0b030', name: { pt: 'Moderado', en: 'Moderate' }, prio: 'P1 / P2',
+          ex: [{ pt: 'Funciona com contorno, ou falha só num estilo, modo, tamanho ou idioma', en: 'Works with a workaround, or fails in only one style, mode, size or language' }],
+          act: { pt: 'Na fila do épico da área.', en: 'In the queue of the area’s epic.' }
+        },
+        {
+          id: 'S4', c: '#7a9cc0', name: { pt: 'Leve', en: 'Minor' }, prio: 'P2',
+          ex: [{ pt: 'Visual, texto, alinhamento, sem afetar o uso', en: 'Visual, text, alignment, with no effect on use' }],
+          act: { pt: 'Junto do próximo trabalho na mesma área.', en: 'Together with the next work in the same area.' }
+        }
+      ];
+
+      var REPORT = {
+        pt: '### O que aconteceu\n\n### O que era esperado\n\n### Passos para reproduzir\n1.\n\n### Onde\n- Versão (Sobre esta versão):\n- App: web / desktop / celular / demo\n- Estilo e modo:\n- Tamanho da tela:\n- Idioma:\n\n### Evidência\nTrace, print ou link do demo\n\n**Severidade:** S1 / S2 / S3 / S4\nPart of #épico',
+        en: '### What happened\n\n### What was expected\n\n### Steps to reproduce\n1.\n\n### Where\n- Version (About this version):\n- App: web / desktop / phone / demo\n- Style and mode:\n- Screen size:\n- Language:\n\n### Evidence\nTrace, screenshot or demo link\n\n**Severity:** S1 / S2 / S3 / S4\nPart of #epic'
+      };
+
+      var FLAKY = [
+        { d: { pt: 'Veja o teste falhar de propósito, várias vezes seguidas.', en: 'Watch the test fail on purpose, many times in a row.' }, c: 'pnpm --filter @apc/web exec playwright test e2e/<spec>.spec.ts --repeat-each=20 --workers=4' },
+        { d: { pt: 'Grave um trace mesmo quando passa.', en: 'Record a trace even when it passes.' }, c: 'pnpm --filter @apc/web exec playwright test e2e/<spec>.spec.ts --trace on' },
+        { d: { pt: 'Abra o trace e ache a espera errada: o teste leu a tela antes do que o usuário veria.', en: 'Open the trace and find the wrong wait: the test read the screen before what the user would see.' }, c: 'pnpm --filter @apc/web exec playwright show-trace test-results/<test>/trace.zip' },
+        { d: { pt: 'Corrija a espera, não o timeout: `toBeVisible`, `toHaveURL`, `expect.poll`. Nunca `waitForTimeout`, timeout maior, `fixme` ou skip.', en: 'Fix the wait, not the timeout: `toBeVisible`, `toHaveURL`, `expect.poll`. Never `waitForTimeout`, a longer timeout, `fixme` or a skip.' } },
+        { d: { pt: 'Se o app é que está errado, o teste fica falhando e o bug é registrado.', en: 'If the app is what is wrong, the test stays failing and the bug is reported.' } },
+        { d: { pt: 'O agente `playwright-test-healer` pode ajudar; a revisão confere que nada foi afrouxado.', en: 'The `playwright-test-healer` agent can help; the review checks nothing was loosened.' } }
+      ];
+
+      var RELEASE = [
+        {
+          g: { pt: 'Preparar', en: 'Prepare' },
+          items: [
+            { s: 'live', t: { pt: 'Versão escolhida: patch para correções, minor para uma área nova', en: 'Version picked: patch for fixes, minor for a new area' } },
+            { s: 'live', t: { pt: 'Mudanças revisadas para o que quebra uma atualização: instalador, migrations, `config.json`, ponte', en: 'Changes reviewed for what breaks an update: installer, migrations, `config.json`, bridge' } },
+            { s: 'live', t: { pt: 'Desktop, API e celular com a mesma versão', en: 'Desktop, API and phone on the same version' } },
+            { s: 'live', t: { pt: 'Notas em `docs/releases/v<x.y.z>.md`, inglês e português, sem `<` soltos', en: 'Notes in `docs/releases/v<x.y.z>.md`, English and Portuguese, no bare `<`' } },
+            { s: 'live', t: { pt: 'PR de release verde em todos os workflows', en: 'Release pull request green on every workflow' } }
+          ]
+        },
+        {
+          g: { pt: 'Publicar', en: 'Publish' },
+          items: [
+            { s: 'live', t: { pt: 'Workflow Desktop rodado no main: versão conferida, smoke, pacote', en: 'Desktop workflow run on main: version checked, smoke, package' } },
+            { s: 'live', t: { pt: 'Release marcada como a mais recente, com instalador, blockmap, `latest.yml`, exe portátil e APK', en: 'Release marked latest, with installer, blockmap, `latest.yml`, portable exe and APK' } },
+            { s: 'live', t: { pt: 'Corpo da release igual às notas', en: 'Release body equal to the notes' } }
+          ]
+        },
+        {
+          g: { pt: 'Conferir no aparelho', en: 'Check on the device' },
+          items: [
+            { s: 'live', t: { pt: 'Instalador testado isolado quando o instalador ou as migrations mudaram', en: 'Installer tested in isolation when the installer or migrations changed' } },
+            { s: 'proposed', t: { pt: 'Atualização sobre a versão anterior num `appId` de teste, com os dados intactos', en: 'An update over the previous version under a test `appId`, with data intact' } },
+            { s: 'proposed', t: { pt: 'Smoke manual de 10 min no app instalado: login, estoque, um item, catálogo, sino', en: 'A 10 min manual smoke on the installed app: login, inventory, an item, catalog, bell' } },
+            { s: 'proposed', t: { pt: 'Celular avisa da versão, instala o APK e continua pareado', en: 'The phone says a version is out, installs the APK and stays paired' } }
+          ]
+        }
+      ];
+
+      var CHARTERS = [
+        { id: 'install', min: 45, n: { pt: 'Desktop instalado', en: 'Installed desktop' },
+          m: { pt: 'Explorar a primeira execução e os reinícios, com SQLite criptografado e com PostgreSQL, para descobrir perda de dados ou chave pedida sem motivo.', en: 'Explore the first run and restarts, with encrypted SQLite and with PostgreSQL, to find data loss or a key asked for no reason.' } },
+        { id: 'pair', min: 45, n: { pt: 'Celular e pareamento', en: 'Phone and pairing' },
+          m: { pt: 'Explorar o pareamento por HTTPS na rede da oficina, a aprovação do dispositivo e a troca de Wi-Fi, para descobrir um pareamento que cai.', en: 'Explore pairing over HTTPS on the workshop network, device approval and switching Wi-Fi, to find a pairing that drops.' } },
+        { id: 'offline', min: 60, n: { pt: 'Offline e sync', en: 'Offline and sync' },
+          m: { pt: 'Explorar edições no celular longe do servidor e a volta, com o mesmo item mudado nos dois lados, para descobrir conflitos mal resolvidos.', en: 'Explore edits on the phone away from the server and coming back, with the same item changed on both sides, to find badly settled conflicts.' } },
+        { id: 'csv', min: 30, n: { pt: 'CSV de verdade', en: 'Real CSV' },
+          m: { pt: 'Explorar a importação com arquivos de oficina: grandes, com acentos, separador `;` e BOM do Excel, para descobrir linhas perdidas ou mal lidas.', en: 'Explore the import with workshop files: large, with accents, `;` separators and the Excel BOM, to find lost or misread rows.' } },
+        { id: 'catalog', min: 30, n: { pt: 'Árvore do catálogo', en: 'Catalog tree' },
+          m: { pt: 'Explorar uma árvore funda: mover, renomear, apagar e buscar por código, para descobrir nós perdidos ou fichas órfãs.', en: 'Explore a deep tree: move, rename, delete and search by code, to find lost nodes or orphan sheets.' } },
+        { id: 'visual', min: 30, n: { pt: 'Passada visual', en: 'Visual pass' },
+          m: { pt: 'Explorar 4 estilos × 2 modos em 360, 1280 e 1360×689, em português e inglês, para descobrir contraste ruim, texto cortado ou rolagem lateral.', en: 'Explore 4 styles × 2 modes at 360, 1280 and 1360×689, in Portuguese and English, to find poor contrast, clipped text or sideways scrolling.' } },
+        { id: 'a11y', min: 30, n: { pt: 'Teclado e leitor de tela', en: 'Keyboard and screen reader' },
+          m: { pt: 'Explorar os fluxos principais só com teclado e com o Narrador, para descobrir foco perdido, ordem errada ou nomes acessíveis faltando.', en: 'Explore the main flows with the keyboard only and with Narrator, to find lost focus, wrong order or missing accessible names.' } }
+      ];
+
+      var RULES = [
+        { t: { pt: 'Um teste que falha é corrigido, nunca enfraquecido.', en: 'A failing test is fixed, never weakened.' }, d: { pt: 'Nenhuma asserção removida ou afrouxada; o valor esperado só muda se o comportamento pretendido mudou.', en: 'No assertion removed or loosened; an expected value changes only when the intended behavior changed.' } },
+        { t: { pt: 'Nunca a porta 3333 de outra pessoa.', en: 'Never someone else’s port 3333.' }, d: { pt: 'Pode ser o app desktop instalado, com dados reais. Só servidores que a sessão subiu.', en: 'It may be the installed desktop app, with real data. Only servers the session started.' } },
+        { t: { pt: 'Espere o que o usuário veria.', en: 'Wait for what the user would see.' }, d: { pt: 'Asserções web-first, nunca um tempo fixo.', en: 'Web-first assertions, never a fixed time.' } },
+        { t: { pt: 'Um comportamento, um teste.', en: 'One behavior, one test.' }, d: { pt: 'O mapa de cobertura mostra o que já é conferido antes de escrever outro.', en: 'The coverage map shows what is already checked before writing another.' } },
+        { t: { pt: 'Português primeiro, um teste em inglês por tela.', en: 'Portuguese first, one English test per screen.' }, d: { pt: 'Um texto fora dos catálogos aparece no teste em inglês.', en: 'A text left out of the catalogs shows up in the English test.' } },
+        { t: { pt: 'Toda chamada à API tem um stand-in.', en: 'Every API call has a stand-in.' }, d: { pt: 'A guarda devolve 501 e falha o teste que esqueceu uma.', en: 'The guard answers 501 and fails the test that forgot one.' } },
+        { t: { pt: 'Elementos como o usuário os encontra.', en: 'Elements as the user finds them.' }, d: { pt: '`getByRole` → `getByLabel` → `getByText` → style id; CSS só para o que não tem nada disso.', en: '`getByRole` → `getByLabel` → `getByText` → style id; CSS only for what has none of these.' } },
+        { t: { pt: 'Instalador longe dos dados reais.', en: 'The installer away from real data.' }, d: { pt: 'Backup com hashes, outro `appId`, hashes conferidos no fim.', en: 'A backup with hashes, another `appId`, hashes checked at the end.' } }
+      ];
+
+      var GAPS = [
+        { p: { pt: 'Os stand-ins da web (`e2e/stubs/`) e do desktop (`stubApi.ts`) não são conferidos contra a lista de rotas; só o do demo é.', en: 'The web (`e2e/stubs/`) and desktop (`stubApi.ts`) stand-ins are not checked against the route list; only the demo one is.' },
+          f: { pt: 'Um teste que compara as respostas deles com os schemas de `@apc/domain/api-routes`, como `demoRoutes.test.ts`.', en: 'A test that checks their answers against the `@apc/domain/api-routes` schemas, as `demoRoutes.test.ts` does.' } },
+        { p: { pt: 'Não há E2E do app de celular num aparelho ou emulador; o workflow Android só compila e confere licenças.', en: 'There is no phone app E2E on a device or emulator; the Android workflow only builds and checks licenses.' },
+          f: { pt: 'Sessões exploratórias de pareamento e offline a cada release, até haver uma suíte num emulador.', en: 'Pairing and offline exploratory sessions on every release, until there is a suite on an emulator.' } },
+        { p: { pt: 'Não há verificação automática de acessibilidade.', en: 'There is no automated accessibility check.' },
+          f: { pt: 'Uma checagem axe por tela no E2E da web, falhando só em violações sérias.', en: 'One axe check per screen in the web E2E, failing only on serious violations.' } },
+        { p: { pt: 'Não há regressão visual por imagem; os temas são conferidos por cores calculadas.', en: 'There is no image-based visual regression; themes are checked by computed colors.' },
+          f: { pt: 'Avaliar screenshots só dos componentes base, com a imagem do Playwright fixa no CI.', en: 'Consider screenshots of the base components only, with the Playwright image pinned on CI.' } },
+        { p: { pt: 'Nenhum teste automático de atualização de uma versão para a seguinte.', en: 'No automated test of updating from one version to the next.' },
+          f: { pt: 'Item manual no checklist de release, depois um job que instala a anterior e atualiza.', en: 'A manual release checklist item, then a job that installs the previous one and updates.' } },
+        { p: { pt: 'Não há modelo de issue de bug nem de PR no repositório.', en: 'There is no bug issue or pull request template in the repository.' },
+          f: { pt: 'Levar o modelo desta página para `.github/ISSUE_TEMPLATE/` e um `pull_request_template.md` com o checklist da sua mudança.', en: 'Move this page’s template to `.github/ISSUE_TEMPLATE/`, and add a `pull_request_template.md` with the checklist of your change.' } },
+        { p: { pt: 'As 2 novas tentativas do CI podem esconder um teste flaky.', en: 'CI’s 2 retries can hide a flaky test.' },
+          f: { pt: 'Ler os flaky do relatório a cada semana, ou falhar o CI quando um teste só passou na nova tentativa.', en: 'Read the flaky tests in the report each week, or fail CI when a test only passed on a retry.' } },
+        { p: { pt: 'Não há documentação navegável da API.', en: 'There is no browsable API documentation.' },
+          f: { pt: 'OpenAPI gerado dos schemas Zod que as rotas já declaram, com a interface só em desenvolvimento.', en: 'OpenAPI generated from the Zod schemas the routes already declare, with the UI only in development.' } }
+      ];
+
+      var SOURCES = ['AGENTS.md', 'CLAUDE.md', 'docs/testing.md', '.claude/skills', '.github/workflows'];
+
+      // State kept in this browser.
+      var state = {
+        station: 0,
+        layer: 'e2e-web',
+        changes: load('changes', []),
+        impactDone: load('impactDone', {}),
+        tag: '@smoke',
+        sev: 'S2',
+        release: load('release', {}),
+        charter: null,
+        notes: load('notes', '')
+      };
+
+      function renderChrome() {
+        document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
+        document.title = lang === 'pt' ? 'Processo de QA · APC Universal Repair' : 'QA process · APC Universal Repair';
+        document.querySelectorAll('[data-t]').forEach(function (el) {
+          el.innerHTML = rich(UI[el.getAttribute('data-t')]);
+        });
+        document.querySelectorAll('[data-t-html]').forEach(function (el) {
+          el.innerHTML = L(UI[el.getAttribute('data-t-html')]);
+        });
+        document.querySelectorAll('[data-t-label]').forEach(function (el) {
+          el.setAttribute('aria-label', L(UI[el.getAttribute('data-t-label')]));
+        });
+        document.querySelectorAll('[data-t-ph]').forEach(function (el) {
+          el.setAttribute('placeholder', L(UI[el.getAttribute('data-t-ph')]));
+        });
+        var root = document.documentElement;
+        $('lang').innerHTML = ['pt', 'en'].map(function (l) {
+          return '<button type="button" data-lang="' + l + '" aria-pressed="' + (l === lang) + '">' + (l === 'pt' ? 'PT' : 'EN') + '</button>';
+        }).join('');
+        $('styles').innerHTML = STYLES.map(function (s) {
+          return '<button type="button" data-style="' + s.id + '" aria-pressed="' + (root.dataset.style === s.id) + '" aria-label="' + L(s.name) + '" title="' + L(s.name) + '"><i class="swatch" style="background:' + s.sw + '"></i><span class="sname">' + L(s.name) + '</span></button>';
+        }).join('');
+        $('modes').innerHTML = ['night', 'day'].map(function (m) {
+          return '<button type="button" data-mode="' + m + '" aria-pressed="' + (root.dataset.mode === m) + '">' + L(UI[m]) + '</button>';
+        }).join('');
+        $('toc').innerHTML = SECTIONS.map(function (s) {
+          return '<a href="#' + s[0] + '">' + L(s[1]) + '</a>';
+        }).join('');
+        $('legend').innerHTML =
+          '<span>' + badge('live') + ' ' + L(UI.legendLive) + '</span>' +
+          '<span>' + badge('proposed') + ' ' + L(UI.legendProposed) + '</span>' +
+          '<span>' + badge('gap') + ' ' + L(UI.legendGap) + '</span>';
+        $('t-reset').textContent = L(UI.restart);
+        $('sources').innerHTML = '<b>' + L(UI.sources) + ':</b> ' + srcLinks(SOURCES);
+      }
+
+      function renderGauges() {
+        var C = Math.PI * 40;
+        $('gauges').innerHTML = GAUGES.map(function (g) {
+          var off = C * (1 - Math.min(g.n / g.max, 1));
+          return '<div class="panel gauge"><svg viewBox="0 0 100 56" aria-hidden="true">' +
+            '<path class="track" d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke-width="8" stroke-linecap="round"/>' +
+            '<path class="fill" d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-off="' + off + '"/>' +
+            '</svg><div class="num">' + g.n + '</div><div class="lbl">' + L(g.l) + '</div></div>';
+        }).join('');
+        requestAnimationFrame(function () {
+          document.querySelectorAll('.gauge .fill').forEach(function (p) {
+            p.style.strokeDashoffset = p.getAttribute('data-off');
+          });
+        });
+      }
+
+      function renderStations() {
+        $('stations').innerHTML = STATIONS.map(function (s, i) {
+          return '<button class="station" type="button" data-station="' + i + '" aria-pressed="' + (i === state.station) + '" aria-controls="station-detail"><span>' + L(s.name) + '</span></button>';
+        }).join('');
+        var s = STATIONS[state.station];
+        $('station-detail').innerHTML =
+          '<div class="detail-head"><h3>' + String(state.station + 1).padStart(2, '0') + ' · ' + L(s.name) + ' ' + badge(s.status) + '</h3>' +
+          '<div class="nav-steps"><button class="btn" type="button" data-step="-1"' + (state.station === 0 ? ' disabled' : '') + '>' + L(UI.prev) + '</button>' +
+          '<button class="btn" type="button" data-step="1"' + (state.station === STATIONS.length - 1 ? ' disabled' : '') + '>' + L(UI.next) + '</button></div></div>' +
+          '<p style="margin:0">' + rich(s.what) + '</p>' +
+          '<div class="cols"><div><h4>' + L(UI.checks) + '</h4>' + dots(s.checks) + (s.cmd ? s.cmd.map(cmdBlock).join('') : '') + '</div>' +
+          '<div><h4>' + L(UI.blocks) + '</h4><p style="margin:0">' + rich(s.blocks) + '</p><h4 style="margin-top:14px">' + L(UI.sources) + '</h4>' + srcLinks(s.src) + '</div></div>';
+      }
+
+      function renderLayers() {
+        $('pyramid').innerHTML = LAYERS.map(function (l) {
+          return '<button class="layer' + (l.static ? ' static' : '') + '" type="button" data-layer="' + l.id + '" aria-pressed="' + (l.id === state.layer) + '" aria-controls="layer-detail" style="--w:' + l.w + ';--tint:' + l.tint + '"><b>' + L(l.name) + '</b><small>' + (l.count ? l.count : '') + '</small></button>';
+        }).join('') + '<div class="axis"><span>▲ ' + L(UI.costly) + '</span><span>' + L(UI.cheap) + ' ▼</span></div>';
+        var l = LAYERS.filter(function (x) { return x.id === state.layer; })[0];
+        $('layer-detail').innerHTML =
+          '<div class="detail-head"><h3>' + L(l.name) + '</h3><span class="wf">' + esc(l.tool) + '</span></div>' +
+          '<div class="cols"><div><h4>' + L(UI.catches) + '</h4>' + dots(l.catches) + '</div><div><h4>' + L(UI.misses) + '</h4>' + dots(l.misses) + '</div></div>' +
+          '<div><h4 style="margin:0 0 4px;font:600 .8rem var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)">' + L(UI.where) + '</h4><code>' + esc(l.where) + '</code>' + cmdBlock(l.cmd) + '</div>';
+      }
+
+      function impactItems() {
+        var seen = {};
+        var groups = [];
+        CHANGES.forEach(function (c) {
+          if (state.changes.indexOf(c.id) < 0) return;
+          var items = c.items.filter(function (it) {
+            var k = it.en;
+            if (seen[k]) return false;
+            seen[k] = true;
+            return true;
+          });
+          groups.push({ c: c, items: items });
+        });
+        return groups;
+      }
+
+      function renderImpact() {
+        $('impact-chips').innerHTML = CHANGES.map(function (c) {
+          return '<button class="chip" type="button" data-change="' + c.id + '" aria-pressed="' + (state.changes.indexOf(c.id) >= 0) + '">' + L(c.name) + '</button>';
+        }).join('');
+        var groups = impactItems();
+        if (!groups.length) {
+          $('impact-out').innerHTML = '<p class="muted" style="margin:0">' + L(UI.pickChange) + '</p>';
+          return;
+        }
+        var wf = {};
+        groups.forEach(function (g) {
+          g.c.wf.forEach(function (w) { wf[w] = true; });
+        });
+        var total = 0;
+        var done = 0;
+        var html = groups.map(function (g) {
+          return '<div class="group-title">' + L(g.c.name) + '</div><ul class="checklist">' + g.items.map(function (it) {
+            var key = g.c.id + ':' + it.en;
+            total++;
+            if (state.impactDone[key]) done++;
+            return '<li><label><input type="checkbox" data-impact="' + esc(key) + '"' + (state.impactDone[key] ? ' checked' : '') + '><span>' + rich(it) + '</span></label></li>';
+          }).join('') + '</ul>';
+        }).join('');
+        var wfs = Object.keys(wf);
+        $('impact-out').innerHTML =
+          '<div class="row"><div class="progress" style="flex:1;min-width:180px"><span class="small muted">' + done + ' / ' + total + ' ' + L(UI.ready) + '</span><div class="bar"><i style="width:' + (total ? (100 * done) / total : 0) + '%"></i></div></div>' +
+          '<div class="nav-steps"><button class="btn" type="button" id="impact-reset">' + L(UI.reset) + '</button><button class="btn primary" type="button" id="impact-copy">' + L(UI.copyMd) + '</button></div></div>' +
+          '<div class="group-title">' + L(UI.runs) + '</div><div class="chips">' + (wfs.length ? wfs.map(function (w) { return '<span class="wf">' + WF[w] + '</span>'; }).join('') : '<span class="muted small">—</span>') + '</div>' +
+          html;
+      }
+
+      function impactMarkdown() {
+        return '### QA\n' + impactItems().map(function (g) {
+          return '\n**' + L(g.c.name) + '**\n' + g.items.map(function (it) {
+            return '- [' + (state.impactDone[g.c.id + ':' + it.en] ? 'x' : ' ') + '] ' + L(it);
+          }).join('\n');
+        }).join('\n');
+      }
+
+      function renderGates() {
+        $('gate-list').innerHTML = GATES.map(function (g, i) {
+          return '<details class="gate"' + (i === 0 ? ' open' : '') + '><summary><b>' + esc(g.name) + '</b><small>' + L(UI.trigger) + ': ' + L(g.trigger) + '</small></summary>' +
+            '<div class="gate-body"><ol class="steps-line">' + g.steps.map(function (s) { return '<li><span>' + rich(s) + '</span></li>'; }).join('') + '</ol></div></details>';
+        }).join('');
+      }
+
+      function renderTags() {
+        $('tag-chips').innerHTML = TAGS.map(function (t) {
+          return '<button class="chip tag-chip" type="button" data-tag="' + t.t + '" aria-pressed="' + (t.t === state.tag) + '">' + t.t + '</button>';
+        }).join('');
+        var t = TAGS.filter(function (x) { return x.t === state.tag; })[0];
+        var desk = ['@setup', '@bundled', '@smoke', '@auth', '@notifications', '@dashboard', '@inventory', '@layout'].indexOf(t.t) >= 0;
+        var cmds = t.t === '@demo'
+          ? ['pnpm --filter @apc/web test:e2e:demo']
+          : t.t === '@bundled'
+            ? ['pnpm --filter @apc/desktop exec playwright test --grep @bundled']
+            : ['pnpm --filter @apc/web exec playwright test --grep ' + t.t].concat(desk ? ['pnpm --filter @apc/desktop exec playwright test --grep ' + t.t] : []);
+        var list = t.t === '@demo' ? [] : [cmds[0].replace('test --grep', 'test --list --grep')];
+        $('tag-detail').innerHTML = '<h3><code>' + t.t + '</code></h3><p style="margin:0">' + rich(t.d) + '</p>' + cmds.concat(list).map(cmdBlock).join('');
+      }
+
+      function renderBugs() {
+        $('lifecycle').innerHTML = LIFECYCLE.map(function (s, i) {
+          return '<div class="life"><span class="muted small">' + String(i + 1).padStart(2, '0') + '</span><b>' + L(s.n) + '</b><p>' + rich(s.d) + '</p></div>';
+        }).join('');
+        $('sev').innerHTML = SEVERITY.map(function (s) {
+          return '<button type="button" data-sev="' + s.id + '" aria-pressed="' + (s.id === state.sev) + '" aria-controls="sev-detail" style="--c:' + s.c + '"><b>' + s.id + ' · ' + L(s.name) + '</b><span class="muted small">' + L(UI.sevPrio) + ': ' + s.prio + '</span></button>';
+        }).join('');
+        var s = SEVERITY.filter(function (x) { return x.id === state.sev; })[0];
+        $('sev-detail').innerHTML = '<div class="detail-head"><h3>' + s.id + ' · ' + L(s.name) + '</h3>' + badge('proposed') + '</div>' +
+          '<div class="cols"><div><h4>' + L(UI.sevWhat) + '</h4>' + dots(s.ex) + '</div><div><h4>' + L(UI.sevDo) + '</h4><p style="margin:0">' + rich(s.act) + '</p></div></div>';
+        $('report').innerHTML = '<div class="detail-head"><span class="muted small">' + (lang === 'pt' ? 'Modelo para o corpo da issue' : 'Template for the issue body') + '</span>' + badge('proposed') + '</div>' +
+          '<pre style="margin:0;white-space:pre-wrap;font:.85rem/1.5 var(--mono);color:var(--text-muted)">' + esc(L(REPORT)) + '</pre>' +
+          '<div><button class="btn primary" type="button" data-copy-report>' + L(UI.copyMd) + '</button></div>';
+      }
+
+      function renderFlaky() {
+        $('flaky-steps').innerHTML = FLAKY.map(function (f) {
+          return '<li><div>' + rich(f.d) + (f.c ? cmdBlock(f.c) : '') + '</div></li>';
+        }).join('');
+      }
+
+      function renderRelease() {
+        var total = 0;
+        var done = 0;
+        var html = RELEASE.map(function (g, gi) {
+          return '<div class="group-title">' + L(g.g) + '</div><ul class="checklist">' + g.items.map(function (it, ii) {
+            var key = gi + ':' + ii;
+            total++;
+            if (state.release[key]) done++;
+            return '<li><label><input type="checkbox" data-release="' + key + '"' + (state.release[key] ? ' checked' : '') + '><span>' + rich(it.t) + ' ' + badge(it.s) + '</span></label></li>';
+          }).join('') + '</ul>';
+        }).join('');
+        $('release-out').innerHTML =
+          '<div class="row"><div class="progress" style="flex:1;min-width:180px"><span class="small muted">' + done + ' / ' + total + ' ' + L(UI.ready) + '</span><div class="bar"><i style="width:' + (100 * done) / total + '%"></i></div></div>' +
+          '<button class="btn" type="button" id="release-reset">' + L(UI.reset) + '</button></div>' + html;
+      }
+
+      // Exploratory session timer: counts down the charter's timebox.
+      var timer = { left: 0, run: false, id: null };
+      function fmt(s) {
+        var m = Math.floor(s / 60);
+        return String(m).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      }
+      function renderCharters() {
+        $('charters').innerHTML = CHARTERS.map(function (c) {
+          return '<button class="panel charter" type="button" data-charter="' + c.id + '" aria-pressed="' + (c.id === state.charter) + '"><div class="row"><b>' + L(c.n) + '</b>' + badge('proposed') + '</div><span class="muted">' + rich(c.m) + '</span><span class="wf">' + c.min + ' ' + L(UI.minutes) + '</span></button>';
+        }).join('');
+        var c = CHARTERS.filter(function (x) { return x.id === state.charter; })[0];
+        $('charter-now').innerHTML = c ? '<h3>' + L(c.n) + '</h3><p class="muted small" style="margin:4px 0 0">' + rich(c.m) + '</p>' : '<p class="muted" style="margin:0">' + L(UI.pickCharter) + '</p>';
+        $('t-start').textContent = timer.run ? L(UI.pause) : L(UI.start);
+        $('t-start').disabled = !c;
+        $('clock').textContent = fmt(timer.left);
+      }
+      function tick() {
+        if (timer.left <= 0) {
+          stopTimer();
+          toast(L(UI.timeUp));
+          return;
+        }
+        timer.left--;
+        $('clock').textContent = fmt(timer.left);
+      }
+      function stopTimer() {
+        timer.run = false;
+        clearInterval(timer.id);
+        renderCharters();
+      }
+
+      function renderRules() {
+        $('rule-list').innerHTML = RULES.map(function (r, i) {
+          return '<div class="panel rule"><span class="n">' + String(i + 1).padStart(2, '0') + '</span><b>' + rich(r.t) + '</b><p>' + rich(r.d) + '</p></div>';
+        }).join('');
+      }
+
+      function renderGaps() {
+        $('gap-list').innerHTML = GAPS.map(function (g) {
+          return '<div class="panel gaprow"><p>' + badge('gap') + ' ' + rich(g.p) + '</p><p class="fix">' + rich(g.f) + '</p></div>';
+        }).join('');
+      }
+
+      function renderAll() {
+        renderChrome();
+        renderGauges();
+        renderStations();
+        renderLayers();
+        renderImpact();
+        renderGates();
+        renderTags();
+        renderBugs();
+        renderFlaky();
+        renderRelease();
+        renderCharters();
+        renderRules();
+        renderGaps();
+        $('notes').value = state.notes;
+      }
+
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest('button, [data-copy]');
+        if (!b) return;
+        var d = b.dataset;
+        var root = document.documentElement;
+        if (d.copy) return copy(d.copy);
+        if (d.lang) {
+          lang = d.lang;
+          save('lang', lang);
+          return renderAll();
+        }
+        if (d.style && b.closest('#styles')) {
+          root.dataset.style = d.style;
+          save('style', d.style);
+          return renderChrome();
+        }
+        if (d.mode) {
+          root.dataset.mode = d.mode;
+          save('mode', d.mode);
+          return renderChrome();
+        }
+        if (d.station !== undefined) {
+          state.station = +d.station;
+          return renderStations();
+        }
+        if (d.step) {
+          state.station = Math.max(0, Math.min(STATIONS.length - 1, state.station + +d.step));
+          renderStations();
+          return document.querySelector('[data-station="' + state.station + '"]').focus();
+        }
+        if (d.layer) {
+          state.layer = d.layer;
+          return renderLayers();
+        }
+        if (d.change) {
+          var i = state.changes.indexOf(d.change);
+          if (i >= 0) state.changes.splice(i, 1);
+          else state.changes.push(d.change);
+          save('changes', state.changes);
+          return renderImpact();
+        }
+        if (b.id === 'impact-reset') {
+          state.changes = [];
+          state.impactDone = {};
+          save('changes', []);
+          save('impactDone', {});
+          return renderImpact();
+        }
+        if (b.id === 'impact-copy') return copy(impactMarkdown());
+        if (d.tag) {
+          state.tag = d.tag;
+          return renderTags();
+        }
+        if (d.sev) {
+          state.sev = d.sev;
+          return renderBugs();
+        }
+        if (b.hasAttribute('data-copy-report')) return copy(L(REPORT));
+        if (b.id === 'release-reset') {
+          state.release = {};
+          save('release', {});
+          return renderRelease();
+        }
+        if (d.charter) {
+          if (state.charter !== d.charter) {
+            stopTimer();
+            state.charter = d.charter;
+            timer.left = CHARTERS.filter(function (x) { return x.id === d.charter; })[0].min * 60;
+          }
+          return renderCharters();
+        }
+        if (b.id === 't-start') {
+          if (timer.run) return stopTimer();
+          if (timer.left <= 0) return;
+          timer.run = true;
+          timer.id = setInterval(tick, 1000);
+          return renderCharters();
+        }
+        if (b.id === 't-reset') {
+          stopTimer();
+          var c = CHARTERS.filter(function (x) { return x.id === state.charter; })[0];
+          timer.left = c ? c.min * 60 : 0;
+          return renderCharters();
+        }
+        if (b.id === 'notes-copy') {
+          var cur = CHARTERS.filter(function (x) { return x.id === state.charter; })[0];
+          return copy('### ' + (cur ? L(cur.n) : 'Sessão') + '\n' + (cur ? '_' + L(cur.m) + '_\n\n' : '') + state.notes);
+        }
+      });
+
+      document.addEventListener('change', function (e) {
+        var el = e.target;
+        if (el.dataset.impact) {
+          state.impactDone[el.dataset.impact] = el.checked;
+          save('impactDone', state.impactDone);
+          renderImpact();
+          var again = document.querySelector('[data-impact="' + CSS.escape(el.dataset.impact) + '"]');
+          if (again) again.focus();
+        }
+        if (el.dataset.release) {
+          state.release[el.dataset.release] = el.checked;
+          save('release', state.release);
+          renderRelease();
+          document.querySelector('[data-release="' + el.dataset.release + '"]').focus();
+        }
+      });
+      $('notes').addEventListener('input', function (e) {
+        state.notes = e.target.value;
+        save('notes', state.notes);
+      });
+
+      // Arrow keys move between the stations, as through a segmented control.
+      $('stations').addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        state.station = (state.station + (e.key === 'ArrowRight' ? 1 : -1) + STATIONS.length) % STATIONS.length;
+        renderStations();
+        document.querySelector('[data-station="' + state.station + '"]').focus();
+        e.preventDefault();
+      });
+
+      // The index marks the section in view.
+      if ('IntersectionObserver' in window) {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (en) {
+            if (!en.isIntersecting) return;
+            document.querySelectorAll('.toc a').forEach(function (a) {
+              a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id);
+            });
+          });
+        }, { rootMargin: '-40% 0px -55% 0px' });
+        SECTIONS.forEach(function (s) {
+          io.observe($(s[0]));
+        });
+      }
+
+      lang = load('lang', 'pt');
+      document.documentElement.dataset.style = load('style', 'eighties');
+      document.documentElement.dataset.mode = load('mode', 'night');
+      renderAll();
+    </script>
+  </body>
+</html>

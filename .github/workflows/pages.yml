@@ -3,7 +3,8 @@ name: Pages
 # The project's GitHub Pages site, https://chriscamilo.github.io/apc-universal-repair/ (Settings → Pages takes its
 # source from GitHub Actions). The root page is docs/site/index.html, with the banner and the fonts it uses beside it;
 # the web app's demo, which answers its API in the browser, is in demo/, and its Storybook in storybook/, both with
-# sample data only. docs/site/404.html, the page Pages serves for a path it has no file for, sends a link to one of the
+# sample data only. docs/site/qa.html, beside the root page, is the QA process as one interactive page.
+# docs/site/404.html, the page Pages serves for a path it has no file for, sends a link to one of the
 # demo's routes back to the demo. The demo's end-to-end tests run on the site as it is put together, before it goes up.
 # - Pushes to main that change what the site shows, and runs by hand: build the site and publish it.
 # - Pull requests that change it, or the API the demo stands in for: only build it and test the demo, so a broken
@@ -78,10 +79,11 @@ jobs:
           pnpm --filter @apc/web run build:demo
           cp -r apps/web/dist-demo site/demo
 
-      # The root page loads nothing from outside the site: its banner and the two faces it uses come along.
-      - name: Add the root page
+      # The root page and the QA page load nothing from outside the site: the banner and the two faces they use come
+      # along.
+      - name: Add the root page and the QA page
         run: |
-          cp docs/site/index.html docs/site/404.html docs/banner/banner.jpg site/
+          cp docs/site/index.html docs/site/404.html docs/site/qa.html docs/banner/banner.jpg site/
           mkdir site/fonts
           cp apps/web/node_modules/@fontsource/barlow/files/barlow-latin-{400,600}-normal.woff2 site/fonts/
           cp apps/web/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-{600,700}-normal.woff2 site/fonts/
