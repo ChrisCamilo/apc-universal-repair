@@ -42,6 +42,8 @@
     "zod": "^4.6.2"
   },
   "devDependencies": {
+    "@fastify/swagger": "^9.9.5",
+    "@fastify/swagger-ui": "^6.1.5",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^22.10.0",
     "@types/pg": "^8.23.1",

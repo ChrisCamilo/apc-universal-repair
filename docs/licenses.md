@@ -17,16 +17,16 @@ APC Universal Repair is all rights reserved ([LICENSE](../LICENSE), `UNLICENSED`
 
 ### Every installed package, by license
 
-1398 packages, development ones included:
+1410 packages, development ones included:
 
 | License | Packages |
 |---|---|
-| MIT | 1148 |
+| MIT | 1156 |
 | ISC | 80 |
 | Apache-2.0 | 61 |
 | BSD-3-Clause | 38 |
 | BSD-2-Clause | 27 |
-| BlueOak-1.0.0 | 11 |
+| BlueOak-1.0.0 | 15 |
 | MPL-2.0 | 6 |
 | OFL-1.1 | 6 |
 | (MIT OR CC0-1.0) | 4 |
@@ -104,16 +104,16 @@ O APC Universal Repair tem todos os direitos reservados ([LICENSE](../LICENSE), 
 
 ### Todos os pacotes instalados, por licença
 
-1398 pacotes, os de desenvolvimento inclusive:
+1410 pacotes, os de desenvolvimento inclusive:
 
 | Licença | Pacotes |
 |---|---|
-| MIT | 1148 |
+| MIT | 1156 |
 | ISC | 80 |
 | Apache-2.0 | 61 |
 | BSD-3-Clause | 38 |
 | BSD-2-Clause | 27 |
-| BlueOak-1.0.0 | 11 |
+| BlueOak-1.0.0 | 15 |
 | MPL-2.0 | 6 |
 | OFL-1.1 | 6 |
 | (MIT OR CC0-1.0) | 4 |
