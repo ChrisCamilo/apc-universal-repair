@@ -51,13 +51,13 @@ flowchart LR
 | Servers started | `pnpm --filter @apc/api run dev` and `pnpm dev` (`webServer`), reused locally only with `E2E_REUSE=1` | `serve-pages.mjs` | None: each spec starts its stand-in API or the app's own server |
 | Projects | `desktop` 1280×720, `mobile` 360×780 (touch, `isMobile`) | the same two | none (one Electron app) |
 | Parallelism | `fullyParallel`, at most 4 workers, as one Vite serves them all | `fullyParallel` | `workers: 1`, 60 s per test |
-| Retries | 2 on CI, 0 locally | 2 on CI, 0 locally | 2 on CI, 0 locally |
+| Retries | 2 on CI, 0 locally; a test that passes only on a retry fails the run | same | same |
 | Reporter | `list` + `html` locally; `github` + `html` on CI | same, in `playwright-report-demo/` | same |
 | Trace | `retain-on-failure` locally, `on-first-retry` on CI | same, in `test-results-demo/` | same, recorded by `launchApp` (see [Reports](#reports-and-traces)) |
 | Screenshot | `only-on-failure` | `only-on-failure` | `only-on-failure` |
 | Motion | `reducedMotion: "reduce"` | `reducedMotion: "reduce"` | `reduceMotion(app)` from `e2e/reducedMotion.ts` |
 
-`forbidOnly` is on in CI, so a `test.only` left behind fails the run.
+`forbidOnly` is on in CI, so a `test.only` left behind fails the run. So is `failOnFlakyTests`: the retries still run and record a trace, but a test that failed and then passed on a retry fails the job, with that trace in its report. A flaky test is a bug, in the test or in the app, and gets fixed ([Keeping the tests up](#keeping-the-tests-up)), not hidden by the retries.
 
 ### Files
 
@@ -482,7 +482,7 @@ pnpm --filter @apc/desktop test:e2e
 - **API changes:** a route added or changed reaches three stand-ins: `apps/web/e2e/stubs/items.ts`/`users.ts` (web E2E), `apps/desktop/e2e/stubApi.ts` (desktop E2E) and `apps/web/src/demo/demoApi.ts` (the demo; CI checks this one against `@apc/domain/api-routes`). The first two are not checked: update them in the same pull request.
 - **Style ids change** with a component's file name or slots. A test that reads one fails with "element not found": search the id in `e2e/locators/` and follow the new one there, and the specs follow too. A renamed label is changed there the same way.
 - **A work-in-progress tab** keeps its tests skipped, behind a `test.skip` that reads the tab's `wip` mark (as the Catalog's specs did until #449). They come back by themselves once `wip` is gone.
-- **A flaky test:** run it many times to see it fail (`--repeat-each=20 --workers=4`), record a trace (`--trace on`), and fix the wait, not the timeout: wait for what the user would see (`toBeVisible`, `toHaveURL`, `expect.poll`), never `waitForTimeout`.
+- **A flaky test:** CI fails a test that passed only on a retry and names it as flaky in the report, with its retry's trace. Run it many times to see it fail (`--repeat-each=20 --workers=4`), record a trace (`--trace on`), and fix the wait, not the timeout: wait for what the user would see (`toBeVisible`, `toHaveURL`, `expect.poll`), never `waitForTimeout`. When the app is what's wrong, open a bug with its severity (AGENTS.md "Bugs").
 - **Upgrading Playwright:** `@playwright/test` and `playwright` in `apps/web`, `@playwright/test` in `apps/desktop` and `@vitest/browser-playwright` move together. Then download the browser again (`playwright install chromium`), and change the tag of Playwright's image in `.github/workflows/ci.yml` and `pages.yml` (`mcr.microsoft.com/playwright:v<version>-noble`) to the new version: CI's jobs with Playwright run in that image, which brings its browser and the libraries it needs, and `scripts/playwright-image.mjs` fails CI while the tag and the lockfile differ.
 
 ---
@@ -512,13 +512,13 @@ pnpm --filter @apc/desktop test:e2e
 | Servidores que sobe | `pnpm --filter @apc/api run dev` e `pnpm dev` (`webServer`), reaproveitados localmente só com `E2E_REUSE=1` | `serve-pages.mjs` | Nenhum: cada spec sobe sua API substituta ou o servidor do próprio app |
 | Projetos | `desktop` 1280×720, `mobile` 360×780 (toque, `isMobile`) | os mesmos dois | nenhum (um app Electron) |
 | Paralelismo | `fullyParallel`, no máximo 4 workers, já que um só Vite serve todos | `fullyParallel` | `workers: 1`, 60 s por teste |
-| Retentativas | 2 no CI, 0 local | 2 no CI, 0 local | 2 no CI, 0 local |
+| Retentativas | 2 no CI, 0 local; um teste que só passa numa retentativa derruba a execução | igual | igual |
 | Reporter | `list` + `html` local; `github` + `html` no CI | igual, em `playwright-report-demo/` | igual |
 | Trace | `retain-on-failure` local, `on-first-retry` no CI | igual, em `test-results-demo/` | igual, gravado pelo `launchApp` (veja [Relatórios](#relatórios-e-traces)) |
 | Screenshot | `only-on-failure` | `only-on-failure` | `only-on-failure` |
 | Movimento | `reducedMotion: "reduce"` | `reducedMotion: "reduce"` | `reduceMotion(app)` de `e2e/reducedMotion.ts` |
 
-O `forbidOnly` fica ligado no CI, então um `test.only` esquecido derruba a execução.
+O `forbidOnly` fica ligado no CI, então um `test.only` esquecido derruba a execução. O `failOnFlakyTests` também: as retentativas continuam rodando e gravando um trace, mas um teste que falhou e depois passou numa retentativa derruba o job, com esse trace no relatório. Um teste instável é um bug, do teste ou do app, e é corrigido ([Mantendo os testes](#mantendo-os-testes)), não escondido pelas retentativas.
 
 ### Arquivos
 
@@ -942,5 +942,5 @@ pnpm --filter @apc/desktop test:e2e
 - **Mudou a API:** uma rota nova ou alterada chega a três substitutos: `apps/web/e2e/stubs/items.ts`/`users.ts` (E2E da web), `apps/desktop/e2e/stubApi.ts` (E2E do desktop) e `apps/web/src/demo/demoApi.ts` (a demo; o CI confere este contra o `@apc/domain/api-routes`). Os dois primeiros não são conferidos: atualize-os no mesmo pull request.
 - **Style ids mudam** com o nome do arquivo de um componente ou seus slots. Um teste que lê um deles falha com "element not found": procure o id em `e2e/locators/` e siga o novo ali, que as specs seguem junto. Um rótulo renomeado muda ali do mesmo jeito.
 - **Uma aba em construção** deixa seus testes pulados, atrás de um `test.skip` que lê a marca `wip` da aba (como as specs do Catálogo fizeram até a #449). Eles voltam sozinhos quando o `wip` sai.
-- **Um teste instável:** rode-o muitas vezes para vê-lo falhar (`--repeat-each=20 --workers=4`), grave um trace (`--trace on`) e corrija a espera, não o timeout: espere pelo que o usuário veria (`toBeVisible`, `toHaveURL`, `expect.poll`), nunca `waitForTimeout`.
+- **Um teste instável:** o CI derruba um teste que só passou numa retentativa e o marca como flaky no relatório, com o trace da retentativa. Rode-o muitas vezes para vê-lo falhar (`--repeat-each=20 --workers=4`), grave um trace (`--trace on`) e corrija a espera, não o timeout: espere pelo que o usuário veria (`toBeVisible`, `toHaveURL`, `expect.poll`), nunca `waitForTimeout`. Quando o errado é o app, abra um bug com a sua severidade ("Bugs" no AGENTS.md).
 - **Atualizando o Playwright:** `@playwright/test` e `playwright` no `apps/web`, `@playwright/test` no `apps/desktop` e `@vitest/browser-playwright` andam juntos. Depois baixe o navegador de novo (`playwright install chromium`) e troque a tag da imagem do Playwright no `.github/workflows/ci.yml` e no `pages.yml` (`mcr.microsoft.com/playwright:v<versão>-noble`) pela versão nova: os jobs do CI com Playwright rodam nessa imagem, que traz o navegador e as bibliotecas de que ele precisa, e o `scripts/playwright-image.mjs` reprova o CI enquanto a tag e o lockfile forem diferentes.
