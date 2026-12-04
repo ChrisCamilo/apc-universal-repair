@@ -1264,8 +1264,8 @@
         gapsEyebrow: { pt: 'Riscos conhecidos', en: 'Known risks' },
         gapsTitle: { pt: 'O que ainda não está coberto', en: 'What is not covered yet' },
         gapsLede: {
-          pt: 'Lacunas que já sabemos que existem, com o caminho proposto para cada uma e a task que o leva adiante, no épico EP-15 `qa` (a da documentação da API, no EP-10 `backend`).',
-          en: 'Gaps we already know about, each with its proposed way out and the task that takes it forward, in epic EP-15 `qa` (the API documentation one, in EP-10 `backend`).'
+          pt: 'Lacunas que já sabemos que existem, com o caminho proposto para cada uma e a task que o leva adiante, no épico EP-15 `qa`.',
+          en: 'Gaps we already know about, each with its proposed way out and the task that takes it forward, in epic EP-15 `qa`.'
         },
         footer: {
           pt: 'Esta página resume as fontes acima, que continuam sendo a verdade: quando uma regra muda lá, ela muda aqui também. · Os dados do site são de exemplo.',
@@ -1298,6 +1298,7 @@
         { n: 118, max: 120, l: { pt: 'testes E2E da web, em 34 specs, nas 2 telas', en: 'web E2E tests, in 34 specs, at 2 sizes' } },
         { n: 26, max: 120, l: { pt: 'testes E2E do app desktop (Electron)', en: 'desktop app E2E tests (Electron)' } },
         { n: 6, max: 120, l: { pt: 'testes E2E do demo no Pages', en: 'demo E2E tests on Pages' } },
+        { n: 7, max: 120, l: { pt: 'testes E2E do app de celular num emulador Android', en: 'phone app E2E tests on an Android emulator' } },
         { n: 62, max: 120, l: { pt: 'arquivos de teste de componente web', en: 'web component test files' } },
         { n: 62, max: 120, l: { pt: 'arquivos de teste do app de celular', en: 'phone app test files' } },
         { n: 45, max: 120, l: { pt: 'arquivos de teste da API (21 contra o banco)', en: 'API test files (21 against the database)' } },
@@ -1480,6 +1481,20 @@
       // Widest at the base: w is the bar's width, tint how much accent it carries.
       var LAYERS = [
         {
+          id: 'e2e-mobile', name: { pt: 'E2E celular', en: 'Phone E2E' }, count: '7', w: '40%', tint: '40%',
+          tool: 'Detox · Android emulator',
+          where: 'apps/mobile/e2e/*.e2e.ts',
+          cmd: 'pnpm --filter @apc/mobile test:e2e',
+          catches: [
+            { pt: 'O build de release num emulador: o pareamento por HTTPS com o certificado fixado, a barra inferior, a lista do Estoque e o formulário do item', en: 'The release build on an emulator: pairing over HTTPS with the pinned certificate, the bottom bar, the Inventory list and the item form' },
+            { pt: 'A API de verdade, com um SQLite semeado por spec: o que o celular salva chega ao servidor', en: 'The real API, with a seeded SQLite per spec: what the phone saves reaches the server' }
+          ],
+          misses: [
+            { pt: 'Um aparelho de verdade, a câmera do QR Code e o celular offline', en: 'A real device, the QR code camera and the phone offline' },
+            { pt: 'Roda no CI só em PRs que tocam o celular, os pacotes ou o lockfile', en: 'Runs on CI only for pull requests that touch the phone app, packages or the lockfile' }
+          ]
+        },
+        {
           id: 'e2e-desktop', name: { pt: 'E2E desktop', en: 'Desktop E2E' }, count: '26', w: '46%', tint: '34%',
           tool: 'Playwright · Electron',
           where: 'apps/desktop/e2e/*.spec.ts',
@@ -1536,7 +1551,7 @@
           id: 'mobile', name: { pt: 'Celular', en: 'Phone' }, count: '62', w: '80%', tint: '13%',
           tool: 'Jest · react-test-renderer', where: 'apps/mobile/src/**/*.test.tsx', cmd: 'pnpm test',
           catches: [{ pt: 'Componentes e telas do app nativo, sync e pareamento em lógica', en: 'Components and screens of the native app, sync and pairing logic' }],
-          misses: [{ pt: 'Um aparelho ou emulador de verdade: não há E2E do celular', en: 'A real device or emulator: there is no phone E2E' }]
+          misses: [{ pt: 'Os fluxos num emulador, que ficam com o E2E do celular', en: 'The flows on an emulator, left to the phone E2E' }]
         },
         {
           id: 'api', name: { pt: 'API + banco', en: 'API + database' }, count: '45', w: '86%', tint: '10%',
@@ -1649,7 +1664,8 @@
           items: [
             { pt: 'Teste Jest ao lado do arquivo', en: 'A Jest test beside the file' },
             { pt: 'O layout de celular da web também, quando a tela existe nos dois', en: 'The web phone layout too, when the screen exists in both' },
-            { pt: 'Uma passada num aparelho de verdade (não há E2E do celular)', en: 'A pass on a real device (there is no phone E2E)' }
+            { pt: 'O E2E do celular (`Mobile:`) quando a mudança está num fluxo dele', en: 'The phone E2E (`Mobile:`) when the change is in one of its flows' },
+            { pt: 'Uma passada num aparelho de verdade: a câmera e o offline ficam fora do emulador', en: 'A pass on a real device: the camera and offline are left out of the emulator' }
           ]
         },
         {
@@ -1722,7 +1738,8 @@
           steps: [
             { pt: 'Licenças das bibliotecas Android', en: 'Android library licenses' },
             { pt: 'Build do APK de release', en: 'Build the release APK' },
-            { pt: 'O APK leva os avisos de licença', en: 'The APK carries the license notices' }
+            { pt: 'O APK leva os avisos de licença', en: 'The APK carries the license notices' },
+            { pt: 'Job `e2e`: o E2E do celular num emulador, com os logs, screenshots e gravações de um teste que falha', en: 'The `e2e` job: the phone E2E on an emulator, with the logs, screenshots and recordings of a failed test' }
           ]
         },
         {
@@ -1743,7 +1760,7 @@
         { t: '@catalog', d: { pt: 'Navegação, busca, edição da árvore, fichas', en: 'Browsing, search, tree editing, sheets' } },
         { t: '@notifications', d: { pt: 'Sino, toasts e notificações do Windows', en: 'Bell, toasts and Windows notifications' } },
         { t: '@setup', d: { pt: 'Saúde da API, guarda de API, app desktop e o servidor que vem junto', en: 'API health, API guard, desktop app and the server it ships' } },
-        { t: '@smoke', d: { pt: 'Os fluxos que uma release precisa: API, login, lista do estoque, criar e editar item, catálogo até a ficha, login do desktop', en: 'The flows a release needs: API, login, inventory list, create and edit an item, catalog down to a sheet, desktop login' } },
+        { t: '@smoke', d: { pt: 'Os fluxos que uma release precisa: API, login, lista do estoque, criar e editar item, catálogo até a ficha, login do desktop, pareamento do celular', en: 'The flows a release needs: API, login, inventory list, create and edit an item, catalog down to a sheet, desktop login, phone pairing' } },
         { t: '@layout', d: { pt: 'Tamanhos e rolagem', en: 'Sizes and scrolling' } },
         { t: '@theme', d: { pt: 'Estilos e modos', en: 'Styles and modes' } },
         { t: '@a11y', d: { pt: 'A acessibilidade de cada tela, pelo axe: nenhuma violação séria ou crítica fora das que já têm issue', en: 'Each screen’s accessibility, through axe: no serious or critical violation besides those that have their issue' } },
@@ -1866,8 +1883,6 @@
       ];
 
       var GAPS = [
-        { p: { pt: 'Não há E2E do app de celular num aparelho ou emulador; o workflow Android só compila e confere licenças.', en: 'There is no phone app E2E on a device or emulator; the Android workflow only builds and checks licenses.' },
-          f: { pt: 'Sessões exploratórias de pareamento e offline a cada release, até haver uma suíte num emulador.', en: 'Pairing and offline exploratory sessions on every release, until there is a suite on an emulator.' } },
         { p: { pt: 'Nenhum teste automático de atualização de uma versão para a seguinte.', en: 'No automated test of updating from one version to the next.' },
           f: { pt: 'Item manual no checklist de release, depois um job que instala a anterior e atualiza.', en: 'A manual release checklist item, then a job that installs the previous one and updates.' } }
       ];
@@ -1875,7 +1890,7 @@
       var SOURCES = ['AGENTS.md', 'CLAUDE.md', 'docs/testing.md', '.claude/skills', '.github/workflows'];
 
       // The task that turns each gap, in GAPS' order, into practice.
-      var GAP_ISSUES = [591, 590];
+      var GAP_ISSUES = [590];
       var BUG_FORM = 'https://github.com/ChrisCamilo/apc-universal-repair/issues/new?template=bug.yml';
       function issueLink(n) {
         return '<a class="issue" href="https://github.com/ChrisCamilo/apc-universal-repair/issues/' + n + '">' + L(UI.task) + ' #' + n + '</a>';
