@@ -286,11 +286,15 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       # The emulator and its system image come from the SDK's own tools: the repository allows only GitHub's own
-      # actions and pnpm's.
+      # actions and pnpm's. avdmanager and the emulator Detox runs may each look for the AVDs in a folder of their own,
+      # so ANDROID_AVD_HOME names one for both, and the step fails here when the emulator doesn't list the AVD.
       - name: Create the emulator
         run: |
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"
           $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager emulator "$SYSTEM_IMAGE"
           echo no | $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager create avd --name "$DETOX_AVD" --package "$SYSTEM_IMAGE" --device pixel_7
+          $ANDROID_HOME/emulator/emulator -list-avds | tee /dev/stderr | grep -qx "$DETOX_AVD"
 
       # Detox boots the emulator without a window, drawing with the CPU, as the runner has no GPU.
       - name: Run the phone E2E
