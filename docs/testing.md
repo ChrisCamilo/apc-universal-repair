@@ -15,6 +15,9 @@ flowchart LR
     subgraph desktop["apps/desktop"]
         electron["e2e/*.spec.ts<br/>playwright.config.ts"]
     end
+    subgraph mobile["apps/mobile"]
+        detox["e2e/*.e2e.ts<br/>.detoxrc.js"]
+    end
 
     e2e -- "vite :5173 → /api proxy" --> api["API dev :3333<br/>(health only)"]
     e2e -. "page.route stand-ins<br/>stubs/: items.ts · users.ts · session.ts" .-> e2e
@@ -22,6 +25,8 @@ flowchart LR
     electron -- "_electron.launch" --> app["dist/main.js + web build"]
     app --> stub["stubApi.ts<br/>(smoke, window, notifications)"]
     app --> bundled["server/ it ships<br/>(bundled.spec.ts)"]
+    detox -- "Detox · Android emulator" --> apk["release APK<br/>(-Papc.e2e=true)"]
+    apk -- "HTTPS, paired · 10.0.2.2" --> realapi["the API, one per spec file<br/>seeded SQLite (support/server.ts)"]
 ```
 
 ---
@@ -41,8 +46,9 @@ flowchart LR
 | **E2E (web)** | Playwright Test | `apps/web/e2e/*.spec.ts` | `pnpm --filter @apc/web test:e2e` |
 | **E2E (web demo)** | Playwright Test | `apps/web/e2e-demo/*.spec.ts` | `pnpm --filter @apc/web test:e2e:demo` |
 | **E2E (desktop)** | Playwright's Electron support | `apps/desktop/e2e/*.spec.ts` | `pnpm --filter @apc/desktop test:e2e` |
+| **E2E (phone)** | Detox through Jest, on an Android emulator | `apps/mobile/e2e/*.e2e.ts` | `pnpm --filter @apc/mobile test:e2e` ([How the phone E2E run](#how-the-phone-e2e-run)) |
 
-`pnpm test:e2e` at the root runs Turbo's `test:e2e`, which builds first (`dependsOn: ["build"]`) and then runs both the web and the desktop E2E. The demo's E2E is run on its own.
+`pnpm test:e2e` at the root runs Turbo's `test:e2e`, which builds first (`dependsOn: ["build"]`) and then runs the web, desktop and phone E2E; the phone's needs its APKs built and an emulator ([Running the tests](#running-the-tests)). The demo's E2E is run on its own.
 
 ### The three Playwright suites
 
@@ -109,6 +115,24 @@ apps/desktop/
     ├── window.spec.ts          # the 1360×689 notebook window
     ├── notifications.spec.ts   # Windows notifications
     └── bundled.spec.ts         # the server the app ships: SQLite key, import, ports, tray, PostgreSQL
+
+apps/mobile/
+├── .detoxrc.js                 # the app (the release APK and its test APK), the emulator, the Jest runner
+├── android/app/src/androidTest/…/DetoxTest.kt   # the test APK's entry, which Detox runs the app from
+└── e2e/
+    ├── jest.config.js          # Detox's Jest runner: one file at a time, 4 minutes per test
+    ├── tsconfig.json           # typechecks e2e/ apart from the app (`pnpm typecheck`)
+    ├── support/
+    │   ├── server.ts           # useTestServer(): the real API for a spec file, on HTTPS, with a seeded SQLite
+    │   ├── computer.ts         # the server's computer: pairingInvite(), markTutorialSeen(), serverItems()…
+    │   ├── device.ts           # launchFreshApp(): reduced motion and a fresh install; unsynced() for toasts
+    │   └── tags.ts             # tagged(): the TEST_TAGS at the end of a test's title
+    ├── locators/               # the elements the specs find, one file per style-id scope:
+    │   ├── common.ts           # button(), field(), toast(), tour()
+    │   ├── auth.ts             # connectScreen(), pair(), logIn()
+    │   ├── dashboard.ts        # dashboard(), notifications(), userMenu()
+    │   └── inventory.ts        # inventory(), itemForm(), fillItem()
+    └── <area>-<screen-or-flow>.e2e.ts   # auth-pairing, dashboard-bottom-bar, inventory-list, inventory-form
 ```
 
 Test data shared with the other kinds of tests lives in `@apc/domain`: `TEST_USERS` (`@apc/domain/test-users`), `testItem()` (`@apc/domain/test-items`), `itemListsOf()` (`@apc/domain/test-lists`). Screen sizes come from `@apc/ui-spec/screens`, messages from the shared modules (`LOGIN_MESSAGES`, `REGISTER_MESSAGES`…), so a test never repeats a number or a message.
@@ -157,6 +181,18 @@ test("Desktop: …", { tag: [TEST_TAGS.setup] }, async ({ launchApp }) => {
 - **Elements come from the web E2E's locators** (`apps/web/e2e/locators/`), as an Electron window is a Playwright `Page`: `dashboard()`, `userMenu()`, `inventory()` and the rest, and `setup.ts` for what only the desktop shows, such as the Servidor dialog, the recovery key, the update notice and a device waiting for approval.
 - **A failed test** gets a trace of each app it opened, which `launchApp` records ([Reports](#reports-and-traces)).
 
+### How the phone E2E run
+
+Detox drives the phone app's release build on an Android emulator, through Jest (`e2e/jest.config.js`). Before each step it waits for the app to settle (its network calls, timers and animations), so a test never waits a fixed time. The build is the release made for the emulator's x86_64 with `-Papc.e2e=true` (`pnpm --filter @apc/mobile build:e2e`), with the test APK Detox runs it from; that build turns plain HTTP on for Detox's own connection to the app, which a release keeps off ([Architecture](architecture.md#phone-app-release--release-do-app-do-celular)).
+
+- **The real API, not a stand-in:** each spec file starts the API with `useTestServer()` (`e2e/support/server.ts`), on a free port bound to `127.0.0.1`, with a SQLite file of its own in the system's temporary folder (`apc-e2e-*`), migrated and seeded with the test users and the seed's items. It answers HTTPS with a certificate made for the run, as a computer at home does, and stops, its folder removed, once the file's tests end. So a test reaches no other server, and the phone's sync, which a stand-in would have to copy, runs as it does at the shop.
+- **The computer's side:** `e2e/support/computer.ts` plays the computer, logging a test user in with a device key of its own, as the desktop app does. `pairingInvite()` gives what its Servidor dialog shows: the address as the emulator reaches it (`10.0.2.2:<port>`), the certificate's fingerprint and an entry code. `markTutorialSeen()` marks the Inventory's tutorial seen on the user, and `serverItems()` and `serverItemOnceSynced()` read what the server holds, to check what the phone sent. The API trusts a device whose requests come from its own computer at once, and the emulator's come from `127.0.0.1`, so no device waits for approval.
+- **A fresh install for each login:** `launchFreshApp()` (`e2e/support/device.ts`) sets the emulator's animation scales to 0, which React Native reads as reduced motion, hides Android's "isn't responding" dialogs, which a newly booted emulator shows over the app, and opens the app as a new install. `logIn(server)` (`e2e/locators/auth.ts`) then pairs it by typing in the codes, as a phone without a camera does, for a user who has seen the tutorial: the Dashboard on the Inventory, as most tests start. The pairing spec starts from the connect screen instead.
+- **Elements through `e2e/locators/<scope>.ts`,** as the web E2E's: by the label Android reads out (`by.label`), then the text (`by.text`), then the style id (`by.id`) for what has neither, with no assertions. Android has a button's, a tab's, a header's and a toast's text in capitals, as their style shows it, so `button()` and `toast()` take the texts as the catalogs write them and match them in capitals. The texts come from the catalogs (`PHONE_TEXTS`, `INVENTORY_SCREEN_TEXTS`…), in the language the locator is given, Portuguese by default.
+- **A toast** shows on a timer, which Detox would wait out before looking: the step that shows it and the check run inside `unsynced()`, which turns Detox's wait off for them.
+- **Writing one:** the rules of [Writing a test](#writing-a-test) hold, with `Mobile:` as the prefix, the tags at the end of the title through `tagged()` ([Tags](#tags)), a spec per screen or flow named `<area>-<screen-or-flow>.e2e.ts`, and one test in English per screen. Jest runs the files one at a time (`maxWorkers: 1`), as there is one emulator.
+- **The emulator** is one of the tests' own, `APC_E2E` or the one `DETOX_AVD` names, which Detox boots when it isn't running. Detox uninstalls the app from it before each login, with its data, so it never runs on an emulator where the app holds real data ([Running the tests](#running-the-tests)).
+
 ### Tags
 
 Every Playwright test, web, demo and desktop, has one area tag and the kind tags that apply. They come from `TEST_TAGS` in `@apc/domain/test-tags`, so a typo doesn't compile:
@@ -168,7 +204,7 @@ test("Web: items are added and edited through the item form", { tag: [TEST_TAGS.
 | Tag | Tests |
 |---|---|
 | `@auth`, `@dashboard`, `@catalog`, `@inventory`, `@notifications`, `@setup` | The area: the style-id scope the test covers. Each test has exactly one. |
-| `@smoke` | The flows a release needs: the web app reaching the API, the login, the Inventory's list, creating and editing an item, browsing the Catalog down to an engine sheet, the desktop's sign-in |
+| `@smoke` | The flows a release needs: the web app reaching the API, the login, the Inventory's list, creating and editing an item, browsing the Catalog down to an engine sheet, the desktop's sign-in, and on the phone the pairing, the Inventory's list and the item form |
 | `@layout` | Sizes and scrolling |
 | `@theme` | The styles and modes |
 | `@a11y` | A screen's accessibility: `await expect(page).toBeAccessible()` runs axe and fails on a serious or critical violation, listing each with its elements. A violation that has its bug issue is in `KNOWN_VIOLATIONS` (`e2e/support/accessibility.ts`): the check leaves it out and names the issue in an `issue` annotation, until the pull request that fixes it removes the entry |
@@ -180,9 +216,11 @@ test("Web: items are added and edited through the item form", { tag: [TEST_TAGS.
 
 The title keeps its prefix (`Web:`, `Desktop:`), and the tags follow it in the report. A test skipped until an issue is done says so in an `issue` annotation, with the issue's link.
 
+The phone's Detox tests carry the same tags at the end of their titles, through `tagged()` (`apps/mobile/e2e/support/tags.ts`), as Jest has no tags of its own: `pnpm --filter @apc/mobile test:e2e -t @smoke` runs the `@smoke` ones.
+
 ### Coverage map
 
-What each Playwright test checks, by area and by screen or flow, so a test that would repeat another shows before it is written. **Projects** says where it runs: both web projects (`desktop` 1280×720 and `mobile` 360×780), one of them (the test is `@desktop-only` or `@mobile-only`), or the compiled app in Electron (the desktop E2E). **Spec** is `apps/web/e2e/<spec>.spec.ts`; `demo` is the demo's (`apps/web/e2e-demo/`), and `desktop/<spec>` the desktop app's (`apps/desktop/e2e/`). **Kinds** lists its kind tags besides the area's. Each behavior is checked by one test; a test that adds, removes or moves a check updates its row ([Writing a test](#writing-a-test)).
+What each E2E test checks, by area and by screen or flow, so a test that would repeat another shows before it is written. **Projects** says where it runs: both web projects (`desktop` 1280×720 and `mobile` 360×780), one of them (the test is `@desktop-only` or `@mobile-only`), the compiled app in Electron (the desktop E2E), or the phone app on an Android emulator (the phone E2E). **Spec** is `apps/web/e2e/<spec>.spec.ts`; `demo` is the demo's (`apps/web/e2e-demo/`), `desktop/<spec>` the desktop app's (`apps/desktop/e2e/`), and `mobile/<spec>` the phone app's (`apps/mobile/e2e/<spec>.e2e.ts`). **Kinds** lists its kind tags besides the area's. Each behavior is checked by one test; a test that adds, removes or moves a check updates its row ([Writing a test](#writing-a-test)).
 
 #### Auth (`@auth`)
 
@@ -202,6 +240,8 @@ What each Playwright test checks, by area and by screen or flow, so a test that 
 |  | an expired session, said on the login | `guard` | both |  |
 | Desktop app | signs in; window size; session, theme and tab kept after a restart | `desktop/smoke` | Electron | `@smoke` |
 |  | a waiting phone is authorized and listed | `desktop/devices` | Electron |  |
+| Phone app | pairs by typing in the computer's codes, and opens on the Inventory | `mobile/auth-pairing` | Android | `@smoke` |
+|  | an entry code the server refuses is said, and nothing pairs | `mobile/auth-pairing` | Android |  |
 | Accessibility | the login: axe finds no serious violation | `login` | both | `@a11y` |
 |  | the sign-up: axe finds no serious violation | `register` | both | `@a11y` |
 
@@ -224,6 +264,8 @@ What each Playwright test checks, by area and by screen or flow, so a test that 
 |  | Sobre esta versão: the version and its notes | `desktop/bundled` | Electron | `@bundled` |
 |  | with English chosen, About this version shows the English notes | `desktop/bundled` | Electron | `@bundled` |
 | Theme | each style and mode's colors and display font | `theme` | both | `@theme` |
+| Phone app | the bottom bar: each tab, Alertas, and Conta with the user | `mobile/dashboard-bottom-bar` | Android |  |
+|  | in English: the user menu, the bottom bar and its tabs | `mobile/dashboard-bottom-bar` | Android |  |
 | Accessibility | the shell and its user menu: axe finds no serious violation | `dashboard` | both | `@a11y` |
 
 #### Inventory (`@inventory`)
@@ -281,6 +323,9 @@ What each Playwright test checks, by area and by screen or flow, so a test that 
 |  | the tour of the lists from Tutoriais: two test categories added, the first renamed, joined into the second and the second deleted, by hand and with Fazer por mim, and skipped; the other categories left as they were | `inventory-lists-tutorial` | both |  |
 |  | the tour of a model's tree in the Catalog from Tutoriais: a test model built down to an engine with its sheet, a second version moved up, by hand on the desktop's tree and a phone's sheets and with Fazer por mim, and skipped; the test model taken out of the catalog | `catalog-tree-tutorial` | both |  |
 | Demo | the demo's find, filter, add, edit, delete | `demo` | both | `@demo` |
+| Phone app | the server's items, their stock alerts and counter | `mobile/inventory-list` | Android | `@smoke` |
+|  | a stock status chip leaves only its items | `mobile/inventory-list` | Android |  |
+|  | adding an item through the form, then editing its stock: the card and the server get both | `mobile/inventory-form` | Android | `@smoke` |
 | Accessibility | the list, with stock alerts: axe finds no serious violation | `inventory-list` | both | `@a11y` |
 |  | the item form: axe finds no serious violation | `inventory-form` | both | `@a11y` |
 |  | the item details: axe finds no serious violation | `inventory-details` | both | `@a11y` |
@@ -423,6 +468,9 @@ pnpm --filter @apc/web exec playwright install chromium
 | `pnpm --filter @apc/web exec playwright codegen localhost:5173` | Records clicks as locators, to start a test from |
 | `pnpm --filter @apc/web test:e2e:demo` | Demo E2E (put `site/` together first, below) |
 | `pnpm --filter @apc/desktop test:e2e` | Desktop E2E (build the web app and the desktop app first) |
+| `pnpm --filter @apc/mobile build:e2e` | Builds the phone app and its test APK for the emulator |
+| `pnpm --filter @apc/mobile test:e2e` | Phone E2E, on the tests' emulator (below) |
+| `pnpm --filter @apc/mobile test:e2e e2e/inventory-form.e2e.ts` | One phone spec; `-t @smoke` runs the tests with a tag |
 
 **The web run starts its own API and web app.** If something already answers on port 3333 or 5173, the run fails with `… is already used`: on 3333 that may be the installed desktop app, serving its real data. Close it, or find who holds the port in PowerShell (nothing printed means nothing listens there):
 
@@ -458,6 +506,26 @@ pnpm turbo run build --filter=@apc/web --filter=@apc/desktop
 
 ```bash
 pnpm --filter @apc/desktop test:e2e
+```
+
+**Phone:** the suite needs the Android SDK (`ANDROID_HOME`), Java 17 and an emulator of its own, made once with the SDK's tools (or Android Studio's Device Manager) on the system image CI uses:
+
+```bash
+sdkmanager "system-images;android-37.0;google_apis;x86_64"
+```
+
+```bash
+avdmanager create avd --name APC_E2E --package "system-images;android-37.0;google_apis;x86_64" --device pixel_7
+```
+
+Detox boots `APC_E2E`, or the AVD `DETOX_AVD` names. It uninstalls the app from it, with its data, before each login: never give it an emulator where the app holds real data. Build the APKs, the first time and after each change to the app, then run the suite; Detox boots the emulator when it isn't running, and shuts down the one it booted when it ends. The tests start their own API on free ports, so nothing has to run first, and they never reach a server on port 3333.
+
+```bash
+pnpm --filter @apc/mobile build:e2e
+```
+
+```bash
+pnpm --filter @apc/mobile test:e2e
 ```
 
 ### Screenshot tests
@@ -532,6 +600,7 @@ writes references of that system (`-win32.png`, `-darwin.png`) on its first run 
 
   To keep one of a test that passes, pass `--trace on`.
 - **Desktop:** Playwright's screenshot captures the app's windows, but its `trace.zip` holds only the test's steps. So `launchApp` records each app the test opened by the same `trace` option, in `trace-1.zip`, `trace-2.zip`…, attached to the test. An app's trace is saved as it closes, through the test's `app.close()` or once the test ends; an app that quits some other way has none.
+- **Phone:** Detox prints each test and its failure in the terminal. With `--record-logs failing --take-screenshots failing --record-videos failing --artifacts-location <folder>` it keeps the app's log, a screenshot and a recording of each failed test in that folder, as CI does: the *Android* workflow's `e2e` job, which runs only by hand (pull requests skip it), uploads them in the `android-e2e-artifacts` artifact when a test fails, kept 7 days. On Windows Detox can't save them, as it names their folders with ✓ and ✗, which `adb pull` can't write there.
 - **On CI** the `github` reporter puts each failure on the pull request's lines, and the HTML report is uploaded when the job fails, kept 7 days:
 
   | Workflow | Suite | Artifact |
@@ -546,7 +615,7 @@ writes references of that system (`-win32.png`, `-darwin.png`) on its first run 
 ### Keeping the tests up
 
 - **UI copy changes:** the E2E find elements by their Portuguese names. Rename the text in the test too, or better, read it from the shared module that already holds it (`LOGIN_MESSAGES`, `REGISTER_MESSAGES`, `ENGINE_SHEETS`), as the login and sign-up specs do.
-- **API changes:** a route added or changed reaches three stand-ins: `apps/web/e2e/stubs/items.ts`/`users.ts` (web E2E), `apps/desktop/e2e/stubApi.ts` (desktop E2E) and `apps/web/src/demo/demoApi.ts` (the demo). CI checks all three against `@apc/domain/api-routes`: `e2e/stand-ins.spec.ts`, `e2e/stub-api.spec.ts` and `demoRoutes.test.ts` call each route a stand-in answers and read its body with the API's schema, and fail on a route of the list that is neither called nor named as one the stand-in leaves out. Update the stand-ins, or that list, in the same pull request.
+- **API changes:** a route added or changed reaches three stand-ins: `apps/web/e2e/stubs/items.ts`/`users.ts` (web E2E), `apps/desktop/e2e/stubApi.ts` (desktop E2E) and `apps/web/src/demo/demoApi.ts` (the demo). CI checks all three against `@apc/domain/api-routes`: `e2e/stand-ins.spec.ts`, `e2e/stub-api.spec.ts` and `demoRoutes.test.ts` call each route a stand-in answers and read its body with the API's schema, and fail on a route of the list that is neither called nor named as one the stand-in leaves out. Update the stand-ins, or that list, in the same pull request. The phone E2E run the real API, so they have no stand-in; a change to the pairing or the session's routes reaches `apps/mobile/e2e/support/computer.ts`.
 - **Style ids change** with a component's file name or slots. A test that reads one fails with "element not found": search the id in `e2e/locators/` and follow the new one there, and the specs follow too. A renamed label is changed there the same way.
 - **A base component's look changes:** its screenshot tests fail on CI, with the diffs in the `screenshots` artifact. When the change is meant, update the references as [Screenshot tests](#screenshot-tests) says; when it isn't, fix the component.
 - **A work-in-progress tab** keeps its tests skipped, behind a `test.skip` that reads the tab's `wip` mark (as the Catalog's specs did until #449). They come back by themselves once `wip` is gone.
@@ -570,8 +639,9 @@ writes references of that system (`-win32.png`, `-darwin.png`) on its first run 
 | **E2E (web)** | Playwright Test | `apps/web/e2e/*.spec.ts` | `pnpm --filter @apc/web test:e2e` |
 | **E2E (demo da web)** | Playwright Test | `apps/web/e2e-demo/*.spec.ts` | `pnpm --filter @apc/web test:e2e:demo` |
 | **E2E (desktop)** | suporte a Electron do Playwright | `apps/desktop/e2e/*.spec.ts` | `pnpm --filter @apc/desktop test:e2e` |
+| **E2E (celular)** | Detox pelo Jest, num emulador Android | `apps/mobile/e2e/*.e2e.ts` | `pnpm --filter @apc/mobile test:e2e` ([Como o E2E do celular roda](#como-o-e2e-do-celular-roda)) |
 
-`pnpm test:e2e` na raiz roda o `test:e2e` do Turbo, que faz o build antes (`dependsOn: ["build"]`) e depois roda os E2E da web e do desktop. O E2E da demo roda à parte.
+`pnpm test:e2e` na raiz roda o `test:e2e` do Turbo, que faz o build antes (`dependsOn: ["build"]`) e depois roda os E2E da web, do desktop e do celular; o do celular precisa dos APKs gerados e de um emulador ([Rodando os testes](#rodando-os-testes)). O E2E da demo roda à parte.
 
 ### As três suítes do Playwright
 
@@ -638,6 +708,24 @@ apps/desktop/
     ├── window.spec.ts          # a janela de 1360×689 do notebook
     ├── notifications.spec.ts   # notificações do Windows
     └── bundled.spec.ts         # o servidor que o app traz: chave do SQLite, importação, portas, bandeja, PostgreSQL
+
+apps/mobile/
+├── .detoxrc.js                 # o app (o APK de release e o APK de teste), o emulador, o runner do Jest
+├── android/app/src/androidTest/…/DetoxTest.kt   # a entrada do APK de teste, de onde o Detox roda o app
+└── e2e/
+    ├── jest.config.js          # o runner do Jest do Detox: um arquivo por vez, 4 minutos por teste
+    ├── tsconfig.json           # checa os tipos do e2e/ à parte do app (`pnpm typecheck`)
+    ├── support/
+    │   ├── server.ts           # useTestServer(): a API de verdade para uma spec, em HTTPS, com um SQLite semeado
+    │   ├── computer.ts         # o computador do servidor: pairingInvite(), markTutorialSeen(), serverItems()…
+    │   ├── device.ts           # launchFreshApp(): movimento reduzido e uma instalação nova; unsynced() para toasts
+    │   └── tags.ts             # tagged(): as TEST_TAGS no fim do título de um teste
+    ├── locators/               # os elementos que as specs encontram, um arquivo por escopo de style id:
+    │   ├── common.ts           # button(), field(), toast(), tour()
+    │   ├── auth.ts             # connectScreen(), pair(), logIn()
+    │   ├── dashboard.ts        # dashboard(), notifications(), userMenu()
+    │   └── inventory.ts        # inventory(), itemForm(), fillItem()
+    └── <área>-<tela-ou-fluxo>.e2e.ts    # auth-pairing, dashboard-bottom-bar, inventory-list, inventory-form
 ```
 
 Os dados de teste compartilhados com os outros tipos de teste ficam no `@apc/domain`: `TEST_USERS` (`@apc/domain/test-users`), `testItem()` (`@apc/domain/test-items`), `itemListsOf()` (`@apc/domain/test-lists`). Os tamanhos de tela vêm de `@apc/ui-spec/screens` e as mensagens dos módulos compartilhados (`LOGIN_MESSAGES`, `REGISTER_MESSAGES`…), então um teste nunca repete um número ou uma mensagem.
@@ -686,6 +774,18 @@ test("Desktop: …", { tag: [TEST_TAGS.setup] }, async ({ launchApp }) => {
 - **Os elementos vêm dos locators do E2E da web** (`apps/web/e2e/locators/`), já que uma janela do Electron é uma `Page` do Playwright: `dashboard()`, `userMenu()`, `inventory()` e os demais, e o `setup.ts` para o que só o desktop mostra, como o diálogo Servidor, a chave de recuperação, o aviso de atualização e um dispositivo esperando aprovação.
 - **Um teste que falha** ganha um trace de cada app que abriu, gravado pelo `launchApp` ([Relatórios](#relatórios-e-traces)).
 
+### Como o E2E do celular roda
+
+O Detox move o build de release do app do celular num emulador Android, pelo Jest (`e2e/jest.config.js`). Antes de cada passo ele espera o app se acalmar (as chamadas de rede, os timers e as animações), então um teste nunca espera um tempo fixo. O build é o de release feito para o x86_64 do emulador com `-Papc.e2e=true` (`pnpm --filter @apc/mobile build:e2e`), com o APK de teste de onde o Detox o roda; esse build liga o HTTP simples para a conexão do próprio Detox com o app, que um release mantém desligado ([Arquitetura](architecture.md#phone-app-release--release-do-app-do-celular)).
+
+- **A API de verdade, não um substituto:** cada spec sobe a API com o `useTestServer()` (`e2e/support/server.ts`), numa porta livre presa a `127.0.0.1`, com um arquivo SQLite só dela na pasta temporária do sistema (`apc-e2e-*`), migrado e semeado com os usuários de teste e os itens do seed. Ela responde em HTTPS com um certificado feito para a execução, como um computador de casa faz, e para, com a pasta apagada, quando os testes do arquivo terminam. Assim um teste não alcança nenhum outro servidor, e a sincronização do celular, que um substituto teria de copiar, roda como na loja.
+- **O lado do computador:** o `e2e/support/computer.ts` faz o papel do computador, entrando com um usuário de teste com uma chave de dispositivo própria, como o app desktop faz. O `pairingInvite()` dá o que o diálogo Servidor dele mostra: o endereço como o emulador o alcança (`10.0.2.2:<porta>`), a impressão digital do certificado e um código de entrada. O `markTutorialSeen()` marca o tutorial do Estoque como visto no usuário, e o `serverItems()` e o `serverItemOnceSynced()` leem o que o servidor guarda, para conferir o que o celular mandou. A API confia na hora num dispositivo cujas requisições vêm do próprio computador, e as do emulador vêm de `127.0.0.1`, então nenhum dispositivo espera aprovação.
+- **Uma instalação nova a cada login:** o `launchFreshApp()` (`e2e/support/device.ts`) põe as escalas de animação do emulador em 0, que o React Native lê como movimento reduzido, esconde os diálogos "não está respondendo" do Android, que um emulador recém-ligado mostra por cima do app, e abre o app como uma instalação nova. O `logIn(server)` (`e2e/locators/auth.ts`) então o pareia digitando os códigos, como um celular sem câmera faz, para um usuário que já viu o tutorial: o Dashboard no Estoque, como a maioria dos testes começa. A spec do pareamento começa da tela de conexão.
+- **Elementos pelo `e2e/locators/<escopo>.ts`,** como os do E2E da web: pelo rótulo que o Android lê (`by.label`), depois pelo texto (`by.text`), depois pelo style id (`by.id`) para o que não tem nenhum dos dois, sem asserções. O Android guarda o texto de um botão, de uma aba, de um cabeçalho e de um toast em maiúsculas, como o estilo deles mostra, então o `button()` e o `toast()` recebem os textos como os catálogos os escrevem e os procuram em maiúsculas. Os textos vêm dos catálogos (`PHONE_TEXTS`, `INVENTORY_SCREEN_TEXTS`…), no idioma que o locator recebe, português por padrão.
+- **Um toast** aparece por um tempo marcado num timer, que o Detox esperaria acabar antes de olhar: o passo que o mostra e a conferência rodam dentro do `unsynced()`, que desliga a espera do Detox para eles.
+- **Escrevendo um:** valem as regras de [Escrevendo um teste](#escrevendo-um-teste), com `Mobile:` como prefixo, as tags no fim do título pelo `tagged()` ([Tags](#tags)), uma spec por tela ou fluxo chamada `<área>-<tela-ou-fluxo>.e2e.ts` e um teste em inglês por tela. O Jest roda os arquivos um por vez (`maxWorkers: 1`), já que há um emulador.
+- **O emulador** é um só dos testes, o `APC_E2E` ou o que o `DETOX_AVD` nomeia, que o Detox liga quando ele não está rodando. O Detox desinstala o app dele antes de cada login, com os dados, então ele nunca roda num emulador em que o app guarda dados de verdade ([Rodando os testes](#rodando-os-testes)).
+
 ### Tags
 
 Todo teste do Playwright, da web, da demo e do desktop, tem uma tag de área e as tags de tipo que se aplicam. Elas vêm de `TEST_TAGS` em `@apc/domain/test-tags`, então um erro de digitação não compila:
@@ -697,7 +797,7 @@ test("Web: items are added and edited through the item form", { tag: [TEST_TAGS.
 | Tag | Testes |
 |---|---|
 | `@auth`, `@dashboard`, `@catalog`, `@inventory`, `@notifications`, `@setup` | A área: o escopo de style id que o teste cobre. Cada teste tem exatamente uma. |
-| `@smoke` | Os fluxos de que uma versão precisa: o app web alcançando a API, o login, a lista do Estoque, criar e editar um item, navegar pelo Catálogo até uma ficha de motor, o login do desktop |
+| `@smoke` | Os fluxos de que uma versão precisa: o app web alcançando a API, o login, a lista do Estoque, criar e editar um item, navegar pelo Catálogo até uma ficha de motor, o login do desktop, e no celular o pareamento, a lista do Estoque e o formulário do item |
 | `@layout` | Tamanhos e rolagem |
 | `@theme` | Os estilos e modos |
 | `@a11y` | A acessibilidade de uma tela: `await expect(page).toBeAccessible()` roda o axe e reprova uma violação séria ou crítica, listando cada uma com os elementos dela. Uma violação que já tem issue de bug fica em `KNOWN_VIOLATIONS` (`e2e/support/accessibility.ts`): a checagem a deixa de fora e cita a issue numa anotação `issue`, até o pull request que a corrige tirar a entrada |
@@ -709,9 +809,11 @@ test("Web: items are added and edited through the item form", { tag: [TEST_TAGS.
 
 O título mantém o prefixo (`Web:`, `Desktop:`), e as tags vêm depois dele no relatório. Um teste pulado até uma issue ficar pronta diz isso numa anotação `issue`, com o link da issue.
 
+Os testes do Detox do celular levam as mesmas tags no fim do título, pelo `tagged()` (`apps/mobile/e2e/support/tags.ts`), já que o Jest não tem tags próprias: `pnpm --filter @apc/mobile test:e2e -t @smoke` roda os `@smoke`.
+
 ### Mapa de cobertura
 
-O que cada teste do Playwright confere, por área e por tela ou fluxo, para que um teste que repetiria outro apareça antes de ser escrito. **Projetos** diz onde ele roda: nos dois projetos da web (`desktop` 1280×720 e `mobile` 360×780), num deles (o teste é `@desktop-only` ou `@mobile-only`), ou no app compilado no Electron (o E2E do desktop). **Spec** é `apps/web/e2e/<spec>.spec.ts`; `demo` é a da demo (`apps/web/e2e-demo/`), e `desktop/<spec>` a do app desktop (`apps/desktop/e2e/`). **Tipos** lista as tags de tipo além da área. Cada comportamento é conferido por um teste; um teste que acrescenta, remove ou move uma conferência atualiza a linha dele ([Escrevendo um teste](#escrevendo-um-teste)).
+O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste que repetiria outro apareça antes de ser escrito. **Projetos** diz onde ele roda: nos dois projetos da web (`desktop` 1280×720 e `mobile` 360×780), num deles (o teste é `@desktop-only` ou `@mobile-only`), no app compilado no Electron (o E2E do desktop), ou no app do celular num emulador Android (o E2E do celular). **Spec** é `apps/web/e2e/<spec>.spec.ts`; `demo` é a da demo (`apps/web/e2e-demo/`), `desktop/<spec>` a do app desktop (`apps/desktop/e2e/`), e `mobile/<spec>` a do app do celular (`apps/mobile/e2e/<spec>.e2e.ts`). **Tipos** lista as tags de tipo além da área. Cada comportamento é conferido por um teste; um teste que acrescenta, remove ou move uma conferência atualiza a linha dele ([Escrevendo um teste](#escrevendo-um-teste)).
 
 #### Autenticação (`@auth`)
 
@@ -731,6 +833,8 @@ O que cada teste do Playwright confere, por área e por tela ou fluxo, para que 
 |  | uma sessão expirada, avisada no login | `guard` | ambos |  |
 | App desktop | entra; tamanho da janela; sessão, tema e aba mantidos após reiniciar | `desktop/smoke` | Electron | `@smoke` |
 |  | um celular esperando é autorizado e listado | `desktop/devices` | Electron |  |
+| App do celular | pareia digitando os códigos do computador e abre no Estoque | `mobile/auth-pairing` | Android | `@smoke` |
+|  | um código de entrada que o servidor recusa é dito, e nada pareia | `mobile/auth-pairing` | Android |  |
 | Acessibilidade | o login: o axe não acha violação séria | `login` | ambos | `@a11y` |
 |  | o cadastro: o axe não acha violação séria | `register` | ambos | `@a11y` |
 
@@ -753,6 +857,8 @@ O que cada teste do Playwright confere, por área e por tela ou fluxo, para que 
 |  | Sobre esta versão: a versão e as notas | `desktop/bundled` | Electron | `@bundled` |
 |  | com o inglês escolhido, About this version mostra as notas em inglês | `desktop/bundled` | Electron | `@bundled` |
 | Tema | as cores e a fonte de cada estilo e modo | `theme` | ambos | `@theme` |
+| App do celular | a barra inferior: cada aba, Alertas, e Conta com o usuário | `mobile/dashboard-bottom-bar` | Android |  |
+|  | em inglês: o menu do usuário, a barra inferior e as abas | `mobile/dashboard-bottom-bar` | Android |  |
 | Acessibilidade | a moldura e o menu do usuário: o axe não acha violação séria | `dashboard` | ambos | `@a11y` |
 
 #### Estoque (`@inventory`)
@@ -809,6 +915,9 @@ O que cada teste do Playwright confere, por área e por tela ou fluxo, para que 
 |  | o tour das listas pelo Tutoriais: duas categorias de teste criadas, a primeira renomeada, juntada à segunda e a segunda excluída, à mão e com Fazer por mim, e pulado; as outras categorias como estavam | `inventory-lists-tutorial` | ambos |  |
 |  | o tour da árvore de um modelo no Catálogo pelo Tutoriais: um modelo de teste montado até um motor com a ficha, uma segunda versão movida para cima, à mão na árvore do desktop e nas folhas do celular e com Fazer por mim, e pulado; o modelo de teste tirado do catálogo | `catalog-tree-tutorial` | ambos |  |
 | Demo | buscar, filtrar, cadastrar, editar, excluir na demo | `demo` | ambos | `@demo` |
+| App do celular | os itens do servidor, os alertas de estoque e o contador | `mobile/inventory-list` | Android | `@smoke` |
+|  | um chip de situação do estoque deixa só os itens dela | `mobile/inventory-list` | Android |  |
+|  | cadastrar um item pelo formulário e depois editar o estoque: o card e o servidor recebem os dois | `mobile/inventory-form` | Android | `@smoke` |
 | Acessibilidade | a lista, com os alertas de estoque: o axe não acha violação séria | `inventory-list` | ambos | `@a11y` |
 |  | o formulário do item: o axe não acha violação séria | `inventory-form` | ambos | `@a11y` |
 |  | os detalhes do item: o axe não acha violação séria | `inventory-details` | ambos | `@a11y` |
@@ -951,6 +1060,9 @@ pnpm --filter @apc/web exec playwright install chromium
 | `pnpm --filter @apc/web exec playwright codegen localhost:5173` | Grava cliques como locators, para começar um teste |
 | `pnpm --filter @apc/web test:e2e:demo` | E2E da demo (monte o `site/` antes, abaixo) |
 | `pnpm --filter @apc/desktop test:e2e` | E2E do desktop (faça antes o build da web e do desktop) |
+| `pnpm --filter @apc/mobile build:e2e` | Gera o app do celular e o APK de teste para o emulador |
+| `pnpm --filter @apc/mobile test:e2e` | E2E do celular, no emulador dos testes (abaixo) |
+| `pnpm --filter @apc/mobile test:e2e e2e/inventory-form.e2e.ts` | Uma spec do celular; `-t @smoke` roda os testes com uma tag |
 
 **O E2E da web sobe a própria API e o próprio app web.** Se algo já responde na porta 3333 ou na 5173, a execução falha com `… is already used`: na 3333 pode ser o app desktop instalado, servindo seus dados reais. Feche-o, ou descubra quem ocupa a porta no PowerShell (se nada aparecer, ninguém escuta ali):
 
@@ -986,6 +1098,26 @@ pnpm turbo run build --filter=@apc/web --filter=@apc/desktop
 
 ```bash
 pnpm --filter @apc/desktop test:e2e
+```
+
+**Celular:** a suíte precisa do SDK do Android (`ANDROID_HOME`), do Java 17 e de um emulador só dela, criado uma vez com as ferramentas do SDK (ou o Device Manager do Android Studio) na imagem de sistema que o CI usa:
+
+```bash
+sdkmanager "system-images;android-37.0;google_apis;x86_64"
+```
+
+```bash
+avdmanager create avd --name APC_E2E --package "system-images;android-37.0;google_apis;x86_64" --device pixel_7
+```
+
+O Detox liga o `APC_E2E`, ou o AVD que o `DETOX_AVD` nomeia. Ele desinstala o app dele, com os dados, antes de cada login: nunca lhe dê um emulador em que o app guarda dados de verdade. Gere os APKs, na primeira vez e depois de cada mudança no app, e rode a suíte; o Detox liga o emulador quando ele não está rodando, e desliga o que ligou quando termina. Os testes sobem a própria API em portas livres, então nada precisa rodar antes, e eles nunca alcançam um servidor na porta 3333.
+
+```bash
+pnpm --filter @apc/mobile build:e2e
+```
+
+```bash
+pnpm --filter @apc/mobile test:e2e
 ```
 
 ### Testes de screenshot
@@ -1060,6 +1192,7 @@ grava referências daquele sistema (`-win32.png`, `-darwin.png`) na primeira exe
 
   Para guardar o de um teste que passa, passe `--trace on`.
 - **Desktop:** o screenshot do Playwright captura as janelas do app, mas o `trace.zip` dele só tem os passos do teste. Então o `launchApp` grava cada app que o teste abriu, pela mesma opção `trace`, em `trace-1.zip`, `trace-2.zip`…, anexados ao teste. O trace de um app é salvo quando ele fecha, pelo `app.close()` do teste ou quando o teste termina; um app que sai de outro jeito fica sem.
+- **Celular:** o Detox mostra cada teste e a falha dele no terminal. Com `--record-logs failing --take-screenshots failing --record-videos failing --artifacts-location <pasta>` ele guarda o log do app, um screenshot e uma gravação de cada teste que falhou nessa pasta, como o CI faz: o job `e2e` do workflow *Android*, que só roda à mão (os pull requests o pulam), os envia no artefato `android-e2e-artifacts` quando um teste falha, guardado por 7 dias. No Windows o Detox não consegue salvá-los, porque nomeia as pastas deles com ✓ e ✗, que o `adb pull` não consegue gravar lá.
 - **No CI** o reporter `github` marca cada falha nas linhas do pull request, e o relatório HTML é enviado quando o job falha, guardado por 7 dias:
 
   | Workflow | Suíte | Artefato |
@@ -1074,7 +1207,7 @@ grava referências daquele sistema (`-win32.png`, `-darwin.png`) na primeira exe
 ### Mantendo os testes
 
 - **Mudou um texto da interface:** o E2E encontra os elementos pelos nomes em português. Troque o texto no teste também, ou melhor, leia-o do módulo compartilhado que já o guarda (`LOGIN_MESSAGES`, `REGISTER_MESSAGES`, `ENGINE_SHEETS`), como as specs de login e cadastro fazem.
-- **Mudou a API:** uma rota nova ou alterada chega a três substitutos: `apps/web/e2e/stubs/items.ts`/`users.ts` (E2E da web), `apps/desktop/e2e/stubApi.ts` (E2E do desktop) e `apps/web/src/demo/demoApi.ts` (a demo). O CI confere os três contra o `@apc/domain/api-routes`: `e2e/stand-ins.spec.ts`, `e2e/stub-api.spec.ts` e `demoRoutes.test.ts` chamam cada rota que um substituto responde e leem o corpo com o schema da API, e reprovam uma rota da lista que nem é chamada nem está nomeada como uma que o substituto deixa de fora. Atualize os substitutos, ou essa lista, no mesmo pull request.
+- **Mudou a API:** uma rota nova ou alterada chega a três substitutos: `apps/web/e2e/stubs/items.ts`/`users.ts` (E2E da web), `apps/desktop/e2e/stubApi.ts` (E2E do desktop) e `apps/web/src/demo/demoApi.ts` (a demo). O CI confere os três contra o `@apc/domain/api-routes`: `e2e/stand-ins.spec.ts`, `e2e/stub-api.spec.ts` e `demoRoutes.test.ts` chamam cada rota que um substituto responde e leem o corpo com o schema da API, e reprovam uma rota da lista que nem é chamada nem está nomeada como uma que o substituto deixa de fora. Atualize os substitutos, ou essa lista, no mesmo pull request. O E2E do celular roda a API de verdade, então não tem substituto; uma mudança nas rotas de pareamento ou de sessão chega ao `apps/mobile/e2e/support/computer.ts`.
 - **Style ids mudam** com o nome do arquivo de um componente ou seus slots. Um teste que lê um deles falha com "element not found": procure o id em `e2e/locators/` e siga o novo ali, que as specs seguem junto. Um rótulo renomeado muda ali do mesmo jeito.
 - **Mudou a aparência de um componente base:** os testes de screenshot dele reprovam no CI, com as diferenças no artefato `screenshots`. Quando a mudança é de propósito, atualize as referências como diz [Testes de screenshot](#testes-de-screenshot); quando não é, corrija o componente.
 - **Uma aba em construção** deixa seus testes pulados, atrás de um `test.skip` que lê a marca `wip` da aba (como as specs do Catálogo fizeram até a #449). Eles voltam sozinhos quando o `wip` sai.

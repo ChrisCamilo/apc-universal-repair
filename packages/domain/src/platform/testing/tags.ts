@@ -1,6 +1,7 @@
-// The tags of the Playwright tests, web, demo and desktop, so a typo in one doesn't compile. Every test has one area
-// tag, the style-id scope it covers, and the kind tags that apply; `playwright test --grep @inventory` runs a subset.
-// Not for the app itself.
+// The tags of the E2E tests, so a typo in one doesn't compile: the Playwright tests, web, demo and desktop, and the
+// phone's Detox tests, which carry them in their titles (apps/mobile/e2e/support/tags.ts). Every test has one area tag,
+// the style-id scope it covers, and the kind tags that apply; `playwright test --grep @inventory` or `detox test -t
+// @inventory` runs a subset. Not for the app itself.
 
 export const TEST_TAGS = {
   // The areas, after the style-id scopes.
@@ -13,7 +14,7 @@ export const TEST_TAGS = {
   // The kinds.
   /**
    * The flows a release needs: the login, the Inventory's list, creating and editing an item, browsing the Catalog,
-   * the desktop's sign-in.
+   * the desktop's sign-in, the phone's pairing.
    */
   smoke: "@smoke",
   /** Sizes and scrolling. */

@@ -12,6 +12,8 @@ name: Android
 # APK carries no server address: the app pairs with the server at home on its first start. It signs with the upload
 # key when the ANDROID_UPLOAD_* secrets are set, and with the debug key otherwise, naming the artifact -debug-signed
 # then: that APK installs, but can't update one signed with the upload key.
+# The `e2e` job, only on runs by hand, runs the phone app's main flows on an Android emulator, uploading Detox's
+# artifacts when a test fails. Pull requests skip it: the phone app's Jest tests run in the CI workflow.
 on:
   workflow_dispatch:
   workflow_call:
@@ -180,3 +182,137 @@ jobs:
           name: release-apk
           path: ${{ runner.temp }}/release-apk/
           retention-days: 1
+
+  # The phone app's main flows on an Android emulator (apps/mobile/e2e, docs/testing.md), only on runs by hand: never on
+  # pull requests, nor for a release. Detox drives the release build made for the emulator's x86_64 with -Papc.e2e=true (see
+  # app/build.gradle), against the API each test file starts with a seeded SQLite of its own. On a failure, Detox's
+  # logs, screenshots and recordings of the failed tests are uploaded, kept 7 days.
+  e2e:
+    # The Desktop workflow's release calls this workflow from its own run by hand, with `release: true`.
+    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.release }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      # Placeholder: only needed for `prisma generate` to resolve the API's config; each test file's API gets its own
+      # SQLite file.
+      DATABASE_URL: "postgresql://user:password@localhost:5432/apc_universal_repair"
+      # The emulator Detox boots (.detoxrc.js), made below from this system image.
+      DETOX_AVD: APC_E2E
+      SYSTEM_IMAGE: "system-images;android-37.0;google_apis;x86_64"
+    defaults:
+      run:
+        working-directory: apps/mobile/android
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        working-directory: .
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate the API's database clients
+        working-directory: .
+        run: pnpm --filter @apc/api db:generate
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      # As in the android job above.
+      - name: Install the NDK and CMake
+        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.1.12297006" "cmake;3.31.6"
+
+      # As in the android job above. Its objects are for arm64-v8a, and this job's for x86_64, so each job keeps its own
+      # cache; Gradle's build cache, the same for both, comes from the android job's until this one has saved its own.
+      - name: Install ccache
+        working-directory: ${{ runner.temp }}
+        env:
+          CCACHE_VERSION: 4.14.3
+          CCACHE_SHA256: c94a5688546883eee4c87764b34fa2eb18a4879421a51589c37538aed6312dfc
+        run: |
+          archive="ccache-$CCACHE_VERSION-linux-x86_64-glibc.tar.xz"
+          curl --fail --silent --show-error --location --retry 5 --output "$archive" \
+            "https://github.com/ccache/ccache/releases/download/v$CCACHE_VERSION/$archive"
+          echo "$CCACHE_SHA256  $archive" | sha256sum --check
+          tar -xJf "$archive"
+          mkdir -p "$HOME/.local/bin"
+          cp "ccache-$CCACHE_VERSION-linux-x86_64-glibc/ccache" "$HOME/.local/bin/"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          {
+            echo "CCACHE_DIR=$HOME/.ccache"
+            echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE"
+            echo "CCACHE_COMPILERCHECK=content"
+            echo "CCACHE_MAXSIZE=2G"
+          } >> "$GITHUB_ENV"
+
+      - name: Restore the compiled C++ and Gradle's build cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.ccache
+            ~/.gradle/caches/build-cache-1
+          key: android-e2e-${{ github.run_id }}
+          restore-keys: |
+            android-e2e-
+            android-build-
+
+      # Signed with the debug key, as nothing here installs it on a phone.
+      - name: Build the app and its tests for the emulator
+        run: ./gradlew assembleRelease assembleAndroidTest -Papc.e2e=true -Papc.ccache=true -PreactNativeArchitectures=x86_64
+
+      - name: Say how much C++ ccache reused
+        if: always()
+        run: ccache --show-stats
+
+      # GitHub's Ubuntu runners have KVM, which the emulator needs to run an x86_64 system at speed, open to root alone;
+      # this udev rule opens it to the runner's user.
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      # The emulator and its system image come from the SDK's own tools: the repository allows only GitHub's own
+      # actions and pnpm's. avdmanager and the emulator Detox runs may each look for the AVDs in a folder of their own,
+      # so the variables the Android tools read name one for all, and the step fails here, saying where the AVD went,
+      # when the emulator doesn't list it.
+      - name: Create the emulator
+        run: |
+          for name in ANDROID_USER_HOME ANDROID_EMULATOR_HOME; do echo "$name=$HOME/.android" >> "$GITHUB_ENV"; done
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+          export ANDROID_USER_HOME="$HOME/.android" ANDROID_EMULATOR_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager emulator "$SYSTEM_IMAGE"
+          echo no | $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager create avd --name "$DETOX_AVD" --package "$SYSTEM_IMAGE" --device pixel_7
+          if ! $ANDROID_HOME/emulator/emulator -list-avds | grep -qx "$DETOX_AVD"; then
+            echo "::error::The emulator doesn't list $DETOX_AVD."
+            $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager list avd
+            find / -name "$DETOX_AVD.ini" -o -name "$DETOX_AVD.avd" 2>/dev/null
+            exit 1
+          fi
+
+      # Detox boots the emulator without a window, drawing with the CPU, as the runner has no GPU.
+      - name: Run the phone E2E
+        working-directory: apps/mobile
+        run: >-
+          pnpm test:e2e --headless --gpu swiftshader_indirect --record-logs failing --take-screenshots failing
+          --record-videos failing --artifacts-location "$RUNNER_TEMP/detox-artifacts"
+
+      - name: Upload Detox's logs, screenshots and recordings
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-e2e-artifacts
+          path: ${{ runner.temp }}/detox-artifacts/
+          retention-days: 7
