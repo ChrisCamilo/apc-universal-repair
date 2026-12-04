@@ -17,21 +17,21 @@ APC Universal Repair is all rights reserved ([LICENSE](../LICENSE), `UNLICENSED`
 
 ### Every installed package, by license
 
-1410 packages, development ones included:
+1472 packages, development ones included:
 
 | License | Packages |
 |---|---|
-| MIT | 1156 |
-| ISC | 80 |
-| Apache-2.0 | 61 |
-| BSD-3-Clause | 38 |
-| BSD-2-Clause | 27 |
+| MIT | 1204 |
+| ISC | 84 |
+| Apache-2.0 | 62 |
+| BSD-3-Clause | 41 |
+| BSD-2-Clause | 29 |
 | BlueOak-1.0.0 | 15 |
-| MPL-2.0 | 6 |
+| MPL-2.0 | 7 |
 | OFL-1.1 | 6 |
 | (MIT OR CC0-1.0) | 4 |
 | 0BSD | 3 |
-| Unlicense | 2 |
+| Unlicense | 3 |
 | (BSD-2-Clause OR MIT OR Apache-2.0) | 1 |
 | (MIT OR Apache-2.0) | 1 |
 | (MIT OR WTFPL) | 1 |
@@ -42,8 +42,10 @@ APC Universal Repair is all rights reserved ([LICENSE](../LICENSE), `UNLICENSED`
 | EPL-2.0 | 1 |
 | MIT and ISC | 1 |
 | Python-2.0 | 1 |
+| Unknown | 1 |
 | WTFPL | 1 |
 | WTFPL OR ISC | 1 |
+| bsd | 1 |
 
 ### Outside the permissive licenses
 
@@ -51,12 +53,15 @@ APC Universal Repair is all rights reserved ([LICENSE](../LICENSE), `UNLICENSED`
 |---|---|---|---|
 | @axe-core/playwright 4.14.1 | MPL-2.0 | no | The accessibility rules the web E2E run on each screen, unchanged and used only by the tests: they don't ship. |
 | axe-core 4.14.1 | MPL-2.0 | no | The accessibility rules the web E2E run on each screen, unchanged and used only by the tests: they don't ship. |
+| exeunt 1.1.0 | MPL-2.0 | no | A helper of bunyan, the logger of Detox's CLI, which runs the phone app's E2E, unchanged and used only by the tests: it doesn't ship. |
 | lightningcss 1.32.0 | MPL-2.0 | no | Tailwind's CSS compiler, used only while building: the CSS it writes is the project's own, and the compiler doesn't ship. |
 | lightningcss 1.33.0 | MPL-2.0 | no | Tailwind's CSS compiler, used only while building: the CSS it writes is the project's own, and the compiler doesn't ship. |
 | lightningcss-win32-x64-msvc 1.32.0 | MPL-2.0 | no | Tailwind's CSS compiler, used only while building: the CSS it writes is the project's own, and the compiler doesn't ship. |
 | lightningcss-win32-x64-msvc 1.33.0 | MPL-2.0 | no | Tailwind's CSS compiler, used only while building: the CSS it writes is the project's own, and the compiler doesn't ship. |
 | @img/sharp-win32-x64 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | yes | sharp's prebuilt binary, with libvips under the LGPL as its own DLLs (libvips-42.dll). They ship unchanged, as separate libraries the user can replace, with their notice and their source at https://github.com/libvips/libvips, which the LGPL allows in a closed product. |
+| @wix-pilot/detox 1.0.13 | Unknown | no | Detox's adapter for Pilot, its natural-language test writer, which Detox brings along and the phone app's E2E don't use. Its package names no license; its repository (https://github.com/wix-incubator/pilot) is MIT. Used only by the tests: it doesn't ship. |
 | elkjs 0.11.1 | EPL-2.0 | no | The graph layout of Prisma Studio, in the Prisma CLI, a development tool: it doesn't ship. |
+| multi-sort-stream 1.0.4 | bsd | no | A stream helper of Detox's logs, under the BSD license with two clauses, as its LICENSE says, though its package spells it bsd. Used only by the phone app's E2E: it doesn't ship. |
 
 ### Android libraries
 
@@ -104,21 +109,21 @@ O APC Universal Repair tem todos os direitos reservados ([LICENSE](../LICENSE), 
 
 ### Todos os pacotes instalados, por licença
 
-1410 pacotes, os de desenvolvimento inclusive:
+1472 pacotes, os de desenvolvimento inclusive:
 
 | Licença | Pacotes |
 |---|---|
-| MIT | 1156 |
-| ISC | 80 |
-| Apache-2.0 | 61 |
-| BSD-3-Clause | 38 |
-| BSD-2-Clause | 27 |
+| MIT | 1204 |
+| ISC | 84 |
+| Apache-2.0 | 62 |
+| BSD-3-Clause | 41 |
+| BSD-2-Clause | 29 |
 | BlueOak-1.0.0 | 15 |
-| MPL-2.0 | 6 |
+| MPL-2.0 | 7 |
 | OFL-1.1 | 6 |
 | (MIT OR CC0-1.0) | 4 |
 | 0BSD | 3 |
-| Unlicense | 2 |
+| Unlicense | 3 |
 | (BSD-2-Clause OR MIT OR Apache-2.0) | 1 |
 | (MIT OR Apache-2.0) | 1 |
 | (MIT OR WTFPL) | 1 |
@@ -129,8 +134,10 @@ O APC Universal Repair tem todos os direitos reservados ([LICENSE](../LICENSE), 
 | EPL-2.0 | 1 |
 | MIT and ISC | 1 |
 | Python-2.0 | 1 |
+| Unknown | 1 |
 | WTFPL | 1 |
 | WTFPL OR ISC | 1 |
+| bsd | 1 |
 
 ### Fora das licenças permissivas
 
@@ -138,12 +145,15 @@ O APC Universal Repair tem todos os direitos reservados ([LICENSE](../LICENSE), 
 |---|---|---|---|
 | @axe-core/playwright 4.14.1 | MPL-2.0 | não | As regras de acessibilidade que o E2E da web roda em cada tela, sem mudanças e usadas só pelos testes: elas não vão junto. |
 | axe-core 4.14.1 | MPL-2.0 | não | As regras de acessibilidade que o E2E da web roda em cada tela, sem mudanças e usadas só pelos testes: elas não vão junto. |
+| exeunt 1.1.0 | MPL-2.0 | não | Um auxiliar do bunyan, o logger do CLI do Detox, que roda o E2E do app do celular, sem mudanças e usado só pelos testes: ele não vai junto. |
 | lightningcss 1.32.0 | MPL-2.0 | não | O compilador de CSS do Tailwind, usado só no build: o CSS que ele escreve é do projeto, e o compilador não vai junto. |
 | lightningcss 1.33.0 | MPL-2.0 | não | O compilador de CSS do Tailwind, usado só no build: o CSS que ele escreve é do projeto, e o compilador não vai junto. |
 | lightningcss-win32-x64-msvc 1.32.0 | MPL-2.0 | não | O compilador de CSS do Tailwind, usado só no build: o CSS que ele escreve é do projeto, e o compilador não vai junto. |
 | lightningcss-win32-x64-msvc 1.33.0 | MPL-2.0 | não | O compilador de CSS do Tailwind, usado só no build: o CSS que ele escreve é do projeto, e o compilador não vai junto. |
 | @img/sharp-win32-x64 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | sim | O binário pronto do sharp, com a libvips sob a LGPL nas próprias DLLs (libvips-42.dll). Elas vão sem mudanças, como bibliotecas separadas que o usuário pode trocar, com o aviso delas e o código-fonte em https://github.com/libvips/libvips, o que a LGPL permite num produto fechado. |
+| @wix-pilot/detox 1.0.13 | Unknown | não | O adaptador do Detox para o Pilot, o escritor de testes em linguagem natural dele, que o Detox traz junto e o E2E do app do celular não usa. O pacote não nomeia licença; o repositório dele (https://github.com/wix-incubator/pilot) é MIT. Usado só pelos testes: ele não vai junto. |
 | elkjs 0.11.1 | EPL-2.0 | não | O layout de grafos do Prisma Studio, no CLI do Prisma, uma ferramenta de desenvolvimento: ele não vai junto. |
+| multi-sort-stream 1.0.4 | bsd | não | Um auxiliar de streams dos logs do Detox, sob a licença BSD de duas cláusulas, como o LICENSE dele diz, embora o pacote a escreva bsd. Usado só pelo E2E do app do celular: ele não vai junto. |
 
 ### Bibliotecas Android
 

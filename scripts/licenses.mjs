@@ -83,6 +83,24 @@ export const REVIEWED = [
     pt: "As regras de acessibilidade que o E2E da web roda em cada tela, sem mudanças e usadas só pelos testes: elas não vão junto.",
   },
   {
+    name: /^exeunt$/,
+    license: "MPL-2.0",
+    en: "A helper of bunyan, the logger of Detox's CLI, which runs the phone app's E2E, unchanged and used only by the tests: it doesn't ship.",
+    pt: "Um auxiliar do bunyan, o logger do CLI do Detox, que roda o E2E do app do celular, sem mudanças e usado só pelos testes: ele não vai junto.",
+  },
+  {
+    name: /^@wix-pilot\/detox$/,
+    license: "Unknown",
+    en: "Detox's adapter for Pilot, its natural-language test writer, which Detox brings along and the phone app's E2E don't use. Its package names no license; its repository (https://github.com/wix-incubator/pilot) is MIT. Used only by the tests: it doesn't ship.",
+    pt: "O adaptador do Detox para o Pilot, o escritor de testes em linguagem natural dele, que o Detox traz junto e o E2E do app do celular não usa. O pacote não nomeia licença; o repositório dele (https://github.com/wix-incubator/pilot) é MIT. Usado só pelos testes: ele não vai junto.",
+  },
+  {
+    name: /^multi-sort-stream$/,
+    license: "bsd",
+    en: "A stream helper of Detox's logs, under the BSD license with two clauses, as its LICENSE says, though its package spells it bsd. Used only by the phone app's E2E: it doesn't ship.",
+    pt: "Um auxiliar de streams dos logs do Detox, sob a licença BSD de duas cláusulas, como o LICENSE dele diz, embora o pacote a escreva bsd. Usado só pelo E2E do app do celular: ele não vai junto.",
+  },
+  {
     name: /^elkjs$/,
     license: "EPL-2.0",
     en: "The graph layout of Prisma Studio, in the Prisma CLI, a development tool: it doesn't ship.",

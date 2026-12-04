@@ -5,6 +5,12 @@ allowBuilds:
   '@prisma/engines': true
   # SQLite's native module, with SQLite3 Multiple Ciphers to encrypt the file, downloaded prebuilt for the platform.
   better-sqlite3-multiple-ciphers: true
+  # Detox's install script builds its iOS framework on macOS and rewrites the app's Gradle wrapper to a version it
+  # picks for older React Native releases; the phone app keeps its own wrapper, and takes Detox's Android library
+  # prebuilt from the package.
+  detox: false
+  # DTrace probes for bunyan, the logger of Detox's CLI; optional, and not used on Windows or Linux.
+  dtrace-provider: false
   electron: true
   # The Squirrel installer of electron-builder; the desktop app ships as NSIS and portable only.
   electron-winstaller: false
