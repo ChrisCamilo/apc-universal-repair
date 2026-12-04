@@ -89,6 +89,15 @@ def enableProguardInReleaseBuilds = false
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
 
+/**
+ * With -Papc.e2e=true, as the end-to-end tests build (see ../.detoxrc.js), the instrumentation tests run against the
+ * release, and that release allows clear text, which Detox's connection to its server on the computer needs
+ * (ws://localhost). Without it, the release is the one that ships, allowing HTTPS only. Detox's library is its npm
+ * package's version.
+ */
+def e2e = findProperty("apc.e2e") == "true"
+def detoxVersion = new groovy.json.JsonSlurper().parse(file('../../node_modules/detox/package.json')).version
+
 android {
     ndkVersion = rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
@@ -104,7 +113,9 @@ android {
     }
 
     namespace = "com.apc.universalrepair"
+    testBuildType = e2e ? "release" : "debug"
     defaultConfig {
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         applicationId "com.apc.universalrepair"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
@@ -210,5 +221,17 @@ dependencies {
         implementation("com.facebook.react:hermes-android")
     } else {
         implementation jscFlavor
+    }
+
+    androidTestImplementation("com.wix:detox:${detoxVersion}")
+}
+
+// React Native sets the release's clear text off once the build types are final; the end-to-end build turns it on
+// after that.
+if (e2e) {
+    androidComponents {
+        onVariants(selector().withBuildType("release")) { variant ->
+            variant.manifestPlaceholders.put("usesCleartextTraffic", "true")
+        }
     }
 }

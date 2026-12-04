@@ -20,6 +20,13 @@ buildscript {
 
 apply plugin: "com.facebook.react.rootproject"
 
+// Detox's Android library, which the end-to-end tests run the app with (see app/build.gradle), from its npm package.
+allprojects {
+    repositories {
+        maven { url = "$rootDir/../node_modules/detox/Detox-android" }
+    }
+}
+
 // The libraries with C++ code (the camera's and Nitro's) build it with the CMake the app uses, 3.31 (see
 // app/build.gradle): with the default 3.22, ninja can't read their object files' long paths on Windows, and loops
 // re-running CMake. CMake 3.31 warns about every cmake_minimum_required below 3.10, which the NDK's toolchain files and
