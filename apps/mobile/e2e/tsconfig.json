@@ -1,0 +1,5 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": { "types": ["node", "jest"] },
+  "include": ["**/*.ts", "../src/app/phoneTexts.ts"]
+}
