@@ -92,22 +92,24 @@ The code is written with [Claude Code](https://claude.com/claude-code), in a pro
 
 ### Status
 
-🚧 In development: download the [latest release](https://github.com/ChrisCamilo/apc-universal-repair/releases/latest). Work is organized in [epics](https://github.com/ChrisCamilo/apc-universal-repair/issues?q=label%3Aepic):
+🚧 In development: download the [latest release](https://github.com/ChrisCamilo/apc-universal-repair/releases/latest). Work is organized in [epics](https://github.com/ChrisCamilo/apc-universal-repair/issues?q=label%3Aepic), each with its tasks as sub-issues; an epic stays open on GitHub while its area takes new tasks.
 
-| Epic | Status |
-|---|---|
-| MVP: Setup, Design System, Auth, Dashboard and Inventory | ✅ |
-| Mobile Redesign: the screens laid out for phones | ✅ |
-| Phase 2: the Catalog tab | ✅ |
-| Phase 3: notifications and toasts | ✅ |
-| Backend: sessions, SQLite or PostgreSQL, phone pairing and device authorization | ✅ |
-| Internationalization: Portuguese and English | ✅ |
-| QA: shared fixtures, locators and tags, failure reports, Playwright's test agents | ✅ |
-| Offline Mode | 11 of 12 tasks: the test of syncing two phones is left |
-| Inventory | Left: the stock's starting categories and part brands, and checking the vehicle lists against SENATRAN's fleet data |
-| Optimizations | Ongoing, between feature epics |
-| Later: 3D viewer, maintenance specs, diagnostics, pricing | Not started |
-| Car Specs | To be scheduled |
+| Epic | Tasks done | Left |
+|---|---|---|
+| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 42 of 42 | — |
+| [Design System](https://github.com/ChrisCamilo/apc-universal-repair/issues/2) | 30 of 30 | — |
+| [Auth](https://github.com/ChrisCamilo/apc-universal-repair/issues/3) | 6 of 6 | — |
+| [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), with the Catalog tab | 18 of 18 | — |
+| [Inventory](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 43 of 46 | The stock's starting categories and part brands, checking the vehicle lists against SENATRAN's fleet data, and a photos-tutorial test that sometimes fails |
+| [Mobile Redesign](https://github.com/ChrisCamilo/apc-universal-repair/issues/348) | 20 of 20 | — |
+| [Notifications & Toasts](https://github.com/ChrisCamilo/apc-universal-repair/issues/182) | 10 of 10 | — |
+| [Backend](https://github.com/ChrisCamilo/apc-universal-repair/issues/211): sessions, SQLite or PostgreSQL, pairing | 19 of 19 | — |
+| [Internationalization](https://github.com/ChrisCamilo/apc-universal-repair/issues/542) | 8 of 8 | — |
+| [Offline Mode](https://github.com/ChrisCamilo/apc-universal-repair/issues/400) | 11 of 13 | Testing the sync between the computer and two phones, and a save that holds the form on slow phones |
+| [QA & Test Quality](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 26 of 32 | Device checks and exploratory sessions in each release, an update tested on CI, the phone E2E before each release, acceptance criteria in Gherkin, the latest Playwright report on the Pages site, and the final numbers here and on the QA page |
+| [Optimizations & Genericity](https://github.com/ChrisCamilo/apc-universal-repair/issues/132) | 13 of 13 | Ongoing, between feature epics |
+| [Car Specs](https://github.com/ChrisCamilo/apc-universal-repair/issues/5) | No tasks yet | To be scheduled |
+| Later: 3D viewer, maintenance specs, diagnostics, pricing | — | Not started |
 
 The MVP was estimated at 228 story points and closed on October 8, 2026, four weeks after the epics were opened, together with the Catalog tab and the style refactor:
 
@@ -261,22 +263,24 @@ O código é escrito com o [Claude Code](https://claude.com/claude-code), num pr
 
 ### Status
 
-🚧 Em desenvolvimento: baixe a [última release](https://github.com/ChrisCamilo/apc-universal-repair/releases/latest). O trabalho é organizado em [épicos](https://github.com/ChrisCamilo/apc-universal-repair/issues?q=label%3Aepic):
+🚧 Em desenvolvimento: baixe a [última release](https://github.com/ChrisCamilo/apc-universal-repair/releases/latest). O trabalho é organizado em [épicos](https://github.com/ChrisCamilo/apc-universal-repair/issues?q=label%3Aepic), cada um com as suas tasks como sub-issues; um épico fica aberto no GitHub enquanto a área dele recebe tasks novas.
 
-| Épico | Status |
-|---|---|
-| MVP: Setup, Design System, Auth, Dashboard e Estoque | ✅ |
-| Redesign para celular: as telas diagramadas para o celular | ✅ |
-| Fase 2: a aba Catálogo | ✅ |
-| Fase 3: notificações e avisos | ✅ |
-| Backend: sessões, SQLite ou PostgreSQL, pareamento do celular e autorização de aparelhos | ✅ |
-| Internacionalização: português e inglês | ✅ |
-| QA: fixtures, locators e tags compartilhados, relatórios de falha, os agentes de teste do Playwright | ✅ |
-| Modo offline | 11 de 12 tasks: falta o teste de sincronizar dois celulares |
-| Estoque | Falta: as categorias e marcas de peça iniciais do estoque, e conferir as listas de veículos com os dados da frota do SENATRAN |
-| Otimizações | Contínuo, entre os épicos de funcionalidade |
-| Depois: visualizador 3D, ficha de manutenção, diagnósticos, valores de referência | Não começado |
-| Ficha técnica | Sem data |
+| Épico | Tasks concluídas | Falta |
+|---|---|---|
+| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 42 de 42 | — |
+| [Design System](https://github.com/ChrisCamilo/apc-universal-repair/issues/2) | 30 de 30 | — |
+| [Auth](https://github.com/ChrisCamilo/apc-universal-repair/issues/3) | 6 de 6 | — |
+| [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), com a aba Catálogo | 18 de 18 | — |
+| [Estoque](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 43 de 46 | As categorias e marcas de peça iniciais do estoque, conferir as listas de veículos com os dados da frota do SENATRAN, e um teste do tutorial de fotos que às vezes falha |
+| [Redesign para celular](https://github.com/ChrisCamilo/apc-universal-repair/issues/348) | 20 de 20 | — |
+| [Notificações e avisos](https://github.com/ChrisCamilo/apc-universal-repair/issues/182) | 10 de 10 | — |
+| [Backend](https://github.com/ChrisCamilo/apc-universal-repair/issues/211): sessões, SQLite ou PostgreSQL, pareamento | 19 de 19 | — |
+| [Internacionalização](https://github.com/ChrisCamilo/apc-universal-repair/issues/542) | 8 de 8 | — |
+| [Modo offline](https://github.com/ChrisCamilo/apc-universal-repair/issues/400) | 11 de 13 | Testar a sincronização entre o computador e dois celulares, e um salvamento que segura o formulário em celulares lentos |
+| [QA e qualidade dos testes](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 26 de 32 | Conferências em aparelhos e sessões exploratórias em cada release, uma atualização testada no CI, o E2E do celular antes de cada release, critérios de aceite em Gherkin, o último relatório do Playwright no site do Pages, e os números finais aqui e na página de QA |
+| [Otimizações e generalização](https://github.com/ChrisCamilo/apc-universal-repair/issues/132) | 13 de 13 | Contínuo, entre os épicos de funcionalidade |
+| [Ficha técnica](https://github.com/ChrisCamilo/apc-universal-repair/issues/5) | Sem tasks ainda | Sem data |
+| Depois: visualizador 3D, ficha de manutenção, diagnósticos, valores de referência | — | Não começado |
 
 O MVP foi estimado em 228 story points e concluído em 8 de outubro de 2026, quatro semanas depois de os épicos serem abertos, junto com a aba Catálogo e a reorganização dos estilos:
 
