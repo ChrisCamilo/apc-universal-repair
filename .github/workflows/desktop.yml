@@ -11,12 +11,16 @@ name: Desktop
 #   builds first (the job `apk`) and which the phone app looks for to offer the update; without the upload key in the
 #   secrets the APK is debug-signed and left out. The Android workflow also runs the phone E2E on an emulator, and a
 #   failure there stops the release. The notes come from docs/releases/v<version>.md when there is one.
+# - The update test (scripts/update-test.ts) installs the latest release on the runner, adds a user and an item, installs
+#   the new build over it and checks the app opens with its SQLite key and data: before every release, which it stops
+#   when it fails, and on the pull requests that change the installer, the migrations or the desktop's config.
 on:
   workflow_dispatch:
   pull_request:
     paths:
       - "apps/desktop/**"
       - "apps/web/**"
+      - "apps/api/prisma/**"
       - "packages/**"
       - "pnpm-lock.yaml"
       - ".github/workflows/desktop.yml"
@@ -55,6 +59,73 @@ jobs:
         with:
           name: desktop-playwright-report
           path: apps/desktop/playwright-report/
+          retention-days: 7
+
+  # An update from the latest release to this build, on the pull requests that change what an update depends on: the
+  # installer, the migrations, the desktop's config and database setup, or this test. The others skip its steps.
+  update:
+    if: github.event_name == 'pull_request'
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check whether the pull request changes what an update depends on
+        id: paths
+        shell: bash
+        run: |
+          if git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -qE '^(apps/desktop/build/|apps/desktop/electron-builder\.yml|apps/desktop/src/config\.ts|apps/desktop/src/server/database\.ts|apps/api/prisma/(sqlite/)?migrations/|apps/desktop/scripts/update-test\.ts|\.github/workflows/desktop\.yml)'; then
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing an update depends on changed: the update test is skipped."
+          fi
+
+      - uses: pnpm/action-setup@v6
+        if: steps.paths.outputs.needed == 'true'
+        with:
+          run_install: false
+
+      - uses: actions/setup-node@v7
+        if: steps.paths.outputs.needed == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        if: steps.paths.outputs.needed == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the web app and the desktop app
+        if: steps.paths.outputs.needed == 'true'
+        run: pnpm turbo run build --filter=@apc/web --filter=@apc/desktop
+
+      - name: Package
+        if: steps.paths.outputs.needed == 'true'
+        run: pnpm --filter @apc/desktop exec electron-builder --win --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      - name: Test an update from the latest release
+        if: steps.paths.outputs.needed == 'true'
+        shell: bash
+        run: |
+          version=$(node -p "require('./apps/desktop/package.json').version")
+          gh release download --pattern "APC-Universal-Repair-Setup-*.exe" --dir "$RUNNER_TEMP/latest"
+          node --experimental-strip-types --no-warnings apps/desktop/scripts/update-test.ts \
+            --from "$(ls "$RUNNER_TEMP"/latest/*.exe)" --to "apps/desktop/release/APC-Universal-Repair-Setup-$version.exe" \
+            --version "$version" --user-data "$RUNNER_TEMP/update-test"
+
+      - name: Upload the app's data folder
+        if: failure() && steps.paths.outputs.needed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-update-test-data
+          path: ${{ runner.temp }}/update-test/
           retention-days: 7
 
   apk:
@@ -110,6 +181,23 @@ jobs:
         env:
           # Unsigned: no certificate to look for.
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+
+      # Before publishing, the latest release is still the previous version, the one users update from.
+      - name: Test an update from the latest release
+        shell: bash
+        run: |
+          gh release download --pattern "APC-Universal-Repair-Setup-*.exe" --dir "$RUNNER_TEMP/latest"
+          node --experimental-strip-types --no-warnings apps/desktop/scripts/update-test.ts \
+            --from "$(ls "$RUNNER_TEMP"/latest/*.exe)" --to "apps/desktop/release/APC-Universal-Repair-Setup-$VERSION.exe" \
+            --version "$VERSION" --user-data "$RUNNER_TEMP/update-test"
+
+      - name: Upload the app's data folder from the update test
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: desktop-update-test-data
+          path: ${{ runner.temp }}/update-test/
+          retention-days: 7
 
       - name: Download the phone app's APK
         if: needs.apk.outputs.signed == 'true'

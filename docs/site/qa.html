@@ -1863,6 +1863,7 @@
           items: [
             { s: 'live', t: { pt: 'Workflow Desktop rodado no main: versão conferida, smoke, pacote', en: 'Desktop workflow run on main: version checked, smoke, package' } },
             { s: 'live', t: { pt: 'E2E do celular num emulador, no mesmo workflow: uma falha para a release', en: 'The phone E2E on an emulator, in the same workflow: a failure stops the release' } },
+            { s: 'live', t: { pt: 'Atualização da última release para a nova, testada no mesmo workflow com os dados e a chave do SQLite intactos: uma falha para a release', en: 'An update from the latest release to the new one, tested in the same workflow with data and the SQLite key intact: a failure stops the release' } },
             { s: 'live', t: { pt: 'Release marcada como a mais recente, com instalador, blockmap, `latest.yml`, exe portátil e APK', en: 'Release marked latest, with installer, blockmap, `latest.yml`, portable exe and APK' } },
             { s: 'live', t: { pt: 'Corpo da release igual às notas', en: 'Release body equal to the notes' } }
           ]
@@ -1871,7 +1872,6 @@
           g: { pt: 'Conferir no aparelho', en: 'Check on the device' },
           items: [
             { s: 'live', t: { pt: 'Instalador testado isolado quando o instalador ou as migrations mudaram', en: 'Installer tested in isolation when the installer or migrations changed' } },
-            { s: 'live', t: { pt: 'Atualização sobre a versão anterior num `appId` de teste, com os dados intactos', en: 'An update over the previous version under a test `appId`, with data intact' } },
             { s: 'live', t: { pt: 'Smoke manual de 10 min no app instalado: login, estoque, um item, catálogo, sino', en: 'A 10 min manual smoke on the installed app: login, inventory, an item, catalog, bell' } },
             { s: 'live', t: { pt: 'Celular avisa da versão, instala o APK e continua pareado', en: 'The phone says a version is out, installs the APK and stays paired' } },
             { s: 'live', t: { pt: 'Resultados num comentário no PR da release; o que falhar vira issue de bug com severidade', en: 'Results in a comment on the release pull request; what fails becomes a bug issue with its severity' } }
@@ -1908,8 +1908,8 @@
       ];
 
       var GAPS = [
-        { p: { pt: 'Nenhum teste automático de atualização de uma versão para a seguinte.', en: 'No automated test of updating from one version to the next.' },
-          f: { pt: 'Item manual no checklist de release, depois um job que instala a anterior e atualiza.', en: 'A manual release checklist item, then a job that installs the previous one and updates.' } }
+        { s: 'live', p: { pt: 'Nenhum teste automático de atualização de uma versão para a seguinte.', en: 'No automated test of updating from one version to the next.' },
+          f: { pt: 'O workflow Desktop instala a última release e atualiza para a nova, nas releases e nos PRs que mudam o instalador, as migrations ou a configuração.', en: 'The Desktop workflow installs the latest release and updates it to the new one, on releases and on the pull requests that change the installer, the migrations or the config.' } }
       ];
 
       var SOURCES = ['AGENTS.md', 'CLAUDE.md', 'docs/testing.md', '.claude/skills', '.github/workflows'];
@@ -2169,7 +2169,7 @@
 
       function renderGaps() {
         $('gap-list').innerHTML = GAPS.map(function (g, i) {
-          return '<div class="panel gaprow"><p>' + badge('gap') + ' ' + rich(g.p) + '</p><p class="fix">' + rich(g.f) + ' ' + issueLink(GAP_ISSUES[i]) + '</p></div>';
+          return '<div class="panel gaprow"><p>' + badge(g.s || 'gap') + ' ' + rich(g.p) + '</p><p class="fix">' + rich(g.f) + ' ' + issueLink(GAP_ISSUES[i]) + '</p></div>';
         }).join('');
       }
 

@@ -71,6 +71,7 @@ Wait for that run with one `gh run watch <id> --exit-status`, run in the backgro
 - Read `gh run view <id> --log-failed`, and find the cause.
 - A cause in the code or the tooling is fixed through a PR as above (Auto-fix, merge), then the workflow runs again on the new `main`.
 - The phone E2E (the *Android* workflow's `e2e` job) failing stops the release: its `android-e2e-artifacts` artifact has Detox's logs, screenshots and recordings of the failed tests.
+- The update test (*Test an update from the latest release*) failing stops it too: its output says which check failed, and the `desktop-update-test-data` artifact has the app's data folder, its logs included.
 - A flaky step, one that passes on a rerun with nothing changed, is still looked into before rerunning with `gh run rerun <id> --failed`. Say what flaked.
 - The workflow refuses a version already released. If a broken release `v<x.y.z>` or its tag already exists, never delete it yourself: tell the user what is wrong with it and ask.
 
@@ -86,9 +87,8 @@ Then give the user the release's link, the PRs merged on the way, and what was f
 
 ## Device checks
 
-After publishing (README step 5), the release is checked where users run it, and the results go in a comment on the release PR. List the three checks for the user with the PR's link:
+After publishing (README step 5), the release is checked where users run it, and the results go in a comment on the release PR. The update over the previous version needs no check by hand: the workflow tested it before publishing (`scripts/update-test.ts`). List the two checks for the user with the PR's link:
 
-- **The update** over the previous version, both installers built under a test `appId`, with the real data backed up and hashed. It runs on the user's Windows, so it is the apc-installer skill's procedure: risks explained and a yes first, even in "generate and publish".
 - **The installed app, in 10 minutes:** login, the Inventory's list, create and edit an item, the Catalog down to an engine sheet, the bell.
 - **The phone:** says the version is out, installs the APK and stays paired. The workflow's phone E2E already covered the main flows on an emulator; this is the update on a real phone, which they can't check.
 
