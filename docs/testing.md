@@ -207,7 +207,7 @@ test("Web: items are added and edited through the item form", { tag: [TEST_TAGS.
 | `@smoke` | The flows a release needs: the web app reaching the API, the login, the Inventory's list, creating and editing an item, browsing the Catalog down to an engine sheet, the desktop's sign-in, and on the phone the pairing, the Inventory's list and the item form |
 | `@layout` | Sizes and scrolling |
 | `@theme` | The styles and modes |
-| `@a11y` | A screen's accessibility: `await expect(page).toBeAccessible()` runs axe and fails on a serious or critical violation, listing each with its elements. A violation that has its bug issue is in `KNOWN_VIOLATIONS` (`e2e/support/accessibility.ts`): the check leaves it out and names the issue in an `issue` annotation, until the pull request that fixes it removes the entry |
+| `@a11y` | A screen's accessibility: `await expect(page).toBeAccessible()` runs axe and fails on a serious or critical violation, listing each with its elements. A violation that has its bug issue is in `KNOWN_VIOLATIONS` (`e2e/support/accessibility.ts`): the check leaves it out and names the issue in an `issue` annotation, until the pull request that fixes it removes the entry. When its issue finds axe wrong, the entry stays, with the link to axe-core's issue that says so, until the axe release that fixes it |
 | `@motion` | A motion, with reduced motion off |
 | `@demo` | The demo, as Pages serves it |
 | `@bundled` | The desktop app with the server it ships, much slower than with the stand-in API |
@@ -800,7 +800,7 @@ test("Web: items are added and edited through the item form", { tag: [TEST_TAGS.
 | `@smoke` | Os fluxos de que uma versão precisa: o app web alcançando a API, o login, a lista do Estoque, criar e editar um item, navegar pelo Catálogo até uma ficha de motor, o login do desktop, e no celular o pareamento, a lista do Estoque e o formulário do item |
 | `@layout` | Tamanhos e rolagem |
 | `@theme` | Os estilos e modos |
-| `@a11y` | A acessibilidade de uma tela: `await expect(page).toBeAccessible()` roda o axe e reprova uma violação séria ou crítica, listando cada uma com os elementos dela. Uma violação que já tem issue de bug fica em `KNOWN_VIOLATIONS` (`e2e/support/accessibility.ts`): a checagem a deixa de fora e cita a issue numa anotação `issue`, até o pull request que a corrige tirar a entrada |
+| `@a11y` | A acessibilidade de uma tela: `await expect(page).toBeAccessible()` roda o axe e reprova uma violação séria ou crítica, listando cada uma com os elementos dela. Uma violação que já tem issue de bug fica em `KNOWN_VIOLATIONS` (`e2e/support/accessibility.ts`): a checagem a deixa de fora e cita a issue numa anotação `issue`, até o pull request que a corrige tirar a entrada. Quando a issue conclui que o axe está errado, a entrada fica, com o link para a issue do axe-core que diz isso, até a versão do axe que o corrige |
 | `@motion` | Um movimento, com o movimento reduzido desligado |
 | `@demo` | A demo, como o Pages a serve |
 | `@bundled` | O app desktop com o servidor que ele traz, bem mais lento que com a API substituta |
