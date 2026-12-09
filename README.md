@@ -19,6 +19,35 @@ A parts inventory and a vehicle catalog for car workshops: a Windows desktop app
 
 🌐 **Try it:** the [interactive demo](https://chriscamilo.github.io/apc-universal-repair/demo/) is the real web app, logged in with a sample workshop's stock, with no server: everything stays in your browser and starts over on reload. The [Storybook](https://chriscamilo.github.io/apc-universal-repair/storybook/?path=/story/screens--dashboard&panel=false) shows the design system and the screens in every style, day and night.
 
+### Test strategy
+
+Each layer catches what the one below can't, and all but the phone's E2E run on CI. The numbers are from the latest runs on main:
+
+| Layer | Tool | Tests | Runs on |
+|---|---|---|---|
+| Unit: shared packages | Node test runner | 363 | CI, on every pull request and push to main |
+| Unit: API | Node test runner, through tsx | 93 | CI |
+| API against a database | Node test runner, on SQLite and on PostgreSQL | 82 on each | CI, one job per database |
+| Desktop main process | Node test runner | 80 | CI |
+| Component (web) | Vitest Browser Mode, in Chromium | 792 | CI |
+| Screenshot (web) | Vitest's `toMatchScreenshot`, against references made in Playwright's image | 56 | CI |
+| Mobile | Jest with `react-test-renderer` | 705 | CI |
+| Web E2E | Playwright at 1280×720 and 360×780, the `@smoke` flows in Gherkin | 228 | CI |
+| Demo E2E | Playwright, on the Pages site | 12 | Pages, on pushes to main |
+| Desktop E2E | Playwright's Electron support, on Windows | 26 | Desktop, on the pull requests that touch it and before each release |
+| Phone E2E | Detox, on an Android emulator | 7 | By hand |
+
+The counts include the few tests a run skips where they don't apply, and the web and demo E2E count each test once per screen size. The main decisions:
+
+- **No real API in the web E2E:** a stand-in answers each call, and a test checks every stand-in against the API's route list and schemas. A call left unanswered gets a 501 from a guard that fails the test; only the health check reaches the real API.
+- **Shared fixtures, locators and tags:** a test starts from fixtures (`signedIn`, `stock`), finds elements by their role through one locator file per area, and carries an area tag and kind tags (`@smoke`, `@a11y`, `@layout`…) from one list, which pick what runs.
+- **No flaky tests:** `failOnFlakyTests` fails the job when a test passes only on a retry, keeping the retry's trace for the fix, and `forbidOnly` fails a `test.only` left behind.
+- **Accessibility:** every screen has an axe check of its labels, ARIA roles and contrast.
+- **Visual regression:** the base components are compared with reference screenshots in every style and mode, made in Playwright's Linux image so they hold on CI.
+- **Coverage:** each package's lines, branches and functions are in every CI run's summary, measured but not a gate yet.
+
+More in the [QA process](https://chriscamilo.github.io/apc-universal-repair/qa.html) page, [docs/testing.md](docs/testing.md) and [CI's latest runs on main](https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml?query=branch%3Amain).
+
 ### Features
 
 **Inventory**
@@ -96,7 +125,7 @@ A **pnpm** + **Turborepo** monorepo:
 | `packages/ui-spec` | Component contracts the web and mobile components follow alike |
 | `packages/domain` | Zod schemas, rules, texts and types shared by web, mobile and API, with the API's route list |
 
-Web tests use **Vitest Browser Mode** for components and **Playwright** end to end, at 1280×720 and 360×780, its `@smoke` flows written in Gherkin with **playwright-bdd**; the phone uses **Jest**, and **Detox** end to end on an Android emulator. CI (GitHub Actions) runs lint, typecheck, build and every suite on each pull request and on each push to main, except the phone's E2E, which runs by hand.
+Each layer's tests, tools and where they run are in [Test strategy](#test-strategy). CI (GitHub Actions) also runs the lint, the typecheck, the build and the license audit on each pull request and on each push to main.
 
 | Doc | What it covers |
 |---|---|
@@ -149,6 +178,35 @@ All rights reserved. The code is public to be read and evaluated: anyone may clo
 Um estoque de peças e um catálogo de veículos para oficinas mecânicas: um app desktop para Windows com o servidor dentro, um app Android pareado com ele no Wi-Fi da oficina que também funciona offline, e um app web, em português e inglês. **Hoje** ele controla o estoque, com fotos, busca e exportação por CSV e para o Mercado Livre, e navega pelos veículos da marca até a ficha de cada motor. **Planejado:** modelos 3D, a montagem original de cada peça, torque, diagnósticos e valores de referência.
 
 🌐 **Experimente:** a [demo interativa](https://chriscamilo.github.io/apc-universal-repair/demo/) é o app web de verdade, já logado com o estoque de uma oficina de exemplo, sem servidor: tudo fica no seu navegador e volta ao início ao recarregar. O [Storybook](https://chriscamilo.github.io/apc-universal-repair/storybook/?path=/story/screens--dashboard&panel=false) mostra o design system e as telas em todos os estilos, de dia e de noite.
+
+### Estratégia de testes
+
+Cada camada pega o que a de baixo não pega, e todas menos o E2E do celular rodam no CI. Os números são das últimas execuções na main:
+
+| Camada | Ferramenta | Testes | Onde roda |
+|---|---|---|---|
+| Unitário: pacotes compartilhados | test runner do Node | 363 | CI, em todo pull request e push na main |
+| Unitário: API | test runner do Node, pelo tsx | 93 | CI |
+| API com banco de dados | test runner do Node, no SQLite e no PostgreSQL | 82 em cada | CI, um job por banco |
+| Processo principal do desktop | test runner do Node | 80 | CI |
+| Componente (web) | Vitest Browser Mode, no Chromium | 792 | CI |
+| Screenshot (web) | O `toMatchScreenshot` do Vitest, contra referências feitas na imagem do Playwright | 56 | CI |
+| Celular | Jest com `react-test-renderer` | 705 | CI |
+| E2E da web | Playwright em 1280×720 e 360×780, os fluxos `@smoke` em Gherkin | 228 | CI |
+| E2E da demo | Playwright, no site do Pages | 12 | Pages, nos pushes na main |
+| E2E do desktop | O suporte a Electron do Playwright, no Windows | 26 | Desktop, nos pull requests que mexem nele e antes de cada release |
+| E2E do celular | Detox, num emulador Android | 7 | À mão |
+
+As contagens incluem os poucos testes que uma execução pula onde não se aplicam, e os E2E da web e da demo contam cada teste uma vez por tamanho de tela. As principais decisões:
+
+- **Nenhuma API de verdade no E2E da web:** um substituto responde cada chamada, e um teste confere cada substituto contra a lista de rotas e os schemas da API. Uma chamada sem resposta recebe um 501 de uma guarda que reprova o teste; só o health check chega na API de verdade.
+- **Fixtures, locators e tags compartilhados:** um teste parte das fixtures (`signedIn`, `stock`), acha os elementos pelo papel deles por um arquivo de locators por área, e leva uma tag de área e tags de tipo (`@smoke`, `@a11y`, `@layout`…) de uma lista só, que escolhem o que roda.
+- **Nenhum teste instável:** o `failOnFlakyTests` reprova o job quando um teste só passa numa nova tentativa, guardando o trace dela para a correção, e o `forbidOnly` reprova um `test.only` esquecido.
+- **Acessibilidade:** cada tela tem uma conferência do axe dos rótulos, papéis ARIA e contraste.
+- **Regressão visual:** os componentes base são comparados com screenshots de referência em cada estilo e modo, feitos na imagem Linux do Playwright para valerem no CI.
+- **Cobertura:** as linhas, os branches e as funções de cada pacote estão no resumo de cada execução do CI, medidos mas ainda não uma barreira.
+
+Mais na página do [Processo de QA](https://chriscamilo.github.io/apc-universal-repair/qa.html), no [docs/testing.md](docs/testing.md#-português-brasil) e nas [últimas execuções do CI na main](https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml?query=branch%3Amain).
 
 ### Funcionalidades
 
@@ -227,7 +285,7 @@ Monorepo com **pnpm** + **Turborepo**:
 | `packages/ui-spec` | Contratos dos componentes que os componentes da web e do celular seguem igual |
 | `packages/domain` | Schemas Zod, regras, textos e tipos compartilhados entre web, celular e API, com a lista de rotas da API |
 
-Os testes da web usam o **Vitest Browser Mode** para os componentes e o **Playwright** de ponta a ponta, em 1280×720 e 360×780, com os fluxos `@smoke` escritos em Gherkin pelo **playwright-bdd**; o celular usa o **Jest**, e o **Detox** de ponta a ponta num emulador Android. O CI (GitHub Actions) roda lint, checagem de tipos, build e todas as suítes em cada pull request e em cada push na main, menos o E2E do celular, que roda à mão.
+Os testes de cada camada, as ferramentas e onde rodam estão em [Estratégia de testes](#estratégia-de-testes). O CI (GitHub Actions) também roda o lint, a checagem de tipos, o build e a auditoria de licenças em cada pull request e em cada push na main.
 
 | Documento | O que cobre |
 |---|---|
