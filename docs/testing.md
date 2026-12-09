@@ -636,6 +636,8 @@ writes references of that system (`-win32.png`, `-darwin.png`) on its first run 
   | `pages.yml` (pull requests that touch the API, web, shared or the site) | Demo E2E | `demo-playwright-report` |
 
   Download the artifact from the run's *Summary* page, unzip it and open it with `playwright show-report <folder>`. The traces of the retried tests are inside.
+
+  On a push to main, `ci.yml` uploads the web E2E report on every run, kept 30 days, and the Pages workflow puts the latest from a green run on the site, at [`/report/`](https://chriscamilo.github.io/apc-universal-repair/report/): CI passing on main publishes it again, and a failed run leaves the last good one up.
 - `test-results/`, `playwright-report/`, the demo's `test-results-demo/` and `playwright-report-demo/`, and `blob-report/` are in `.gitignore`.
 
 ### Code coverage
@@ -1273,6 +1275,8 @@ grava referências daquele sistema (`-win32.png`, `-darwin.png`) na primeira exe
   | `pages.yml` (pull requests que mexem na API, na web, no shared ou no site) | E2E da demo | `demo-playwright-report` |
 
   Baixe o artefato na página *Summary* da execução, descompacte e abra com `playwright show-report <pasta>`. Os traces dos testes que tiveram retentativa estão dentro.
+
+  Num push na main, o `ci.yml` envia o relatório do E2E da web em toda execução, guardado por 30 dias, e o workflow do Pages põe o da última execução verde no site, em [`/report/`](https://chriscamilo.github.io/apc-universal-repair/report/): o CI passando na main o publica de novo, e uma execução que falha deixa o último bom no ar.
 - `test-results/`, `playwright-report/`, os `test-results-demo/` e `playwright-report-demo/` da demo, e `blob-report/` estão no `.gitignore`.
 
 ### Cobertura de código
