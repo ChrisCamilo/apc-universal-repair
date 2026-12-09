@@ -80,8 +80,8 @@ test("Shared: the history reads back from storage, and broken data as none", () 
 
 // Checks each user keeps their notifications under their own key.
 test("Shared: each user's notifications have their own key", () => {
-  assert.equal(notificationsKey("user-christian"), "apc-notifications:user-christian");
-  assert.notEqual(notificationsKey("user-christian"), notificationsKey("user-oficina"));
+  assert.equal(notificationsKey("user-test"), "apc-notifications:user-test");
+  assert.notEqual(notificationsKey("user-test"), notificationsKey("user-oficina"));
 });
 
 // Checks the low-stock warning: an item at its minimum, or out of stock, is warned about once; while it stays low it
@@ -109,5 +109,5 @@ test("Shared: the items warned about read back from storage, for each user", () 
   for (const odd of [null, "{", JSON.stringify([1])]) {
     assert.deepEqual(readLowStockWarned(odd), []);
   }
-  assert.equal(lowStockKey("user-christian"), "apc-low-stock:user-christian");
+  assert.equal(lowStockKey("user-test"), "apc-low-stock:user-test");
 });

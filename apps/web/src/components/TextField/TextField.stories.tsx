@@ -11,7 +11,7 @@ export const Login: Story = {
   args: { label: '', value: '', onValueChange: () => {} },
   render: () => (
     <div className="grid max-w-sm gap-4 p-6">
-      <Field label="Usuário" kind="username" icon={userIcon} initial="christian.camilo" />
+      <Field label="Usuário" kind="username" icon={userIcon} initial="test.user" />
       <Field label="Senha" kind="password" icon={lockIcon} initial="opala4100" />
     </div>
   ),

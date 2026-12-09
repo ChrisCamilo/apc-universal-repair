@@ -80,7 +80,7 @@ export function lowStockAlerts<Stock extends StockItem>(items: readonly Stock[],
 /**
  * Names the storage key of the items a user was already warned about.
  * @param userId The logged user's id.
- * @returns E.g. "apc-low-stock:user-christian".
+ * @returns E.g. "apc-low-stock:user-test".
  */
 export function lowStockKey(userId: string): string {
   return `apc-low-stock:${userId}`;
@@ -110,7 +110,7 @@ export function markAllRead(list: readonly Notification[]): readonly Notificatio
 /**
  * Names the storage key of a user's notifications, so each user on a device has their own.
  * @param userId The logged user's id.
- * @returns E.g. "apc-notifications:user-christian".
+ * @returns E.g. "apc-notifications:user-test".
  */
 export function notificationsKey(userId: string): string {
   return `apc-notifications:${userId}`;

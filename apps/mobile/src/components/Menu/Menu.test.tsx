@@ -195,7 +195,7 @@ test('Mobile: the user badge shows the initials, and the username only on wider 
     ReactTestRenderer.act(() => Dimensions.set({ window: { width, height, scale: 2, fontScale: 1 }, screen: { width, height, scale: 2, fontScale: 1 } }));
   const before = Dimensions.get('window');
   const badge = (
-    <Menu label="Menu do usuário" trigger={<UserBadge initials="CC" name="christian.camilo" />}>
+    <Menu label="Menu do usuário" trigger={<UserBadge initials="TU" name="test.user" />}>
       <MenuLabel>Aparência</MenuLabel>
     </Menu>
   );
@@ -204,14 +204,14 @@ test('Mobile: the user badge shows the initials, and the username only on wider 
 
   await screen(MOBILE_DESIGN_WIDTH, MOBILE_DESIGN_HEIGHT);
   const phone = await mount('eighties', 'night', badge);
-  const [initials] = shown(phone, 'CC');
+  const [initials] = shown(phone, 'TU');
   expect(initials.props.style.color).toBe(colors.onAccent);
   const circle = phone.root.find((n) => typeof n.type === 'string' && n.props.style?.backgroundColor === colors.accent && n.props.accessibilityElementsHidden);
   expect(circle.props.importantForAccessibility).toBe('no-hide-descendants');
-  expect(shown(phone, 'christian.camilo')).toHaveLength(0);
+  expect(shown(phone, 'test.user')).toHaveLength(0);
 
   await screen(768, 1024);
-  expect(shown(phone, 'christian.camilo')).toHaveLength(1);
+  expect(shown(phone, 'test.user')).toHaveLength(1);
   await screen(before.width, before.height);
 });
 
@@ -235,8 +235,8 @@ function UserMenu({ onTutorial }: { onTutorial: () => void }) {
   const [dark, setDark] = useState(true);
   const [style, setStyle] = useState('eighties');
   return (
-    <Menu label="Menu do usuário" trigger={<Text>christian.camilo</Text>}>
-      <MenuHeader title="christian.camilo" subtitle="Oficina APC" />
+    <Menu label="Menu do usuário" trigger={<Text>test.user</Text>}>
+      <MenuHeader title="test.user" subtitle="Oficina APC" />
       <MenuLabel>Aparência</MenuLabel>
       <Switch checked={dark} onCheckedChange={setDark}>
         Modo escuro

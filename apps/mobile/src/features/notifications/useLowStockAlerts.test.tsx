@@ -17,7 +17,7 @@ import { ToastProvider } from '../../components/Toast';
 import { testItem } from '@apc/domain/test-items';
 
 const SAFE_AREA = { frame: { x: 0, y: 0, width: MIN_MOBILE_WIDTH, height: MIN_MOBILE_HEIGHT }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
-const USER_ID = 'user-christian';
+const USER_ID = 'user-test';
 const FILTER = item('a', 'Filtro de óleo', 8, 2);
 const PADS = item('b', 'Pastilha de freio', 9, 3);
 const PUMP = item('c', "Bomba d'água", 4, 1);

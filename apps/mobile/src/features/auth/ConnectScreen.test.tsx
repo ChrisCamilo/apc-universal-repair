@@ -27,7 +27,7 @@ const BEFORE = { url: 'https://192.168.0.20:3000', fingerprint: 'Zz9y8X7w6V5u4T3
 /** A login that answers at once, standing in for the API's; each test sets its own pair. */
 const AUTH = createMockAuth({ getItem: async () => null, setItem: async () => {}, removeItem: async () => {} }, TEST_USERS, 0);
 /** The user the computer's entry code logs in. */
-const LOGGED_IN = { id: 'u1', username: 'christian.camilo', displayName: 'Christian Camilo', initials: 'CC', inventoryTutorialSeen: true };
+const LOGGED_IN = { id: 'u1', username: 'test.user', displayName: 'Test User', initials: 'TU', inventoryTutorialSeen: true };
 const UNREACHABLE =
   'O servidor não respondeu. Confira se o celular está no Wi-Fi de casa, se o Acesso pelo celular está ligado no computador e se o código é o que aparece lá agora.';
 

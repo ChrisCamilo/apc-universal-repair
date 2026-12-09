@@ -85,7 +85,7 @@ const CASES: Case[] = [
   {
     name: 'a menu',
     render: () => (
-      <Menu label="Menu do usuário" trigger={<Text>CC</Text>}>
+      <Menu label="Menu do usuário" trigger={<Text>TU</Text>}>
         <MenuItem onSelect={() => {}}>Sair</MenuItem>
       </Menu>
     ),

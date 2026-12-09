@@ -26,7 +26,7 @@ import { InventoryCopyProvider } from '../sync/useInventoryCopy';
 const SAFE_AREA = { frame: { x: 0, y: 0, width: MIN_MOBILE_WIDTH, height: MIN_MOBILE_HEIGHT }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
 // What the tutorials' start was asked, as the Dashboard holds it.
 const start = jest.fn();
-const USER: SessionUser = { id: 'user-christian', username: 'christian.camilo', displayName: 'Christian Camilo', initials: 'CC', inventoryTutorialSeen: true };
+const USER: SessionUser = { id: 'user-test', username: 'test.user', displayName: 'Test User', initials: 'TU', inventoryTutorialSeen: true };
 
 /**
  * Finds the pressable with an accessible name or visible text.
@@ -137,7 +137,7 @@ test('Mobile: Conta opens the user menu in a bottom sheet', async () => {
   expect(flat(tree.root.find((n) => n.props.testID === 'dashboard.bottom-bar.item' && typeof n.type === 'string').props.style).minHeight).toBe(MIN_TOUCH_TARGET);
   const initials = tree.root.find((n) => n.props.testID === 'dashboard.bottom-bar.item.pill.initials' && typeof n.type === 'string');
   expect(initials.props.importantForAccessibility).toBe('no-hide-descendants');
-  expect(initials.findAll((n) => n.type === Text && n.props.children === 'CC')).toHaveLength(1);
+  expect(initials.findAll((n) => n.type === Text && n.props.children === 'TU')).toHaveLength(1);
   expect(sheetOpen(tree)).toBe(false);
 
   await press(tree, 'Conta');
@@ -155,7 +155,7 @@ test('Mobile: Conta opens the user menu in a bottom sheet', async () => {
 // an item on a card's tap, which the list always does.
 test('Mobile: the user menu shows the logged user and the display preferences', async () => {
   const tree = await openMenu();
-  expect(tree.root.findAll((n) => n.type === Text && n.props.children === 'Christian Camilo')).not.toHaveLength(0);
+  expect(tree.root.findAll((n) => n.type === Text && n.props.children === 'Test User')).not.toHaveLength(0);
   expect(byName(tree, 'Modo escuro').props.accessibilityState).toMatchObject({ checked: true });
   expect(byName(tree, 'Anos 80').props.accessibilityState).toMatchObject({ checked: true });
   expect(byName(tree, 'Arrastar para reordenar').props.accessibilityState).toMatchObject({ checked: false });
