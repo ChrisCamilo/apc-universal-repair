@@ -140,7 +140,7 @@ Commit messages, branch names, pull request titles, epics, tasks and the code, s
 
 ### License
 
-All rights reserved. The code is public to be read and evaluated only: copying, using, changing or distributing it, in whole or in part, needs the author's written permission ([LICENSE](LICENSE)). The third-party software it ships keeps its own licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+All rights reserved. The code is public to be read and evaluated: anyone may clone it and build, run and test it on their own computer to evaluate it, but reusing it in another project, distributing or publishing it, running it as a service for others, commercial use and derived works need the author's written permission ([LICENSE](LICENSE)). The third-party software it ships keeps its own licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 
@@ -278,4 +278,4 @@ Mensagens de commit, nomes de branch, títulos de pull request, épicos, tasks e
 
 ### Licença
 
-Todos os direitos reservados. O código é público só para ser lido e avaliado: copiar, usar, alterar ou distribuir, no todo ou em parte, pede a autorização por escrito do autor ([LICENSE](LICENSE)). Os softwares de terceiros que ele leva mantêm as próprias licenças, listadas no [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Todos os direitos reservados. O código é público para ser lido e avaliado: qualquer pessoa pode cloná-lo e compilar, executar e testar no próprio computador para avaliá-lo, mas reaproveitá-lo em outro projeto, distribuí-lo ou publicá-lo, executá-lo como serviço para outras pessoas, o uso comercial e as obras derivadas pedem a autorização por escrito do autor ([LICENSE](LICENSE)). Os softwares de terceiros que ele leva mantêm as próprias licenças, listadas no [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

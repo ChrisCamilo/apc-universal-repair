@@ -4,14 +4,16 @@ Copyright (c) 2026 Christian Camilo. All rights reserved.
 This software, its source code and everything in this repository that isn't a third party's (the "Software") is the
 property of Christian Camilo and is protected by copyright law. It is not open source.
 
-The repository is public only so the Software can be read and evaluated, for example by recruiters. Reading it on the
-site where it is published, and the copies of it that the site makes to show it, are allowed. Nothing else is: without
-the author's prior written permission, no one may copy, reproduce, modify, adapt, translate, run, install, deploy,
-distribute, publish, sublicense, sell or lease the Software or any part of it, nor make works based on it, by any
-means and for any purpose, commercial or not.
+The repository is public so the Software can be read and evaluated, for example by recruiters or engineers in a
+hiring process. Only to evaluate it, anyone may read it on the site where it is published, with the copies of it
+that the site makes to show it, and may clone or download the repository and build, install, run and test the
+Software on their own computer, as its README describes. Nothing else is allowed: without the author's prior
+written permission, no one may reuse the Software or any part of it in another project, distribute, publish,
+sublicense, sell or lease it, run or deploy it as a service for others, use it commercially or for any purpose other
+than evaluating it, nor make works based on it.
 
-No license or right is granted, by implication or otherwise, other than reading the Software as stated above. The
-author may change these terms, or license the Software under others, at any time.
+No license or right is granted, by implication or otherwise, other than reading and evaluating the Software as
+stated above. The author may change these terms, or license the Software under others, at any time.
 
 The Software includes, and its builds ship, third-party software under its own licenses, listed with their notices in
 THIRD_PARTY_NOTICES.md. Those licenses apply to that software only.
@@ -30,14 +32,16 @@ Este software, seu código-fonte e tudo neste repositório que não seja de terc
 Christian Camilo e é protegido pela lei de direitos autorais (Lei nº 9.610/1998 e Lei nº 9.609/1998). Ele não é de
 código aberto.
 
-O repositório é público só para que o Software possa ser lido e avaliado, por exemplo por recrutadores. Lê-lo no site
-em que é publicado, e as cópias que o site faz para mostrá-lo, são permitidos. Nada mais é: sem a autorização prévia e
-por escrito do autor, ninguém pode copiar, reproduzir, modificar, adaptar, traduzir, executar, instalar, implantar,
-distribuir, publicar, sublicenciar, vender ou alugar o Software ou qualquer parte dele, nem fazer obras baseadas nele,
-por qualquer meio e para qualquer fim, comercial ou não.
+O repositório é público para que o Software possa ser lido e avaliado, por exemplo por recrutadores ou engenheiros
+num processo seletivo. Só para avaliá-lo, qualquer pessoa pode lê-lo no site em que é publicado, com as cópias que
+o site faz para mostrá-lo, e pode clonar ou baixar o repositório e compilar, instalar, executar e testar o Software
+no próprio computador, como o README dele descreve. Nada mais é permitido: sem a autorização prévia e por escrito
+do autor, ninguém pode reaproveitar o Software ou qualquer parte dele em outro projeto, distribuí-lo, publicá-lo,
+sublicenciá-lo, vendê-lo ou alugá-lo, executá-lo ou implantá-lo como serviço para outras pessoas, usá-lo
+comercialmente ou para qualquer fim que não seja avaliá-lo, nem fazer obras baseadas nele.
 
-Nenhuma licença ou direito é concedido, implicitamente ou de outra forma, além de ler o Software como dito acima. O
-autor pode mudar estes termos, ou licenciar o Software sob outros, a qualquer momento.
+Nenhuma licença ou direito é concedido, implicitamente ou de outra forma, além de ler e avaliar o Software como dito
+acima. O autor pode mudar estes termos, ou licenciar o Software sob outros, a qualquer momento.
 
 O Software inclui, e os builds dele levam, softwares de terceiros sob as próprias licenças, listados com os avisos
 deles no THIRD_PARTY_NOTICES.md. Essas licenças valem só para esses softwares.
