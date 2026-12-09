@@ -42,6 +42,8 @@ storybook-static/
 **/__screenshots__/**/*-win32.png
 **/__screenshots__/**/*-darwin.png
 
+# The code coverage each package's test:coverage writes (scripts/coverage-summary.mjs)
+coverage/
 # Playwright
 test-results/
 playwright-report/
