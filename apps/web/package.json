@@ -14,9 +14,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:screenshots": "vitest run -c vitest.screenshots.config.ts",
-    "test:e2e": "playwright test",
-    "test:e2e:smoke": "playwright test --grep @smoke",
-    "test:e2e:ui": "playwright test --ui",
+    "test:e2e": "bddgen && playwright test",
+    "test:e2e:smoke": "bddgen && playwright test --grep @smoke",
+    "test:e2e:ui": "bddgen && playwright test --ui",
     "test:e2e:demo": "playwright test -c playwright.demo.config.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"

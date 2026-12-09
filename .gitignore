@@ -50,6 +50,8 @@ test-results-demo/
 playwright-report-demo/
 blob-report/
 playwright/.cache/
+# The tests bddgen writes from the web app's Gherkin features (apps/web/playwright.config.ts)
+.features-gen/
 # Playwright's MCP in Claude Code (.mcp.json): its page snapshots and screenshots
 .playwright-mcp/
 
