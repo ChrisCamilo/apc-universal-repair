@@ -14,4 +14,5 @@ AGENTS.md "Licenses" and "Architecture Docs" are the source of truth.
 5. **Playwright** (`@playwright/test`, `playwright`, `@vitest/browser-playwright`): change the tag of Playwright's image in `.github/workflows/ci.yml` and `pages.yml` (`mcr.microsoft.com/playwright:v<version>-noble`) to the version the lockfile resolves; `node scripts/playwright-image.mjs` fails until they match.
 6. **A main technology** added, removed or moved to a new major: update `docs/architecture.md` in both languages, and the README's Tech Stack table in both languages.
 7. **Check:** `pnpm licenses:check`, `pnpm lint`, `pnpm typecheck`, `pnpm build`, `pnpm test`.
-8. **Commits:** `dev:` for a package added for a feature's tooling, `chore:` for a bump not tied to a feature, `docs:` for the docs; one idea per commit.
+8. **A Dependabot pull request:** check out its branch (`gh pr checkout <n>`), run `pnpm install`, then steps 3 to 7 for what it bumped, and push the fixes as `chore:` commits to the same branch. Leave its title as Dependabot wrote it, and never merge it unless the user says so.
+9. **Commits:** `dev:` for a package added for a feature's tooling, `chore:` for a bump not tied to a feature, `docs:` for the docs; one idea per commit.

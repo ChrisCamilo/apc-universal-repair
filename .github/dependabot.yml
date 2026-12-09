@@ -1,0 +1,97 @@
+# Dependabot opens a pull request each week for the packages and the workflows' actions that have a new version.
+# A pull request that adds or upgrades a package still needs its license notices and, for Playwright, the image of
+# the workflows: see "Licenses" in AGENTS.md.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    # A version is only taken a week after its release: a broken or hijacked release is usually pulled by then, and
+    # pnpm refuses versions younger than its minimumReleaseAge.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: chore
+    # Packages released together come in one pull request, majors included, so none is bumped without the others.
+    groups:
+      react-native:
+        patterns:
+          - react
+          - react-dom
+          - react-native
+          - react-test-renderer
+          - "@react-native/*"
+          - "@react-native-community/cli*"
+          - "@types/react"
+          - "@types/react-dom"
+          - "@types/react-test-renderer"
+          - hermes-compiler
+      electron:
+        patterns:
+          - electron
+          - electron-builder
+          - electron-updater
+          - "@electron/*"
+      prisma:
+        patterns:
+          - prisma
+          - "@prisma/*"
+      fastify:
+        patterns:
+          - fastify
+          - "@fastify/*"
+      playwright:
+        patterns:
+          - playwright
+          - playwright-bdd
+          - "@playwright/test"
+          - "@axe-core/playwright"
+      vitest:
+        patterns:
+          - vitest
+          - vitest-browser-react
+          - "@vitest/*"
+      storybook:
+        patterns:
+          - storybook
+          - storybook-addon-*
+          - "@storybook/*"
+      vite:
+        patterns:
+          - vite
+          - "@vitejs/*"
+      tailwind:
+        patterns:
+          - tailwindcss
+          - "@tailwindcss/*"
+      babel:
+        patterns:
+          - "@babel/*"
+      lint:
+        patterns:
+          - eslint
+          - typescript-eslint
+      # Everything else: its minors and patches in one pull request, and each major in its own.
+      minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "06:00"
+      timezone: America/Sao_Paulo
+    commit-message:
+      prefix: chore
+    groups:
+      actions:
+        patterns:
+          - "*"
