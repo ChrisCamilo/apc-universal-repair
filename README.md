@@ -106,8 +106,8 @@ The code is written with [Claude Code](https://claude.com/claude-code), in a pro
 | [Notifications & Toasts](https://github.com/ChrisCamilo/apc-universal-repair/issues/182) | 10 of 10 | — |
 | [Backend](https://github.com/ChrisCamilo/apc-universal-repair/issues/211): sessions, SQLite or PostgreSQL, pairing | 19 of 19 | — |
 | [Internationalization](https://github.com/ChrisCamilo/apc-universal-repair/issues/542) | 8 of 8 | — |
-| [Offline Mode](https://github.com/ChrisCamilo/apc-universal-repair/issues/400) | 11 of 13 | Testing the sync between the computer and two phones, and a save that holds the form on slow phones |
-| [QA & Test Quality](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 26 of 32 | Device checks and exploratory sessions in each release, an update tested on CI, the phone E2E before each release, acceptance criteria in Gherkin, the latest Playwright report on the Pages site, and the final numbers here and on the QA page |
+| [Offline Mode](https://github.com/ChrisCamilo/apc-universal-repair/issues/400) | 12 of 13 | Testing the sync between the computer and two phones |
+| [QA & Test Quality](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 32 of 32 | — |
 | [Optimizations & Genericity](https://github.com/ChrisCamilo/apc-universal-repair/issues/132) | 13 of 13 | Ongoing, between feature epics |
 | [Car Specs](https://github.com/ChrisCamilo/apc-universal-repair/issues/5) | No tasks yet | To be scheduled |
 | Later: 3D viewer, maintenance specs, diagnostics, pricing | — | Not started |
@@ -280,8 +280,8 @@ O código é escrito com o [Claude Code](https://claude.com/claude-code), num pr
 | [Notificações e avisos](https://github.com/ChrisCamilo/apc-universal-repair/issues/182) | 10 de 10 | — |
 | [Backend](https://github.com/ChrisCamilo/apc-universal-repair/issues/211): sessões, SQLite ou PostgreSQL, pareamento | 19 de 19 | — |
 | [Internacionalização](https://github.com/ChrisCamilo/apc-universal-repair/issues/542) | 8 de 8 | — |
-| [Modo offline](https://github.com/ChrisCamilo/apc-universal-repair/issues/400) | 11 de 13 | Testar a sincronização entre o computador e dois celulares, e um salvamento que segura o formulário em celulares lentos |
-| [QA e qualidade dos testes](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 26 de 32 | Conferências em aparelhos e sessões exploratórias em cada release, uma atualização testada no CI, o E2E do celular antes de cada release, critérios de aceite em Gherkin, o último relatório do Playwright no site do Pages, e os números finais aqui e na página de QA |
+| [Modo offline](https://github.com/ChrisCamilo/apc-universal-repair/issues/400) | 12 de 13 | Testar a sincronização entre o computador e dois celulares |
+| [QA e qualidade dos testes](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 32 de 32 | — |
 | [Otimizações e generalização](https://github.com/ChrisCamilo/apc-universal-repair/issues/132) | 13 de 13 | Contínuo, entre os épicos de funcionalidade |
 | [Ficha técnica](https://github.com/ChrisCamilo/apc-universal-repair/issues/5) | Sem tasks ainda | Sem data |
 | Depois: visualizador 3D, ficha de manutenção, diagnósticos, valores de referência | — | Não começado |
