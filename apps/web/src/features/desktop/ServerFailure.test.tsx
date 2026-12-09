@@ -7,7 +7,7 @@ import { ServerFailure } from './ServerFailure.tsx'
 import { ServerSettingsContext } from './serverSettingsContext.ts'
 import { LocaleContext } from '../../app/useLocale.ts'
 
-const LOG = 'C:\\Users\\ana\\AppData\\Roaming\\APC Universal Repair\\logs\\api.log'
+const LOG = 'C:\\Users\\test\\AppData\\Roaming\\APC Universal Repair\\logs\\api.log'
 // The server stopped as it started, with the error its log ends with.
 const STOPPED: Failure = { kind: 'stopped', reason: 'O servidor parou ao ligar, várias vezes seguidas. Último erro: file is not a database', log: LOG }
 const root = document.documentElement

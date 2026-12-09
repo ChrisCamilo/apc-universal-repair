@@ -107,12 +107,12 @@ test("API: a device's challenges stop at their limit, saying when to try again",
 
 // Sends a login and a sign-up without the device's proof, and checks both are refused before anything else.
 test("API: a login and a sign-up need the device's proof", async () => {
-  const login = await app.inject({ method: "POST", url: "/sessions", payload: { username: "ana.souza", password: "freio1234" } });
+  const login = await app.inject({ method: "POST", url: "/sessions", payload: { username: "new.user", password: "freio1234" } });
   assertRefused(login, 400, "invalid");
   const signUp = await app.inject({
     method: "POST",
     url: "/users",
-    payload: { displayName: "Ana Souza", username: "ana.souza", email: "ana@oficina.com", password: "freio1234" },
+    payload: { displayName: "New User", username: "new.user", email: "new@oficina.com", password: "freio1234" },
   });
   assertRefused(signUp, 400, "invalid");
 });
