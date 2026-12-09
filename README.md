@@ -21,7 +21,7 @@ A parts inventory and a vehicle catalog for car workshops: a Windows desktop app
 
 ### Test strategy
 
-Each layer catches what the one below can't, and all but the phone's E2E run on CI. The numbers are from the latest runs on main:
+Each layer catches what the one below can't, and all run on CI, the phone's E2E before each release. The numbers are from the latest runs on main:
 
 | Layer | Tool | Tests | Runs on |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Each layer catches what the one below can't, and all but the phone's E2E run on 
 | Web E2E | Playwright at 1280×720 and 360×780, the `@smoke` flows in Gherkin | 228 | CI |
 | Demo E2E | Playwright, on the Pages site | 12 | Pages, on pushes to main |
 | Desktop E2E | Playwright's Electron support, on Windows | 26 | Desktop, on the pull requests that touch it and before each release |
-| Phone E2E | Detox, on an Android emulator | 7 | By hand |
+| Phone E2E | Detox, on an Android emulator | 7 | Android, by hand and before each release |
 
 The counts include the few tests a run skips where they don't apply, and the web and demo E2E count each test once per screen size. The [web E2E's report](https://chriscamilo.github.io/apc-universal-repair/report/) from main's latest green run is on the Pages site, with every test, its tags, screen size and duration. The main decisions:
 
@@ -194,7 +194,7 @@ Um estoque de peças e um catálogo de veículos para oficinas mecânicas: um ap
 
 ### Estratégia de testes
 
-Cada camada pega o que a de baixo não pega, e todas menos o E2E do celular rodam no CI. Os números são das últimas execuções na main:
+Cada camada pega o que a de baixo não pega, e todas rodam no CI, o E2E do celular antes de cada release. Os números são das últimas execuções na main:
 
 | Camada | Ferramenta | Testes | Onde roda |
 |---|---|---|---|
@@ -208,7 +208,7 @@ Cada camada pega o que a de baixo não pega, e todas menos o E2E do celular roda
 | E2E da web | Playwright em 1280×720 e 360×780, os fluxos `@smoke` em Gherkin | 228 | CI |
 | E2E da demo | Playwright, no site do Pages | 12 | Pages, nos pushes na main |
 | E2E do desktop | O suporte a Electron do Playwright, no Windows | 26 | Desktop, nos pull requests que mexem nele e antes de cada release |
-| E2E do celular | Detox, num emulador Android | 7 | À mão |
+| E2E do celular | Detox, num emulador Android | 7 | Android, à mão e antes de cada release |
 
 As contagens incluem os poucos testes que uma execução pula onde não se aplicam, e os E2E da web e da demo contam cada teste uma vez por tamanho de tela. O [relatório do E2E da web](https://chriscamilo.github.io/apc-universal-repair/report/) da última execução verde da main está no site do Pages, com cada teste, as tags, o tamanho de tela e a duração. As principais decisões:
 
