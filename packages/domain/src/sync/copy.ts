@@ -3,7 +3,7 @@ import type { Item } from "../inventory/items.ts";
 import type { ItemLists, ListEntry, VehicleModel } from "../inventory/lists.ts";
 import type { SYNC_ROWS, SyncChanges, SyncKind } from "./sync.ts";
 import type { z } from "zod";
-import { catalog, type Locale } from "../platform/locale/locale.ts";
+import { catalog, compareNames, type Locale } from "../platform/locale/locale.ts";
 
 // A copy of the server's inventory, as a phone keeps it to work away from the server: every row the change feed sent
 // (see sync.ts), by kind and id, the cursor to ask for the changes after, and when it last caught up with the server.
@@ -254,7 +254,7 @@ export function copyLists(copy: SyncCopy): ItemLists {
   const inCatalogBrands = new Set(Object.values(rows.catalogBrand).map((brand) => brand.brandId));
   const inCatalogModels = new Set(Object.values(rows.catalogModel).map((model) => model.vehicleModelId));
   /** Sorts entries by name, as the list routes send them. */
-  const byName = <Entry extends ListEntry>(entries: Entry[]) => entries.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  const byName = <Entry extends ListEntry>(entries: Entry[]) => entries.sort((a, b) => compareNames(a.name, b.name));
   const entries = (table: Record<string, { id: string; name: string }>) => byName(Object.values(table).map(({ id, name }) => ({ id, name })));
   return {
     categories: entries(rows.category),

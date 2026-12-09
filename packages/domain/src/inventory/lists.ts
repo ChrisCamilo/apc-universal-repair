@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { apiFetch } from "../auth/apiFetch.ts";
-import { catalog, type Locale } from "../platform/locale/locale.ts";
+import { catalog, compareNames, type Locale } from "../platform/locale/locale.ts";
 import { capitalizeFirst, optionKey, type Item } from "./items.ts";
 import { refusalReason } from "../platform/api/refusals.ts";
 
@@ -469,7 +469,7 @@ export async function renameListEntry(
  */
 export function withEntry(lists: ItemLists, kind: ItemListKind, entry: ListEntry | VehicleModel): ItemLists {
   const list: ListEntry[] = lists[kind].filter((held) => held.id !== entry.id);
-  return { ...lists, [kind]: [...list, entry].sort((a, b) => a.name.localeCompare(b.name, "pt-BR")) };
+  return { ...lists, [kind]: [...list, entry].sort((a, b) => compareNames(a.name, b.name)) };
 }
 
 /**

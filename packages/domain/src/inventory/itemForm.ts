@@ -28,7 +28,7 @@ import {
   type POSITIONS,
   type SIDES,
 } from "./items.ts";
-import { catalog, DEFAULT_LOCALE, formatNumber, perLocale, type Locale } from "../platform/locale/locale.ts";
+import { catalog, compareNames, DEFAULT_LOCALE, formatNumber, perLocale, type Locale } from "../platform/locale/locale.ts";
 import { findEntry, type ItemLists } from "./lists.ts";
 import { photoCount } from "./photos.ts";
 
@@ -429,7 +429,7 @@ export function distinct(values: readonly string[]): string[] {
       seen.set(searchKey(value), value);
     }
   }
-  return [...seen.values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  return [...seen.values()].sort(compareNames);
 }
 
 /**

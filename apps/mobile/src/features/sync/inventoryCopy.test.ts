@@ -244,6 +244,23 @@ test('Mobile: a change waits while the server can\'t be reached, and shows over 
   expect(await shown()).toEqual([ITEMS[0].id]);
 });
 
+// Queues a change the server can't take yet, then starts the app again, as when it is killed right after a save, and
+// checks the change is read back from disk with the copy and goes out on the new start's first sync.
+test('Mobile: a change queued before the app is killed goes out once it starts again', async () => {
+  const server = answerServer({ '': syncPageOf(ITEMS, 'db.10'), 'db.10': { changes: [], cursor: 'db.10', more: false } });
+  await syncCopy();
+  server.offline = true;
+  await enqueue([queued(1, { type: 'deleteItem', itemId: ITEMS[1].id })]);
+  await jest.isolateModulesAsync(async () => {
+    const again = require('./inventoryCopy') as typeof import('./inventoryCopy');
+    expect((await again.loadQueue()).map((each) => each.type)).toEqual(['deleteItem']);
+    server.offline = false;
+    server.asked.length = 0;
+    expect(await again.syncCopy()).toBe('synced');
+    expect(server.asked).toEqual(['POST /sync/operations deleteItem', 'GET /sync/changes?since=db.10']);
+  });
+});
+
 // Queues a new item whose code another item uses, its photos, and a move on another item, and checks the server's
 // refusal of the new item drops it and its photos, unsent, the listeners hearing why, while the move goes on.
 test('Mobile: a refused change leaves the queue with what waits on its new item, saying why', async () => {

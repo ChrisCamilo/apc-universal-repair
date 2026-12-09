@@ -1,4 +1,4 @@
-import { catalog, DEFAULT_LOCALE, perLocale, type Locale } from "../platform/locale/locale.ts";
+import { catalog, compareNames, DEFAULT_LOCALE, perLocale, type Locale } from "../platform/locale/locale.ts";
 import { sortOptions, type FilterValues, type Sort, type SortColumn } from "../platform/query/listQuery.ts";
 import {
   ITEM_LIST_FIELDS,
@@ -283,7 +283,7 @@ export function itemFilterOptions(
     vehicleBrands: distinct(vehicles.map((vehicle) => vehicle.vehicleBrand)),
     vehicleModels: distinct(models.map((vehicle) => vehicleModelValue(vehicle.vehicleBrand, vehicle.vehicleModel!)))
       .map((value) => ({ value, label: vehicleModelLabel(value) }))
-      .sort((a, b) => a.label.localeCompare(b.label, "pt-BR")),
+      .sort((a, b) => compareNames(a.label, b.label)),
     generations: [...held]
       .sort(([, a], [, b]) => a.firstYear! - b.firstYear! || (a.lastYear ?? Infinity) - (b.lastYear ?? Infinity))
       .map(([value, vehicle]) => ({ value, label: generationLabel(vehicle) })),
