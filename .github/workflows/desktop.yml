@@ -9,7 +9,8 @@ name: Desktop
 #   commit it built, with the installer, latest.yml and the blockmap (which the updater reads) and the portable exe.
 #   It also carries the phone app's APK of that version, apc-universal-repair-<version>.apk, which the Android workflow
 #   builds first (the job `apk`) and which the phone app looks for to offer the update; without the upload key in the
-#   secrets the APK is debug-signed and left out. The notes come from docs/releases/v<version>.md when there is one.
+#   secrets the APK is debug-signed and left out. The Android workflow also runs the phone E2E on an emulator, and a
+#   failure there stops the release. The notes come from docs/releases/v<version>.md when there is one.
 on:
   workflow_dispatch:
   pull_request:
