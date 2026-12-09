@@ -26,7 +26,7 @@ Run them from the repository root with `pnpm --filter @apc/web <script>`, or fro
 | `build:demo` | Builds the demo, which answers its API in the browser, into `dist-demo/` |
 | `test:e2e:demo` | Runs the demo's E2E tests on the Pages site put together in `site/`, as Pages serves it |
 
-The tests need Chromium once: `pnpm exec playwright install chromium`. Every merge that changes the web app or the shared packages publishes the Storybook in `/storybook/` and the demo in `/demo/` on [GitHub Pages](https://chriscamilo.github.io/apc-universal-repair/) (`.github/workflows/pages.yml`).
+The tests need Chromium once: `pnpm exec playwright install chromium`. Every merge that changes the web app or the shared packages publishes the Storybook in `/storybook/` and the demo in `/demo/` on [GitHub Pages](https://chriscamilo.github.io/apc-universal-repair/) (`.github/workflows/pages.yml`), and CI passing on main publishes the E2E report in `/report/`.
 
 ### Storybook
 
@@ -60,7 +60,7 @@ Rode a partir da raiz do repositório com `pnpm --filter @apc/web <script>`, ou 
 | `build:demo` | Gera a demo, que responde a API no navegador, em `dist-demo/` |
 | `test:e2e:demo` | Roda os testes E2E da demo no site do Pages montado em `site/`, como o Pages o serve |
 
-Os testes precisam do Chromium uma vez: `pnpm exec playwright install chromium`. Todo merge que muda o app web ou os pacotes compartilhados publica o Storybook em `/storybook/` e a demo em `/demo/` no [GitHub Pages](https://chriscamilo.github.io/apc-universal-repair/) (`.github/workflows/pages.yml`).
+Os testes precisam do Chromium uma vez: `pnpm exec playwright install chromium`. Todo merge que muda o app web ou os pacotes compartilhados publica o Storybook em `/storybook/` e a demo em `/demo/` no [GitHub Pages](https://chriscamilo.github.io/apc-universal-repair/) (`.github/workflows/pages.yml`), e o CI passando na main publica o relatório do E2E em `/report/`.
 
 ### Storybook
 

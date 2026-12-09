@@ -37,7 +37,7 @@ Each layer catches what the one below can't, and all but the phone's E2E run on 
 | Desktop E2E | Playwright's Electron support, on Windows | 26 | Desktop, on the pull requests that touch it and before each release |
 | Phone E2E | Detox, on an Android emulator | 7 | By hand |
 
-The counts include the few tests a run skips where they don't apply, and the web and demo E2E count each test once per screen size. The main decisions:
+The counts include the few tests a run skips where they don't apply, and the web and demo E2E count each test once per screen size. The [web E2E's report](https://chriscamilo.github.io/apc-universal-repair/report/) from main's latest green run is on the Pages site, with every test, its tags, screen size and duration. The main decisions:
 
 - **No real API in the web E2E:** a stand-in answers each call, and a test checks every stand-in against the API's route list and schemas. A call left unanswered gets a 501 from a guard that fails the test; only the health check reaches the real API.
 - **Shared fixtures, locators and tags:** a test starts from fixtures (`signedIn`, `stock`), finds elements by their role through one locator file per area, and carries an area tag and kind tags (`@smoke`, `@a11y`, `@layout`…) from one list, which pick what runs.
@@ -210,7 +210,7 @@ Cada camada pega o que a de baixo não pega, e todas menos o E2E do celular roda
 | E2E do desktop | O suporte a Electron do Playwright, no Windows | 26 | Desktop, nos pull requests que mexem nele e antes de cada release |
 | E2E do celular | Detox, num emulador Android | 7 | À mão |
 
-As contagens incluem os poucos testes que uma execução pula onde não se aplicam, e os E2E da web e da demo contam cada teste uma vez por tamanho de tela. As principais decisões:
+As contagens incluem os poucos testes que uma execução pula onde não se aplicam, e os E2E da web e da demo contam cada teste uma vez por tamanho de tela. O [relatório do E2E da web](https://chriscamilo.github.io/apc-universal-repair/report/) da última execução verde da main está no site do Pages, com cada teste, as tags, o tamanho de tela e a duração. As principais decisões:
 
 - **Nenhuma API de verdade no E2E da web:** um substituto responde cada chamada, e um teste confere cada substituto contra a lista de rotas e os schemas da API. Uma chamada sem resposta recebe um 501 de uma guarda que reprova o teste; só o health check chega na API de verdade.
 - **Fixtures, locators e tags compartilhados:** um teste parte das fixtures (`signedIn`, `stock`), acha os elementos pelo papel deles por um arquivo de locators por área, e leva uma tag de área e tags de tipo (`@smoke`, `@a11y`, `@layout`…) de uma lista só, que escolhem o que roda.
