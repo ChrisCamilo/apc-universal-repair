@@ -9,7 +9,8 @@ import { usePresence } from '../usePresence.ts'
 // Up/Down (and Home/End) move between the items; checkbox and radio items (Switch, Segmented) keep the menu
 // open when chosen, and only plain action items (MenuItem) close it. A click outside, Escape or the trigger
 // closes the menu and puts the focus back on the trigger. UserBadge is the user menu's trigger content: the
-// initials on the accent, then the username, which phones leave out to save room. The popover slides in from the
+// initials on the accent, drawn by CSS as the user's picture rather than written as text, so the only label on the
+// trigger is the username after them, which phones leave out to save room. The popover slides in from the
 // trigger and back out, staying inert while it leaves (see usePresence).
 
 const ITEMS_SELECTOR = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
@@ -225,9 +226,7 @@ export function UserBadge({ initials, name }: { initials: string; name: string }
   const { classes, ids } = userBadge()
   return (
     <>
-      <span aria-hidden="true" className={classes.initials()} data-testid={ids.initials}>
-        {initials}
-      </span>
+      <span aria-hidden="true" className={classes.initials()} data-testid={ids.initials} data-initials={initials} />
       <span className={classes.name()} data-testid={ids.name}>
         {name}
       </span>

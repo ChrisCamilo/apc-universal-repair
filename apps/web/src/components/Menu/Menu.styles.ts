@@ -78,12 +78,16 @@ export const menuLabel = recipe(
   { base: '' },
 )
 
-/** The user badge: the initials on the accent, then the username, which phones leave out. */
+/**
+ * The user badge: the initials on the accent, drawn from their data attribute as a picture of the user, so the label a
+ * user sees and says is the username after it, which phones leave out.
+ */
 export const userBadge = recipe(
   'common.user-badge',
   tv({
     slots: {
-      initials: 'grid size-7 place-items-center rounded-pill bg-accent font-display text-xs font-bold text-on-accent',
+      initials:
+        'grid size-7 place-items-center rounded-pill bg-accent font-display text-xs font-bold text-on-accent before:content-[attr(data-initials)]',
       name: 'font-mono text-xs max-sm:hidden',
     },
   }),
