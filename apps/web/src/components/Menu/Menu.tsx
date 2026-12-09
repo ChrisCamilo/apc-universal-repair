@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { chevronIcon, ICON_SIZES, type IconShape } from '@apc/tokens/icons'
+import { CONTROLS } from '../Dialog/Dialog.tsx'
 import { Icon } from '../Icon/Icon.tsx'
 import { menu as menuRecipe, menuHeader, menuItem, menuLabel, userBadge } from './Menu.styles.ts'
 import { MenuContext, useMenu } from './menuContext.ts'
@@ -12,6 +13,9 @@ import { usePresence } from '../usePresence.ts'
 // initials on the accent, drawn by CSS as the user's picture rather than written as text, so the only label on the
 // trigger is the username after them, which phones leave out to save room. The popover slides in from the
 // trigger and back out, staying inert while it leaves (see usePresence).
+// A popover that holds more than actions, such as the bell's list of notifications, opens as a non-modal dialog
+// (`popup="dialog"`): the focus starts on its first control and Tab moves through it, its MenuItems are plain
+// buttons, and a click outside, Escape or the trigger closes it the same way.
 
 const ITEMS_SELECTOR = '[role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"]'
 
@@ -42,6 +46,8 @@ type MenuProps = {
   open?: boolean
   /** Called when the menu opens or closes, e.g. to mark what it lists as seen. */
   onOpenChange?: (open: boolean) => void
+  /** What the popover is: a menu of actions (default), or a dialog for content besides actions, such as a list. */
+  popup?: 'menu' | 'dialog'
   children: ReactNode
   /** Names the trigger for a tutorial to point at. */
   'data-tour'?: string
@@ -69,7 +75,18 @@ function keyTarget(key: string, index: number, count: number): number | null {
   }
 }
 
-export function Menu({ label, trigger, align = 'end', anchor = 'trigger', variant = 'pill', open: owned, onOpenChange, children, 'data-tour': tour }: MenuProps) {
+export function Menu({
+  label,
+  trigger,
+  align = 'end',
+  anchor = 'trigger',
+  variant = 'pill',
+  open: owned,
+  onOpenChange,
+  popup = 'menu',
+  children,
+  'data-tour': tour,
+}: MenuProps) {
   const menuId = useId()
   const [kept, setOpen] = useState(false)
   const open = owned ?? kept
@@ -94,11 +111,14 @@ export function Menu({ label, trigger, align = 'end', anchor = 'trigger', varian
     button.current?.focus()
   }
 
-  /** Moves the focus between items with the keyboard; Escape closes the menu. */
+  /** Moves the focus between a menu's items with the keyboard; Escape closes the menu or the dialog. */
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Escape') {
       event.preventDefault()
       close()
+      return
+    }
+    if (popup === 'dialog') {
       return
     }
     const items = [...(popover.current?.querySelectorAll<HTMLElement>(ITEMS_SELECTOR) ?? [])]
@@ -109,12 +129,12 @@ export function Menu({ label, trigger, align = 'end', anchor = 'trigger', varian
     }
   }
 
-  // Move the focus to the first item when the menu opens.
+  // Move the focus to the first item when the menu opens, or to the dialog's first control.
   useEffect(() => {
     if (open) {
-      popover.current?.querySelector<HTMLElement>(ITEMS_SELECTOR)?.focus()
+      popover.current?.querySelector<HTMLElement>(popup === 'dialog' ? CONTROLS : ITEMS_SELECTOR)?.focus()
     }
-  }, [open])
+  }, [open, popup])
 
   // A press anywhere outside the menu closes it.
   useEffect(() => {
@@ -136,7 +156,7 @@ export function Menu({ label, trigger, align = 'end', anchor = 'trigger', varian
         ref={button}
         type="button"
         aria-label={label}
-        aria-haspopup="menu"
+        aria-haspopup={popup}
         aria-expanded={open}
         aria-controls={menuId}
         className={classes.trigger()}
@@ -152,13 +172,13 @@ export function Menu({ label, trigger, align = 'end', anchor = 'trigger', varian
           ref={popover}
           inert={leaving}
           id={menuId}
-          role="menu"
+          role={popup}
           aria-label={label}
           className={classes.popover()}
           data-testid={ids.popover}
           onKeyDown={onKeyDown}
         >
-          <MenuContext.Provider value={{ close }}>{children}</MenuContext.Provider>
+          <MenuContext.Provider value={{ close, popup }}>{children}</MenuContext.Provider>
         </div>
       )}
     </div>
@@ -188,11 +208,13 @@ export function MenuHeader({ title, subtitle, action }: { title: string; subtitl
 export function MenuItem({ onSelect, description, icon, children }: MenuItemProps) {
   const menu = useMenu()
   const { classes, ids } = menuItem()
+  // In a dialog, a plain button that Tab reaches; in a menu, an item the arrow keys move to.
+  const inMenu = menu?.popup !== 'dialog'
   return (
     <button
       type="button"
-      role="menuitem"
-      tabIndex={-1}
+      role={inMenu ? 'menuitem' : undefined}
+      tabIndex={inMenu ? -1 : undefined}
       className={classes.base()}
       data-testid={ids.base}
       onClick={() => {

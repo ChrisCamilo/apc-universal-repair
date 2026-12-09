@@ -17,8 +17,6 @@ const ISSUES = "https://github.com/ChrisCamilo/apc-universal-repair/issues";
 
 /** The known violations, by issue. */
 export const KNOWN_VIOLATIONS: KnownViolation[] = [
-  // The bell's popover, a menu holding a list and the settings' button.
-  { issue: 600, rule: "aria-required-children", element: /role="menu" aria-label="Notificações"/ },
   // Muted text and the stock labels on the warn and danger rows' tints.
   {
     issue: 601,

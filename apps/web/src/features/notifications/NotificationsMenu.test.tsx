@@ -91,6 +91,28 @@ test('Web: the bell counts the unread toasts and lists them, newest first', asyn
   ])
 })
 
+// Shows a toast, opens the bell and checks it opens a dialog named "Notificações", not a menu, holding the gear, the
+// list and "Limpar notificações" as a button, with the focus on its first control, the gear, and Tab moving on through
+// it; Escape closes it and gives the focus back to the bell.
+test('Web: the bell opens a dialog, which Escape closes back to the bell', async () => {
+  const screen = await render(<Sample />)
+  await screen.getByRole('button', { name: 'Sucesso' }).click()
+  const bell = screen.getByRole('button', { name: /^Notificações/ })
+  await expect.element(bell).toHaveAttribute('aria-haspopup', 'dialog')
+  await bell.click()
+  const dialog = screen.getByRole('dialog', { name: 'Notificações' })
+  await expect.element(dialog).toBeVisible()
+  expect(screen.getByRole('menu').query()).toBeNull()
+  await expect.element(dialog.getByRole('list', { name: 'Últimas notificações' }).getByRole('listitem')).toHaveLength(1)
+  const gear = dialog.getByRole('button', { name: 'Configurações das notificações' })
+  await expect.element(gear).toHaveFocus()
+  await userEvent.keyboard('{Tab}')
+  await expect.element(dialog.getByRole('button', { name: 'Limpar notificações' })).toHaveFocus()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(bell).toHaveFocus()
+})
+
 // Starts with 12 unread notifications saved, and checks the badge says "9+".
 test('Web: the badge shows 9+ above nine unread', async () => {
   saveUnread(USER, 12)
@@ -106,12 +128,12 @@ test('Web: the bell says when it has nothing, and clears what it has', async () 
   const bell = screen.getByRole('button', { name: /^Notificações/ })
   await bell.click()
   await expect.element(screen.getByText('Nenhuma notificação')).toBeVisible()
-  expect(screen.getByRole('menuitem', { name: 'Limpar notificações' }).query()).toBeNull()
+  expect(screen.getByRole('button', { name: 'Limpar notificações' }).query()).toBeNull()
   await bell.click()
 
   await screen.getByRole('button', { name: 'Sucesso' }).click()
   await bell.click()
-  await screen.getByRole('menuitem', { name: 'Limpar notificações' }).click()
+  await screen.getByRole('button', { name: 'Limpar notificações' }).click()
   await bell.click()
   await expect.element(screen.getByText('Nenhuma notificação')).toBeVisible()
   expect(JSON.parse(localStorage.getItem(notificationsKey(USER.id))!)).toEqual([])
@@ -136,7 +158,7 @@ test('Web: the gear sets how long a toast stays, from 2 s to 15 s', async () => 
   await first.longer.click()
   await expect.element(first.value).toHaveTextContent('6 s')
   expect(localStorage.getItem(TOAST_DURATION_STORAGE_KEY)).toBe('6000')
-  await expect.element(first.screen.getByRole('menu')).toBeVisible()
+  await expect.element(first.screen.getByRole('dialog', { name: 'Notificações' })).toBeVisible()
   for (let press = 0; press < 4; press++) await first.shorter.click()
   await expect.element(first.value).toHaveTextContent('2 s')
   await expect.element(first.shorter).toBeDisabled()
@@ -203,7 +225,7 @@ test('Web: in the desktop app, errors and warnings ask for a Windows notificatio
   expect(notify.mock.calls).toEqual([['Erro', 'Não foi possível salvar o item. Tente de novo.']])
 
   clicked()
-  await expect.element(screen.getByRole('menu', { name: /^Notificações/ })).toBeVisible()
+  await expect.element(screen.getByRole('dialog', { name: /^Notificações/ })).toBeVisible()
   await expect.element(screen.getByRole('button', { name: /^Notificações/ })).toHaveAttribute('aria-expanded', 'true')
   await expect.element(screen.getByRole('button', { name: /^Notificações/ })).toHaveAccessibleName('Notificações')
 })

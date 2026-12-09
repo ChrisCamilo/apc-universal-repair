@@ -51,6 +51,39 @@ test('Web: the menu opens with its items and roles', async () => {
   await expect.poll(() => getComputedStyle(trigger.element()).borderColor).toBe(rgb(themes.eighties.night.colors.accent))
 })
 
+// Opens a popover that holds a list as a dialog, and checks the trigger says it opens a dialog, the popover is a dialog
+// with no menu or menu item in it, its action a plain button, the focus on its first control, the arrows leaving the
+// focus where it is, the action closing it, and Escape closing it back to the trigger.
+test('Web: a popover with more than actions opens as a dialog', async () => {
+  const onSelect = vi.fn()
+  const screen = await render(
+    <Menu label="Notificações" popup="dialog" trigger={<span>Sino</span>}>
+      <MenuHeader title="Notificações" action={<button type="button">Configurações</button>} />
+      <ol aria-label="Últimas notificações">
+        <li>Item salvo.</li>
+      </ol>
+      <MenuItem onSelect={onSelect}>Limpar</MenuItem>
+    </Menu>,
+  )
+  const trigger = screen.getByRole('button', { name: 'Notificações' })
+  await expect.element(trigger).toHaveAttribute('aria-haspopup', 'dialog')
+  await trigger.click()
+  const dialog = screen.getByRole('dialog', { name: 'Notificações' })
+  await expect.element(dialog).toBeVisible()
+  expect([screen.getByRole('menu').query(), screen.getByRole('menuitem').query()]).toEqual([null, null])
+  await expect.element(dialog.getByRole('button', { name: 'Configurações' })).toHaveFocus()
+  await userEvent.keyboard('{ArrowDown}')
+  await expect.element(dialog.getByRole('button', { name: 'Configurações' })).toHaveFocus()
+  await dialog.getByRole('button', { name: 'Limpar' }).click()
+  expect(onSelect).toHaveBeenCalledOnce()
+  await expect.element(dialog).not.toBeInTheDocument()
+
+  await trigger.click()
+  await userEvent.keyboard('{Escape}')
+  await expect.element(dialog).not.toBeInTheDocument()
+  await expect.element(trigger).toHaveFocus()
+})
+
 // Walks the items with Up and Down (wrapping around), Home and End, and checks the switch and the theme
 // choice change with the keyboard while the menu stays open.
 test('Web: arrows move between items and choices keep the menu open', async () => {

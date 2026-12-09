@@ -20,12 +20,12 @@ import { desktopBridge } from '../desktop/desktopBridge.ts'
 import { bellBadge, notificationsMenu, notificationsSettings } from './NotificationsMenu.styles.ts'
 import { useNotifications } from './useNotifications.ts'
 
-// The bell to the left of the user menu, in the Dashboard header: a badge counts the unread notifications, and its menu
-// lists the latest toasts, newest first, each with its kind's icon and color, the message and how long ago, so one that
+// The bell to the left of the user menu, in the Dashboard header: a badge counts the unread notifications, and its
+// popover, a non-modal dialog since it holds a list besides its actions (see Menu.tsx), lists the latest toasts, newest first, each with its kind's icon and color, the message and how long ago, so one that
 // went by too fast can be read again. Opening it marks them all read, which clears the badge; the ones that were unread
 // stay lit until it closes. "Limpar notificações" empties it. Each user has their own, kept on the device. The gear in
 // its header shows "Tempo do aviso", how long a toast stays (2 s to 15 s, 5 s by default), with − and + buttons; each
-// press applies at once and keeps the menu open, like the user menu's choices. In the desktop app, each error and warning,
+// press applies at once and keeps the popover open, like the user menu's choices. In the desktop app, each error and warning,
 // low-stock warnings included, also asks for a Windows notification, shown while the window isn't focused; clicking it
 // brings the window up with this menu open.
 // On a phone it is Alertas in the Dashboard's bottom bar, the bell and its badge in its pill, and the notifications open
@@ -122,6 +122,7 @@ function UserNotifications({ userId }: { userId: string }) {
       data-tour="bell"
       label={badge ? texts.unread(badge) : texts.title}
       anchor="container"
+      popup="dialog"
       open={open}
       onOpenChange={openChange}
       trigger={
