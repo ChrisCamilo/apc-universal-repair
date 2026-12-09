@@ -1,5 +1,5 @@
 import { execFileSync, spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 import { parseArgs } from "node:util";
@@ -56,6 +56,7 @@ const key = readConfig(userData).sqliteKey;
 if (!key) {
   throw new Error("The latest release made no SQLite key.");
 }
+await waitForSealingKey();
 closeApp();
 
 install(to);
@@ -131,6 +132,23 @@ async function waitForWindow(): Promise<void> {
     }
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
+}
+
+/**
+ * Waits until Chromium has written the key safeStorage seals with to Local State, in userData: it writes it some time
+ * after the app opens, and an app closed before loses it, and with it the SQLite key it sealed, which the user then
+ * types back from its recovery copy. A user's app has long written it when an update comes.
+ */
+async function waitForSealingKey(): Promise<void> {
+  const file = path.join(userData!, "Local State");
+  const started = Date.now();
+  while (!(existsSync(file) && readFileSync(file, "utf8").includes("\"encrypted_key\""))) {
+    if (Date.now() - started > OPEN_TIMEOUT_MS) {
+      throw new Error(`Local State holds no safeStorage key ${OPEN_TIMEOUT_MS / 1000} s after the app opened.`);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  console.log(`Local State held the safeStorage key after ${Math.round((Date.now() - started) / 1000)} s.`);
 }
 
 /**
