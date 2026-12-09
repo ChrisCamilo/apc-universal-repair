@@ -93,7 +93,8 @@ test("Web: on a phone the tabs sit in a bar at the bottom of the screen", { tag:
   };
   expect(await barBottom()).toBe(height);
   await expect(shell.bar.getByRole("tab")).toHaveText(["Catálogo", "Estoque"]);
-  await expect(shell.bar.getByRole("button")).toHaveText([/Alertas$/, /Conta$/]);
+  // Each button's label comes first in the page, before what its pill shows (Conta's initials).
+  await expect(shell.bar.getByRole("button")).toHaveText([/^Alertas/, /^Conta/]);
 
   await shell.tab("catalog").click();
   await expect(page).toHaveURL(/\/catalog$/);
