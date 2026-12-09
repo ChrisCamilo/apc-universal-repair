@@ -1421,12 +1421,13 @@
           },
           checks: [
             { pt: 'A falha aparece na linha do PR (reporter `github`), com o relatório HTML e os traces guardados por 7 dias', en: 'A failure shows on the pull request line (`github` reporter), with the HTML report and traces kept for 7 days' },
+            { pt: 'O relatório do E2E da web da última execução verde da main fica no site do Pages, em `/report/`', en: 'The web E2E report from main’s latest green run is on the Pages site, at `/report/`' },
             { pt: '`test.only` esquecido falha a execução (`forbidOnly`)', en: 'A forgotten `test.only` fails the run (`forbidOnly`)' },
             { pt: 'A cobertura de cada pacote na página *Summary* da execução, e os relatórios lcov no artefato `coverage`: medida, não barreira, e sem os E2E', en: 'Each package’s coverage on the run’s *Summary* page, and the lcov reports in the `coverage` artifact: measured, not a gate, and without the E2E' },
             { pt: 'Detalhes na seção Gates', en: 'Details in the Gates section' }
           ],
           blocks: { pt: 'Qualquer job vermelho.', en: 'Any red job.' },
-          src: ['.github/workflows/ci.yml', '.github/workflows/desktop.yml', '.github/workflows/pages.yml', '.github/workflows/android.yml']
+          src: ['.github/workflows/ci.yml', '.github/workflows/desktop.yml', '.github/workflows/pages.yml', '.github/workflows/android.yml', 'https://chriscamilo.github.io/apc-universal-repair/report/']
         },
         {
           name: { pt: 'Revisão', en: 'Review' },
@@ -1718,7 +1719,7 @@
             { pt: 'Build', en: 'Build' },
             { pt: 'Testes unitários: pacotes, API, componentes web, celular, processo principal, medindo a cobertura de cada pacote, que vai no resumo da execução e num artefato', en: 'Unit tests: packages, API, web components, phone, main process, measuring each package’s coverage, which goes in the run’s summary and an artifact' },
             { pt: 'Screenshots dos componentes base contra as referências, que vão num artefato quando faltam ou mudam', en: 'The base components’ screenshots against their references, which go in an artifact when missing or changed' },
-            { pt: 'E2E da web nos dois projetos, 2 novas tentativas, um teste que só passa numa delas falha, relatório guardado se falhar', en: 'Web E2E in both projects, 2 retries, a test that only passes on one of them fails, report kept on failure' }
+            { pt: 'E2E da web nos dois projetos, 2 novas tentativas, um teste que só passa numa delas falha, relatório guardado se falhar, e sempre na main', en: 'Web E2E in both projects, 2 retries, a test that only passes on one of them fails, report kept on failure, and always on main' }
           ]
         },
         {
@@ -1739,10 +1740,11 @@
           ]
         },
         {
-          name: 'pages.yml · build', trigger: { pt: 'PRs que tocam API, web, pacotes ou o site; no main, também publica', en: 'pull requests that touch the API, web, packages or the site; on main it also publishes' },
+          name: 'pages.yml · build', trigger: { pt: 'PRs que tocam API, web, pacotes ou o site; no main, também publica, e de novo quando o CI passa nela', en: 'pull requests that touch the API, web, packages or the site; on main it also publishes, and again when CI passes there' },
           steps: [
             { pt: 'Build do Storybook e do demo', en: 'Build the Storybook and the demo' },
             { pt: 'Montar o site com a página inicial e esta página', en: 'Put the site together with the root page and this one' },
+            { pt: 'No main, o relatório do E2E da web da última execução verde do CI, em `/report/`', en: 'On main, the web E2E report from CI’s latest green run, in `/report/`' },
             { pt: 'E2E do demo no site montado', en: 'Demo E2E on the assembled site' },
             { pt: 'Publicar só se tudo passou', en: 'Publish only when everything passed' }
           ]
