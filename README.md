@@ -1,5 +1,7 @@
 # APC Universal Repair
 
+[![CI](https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml?query=branch%3Amain)
+
 🇺🇸 [English (US)](#-english-us) | 🇧🇷 [Português (Brasil)](#-português-brasil)
 
 ---
@@ -94,7 +96,7 @@ A **pnpm** + **Turborepo** monorepo:
 | `packages/ui-spec` | Component contracts the web and mobile components follow alike |
 | `packages/domain` | Zod schemas, rules, texts and types shared by web, mobile and API, with the API's route list |
 
-Web tests use **Vitest Browser Mode** for components and **Playwright** end to end, at 1280×720 and 360×780; the phone uses **Jest**, and **Detox** end to end on an Android emulator. CI (GitHub Actions) runs lint, typecheck, build and every suite on each pull request, except the phone's E2E, which runs by hand.
+Web tests use **Vitest Browser Mode** for components and **Playwright** end to end, at 1280×720 and 360×780; the phone uses **Jest**, and **Detox** end to end on an Android emulator. CI (GitHub Actions) runs lint, typecheck, build and every suite on each pull request and on each push to main, except the phone's E2E, which runs by hand.
 
 | Doc | What it covers |
 |---|---|
@@ -232,7 +234,7 @@ Monorepo com **pnpm** + **Turborepo**:
 | `packages/ui-spec` | Contratos dos componentes que os componentes da web e do celular seguem igual |
 | `packages/domain` | Schemas Zod, regras, textos e tipos compartilhados entre web, celular e API, com a lista de rotas da API |
 
-Os testes da web usam o **Vitest Browser Mode** para os componentes e o **Playwright** de ponta a ponta, em 1280×720 e 360×780; o celular usa o **Jest**, e o **Detox** de ponta a ponta num emulador Android. O CI (GitHub Actions) roda lint, checagem de tipos, build e todas as suítes em cada pull request, menos o E2E do celular, que roda à mão.
+Os testes da web usam o **Vitest Browser Mode** para os componentes e o **Playwright** de ponta a ponta, em 1280×720 e 360×780; o celular usa o **Jest**, e o **Detox** de ponta a ponta num emulador Android. O CI (GitHub Actions) roda lint, checagem de tipos, build e todas as suítes em cada pull request e em cada push na main, menos o E2E do celular, que roda à mão.
 
 | Documento | O que cobre |
 |---|---|

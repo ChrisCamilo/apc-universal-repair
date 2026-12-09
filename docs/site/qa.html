@@ -1695,7 +1695,7 @@
 
       var GATES = [
         {
-          name: 'ci.yml · lint-build-test', trigger: { pt: 'todo pull request', en: 'every pull request' },
+          name: 'ci.yml · lint-build-test', trigger: { pt: 'todo pull request, e cada push na main', en: 'every pull request, and each push to main' },
           steps: [
             { pt: 'Imagem do Playwright igual à versão do lockfile', en: 'Playwright image equal to the lockfile version' },
             { pt: 'Licenças das dependências', en: 'Dependency licenses' },
@@ -1708,7 +1708,7 @@
           ]
         },
         {
-          name: 'ci.yml · migrations', trigger: { pt: 'todo pull request, em PostgreSQL e SQLite', en: 'every pull request, on PostgreSQL and SQLite' },
+          name: 'ci.yml · migrations', trigger: { pt: 'todo pull request, e cada push na main, em PostgreSQL e SQLite', en: 'every pull request, and each push to main, on PostgreSQL and SQLite' },
           steps: [
             { pt: 'Aplicar as migrations num banco vazio', en: 'Apply the migrations to an empty database' },
             { pt: 'Conferir que o banco bate com o schema', en: 'Check the database matches its schema' },

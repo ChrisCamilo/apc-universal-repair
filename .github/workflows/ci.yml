@@ -1,12 +1,16 @@
 name: CI
 
-# Runs on pull requests only: a merge to main brings code each pull request already checked, so it isn't run again.
+# Runs on pull requests, and on pushes to main, so main has a run of its own: its badge shows main's state, and a merge
+# shows whether main still passes with what the others merged.
 on:
   pull_request:
+  push:
+    branches: [main]
 
-# A new push to a pull request cancels the run of its older commit.
+# A new push to a pull request cancels the run of its older commit; each push to main has its own group, by its commit,
+# so pushes to main never cancel each other.
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 jobs:
