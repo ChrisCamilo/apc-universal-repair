@@ -35,6 +35,14 @@ export default mergeConfig(
         instances: [{ browser: 'chromium' }],
         commands: { parkPointer, reduceMotion },
       },
+      // Measured only with --coverage (test:coverage): the app's code the component tests run, read by V8 in Chromium.
+      // lcov.info is what CI's summary reads (scripts/coverage-summary.mjs) and uploads; lcov-report/ is its HTML.
+      coverage: {
+        provider: 'v8',
+        include: ['src/**/*.{ts,tsx}'],
+        exclude: ['src/**/*.test.{ts,tsx}', 'src/**/*.stories.tsx', 'src/test-*.{ts,tsx}', 'src/**/*.d.ts'],
+        reporter: ['text-summary', 'lcov'],
+      },
     },
   }),
 )

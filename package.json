@@ -13,6 +13,7 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
+    "test:coverage": "turbo run test:coverage && node scripts/coverage-summary.mjs",
     "test:e2e": "turbo run test:e2e",
     "licenses:check": "node scripts/licenses.mjs check && node --test \"scripts/*.test.mjs\"",
     "licenses:write": "node scripts/licenses.mjs write"
