@@ -1,5 +1,7 @@
 # APC Universal Repair
 
+[![CI](https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml?query=branch%3Amain)
+
 🇺🇸 [English (US)](#-english-us) | 🇧🇷 [Português (Brasil)](#-português-brasil)
 
 ---
