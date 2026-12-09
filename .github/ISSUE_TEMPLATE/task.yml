@@ -1,0 +1,75 @@
+# The task form: the problem, what the task delivers, its expected behavior as Gherkin scenarios, the tests and the
+# Definition of Done. AGENTS.md "Task Conventions" has the rest (estimate, priority, size, epic, blockers), and the
+# apc-task skill drafts a task with the same sections. Each field's label is the heading it gets in the issue.
+name: Task · Tarefa
+description: A change to APC, with its acceptance criteria · Uma mudança no APC, com os critérios de aceite
+labels: [task]
+assignees: [ChrisCamilo]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write it in English. The triage adds the area label, links it to its epic and sets the project's Estimate, Priority and Size (AGENTS.md "Task Conventions").
+        Escreva em inglês. A triagem acrescenta o rótulo da área, liga a task ao épico e preenche a Estimativa, a Prioridade e o Tamanho do projeto ("Task Conventions" no AGENTS.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: One paragraph on the problem as the user sees it today · Um parágrafo sobre o problema como o usuário o vê hoje
+    validations:
+      required: true
+  - type: textarea
+    id: deliverables
+    attributes:
+      label: Deliverables
+      description: What changes, as bullets, and what must not change · O que muda, em tópicos, e o que não pode mudar
+      placeholder: |
+        - The item form saves a part code with its separator.
+        - The desktop details do not change.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: |
+        For a task that changes a web flow: the expected behavior as Gherkin scenarios, in English, with the screen's texts left to the catalogs. Each scenario becomes, or changes, a scenario of a feature in `apps/web/features/`. Leave it empty otherwise.
+        Para uma task que muda um fluxo da web: o comportamento esperado como cenários em Gherkin, em inglês, com os textos da tela deixados para os catálogos. Cada cenário vira, ou muda, um cenário de uma feature em `apps/web/features/`. Deixe vazio nos outros casos.
+      render: gherkin
+      placeholder: |
+        Scenario: Web: a part code in use is named before Save
+          Given the Inventory is open with the test stock
+          When they type a code another item uses in a new item
+          Then the code field names that item
+  - type: textarea
+    id: tests
+    attributes:
+      label: Tests
+      description: Which suites and files cover it, the features included · Quais suítes e arquivos a cobrem, incluindo as features
+      placeholder: |
+        - `apps/web/features/inventory-form.feature`, in both projects
+        - A component test beside the item form
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Definition of Done
+      description: A checklist · Um checklist
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Branch and references
+      description: |
+        The branch, `type/epic-slug-short-description` (AGENTS.md "Branch Naming Convention"), then the tasks that block it, if any, and its epic.
+        A branch, `tipo/slug-do-epico-descricao-curta`, depois as tasks que a bloqueiam, se houver, e o épico.
+      value: |
+        Branch: ``
+        Blocked by #
+        Part of #
+    validations:
+      required: true
