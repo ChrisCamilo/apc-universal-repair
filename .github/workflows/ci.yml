@@ -73,8 +73,20 @@ jobs:
       - name: Build
         run: pnpm turbo run build
 
-      - name: Unit tests
-        run: pnpm turbo run test
+      # The unit and component tests, measuring the code they run: each package's coverage/lcov.info, added up per
+      # package in the job's summary (scripts/coverage-summary.mjs). Coverage is measured, not a gate, and the E2E
+      # don't count toward it (docs/testing.md).
+      - name: Unit tests, with their coverage
+        run: pnpm test:coverage
+
+      - name: Upload the coverage reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: |
+            apps/*/coverage/
+            packages/*/coverage/
+          retention-days: 7
 
       # The base components' screenshots against their references, which this image made (vitest.screenshots.config.ts).
       # --update=new writes a reference that is missing and fails its test: the artifact below brings it, with the diff
