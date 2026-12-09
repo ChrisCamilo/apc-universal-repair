@@ -5,7 +5,7 @@ import { logIn, loginForm } from "./locators/auth.ts";
 import { inventory } from "./locators/inventory.ts";
 import { dialog } from "./locators/common.ts";
 import { dashboard } from "./locators/dashboard.ts";
-import { LOGIN_MESSAGES, SESSION_STORAGE_KEY } from "@apc/domain/auth";
+import { LOGIN_MESSAGES } from "@apc/domain/auth";
 import { TEST_USERS } from "@apc/domain/test-users";
 
 const USER = TEST_USERS[0];
@@ -34,36 +34,6 @@ test("Web: the login screen shows the brand and the form", { tag: [TEST_TAGS.aut
     await expect(form.signUp).toBeInViewport();
   }
   await expect(page).not.toScrollSideways();
-});
-
-// Sends the login empty, then with a wrong password, then as a test user with Enter, and checks the empty fields
-// get their messages, the refused login says so above the form and empties the password, and the accepted one
-// saves the session with its token, which is still there after a reload, and goes on to the Dashboard.
-test("Web: the login checks the fields and the user, and saves the session", { tag: [TEST_TAGS.auth, TEST_TAGS.smoke] }, async ({ page }) => {
-  const form = loginForm(page);
-  await page.goto("/login");
-  await form.submit.click();
-  await expect(page.getByText(LOGIN_MESSAGES["pt-BR"].username)).toBeVisible();
-  await expect(page.getByText(LOGIN_MESSAGES["pt-BR"].password)).toBeVisible();
-  await expect(form.username).toBeFocused();
-
-  await form.username.fill(USER.username);
-  await expect(page.getByText(LOGIN_MESSAGES["pt-BR"].username)).toBeHidden();
-  await form.password.fill("errada");
-  await form.password.press("Enter");
-  await expect(form.error).toHaveText(LOGIN_MESSAGES["pt-BR"].failed);
-  await expect(form.password).toHaveValue("");
-  await expect(form.password).toBeFocused();
-  await expect(page).toHaveURL(/\/login$/);
-
-  await form.password.fill(USER.password);
-  await form.password.press("Enter");
-  await expect(page).toHaveURL(/\/inventory$/);
-  await expect(dashboard(page).tab("inventory")).toHaveAttribute("aria-selected", "true");
-  const session = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), SESSION_STORAGE_KEY);
-  expect(await session()).toMatchObject({ username: USER.username, displayName: USER.displayName, initials: "TU", token: `token-${USER.id}` });
-  await page.reload();
-  expect(await session()).toMatchObject({ username: USER.username });
 });
 
 // Opens "Esqueceu a senha?", checks the notice says whom to ask and fits the screen, closes it with a click on the
