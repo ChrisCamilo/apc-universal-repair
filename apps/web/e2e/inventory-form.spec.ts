@@ -5,49 +5,8 @@ import { fillItem, filtersMenu, inventory, itemDetails, itemForm, photoPicker } 
 import { savedItem, serveItems } from "./stubs/items.ts";
 import { ITEMS } from "./data/items.ts";
 
-// The item form: adding and editing an item, a part code in use, the lists it creates, the form on a phone, and photos
-// copied from other items.
-
-// Adds an item through "Novo item" against an API that keeps what it is sent: saving the blank form names the
-// required fields, the filled-in form is posted with the writing rule applied, a toast confirms it and the list
-// shows the new item first without a reload; then the item's pencil opens it filled in and an edit is patched. Save is on
-// screen without scrolling at both screen sizes.
-test("Web: items are added and edited through the item form", { tag: [TEST_TAGS.inventory, TEST_TAGS.smoke] }, async ({ page }) => {
-  const stock = [...ITEMS];
-  await page.route("**/api/items", async (route) => {
-    const saved = savedItem(route.request().postDataJSON());
-    stock.unshift(saved);
-    return route.fulfill({ status: 201, json: saved });
-  });
-  await serveItems(page, stock);
-  await page.route("**/api/items/*", async (route) => {
-    const index = stock.findIndex((it) => route.request().url().endsWith(it.id));
-    stock[index] = savedItem(route.request().postDataJSON(), stock[index]);
-    return route.fulfill({ json: stock[index] });
-  });
-  await page.goto("/inventory");
-  const { rows } = dataTable(page);
-  const form = itemForm(page, "Novo item");
-  await inventory(page).newItem.click();
-  await expect(form.save).toBeInViewport();
-  await form.save.click();
-  await expect(form.root.getByText("Informe o código da peça.")).toBeVisible();
-
-  await fillItem(page, "Novo item", { code: "ngk-b7", name: "vela de ignição", category: "motor", partBrand: "Mann", vehicleBrand: "Chevrolet", unitPrice: "34,9" });
-  await form.save.click();
-  await expect(toasts(page).named("Item “Vela de ignição” cadastrado.")).toBeVisible();
-  await expect(form.root).toBeHidden();
-  await expect(rows).toHaveCount(5);
-  await expect(rows.first()).toContainText("NGK-B7");
-
-  await inventory(page).edit("Vela de ignição").click();
-  const edit = itemForm(page, "Editar item");
-  await expect(edit.unitPrice).toHaveValue("R$ 34,90");
-  await edit.quantity.fill("9");
-  await edit.save.click();
-  await expect(toasts(page).named("Item “Vela de ignição” salvo.")).toBeVisible();
-  await expect(rows.first()).toContainText("9");
-});
+// The item form, beside adding and editing an item (features/inventory-form.feature): a part code in use, the lists it
+// creates, the form on a phone, and photos copied from other items.
 
 // Types a code another item uses in Novo item, key by key, and checks the field names that item at once, before
 // Save, and lets it go once the code is free; written with other separators, it is named again. In Editar item, the

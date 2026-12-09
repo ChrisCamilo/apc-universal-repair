@@ -13,48 +13,8 @@ import { item, ITEMS } from "./data/items.ts";
 import { openInventory, layout } from "./support/inventory.ts";
 import { apiUrl } from "./support/api.ts";
 
-// The Inventory's list: its rows, stock alerts and states, its layout in the window, sorting, pages, an item of
-// several brands, and a change made on another device showing when the window comes back.
-
-// Lists every item with the counter of the total and the stock alerts, the price in reais, "qualquer
-// modelo" for an item without a vehicle model, N/A muted with its full name as a tooltip, and the low and
-// out-of-stock rows tinted. The desktop's columns are the default ones, Material in place of Local. On a phone, each
-// card shows its code with its part brand, then where it fits, its material when it has one, and its price, and its
-// stock status under its quantity.
-test("Web: the inventory lists every item with its stock alerts", { tag: [TEST_TAGS.inventory, TEST_TAGS.smoke] }, async ({ page, isMobile }) => {
-  await openInventory(page);
-  const { rows, head } = dataTable(page);
-  await expect(inventory(page).count).toHaveText("4 de 4 itens · 1 baixo · 1 esgotado");
-  await expect(rows).toHaveCount(4);
-  await expect(rows.nth(1)).toHaveAttribute("data-status", "warn");
-  await expect(rows.nth(2)).toHaveAttribute("data-status", "danger");
-  await expect(rows.nth(0)).not.toHaveAttribute("data-status");
-  await expect(rows.nth(2)).toContainText("Esgotado:");
-
-  if (!isMobile) {
-    // The sort arrows are left out, as screen readers leave them out.
-    const headers = (await page.getByRole("columnheader").allTextContents()).map((header) => header.replace(/[↕↑↓]/g, ""));
-    expect(headers).toEqual(["Expandir", "Foto", "Item", "Categoria", "Marca", "Veículo", "Posição", "Lado", "Cor", "Material", "Valor unit.", "Qtd.", "Ações"]);
-    await expect(rows.nth(1)).toContainText(/R\$\s1\.234,56/);
-    await expect(rows.nth(1)).toContainText("qualquer modelo");
-    const position = rows.nth(1).getByTitle("Dianteiro");
-    await expect(position).toHaveText("D");
-    const sideNotApplicable = rows.nth(1).getByTitle("Lado não se aplica");
-    await expect(sideNotApplicable).toHaveText("N/A");
-    const muted = await sideNotApplicable.evaluate((el) => getComputedStyle(el).color);
-    const text = await position.evaluate((el) => getComputedStyle(el).color);
-    expect(muted).not.toBe(text);
-  } else {
-    await expect(head).toBeHidden();
-    await expect(rows.nth(3)).toContainText("AM-501 · Cofap");
-    await expect(rows.nth(3)).toContainText(/Ford Escort · R\$\s249,00/);
-    const { status } = inventory(page);
-    await expect(status(rows.nth(0))).toHaveText("un.");
-    await expect(status(rows.nth(1))).toHaveText("Baixo");
-    await expect(status(rows.nth(2))).toHaveText("Esgotado");
-  }
-  await expect(page).not.toScrollSideways();
-});
+// The Inventory's list, beside its @smoke flow (features/inventory-list.feature): its rows' states, its layout in the
+// window, sorting, pages, an item of several brands, and another device's change shown when the window comes back.
 
 // Opens the Inventory with a few items, with none and with the API failing, and checks each time the panel reaches the
 // bottom of the window (only the frame's margin under it), the pagination shows, and the page doesn't scroll. Each
