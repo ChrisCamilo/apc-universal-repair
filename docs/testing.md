@@ -183,6 +183,14 @@ test("Desktop: …", { tag: [TEST_TAGS.setup] }, async ({ launchApp }) => {
 - **Elements come from the web E2E's locators** (`apps/web/e2e/locators/`), as an Electron window is a Playwright `Page`: `dashboard()`, `userMenu()`, `inventory()` and the rest, and `setup.ts` for what only the desktop shows, such as the Servidor dialog, the recovery key, the update notice and a device waiting for approval.
 - **A failed test** gets a trace of each app it opened, which `launchApp` records ([Reports](#reports-and-traces)).
 
+### How the update test runs
+
+`apps/desktop/scripts/update-test.ts` takes an update the way a user's Windows does. It installs the latest release's installer silently, opens the app, signs a test user up and adds an item through its server. Then it installs the new build over it, and checks that the app opens with a window, its server answers at the new version, the SQLite key in `config.json` is the same, and the user logs in and finds the item.
+
+- **Where it runs:** the Desktop workflow, on `windows-latest`. In the release, between packaging and publishing, a failure stops the release. On pull requests, its own job (`update`) runs when they change the installer (`apps/desktop/build/`, `electron-builder.yml`), the migrations, the desktop's `config.ts` or `database.ts`, or the test itself, and skips its steps otherwise.
+- **Only on CI:** both installers carry the real app's `appId`, so on a computer with APC installed the first one would update it. The script refuses to run outside GitHub Actions' Windows runner, a new machine each time. To try an update on your own Windows, follow the installer tests' procedure instead ([apc-installer](../.claude/skills/apc-installer/SKILL.md)).
+- **Its own data and port:** the app runs with a `userData` folder of its own (`APC_USER_DATA`) and a free port (`APC_SERVER_PORT`). When the test fails, the app's logs from that folder are uploaded in the `desktop-update-test-logs` artifact, kept 7 days.
+
 ### How the phone E2E run
 
 Detox drives the phone app's release build on an Android emulator, through Jest (`e2e/jest.config.js`). Before each step it waits for the app to settle (its network calls, timers and animations), so a test never waits a fixed time. The build is the release made for the emulator's x86_64 with `-Papc.e2e=true` (`pnpm --filter @apc/mobile build:e2e`), with the test APK Detox runs it from; that build turns plain HTTP on for Detox's own connection to the app, which a release keeps off ([Architecture](architecture.md#phone-app-release--release-do-app-do-celular)).
@@ -822,6 +830,14 @@ test("Desktop: …", { tag: [TEST_TAGS.setup] }, async ({ launchApp }) => {
 - **`logIn(page, user)`** digita um usuário no login e espera o Estoque.
 - **Os elementos vêm dos locators do E2E da web** (`apps/web/e2e/locators/`), já que uma janela do Electron é uma `Page` do Playwright: `dashboard()`, `userMenu()`, `inventory()` e os demais, e o `setup.ts` para o que só o desktop mostra, como o diálogo Servidor, a chave de recuperação, o aviso de atualização e um dispositivo esperando aprovação.
 - **Um teste que falha** ganha um trace de cada app que abriu, gravado pelo `launchApp` ([Relatórios](#relatórios-e-traces)).
+
+### Como o teste de atualização roda
+
+O `apps/desktop/scripts/update-test.ts` faz uma atualização do jeito que o Windows de um usuário faz. Ele instala em silêncio o instalador da última release, abre o app, cadastra um usuário de teste e cria um item pelo servidor dele. Depois instala o build novo por cima e confere que o app abre com uma janela, que o servidor responde na versão nova, que a chave do SQLite no `config.json` é a mesma, e que o usuário entra e encontra o item.
+
+- **Onde roda:** no workflow Desktop, no `windows-latest`. Na release, entre o empacotamento e a publicação, uma falha para a release. Nos pull requests, o job próprio dele (`update`) roda quando eles mudam o instalador (`apps/desktop/build/`, `electron-builder.yml`), as migrations, o `config.ts` ou o `database.ts` do desktop, ou o próprio teste, e pula os passos nos outros.
+- **Só no CI:** os dois instaladores levam o `appId` do app de verdade, então num computador com o APC instalado o primeiro o atualizaria. O script se recusa a rodar fora da máquina Windows do GitHub Actions, uma máquina nova a cada vez. Para testar uma atualização no seu Windows, siga o procedimento dos testes do instalador ([apc-installer](../.claude/skills/apc-installer/SKILL.md)).
+- **Dados e porta próprios:** o app roda com uma pasta `userData` própria (`APC_USER_DATA`) e uma porta livre (`APC_SERVER_PORT`). Quando o teste falha, os logs do app nessa pasta são enviados no artefato `desktop-update-test-logs`, guardado por 7 dias.
 
 ### Como o E2E do celular roda
 
