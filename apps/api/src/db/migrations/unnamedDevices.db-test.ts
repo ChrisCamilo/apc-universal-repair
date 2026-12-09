@@ -27,7 +27,7 @@ const opened: PrismaClient[] = [];
 const NAMES = [
   { before: "Dispositivo ABC234", after: "" },
   { before: "Dispositivo Q7XZ2M", after: "" },
-  { before: "Dispositivo da Ana", after: "Dispositivo da Ana" },
+  { before: "Dispositivo de teste", after: "Dispositivo de teste" },
   { before: "Dispositivo abc234", after: "Dispositivo abc234" },
   { before: "Dispositivo ABC2345", after: "Dispositivo ABC2345" },
   { before: "Dispositivo ABC189", after: "Dispositivo ABC189" },
@@ -69,7 +69,7 @@ async function migrateBefore(url: string, provider: DatabaseProvider) {
  */
 async function writeOld(run: (sql: string, values: unknown[]) => Promise<unknown>, mark: (place: number) => string) {
   await run(
-    `INSERT INTO "User" ("id", "username", "displayName", "email", "passwordHash") VALUES (${mark(1)}, 'ana', 'Ana', 'ana@oficina.com', 'scrypt$00$00')`,
+    `INSERT INTO "User" ("id", "username", "displayName", "email", "passwordHash") VALUES (${mark(1)}, 'new.user', 'New User', 'new@oficina.com', 'scrypt$00$00')`,
     [USER_ID],
   );
   for (const [index, name] of NAMES.entries()) {

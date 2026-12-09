@@ -95,7 +95,7 @@ export type DeviceStatus = z.infer<typeof deviceStatusSchema>["status"];
  * Names a device as the approver typed it, or by its code in the language chosen when nothing was typed.
  * @param device The device's name, empty when none was typed, and its code.
  * @param locale The language.
- * @returns E.g. "Celular da Ana", or "Dispositivo K7Q2ZD".
+ * @returns E.g. "Celular de teste", or "Dispositivo K7Q2ZD".
  */
 export function deviceLabel(device: Pick<Device, "name" | "code">, locale: Locale): string {
   return device.name || DEVICE_MESSAGES[locale].unnamed(device.code);

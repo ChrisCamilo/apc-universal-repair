@@ -20,7 +20,7 @@ import { DEFAULT_API_URL } from "../config.ts";
 // address, with its certificate for HTTPS, which it never gets with the access off; the app reaches it at http:// or
 // https:// on 127.0.0.1 accordingly.
 test("Desktop: the bundled server keeps its data in userData", () => {
-  const userData = path.join("C:", "Users", "ana", "AppData", "Roaming", "APC Universal Repair");
+  const userData = path.join("C:", "Users", "test", "AppData", "Roaming", "APC Universal Repair");
   const serverDir = path.join("C:", "Program Files", "APC", "resources", "server");
   assert.deepEqual(serverEnvironment({ serverDir, userData, port: 3333, version: "0.3.1" }), {
     DATABASE_URL: `file:${path.join(userData, "data", "apc.db")}`,

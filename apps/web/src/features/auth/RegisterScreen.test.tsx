@@ -12,7 +12,7 @@ import { RegisterScreen } from './RegisterScreen.tsx'
 import { LocaleContext } from '../../app/useLocale.ts'
 
 // The fields as a new user fills them in.
-const NEW_USER = { displayName: 'Ana Souza', username: 'Ana.Souza', email: 'ana@oficina.com', password: 'freio1234' }
+const NEW_USER = { displayName: 'New User', username: 'New.User', email: 'new@oficina.com', password: 'freio1234' }
 const root = document.documentElement
 
 /**
@@ -113,7 +113,7 @@ test('Web: Enter sends the sign-up and hands over the new user', async () => {
   await userEvent.keyboard('{Enter}')
   expect(register).toHaveBeenCalledWith(NEW_USER, 'pt-BR')
   await expect.poll(() => onRegistered.mock.calls.length).toBe(1)
-  expect(onRegistered).toHaveBeenCalledWith({ id: 'user-ana.souza', username: 'ana.souza', displayName: 'Ana Souza', initials: 'AS', inventoryTutorialSeen: false })
+  expect(onRegistered).toHaveBeenCalledWith({ id: 'user-new.user', username: 'new.user', displayName: 'New User', initials: 'NU', inventoryTutorialSeen: false })
 })
 
 // Signs up with a test user's username, and checks the refusal shows above the form, the fields stay as typed and

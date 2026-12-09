@@ -112,8 +112,8 @@ test("API: the server's computer authorizes a waiting device, which then logs in
   assert.deepEqual([waiting.status, waiting.username, waiting.current], ["pending", USER.username, false]);
   assert.equal(listed.find((device: { current: boolean }) => device.current).status, "authorized");
 
-  const authorized = await app.inject({ method: "POST", url: `/devices/${waiting.id}/authorize`, headers: bearer(token), payload: { name: " Celular da Ana " } });
-  assert.deepEqual([authorized.statusCode, authorized.json().status, authorized.json().name], [200, "authorized", "Celular da Ana"]);
+  const authorized = await app.inject({ method: "POST", url: `/devices/${waiting.id}/authorize`, headers: bearer(token), payload: { name: " Celular de teste " } });
+  assert.deepEqual([authorized.statusCode, authorized.json().status, authorized.json().name], [200, "authorized", "Celular de teste"]);
   assert.equal(await statusOf(phone), "authorized");
   assert.equal((await login(phone, PHONE_ADDRESS)).statusCode, 200);
 

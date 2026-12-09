@@ -12,7 +12,7 @@ import { TEST_USERS } from "@apc/domain/test-users";
 test.use({ signedIn: false });
 
 // A new user as they fill in the sign-up.
-const NEW_USER = { displayName: "Ana Souza", username: "Ana.Souza", email: "ana@oficina.com", password: "freio1234" };
+const NEW_USER = { displayName: "New User", username: "New.User", email: "new@oficina.com", password: "freio1234" };
 
 /**
  * Fills in every field of the sign-up.
@@ -55,10 +55,10 @@ test("Web: a new user signs up, lands on the Dashboard and logs in again", { tag
   await form.username.fill(NEW_USER.username);
   await form.confirm.press("Enter");
   await expect(page).toHaveURL(/\/inventory$/);
-  expect(users.at(-1)).toMatchObject({ username: "ana.souza", displayName: "Ana Souza" });
+  expect(users.at(-1)).toMatchObject({ username: "new.user", displayName: "New User" });
   const session = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), SESSION_STORAGE_KEY);
   await expect(skip).toBeVisible();
-  expect(await session()).toMatchObject({ username: "ana.souza", initials: "AS", inventoryTutorialSeen: true });
+  expect(await session()).toMatchObject({ username: "new.user", initials: "NU", inventoryTutorialSeen: true });
   await skip.click();
 
   await logOutOf();
