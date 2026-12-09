@@ -110,13 +110,15 @@ jobs:
       - name: Playwright E2E (web)
         run: pnpm --filter @apc/web run test:e2e
 
+      # On a pull request the report is kept only when the job fails. On main it's uploaded every run and kept 30 days:
+      # the Pages workflow puts main's latest green report on the site, in /report/.
       - name: Upload Playwright report
-        if: failure()
+        if: failure() || github.event_name == 'push'
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: apps/web/playwright-report/
-          retention-days: 7
+          retention-days: ${{ github.event_name == 'push' && 30 || 7 }}
 
   # Builds an empty database from the migrations of each database the API runs on, as a new computer at home does
   # (docs/home-server.md), checks it matches its schema, seeds it and runs the API's tests that need a database. All
