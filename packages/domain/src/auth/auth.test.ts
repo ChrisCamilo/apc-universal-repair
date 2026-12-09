@@ -30,7 +30,7 @@ const NEW_USER = { displayName: "Ana Souza", username: "Ana.Souza", email: " ana
 // The setup's fetch, put back after each test that stands in for it.
 const GLOBAL_FETCH = globalThis.fetch;
 // A user as the screens see them.
-const SESSION_USER = { id: "u1", username: USER.username, displayName: USER.displayName, initials: "CC", inventoryTutorialSeen: false };
+const SESSION_USER = { id: "u1", username: USER.username, displayName: USER.displayName, initials: "TU", inventoryTutorialSeen: false };
 // The same user as the API answers a login with, and the session it saves: the user and the token of their session.
 const LOGGED_IN = { ...SESSION_USER, token: "t1" };
 // The nonce the API stand-ins hand out on GET /devices/challenge.
@@ -100,9 +100,9 @@ function memoryStore(): { store: SessionStore; saved: Map<string, string> } {
 test("Shared: each empty login field gets its message", () => {
   assert.deepEqual(loginErrors({ username: "", password: "" }, "pt-BR"), { username: LOGIN_MESSAGES["pt-BR"].username, password: LOGIN_MESSAGES["pt-BR"].password });
   assert.deepEqual(Object.keys(loginErrors({ username: "", password: "" }, "pt-BR")), ["username", "password"]);
-  assert.deepEqual(loginErrors({ username: "christian.camilo", password: "" }, "pt-BR"), { password: LOGIN_MESSAGES["pt-BR"].password });
+  assert.deepEqual(loginErrors({ username: "test.user", password: "" }, "pt-BR"), { password: LOGIN_MESSAGES["pt-BR"].password });
   assert.deepEqual(loginErrors({ username: "", password: "opala" }, "pt-BR"), { username: LOGIN_MESSAGES["pt-BR"].username });
-  assert.deepEqual(loginErrors({ username: "christian.camilo", password: "opala" }, "pt-BR"), {});
+  assert.deepEqual(loginErrors({ username: "test.user", password: "opala" }, "pt-BR"), {});
 });
 
 // Types only spaces in each field, and checks a user of spaces counts as empty but a password of spaces doesn't,
@@ -151,13 +151,13 @@ test("Shared: a saved session that isn't one counts as logged out", async () => 
   const auth = createMockAuth(store, TEST_USERS, 0);
   await store.setItem(SESSION_STORAGE_KEY, "{not json");
   assert.equal(await auth.currentUser(), null);
-  await store.setItem(SESSION_STORAGE_KEY, JSON.stringify({ id: "user-christian" }));
+  await store.setItem(SESSION_STORAGE_KEY, JSON.stringify({ id: "user-test" }));
   assert.equal(await auth.currentUser(), null);
 });
 
 // Takes the initials of names with two, three and one words, and with extra spaces.
 test("Shared: initials take the first letters of the first and last words", () => {
-  assert.equal(initials("Christian Camilo"), "CC");
+  assert.equal(initials("Test User"), "TU");
   assert.equal(initials("ana maria  souza"), "AS");
   assert.equal(initials("  Oficina "), "O");
 });
@@ -320,7 +320,7 @@ test("Shared: an address given as a function is read at each request", async () 
 // as not having seen it and the one without a token as nobody logged in, so the user logs in again once.
 test("Shared: a session saved without a token counts as logged out", async () => {
   const { store, saved } = memoryStore();
-  const older = { id: "u1", username: USER.username, displayName: USER.displayName, initials: "CC" };
+  const older = { id: "u1", username: USER.username, displayName: USER.displayName, initials: "TU" };
   saved.set(SESSION_STORAGE_KEY, JSON.stringify({ ...older, token: "t1" }));
   assert.equal((await createApiAuth(store, "/api", DEVICE).currentUser())!.inventoryTutorialSeen, false);
   saved.set(SESSION_STORAGE_KEY, JSON.stringify({ ...older, inventoryTutorialSeen: true }));

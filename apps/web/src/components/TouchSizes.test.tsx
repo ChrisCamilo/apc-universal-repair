@@ -157,7 +157,7 @@ function Controls() {
         emptyLabel="Nenhuma"
       />
       <Select aria-label="Ordenar" options={OPTIONS} value="freios" onValueChange={() => {}} />
-      <Menu label="Menu do usuário" trigger={<span>CC</span>}>
+      <Menu label="Menu do usuário" trigger={<span>TU</span>}>
         <MenuItem onSelect={() => {}}>Sair</MenuItem>
       </Menu>
       <TextField label="Senha" kind="password" value="" onValueChange={() => {}} />

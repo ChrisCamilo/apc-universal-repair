@@ -151,7 +151,7 @@ test('Mobile: search shows a clear button once there is content', async () => {
 
 // Checks a disabled field can't be edited and is dimmed.
 test('Mobile: disabled fields are read-only and dimmed', async () => {
-  const tree = await mount('eighties', 'day', <TextField label="Usuário" value="christian" onValueChange={() => {}} disabled />);
+  const tree = await mount('eighties', 'day', <TextField label="Usuário" value="test" onValueChange={() => {}} disabled />);
   expect(tree.root.findByType(TextInput).props.editable).toBe(false);
   expect(styleOf(tree, 'common.text-field').opacity).toBe(FIELD_DISABLED_OPACITY);
 });

@@ -155,7 +155,7 @@ test('Web: the Servidor dialog shows the database in use, the port and the phone
 test('Web: the dialog warns of a public network while the phone\'s access is on', async () => {
   const { colors } = themes.eighties.night
   const warnings = [
-    'A rede “Camilo” está como Pública, então quem estiver nela chega ao servidor. Deixe-a como Privada nas configurações de Wi-Fi do Windows (passo 3 do guia do servidor em casa).',
+    'A rede “Casa” está como Pública, então quem estiver nela chega ao servidor. Deixe-a como Privada nas configurações de Wi-Fi do Windows (passo 3 do guia do servidor em casa).',
     'Uma regra do firewall do Windows libera o APC em redes públicas. Deixe-a só para redes privadas (passo 3 do guia do servidor em casa).',
   ]
   const { calls } = giveServer(ON_SQLITE)

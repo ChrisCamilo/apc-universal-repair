@@ -21,7 +21,7 @@ import { enqueue } from './inventoryCopy';
 
 /** The native sides the task reaches, as the setup stands in for them. */
 const native = NativeModules as unknown as { SystemNotifications: { show: jest.Mock }; InventoryCopy: { read: jest.Mock } };
-const USER = { id: 'user-christian' } as SessionUser;
+const USER = { id: 'user-test' } as SessionUser;
 /** An item at its minimum, and one well above it. */
 const LOW = testItem({ id: '00000000-0000-4000-8000-000000000001', name: 'Filtro de óleo', code: 'W 712', quantity: 2, minQuantity: 3 });
 const FULL = testItem({ id: '00000000-0000-4000-8000-000000000002', name: 'Pastilha de freio', code: 'N-123', quantity: 9, minQuantity: 1 });

@@ -108,7 +108,7 @@ test('Mobile: the header says whether changes wait and whether the server answer
 test('Mobile: the tabs sit in the bottom bar in their saved order, then the user menu slot', async () => {
   await themeStorage.setItem(DASHBOARD_TAB_STORAGE_KEY, 'specs');
   await themeStorage.setItem(TAB_ORDER_STORAGE_KEY, JSON.stringify(['catalog', 'inventory']));
-  const tree = await mount('gt4', 'night', <Dashboard userMenu={<Text>christian.camilo</Text>} />);
+  const tree = await mount('gt4', 'night', <Dashboard userMenu={<Text>test.user</Text>} />);
   expect(shows(tree, 'Nenhum item cadastrado')).toBe(true);
   const page = tree.root.find((n) => n.props.testID === 'dashboard.dashboard' && typeof n.type === 'string');
   const bar = tree.root.find((n) => n.props.testID === 'dashboard.bottom-bar' && typeof n.type === 'string');
@@ -119,7 +119,7 @@ test('Mobile: the tabs sit in the bottom bar in their saved order, then the user
   for (const tab of tabs) {
     expect(StyleSheet.flatten(tab.props.style).minHeight).toBe(MIN_TOUCH_TARGET);
   }
-  expect(bar.findAll((n) => n.type === Text && n.props.children === 'christian.camilo')).toHaveLength(1);
+  expect(bar.findAll((n) => n.type === Text && n.props.children === 'test.user')).toHaveLength(1);
 
   const catalog = tree.root.findAll(
     (n) => n.props.accessibilityRole === 'tab' && typeof n.props.onPress === 'function' && n.findAll((c) => c.type === Text && c.props.children === 'Catálogo').length > 0,
@@ -145,7 +145,7 @@ test('Mobile: the tabs sit in the bottom bar in their saved order, then the user
 // sheet with the tab's other actions in order; Importar Peças closes it and opens its dialog, and Tutorial do estoque
 // starts the tutorial. The Catalog has no "⋯".
 test('Mobile: the Inventory puts its other actions in a sheet behind the header\'s "⋯"', async () => {
-  const tree = await mount('eighties', 'night', <Dashboard userMenu={<Text>christian.camilo</Text>} />);
+  const tree = await mount('eighties', 'night', <Dashboard userMenu={<Text>test.user</Text>} />);
   const header = tree.root.find((n) => n.props.testID === 'dashboard.dashboard.header' && typeof n.type === 'string');
   const more = () => header.findAll((n) => n.props.accessibilityLabel === 'Mais ações' && typeof n.props.onPress === 'function');
   expect(more()).toHaveLength(1);
@@ -183,7 +183,7 @@ test('Mobile: the Inventory puts its other actions in a sheet behind the header\
 // Opens the Catalog, which hands the header nothing, and checks it has no "⋯".
 test('Mobile: a tab with no other actions has no "⋯"', async () => {
   await themeStorage.setItem(DASHBOARD_TAB_STORAGE_KEY, 'catalog');
-  const tree = await mount('eighties', 'night', <Dashboard userMenu={<Text>christian.camilo</Text>} />);
+  const tree = await mount('eighties', 'night', <Dashboard userMenu={<Text>test.user</Text>} />);
   expect(tree.root.findAll((n) => n.props.accessibilityLabel === 'Mais ações')).toHaveLength(0);
 });
 

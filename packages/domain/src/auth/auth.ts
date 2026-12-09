@@ -101,7 +101,7 @@ export const REGISTER_MESSAGES = catalog(
 );
 /** Storage key of the saved session. */
 export const SESSION_STORAGE_KEY = "apc-session";
-/** A username: 3 to 32 lowercase letters, digits, dots or hyphens, e.g. "christian.camilo". */
+/** A username: 3 to 32 lowercase letters, digits, dots or hyphens, e.g. "test.user". */
 export const USERNAME_PATTERN = /^[a-z0-9.-]{3,32}$/;
 /** What POST /sessions takes: the username, ignoring case and surrounding spaces, and the password. */
 export const credentialsSchema = z.object({ username: z.string().trim().toLowerCase().min(1), password: z.string().min(1) });
@@ -372,8 +372,8 @@ export function createMockAuth(store: SessionStore, users: readonly TestUser[], 
 
 /**
  * Takes a name's initials for the user badge: the first letters of its first and last words.
- * @param displayName The user's name, e.g. "Christian Camilo".
- * @returns The initials in uppercase, e.g. "CC"; one letter for a one-word name.
+ * @param displayName The user's name, e.g. "Test User".
+ * @returns The initials in uppercase, e.g. "TU"; one letter for a one-word name.
  */
 export function initials(displayName: string): string {
   const words = displayName.trim().split(/\s+/);
