@@ -48,7 +48,7 @@ async function toastLifetime(page: Page): Promise<number> {
 }
 
 // Deletes one item, and fails to delete another, and checks the bell, to the left of the user menu, counts 2 unread;
-// its menu lists the error and then the success, each in its kind's color, and opening it clears the count. After a
+// its popover lists the error and then the success, each in its kind's color, and opening it clears the count. After a
 // reload both are still listed; another user logging in on the same browser has none, and "Limpar notificações"
 // empties the list. A phone has Alertas in the bottom bar instead (see the test after this one).
 test("Web: the bell keeps the latest toasts for each user", { tag: [TEST_TAGS.notifications, TEST_TAGS.desktopOnly] }, async ({ page }) => {
@@ -134,7 +134,7 @@ test("Web: on a phone Alertas opens the notifications as a full screen", { tag: 
   await expect(bell.entries).toHaveCount(0);
 });
 
-// Measures how long a toast stays: 5 s by default. Sets 3 s with the gear in the bell's menu, and checks the next toast
+// Measures how long a toast stays: 5 s by default. Sets 3 s with the gear in the bell's popover, and checks the next toast
 // stays 3 s and the time is still 3 s after a reload; − stops at 2 s and + at 15 s. On a phone the time sits on top of
 // the notifications' full screen, with no gear.
 test("Web: the gear sets how long a toast stays", { tag: [TEST_TAGS.notifications, TEST_TAGS.desktopOnly] }, async ({ page }) => {
@@ -220,7 +220,7 @@ test("Web: items reaching their minimum stock are warned about once", { tag: [TE
   await expect(warnings).toHaveText([/^Estoque baixo em 2 itens/, /^Estoque baixo: “Filtro de óleo” \(2 de 2\)/, /^Estoque baixo: “Correia dentada” \(0 de 0\)/]);
 });
 
-// Deletes an item so the bell has a notification, opens the bell (its menu on the desktop, Alertas' full screen on a
+// Deletes an item so the bell has a notification, opens the bell (its popover on the desktop, Alertas' full screen on a
 // phone) and checks axe finds no serious or critical violation, with the count on the bell and with the list open.
 test("Web: the bell passes the accessibility check", { tag: [TEST_TAGS.notifications, TEST_TAGS.a11y] }, async ({ page, isMobile }) => {
   await page.route("**/api/items/*", (route) => route.fulfill({ status: 204, body: "" }));
@@ -232,7 +232,7 @@ test("Web: the bell passes the accessibility check", { tag: [TEST_TAGS.notificat
   await expect(page).toBeAccessible();
 
   await bell.button.click();
-  await expect(isMobile ? bell.screen : bell.menu).toBeVisible();
+  await expect(isMobile ? bell.screen : bell.popover).toBeVisible();
   await expect(bell.entries).toHaveCount(1);
   await expect(page).toBeAccessible();
 });

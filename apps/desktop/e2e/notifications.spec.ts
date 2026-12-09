@@ -48,7 +48,7 @@ async function setFocused(app: ElectronApplication, focused: boolean) {
 
 // Logs in with the window focused: the low-stock warning goes to the bell and no Windows notification is shown. Logs
 // in as another user with the window in the background: the warning is shown as a Windows notification, titled
-// "Aviso"; clicking it brings the window up with the bell's menu open.
+// "Aviso"; clicking it brings the window up with the bell's popover open.
 test("Desktop: warnings show as Windows notifications while the window isn't focused, and a click opens the bell", { tag: [TEST_TAGS.notifications] }, async ({ launchApp }) => {
   const { app } = await launchApp();
   const page = await app.firstWindow();
@@ -73,6 +73,6 @@ test("Desktop: warnings show as Windows notifications while the window isn't foc
   await expect.poll(shown).toEqual([["Aviso", "Estoque baixo: “Filtro de óleo” (1 de 3)"]]);
 
   await app.evaluate(() => (globalThis as unknown as { apcShown: Electron.Notification[] }).apcShown[0].emit("click"));
-  await expect(bell.menu).toBeVisible();
+  await expect(bell.popover).toBeVisible();
   await expect(bell.list).toContainText("Estoque baixo: “Filtro de óleo” (1 de 3)");
 });
