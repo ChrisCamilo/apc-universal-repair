@@ -24,7 +24,7 @@ How far to go depends on what the user asked:
    - `### What's new` / `### Novidades` and `### Fixes` / `### Correções`, each bullet a bold one-line summary with its issue number, then what the user sees, in plain words.
    Commit: `docs: Add the release notes of <x.y.z>`.
 6. **Push and open the PR,** titled `Release <x.y.z>`, ending with the Claude Code attribution line, and check it as the apc-pr skill does. Its body has an `## Exploratory sessions` section: one `### <charter>` for each area step 3 found changed, taken from the charters on the QA page (`CHARTERS` in `docs/site/qa.html`: installed desktop, phone and pairing, offline and sync, real CSV, catalog tree, visual pass, keyboard and screen reader), with its mission and timebox and the notes left for the session. The sessions run on the installed app and real phones, so they are the user's: never fill in notes for a session nobody ran.
-7. **Tell the user the next steps:** the sessions the PR lists, their notes pasted under each charter (the QA page's *Copy as Markdown*); then the merge and *Actions → Desktop → Run workflow* on `main`, which builds, smoke-tests and creates the release `v<x.y.z>`; then the device checks below.
+7. **Tell the user the next steps:** the sessions the PR lists, their notes pasted under each charter (the QA page's *Copy as Markdown*); then the merge and *Actions → Desktop → Run workflow* on `main`, which builds, smoke-tests, runs the phone E2E on an emulator and creates the release `v<x.y.z>`; then the device checks below.
 
 Keep each file's line endings (most are CRLF) and check `git diff` before committing.
 
@@ -70,6 +70,7 @@ Wait for that run with one `gh run watch <id> --exit-status`, run in the backgro
 
 - Read `gh run view <id> --log-failed`, and find the cause.
 - A cause in the code or the tooling is fixed through a PR as above (Auto-fix, merge), then the workflow runs again on the new `main`.
+- The phone E2E (the *Android* workflow's `e2e` job) failing stops the release: its `android-e2e-artifacts` artifact has Detox's logs, screenshots and recordings of the failed tests.
 - A flaky step, one that passes on a rerun with nothing changed, is still looked into before rerunning with `gh run rerun <id> --failed`. Say what flaked.
 - The workflow refuses a version already released. If a broken release `v<x.y.z>` or its tag already exists, never delete it yourself: tell the user what is wrong with it and ask.
 
@@ -89,6 +90,6 @@ After publishing (README step 5), the release is checked where users run it, and
 
 - **The update** over the previous version, both installers built under a test `appId`, with the real data backed up and hashed. It runs on the user's Windows, so it is the apc-installer skill's procedure: risks explained and a yes first, even in "generate and publish".
 - **The installed app, in 10 minutes:** login, the Inventory's list, create and edit an item, the Catalog down to an engine sheet, the bell.
-- **The phone:** says the version is out, installs the APK and stays paired.
+- **The phone:** says the version is out, installs the APK and stays paired. The workflow's phone E2E already covered the main flows on an emulator; this is the update on a real phone, which they can't check.
 
 These run on the user's devices: report only what they ran. What fails, in a check or a session, becomes a bug issue from the bug form, with its severity (AGENTS.md, "Bugs"). Draft it and create it on the user's yes, as the apc-task skill does. An `S1` is fixed next, with a patch release.
