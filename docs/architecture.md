@@ -391,7 +391,7 @@ Um id é `<escopo>.<componente>[.<slot>…]`, ex.: `common.dialog.header.close`,
 | Lint | ESLint with typescript-eslint (shared, API, mobile), oxlint (web), and the style guard (`lint:styles`) on web and mobile |
 | Shared and API tests | Node test runner (`node --test`, `tsx --test`) |
 | Web component tests | Vitest 5 Browser Mode in Chromium |
-| Web end-to-end tests | Playwright, at 1280×720 and 360×780 |
+| Web end-to-end tests | Playwright, at 1280×720 and 360×780, with its `@smoke` flows written in Gherkin through playwright-bdd |
 | Mobile tests | Jest with react-test-renderer |
 | Mobile end-to-end tests | Detox 20 through Jest, on an Android emulator |
 | Design system catalog | Storybook 10 |
@@ -447,7 +447,7 @@ Um id é `<escopo>.<componente>[.<slot>…]`, ex.: `common.dialog.header.close`,
 | Lint | ESLint com typescript-eslint (shared, API, celular), oxlint (web), e a verificação de estilos (`lint:styles`) na web e no celular |
 | Testes do shared e da API | Test runner do Node (`node --test`, `tsx --test`) |
 | Testes de componente da web | Vitest 5 Browser Mode no Chromium |
-| Testes de ponta a ponta da web | Playwright, em 1280×720 e 360×780 |
+| Testes de ponta a ponta da web | Playwright, em 1280×720 e 360×780, com os fluxos `@smoke` escritos em Gherkin pelo playwright-bdd |
 | Testes do celular | Jest com react-test-renderer |
 | Testes de ponta a ponta do celular | Detox 20 pelo Jest, num emulador Android |
 | Catálogo do design system | Storybook 10 |

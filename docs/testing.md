@@ -56,7 +56,7 @@ flowchart LR
 |---|---|---|---|
 | Runs against | Vite dev server on :5173, which proxies `/api` to the dev API on :3333 | The Pages site in `site/`, served by `scripts/serve-pages.mjs` on :4174 under `/apc-universal-repair/demo/` | The compiled app (`dist/main.js`) with the web build, opened by `_electron.launch` |
 | Servers started | `pnpm --filter @apc/api run dev` and `pnpm dev` (`webServer`), reused locally only with `E2E_REUSE=1` | `serve-pages.mjs` | None: each spec starts its stand-in API or the app's own server |
-| Projects | `desktop` 1280×720, `mobile` 360×780 (touch, `isMobile`) | the same two | none (one Electron app) |
+| Projects | `desktop` 1280×720, `mobile` 360×780 (touch, `isMobile`), each run by two projects of its name: the specs and the [features](#writing-a-feature) | the same two | none (one Electron app) |
 | Parallelism | `fullyParallel`, at most 4 workers, as one Vite serves them all | `fullyParallel` | `workers: 1`, 60 s per test |
 | Retries | 2 on CI, 0 locally; a test that passes only on a retry fails the run | same | same |
 | Reporter | `list` + `html` locally; `github` + `html` on CI | same, in `playwright-report-demo/` | same |
@@ -72,7 +72,9 @@ flowchart LR
 apps/web/
 ├── playwright.config.ts        # web E2E
 ├── playwright.demo.config.ts   # demo E2E
-├── tsconfig.e2e.json           # typechecks e2e/, e2e-demo/ and both configs
+├── tsconfig.e2e.json           # typechecks e2e/, e2e-demo/, features/ and both configs
+├── features/                   # the @smoke flows as Gherkin features, and their steps (Writing a feature)
+├── .features-gen/              # the tests bddgen writes from them, in .gitignore
 ├── e2e/
 │   ├── support/
 │   │   ├── fixtures.ts         # test and expect for every spec: session, stock, users, API guard
@@ -198,8 +200,10 @@ Detox drives the phone app's release build on an Android emulator, through Jest 
 Every Playwright test, web, demo and desktop, has one area tag and the kind tags that apply. They come from `TEST_TAGS` in `@apc/domain/test-tags`, so a typo doesn't compile:
 
 ```ts
-test("Web: items are added and edited through the item form", { tag: [TEST_TAGS.inventory, TEST_TAGS.smoke] }, async ({ page }) => {
+test("Web: the web app reaches the API", { tag: [TEST_TAGS.setup, TEST_TAGS.smoke] }, async ({ page }) => {
 ```
+
+A feature writes the same values as Gherkin tags, `@inventory @smoke` ([Writing a feature](#writing-a-feature)).
 
 | Tag | Tests |
 |---|---|
@@ -220,14 +224,14 @@ The phone's Detox tests carry the same tags at the end of their titles, through 
 
 ### Coverage map
 
-What each E2E test checks, by area and by screen or flow, so a test that would repeat another shows before it is written. **Projects** says where it runs: both web projects (`desktop` 1280×720 and `mobile` 360×780), one of them (the test is `@desktop-only` or `@mobile-only`), the compiled app in Electron (the desktop E2E), or the phone app on an Android emulator (the phone E2E). **Spec** is `apps/web/e2e/<spec>.spec.ts`; `demo` is the demo's (`apps/web/e2e-demo/`), `desktop/<spec>` the desktop app's (`apps/desktop/e2e/`), and `mobile/<spec>` the phone app's (`apps/mobile/e2e/<spec>.e2e.ts`). **Kinds** lists its kind tags besides the area's. Each behavior is checked by one test; a test that adds, removes or moves a check updates its row ([Writing a test](#writing-a-test)).
+What each E2E test checks, by area and by screen or flow, so a test that would repeat another shows before it is written. **Projects** says where it runs: both web projects (`desktop` 1280×720 and `mobile` 360×780), one of them (the test is `@desktop-only` or `@mobile-only`), the compiled app in Electron (the desktop E2E), or the phone app on an Android emulator (the phone E2E). **Spec** is `apps/web/e2e/<spec>.spec.ts`, or a Gherkin feature, `<name>.feature`, in `apps/web/features/`; `demo` is the demo's (`apps/web/e2e-demo/`), `desktop/<spec>` the desktop app's (`apps/desktop/e2e/`), and `mobile/<spec>` the phone app's (`apps/mobile/e2e/<spec>.e2e.ts`). **Kinds** lists its kind tags besides the area's. Each behavior is checked by one test; a test that adds, removes or moves a check updates its row ([Writing a test](#writing-a-test)).
 
 #### Auth (`@auth`)
 
 | Screen or flow | Checks | Spec | Projects | Kinds |
 |---|---|---|---|---|
 | Login | the brand and the form | `login` | both | `@layout` |
-|  | the fields, a wrong user, the session saved | `login` | both | `@smoke` |
+|  | the fields, a wrong user, the session saved | `login.feature` | both | `@smoke` |
 |  | the forgotten-password notice | `login` | both |  |
 |  | fits a 1360×768 notebook | `login` | desktop | `@layout` |
 |  | in English: the form, what is missing, the Dashboard after it | `login` | both |  |
@@ -272,7 +276,7 @@ What each E2E test checks, by area and by screen or flow, so a test that would r
 
 | Screen or flow | Checks | Spec | Projects | Kinds |
 |---|---|---|---|---|
-| List | every item, its stock alerts and counter | `inventory-list` | both | `@smoke` |
+| List | every item, its stock alerts and counter; the table's columns on the desktop, the cards on a phone | `inventory-list.feature` | both | `@smoke` |
 |  | the panel fills the window in each state | `inventory-list` | desktop | `@layout` |
 |  | only the list scrolls, also on a notebook | `inventory-list` | desktop | `@layout` |
 |  | sorting through the API | `inventory-list` | both |  |
@@ -298,7 +302,7 @@ What each E2E test checks, by area and by screen or flow, so a test that would r
 |  | the phone's filter sheet: counts, sort, Limpar, Escape | `inventory-search-filters` | mobile |  |
 |  | the stock status chips, one at a time | `inventory-search-filters` | both |  |
 |  | an item of two vehicles, found by each | `inventory-search-filters` | both |  |
-| Item form | adding and editing an item | `inventory-form` | both | `@smoke` |
+| Item form | adding and editing an item | `inventory-form.feature` | both | `@smoke` |
 |  | a part code in use, named as it is typed | `inventory-form` | both |  |
 |  | names created with + Criar | `inventory-form` | both |  |
 |  | photos copied from other items in the photo picker | `inventory-form` | both |  |
@@ -334,9 +338,9 @@ What each E2E test checks, by area and by screen or flow, so a test that would r
 
 | Screen or flow | Checks | Spec | Projects | Kinds |
 |---|---|---|---|---|
-| Browsing and search | brands, models and engine sheets | `catalog` | desktop | `@smoke` |
+| Browsing and search | brands, models and engine sheets | `catalog.feature` | desktop | `@smoke` |
 |  | the searches: brands, models, parts by code | `catalog` | desktop |  |
-|  | a brand to an engine sheet and back | `catalog` | mobile | `@smoke` |
+|  | a brand to an engine sheet and back | `catalog.feature` | mobile | `@smoke` |
 |  | a part found by code opens | `catalog` | mobile |  |
 |  | fits a 1360×768 notebook without scrolling the page | `catalog` | desktop | `@layout` |
 | Editing | the tree: add, rename, move, delete | `catalog-tree-editing` | desktop |  |
@@ -373,6 +377,7 @@ What each E2E test checks, by area and by screen or flow, so a test that would r
 |---|---|---|---|---|
 | API | the web app reaches the API | `health` | both | `@smoke` |
 |  | a call no stand-in answers fails the test | `api-guard` | both |  |
+|  | a call no stand-in answers fails the scenario | `api-guard.feature` | both |  |
 |  | the stand-ins cover the shared route list | `stand-ins` | both |  |
 |  | the stand-ins answer with the API's bodies | `stand-ins` | both |  |
 |  | savedItem answers as the API's item | `stand-ins` | both |  |
@@ -409,6 +414,26 @@ What each E2E test checks, by area and by screen or flow, so a test that would r
 8. Split a test with more than one idea, or longer than about 30 lines, into `test.step`s titled in English after what each checks (`await test.step("the copy keeps the photos", async () => { … })`). A failure's report and trace then name the step it broke in, not only a list of actions. The comment above the test keeps the why, in up to 3 lines. A flow in `./locators/` runs as a boxed step (`test.step(title, body, { box: true })`), so a failure inside `logIn()` or `fillItem()` points at the test's line, not into the locator file.
 9. Look the screen or flow up in the [coverage map](#coverage-map) first: a behavior another test checks is left to it. Then add the test's row, and update the rows of a test you remove or whose checks move.
 10. Write it in Portuguese, the apps' first language. Each screen keeps one test in English, with `test.use({ language: "en-US" })` and the locators in the same language, so a text left out of the catalogs shows up there.
+
+### Writing a feature
+
+The `@smoke` web flows are Gherkin features, which read as the flow a user goes through without the code: the login, the Inventory's list, adding and editing an item, and browsing the Catalog down to an engine sheet, with a scenario that checks the API guard holds in a feature too. [playwright-bdd](https://vitalets.github.io/playwright-bdd/) writes each feature as a Playwright test, so its scenarios run in both projects, on CI, with the fixtures, reports and traces of a spec.
+
+```
+apps/web/features/
+├── <flow>.feature        # login, inventory-list, inventory-form, catalog, api-guard
+└── steps/
+    ├── fixtures.ts       # the features' test: the E2E's (session, stock, stand-ins, guard) merged with playwright-bdd's
+    ├── common.ts         # the steps every feature may use
+    └── <flow>.ts         # each flow's steps
+```
+
+1. A feature is one flow, named after it as a spec is. Its `Feature:` says in a line what the flow does. Each `Scenario:` is titled as a test, `Web:` and the behavior in English, with what it checks and why in a `#` comment right above it.
+2. Tags are Gherkin tags with the values of `TEST_TAGS`: the area and `@smoke` on the feature, `@desktop-only` or `@mobile-only` on a scenario that holds on one screen only. A scenario that differs by screen is split in two, one per screen, never a step that reads `isMobile`; what they share goes in a `Background:` or a scenario of its own. `@fail` marks a scenario that must fail, as `test.fail()` does.
+3. A step says what a user does or sees, in English and without the screen's texts: `When they send a wrong password`, `Then the login says it was refused, and the password is emptied`. Its code takes the texts from the catalogs (`LOGIN_MESSAGES`, `INVENTORY_SCREEN_TEXTS`…). A value the scenario is about, such as an item's name or the fields it fills in, goes in the step as a `{string}` or an `{int}`, or in a data table.
+4. Steps are made with `Given`, `When` and `Then` from `steps/fixtures.ts`, so each scenario starts from the fixtures' state and every API call is answered by a stand-in. They find elements through `e2e/locators/` and use the stand-ins and the test data of `e2e/`, as a spec does. A flow that starts elsewhere extends the test with its options and makes its steps from it, exported so bddgen finds it: the login's `signedOutTest = test.extend({ signedIn: false })`. A step another feature has is reused, not written again.
+5. bddgen writes the features' tests in `.features-gen/`, which is in `.gitignore`, and `test:e2e` runs it first. Each screen size has two projects with its name, one for the specs and one for those tests, so `--project=desktop` runs both. Never edit the generated tests: a failure is fixed in the feature or its steps.
+6. A behavior a feature checks isn't checked again in a spec, and its row in the [coverage map](#coverage-map) names the feature.
 
 ### Writing tests with Playwright's agents
 
@@ -454,7 +479,8 @@ pnpm --filter @apc/web exec playwright install chromium
 
 | Command | What it does |
 |---|---|
-| `pnpm --filter @apc/web test:e2e` | Web E2E, both projects |
+| `pnpm --filter @apc/web test:e2e` | Web E2E, both projects: bddgen writes the features' tests, then Playwright runs them with the specs |
+| `pnpm --filter @apc/web exec bddgen` | Writes the features' tests, before running Playwright by hand |
 | `pnpm --filter @apc/web exec playwright test e2e/login.spec.ts` | One spec |
 | `pnpm --filter @apc/web exec playwright test e2e/login.spec.ts:31` | The test on that line |
 | `pnpm --filter @apc/web exec playwright test -g "user menu"` | Tests whose title matches |
@@ -649,7 +675,7 @@ writes references of that system (`-win32.png`, `-darwin.png`) on its first run 
 |---|---|---|---|
 | Roda contra | O servidor de desenvolvimento do Vite na :5173, que repassa `/api` para a API de desenvolvimento na :3333 | O site do Pages em `site/`, servido pelo `scripts/serve-pages.mjs` na :4174 em `/apc-universal-repair/demo/` | O app compilado (`dist/main.js`) com o build da web, aberto pelo `_electron.launch` |
 | Servidores que sobe | `pnpm --filter @apc/api run dev` e `pnpm dev` (`webServer`), reaproveitados localmente só com `E2E_REUSE=1` | `serve-pages.mjs` | Nenhum: cada spec sobe sua API substituta ou o servidor do próprio app |
-| Projetos | `desktop` 1280×720, `mobile` 360×780 (toque, `isMobile`) | os mesmos dois | nenhum (um app Electron) |
+| Projetos | `desktop` 1280×720, `mobile` 360×780 (toque, `isMobile`), cada um rodado por dois projetos com o nome dele: as specs e as [features](#escrevendo-uma-feature) | os mesmos dois | nenhum (um app Electron) |
 | Paralelismo | `fullyParallel`, no máximo 4 workers, já que um só Vite serve todos | `fullyParallel` | `workers: 1`, 60 s por teste |
 | Retentativas | 2 no CI, 0 local; um teste que só passa numa retentativa derruba a execução | igual | igual |
 | Reporter | `list` + `html` local; `github` + `html` no CI | igual, em `playwright-report-demo/` | igual |
@@ -665,7 +691,9 @@ O `forbidOnly` fica ligado no CI, então um `test.only` esquecido derruba a exec
 apps/web/
 ├── playwright.config.ts        # E2E da web
 ├── playwright.demo.config.ts   # E2E da demo
-├── tsconfig.e2e.json           # checa os tipos de e2e/, e2e-demo/ e das duas configs
+├── tsconfig.e2e.json           # checa os tipos de e2e/, e2e-demo/, features/ e das duas configs
+├── features/                   # os fluxos @smoke como features em Gherkin, e os passos delas (Escrevendo uma feature)
+├── .features-gen/              # os testes que o bddgen escreve a partir delas, no .gitignore
 ├── e2e/
 │   ├── support/
 │   │   ├── fixtures.ts         # test e expect de toda spec: sessão, estoque, usuários, guarda da API
@@ -791,8 +819,10 @@ O Detox move o build de release do app do celular num emulador Android, pelo Jes
 Todo teste do Playwright, da web, da demo e do desktop, tem uma tag de área e as tags de tipo que se aplicam. Elas vêm de `TEST_TAGS` em `@apc/domain/test-tags`, então um erro de digitação não compila:
 
 ```ts
-test("Web: items are added and edited through the item form", { tag: [TEST_TAGS.inventory, TEST_TAGS.smoke] }, async ({ page }) => {
+test("Web: the web app reaches the API", { tag: [TEST_TAGS.setup, TEST_TAGS.smoke] }, async ({ page }) => {
 ```
+
+Uma feature escreve os mesmos valores como tags do Gherkin, `@inventory @smoke` ([Escrevendo uma feature](#escrevendo-uma-feature)).
 
 | Tag | Testes |
 |---|---|
@@ -813,14 +843,14 @@ Os testes do Detox do celular levam as mesmas tags no fim do título, pelo `tagg
 
 ### Mapa de cobertura
 
-O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste que repetiria outro apareça antes de ser escrito. **Projetos** diz onde ele roda: nos dois projetos da web (`desktop` 1280×720 e `mobile` 360×780), num deles (o teste é `@desktop-only` ou `@mobile-only`), no app compilado no Electron (o E2E do desktop), ou no app do celular num emulador Android (o E2E do celular). **Spec** é `apps/web/e2e/<spec>.spec.ts`; `demo` é a da demo (`apps/web/e2e-demo/`), `desktop/<spec>` a do app desktop (`apps/desktop/e2e/`), e `mobile/<spec>` a do app do celular (`apps/mobile/e2e/<spec>.e2e.ts`). **Tipos** lista as tags de tipo além da área. Cada comportamento é conferido por um teste; um teste que acrescenta, remove ou move uma conferência atualiza a linha dele ([Escrevendo um teste](#escrevendo-um-teste)).
+O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste que repetiria outro apareça antes de ser escrito. **Projetos** diz onde ele roda: nos dois projetos da web (`desktop` 1280×720 e `mobile` 360×780), num deles (o teste é `@desktop-only` ou `@mobile-only`), no app compilado no Electron (o E2E do desktop), ou no app do celular num emulador Android (o E2E do celular). **Spec** é `apps/web/e2e/<spec>.spec.ts`, ou uma feature em Gherkin, `<nome>.feature`, em `apps/web/features/`; `demo` é a da demo (`apps/web/e2e-demo/`), `desktop/<spec>` a do app desktop (`apps/desktop/e2e/`), e `mobile/<spec>` a do app do celular (`apps/mobile/e2e/<spec>.e2e.ts`). **Tipos** lista as tags de tipo além da área. Cada comportamento é conferido por um teste; um teste que acrescenta, remove ou move uma conferência atualiza a linha dele ([Escrevendo um teste](#escrevendo-um-teste)).
 
 #### Autenticação (`@auth`)
 
 | Tela ou fluxo | Confere | Spec | Projetos | Tipos |
 |---|---|---|---|---|
 | Login | a marca e o formulário | `login` | ambos | `@layout` |
-|  | os campos, um usuário errado, a sessão salva | `login` | ambos | `@smoke` |
+|  | os campos, um usuário errado, a sessão salva | `login.feature` | ambos | `@smoke` |
 |  | o aviso de senha esquecida | `login` | ambos |  |
 |  | cabe num notebook de 1360×768 | `login` | desktop | `@layout` |
 |  | em inglês: o formulário, o que falta, o Dashboard depois | `login` | ambos |  |
@@ -865,7 +895,7 @@ O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste q
 
 | Tela ou fluxo | Confere | Spec | Projetos | Tipos |
 |---|---|---|---|---|
-| Lista | cada item, seus alertas de estoque e o contador | `inventory-list` | ambos | `@smoke` |
+| Lista | cada item, seus alertas de estoque e o contador; as colunas da tabela no desktop, os cards no celular | `inventory-list.feature` | ambos | `@smoke` |
 |  | o painel ocupa a janela em cada estado | `inventory-list` | desktop | `@layout` |
 |  | só a lista rola, também num notebook | `inventory-list` | desktop | `@layout` |
 |  | ordenar pela API | `inventory-list` | ambos |  |
@@ -890,7 +920,7 @@ O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste q
 |  | a folha de filtros do celular: contagem, ordem, Limpar, Escape | `inventory-search-filters` | mobile |  |
 |  | os chips de status do estoque, um por vez | `inventory-search-filters` | ambos |  |
 |  | um item de dois veículos, achado por cada um | `inventory-search-filters` | ambos |  |
-| Formulário do item | cadastrar e editar um item | `inventory-form` | ambos | `@smoke` |
+| Formulário do item | cadastrar e editar um item | `inventory-form.feature` | ambos | `@smoke` |
 |  | um código em uso, avisado enquanto é digitado | `inventory-form` | ambos |  |
 |  | nomes criados com + Criar | `inventory-form` | ambos |  |
 |  | fotos copiadas de outras peças no seletor de fotos | `inventory-form` | ambos |  |
@@ -926,9 +956,9 @@ O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste q
 
 | Tela ou fluxo | Confere | Spec | Projetos | Tipos |
 |---|---|---|---|---|
-| Navegação e busca | marcas, modelos e fichas de motor | `catalog` | desktop | `@smoke` |
+| Navegação e busca | marcas, modelos e fichas de motor | `catalog.feature` | desktop | `@smoke` |
 |  | as buscas: marcas, modelos, peças por código | `catalog` | desktop |  |
-|  | de uma marca a uma ficha de motor e de volta | `catalog` | mobile | `@smoke` |
+|  | de uma marca a uma ficha de motor e de volta | `catalog.feature` | mobile | `@smoke` |
 |  | uma peça achada pelo código abre | `catalog` | mobile |  |
 |  | cabe num notebook de 1360×768 sem rolar a página | `catalog` | desktop | `@layout` |
 | Edição | a árvore: adicionar, renomear, mover, excluir | `catalog-tree-editing` | desktop |  |
@@ -965,6 +995,7 @@ O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste q
 |---|---|---|---|---|
 | API | o app web alcança a API | `health` | ambos | `@smoke` |
 |  | uma chamada sem substituto reprova o teste | `api-guard` | ambos |  |
+|  | uma chamada sem substituto reprova o cenário | `api-guard.feature` | ambos |  |
 |  | os substitutos cobrem a lista de rotas compartilhada | `stand-ins` | ambos |  |
 |  | os substitutos respondem com os corpos da API | `stand-ins` | ambos |  |
 |  | o savedItem responde como o item da API | `stand-ins` | ambos |  |
@@ -1001,6 +1032,26 @@ O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste q
 8. Divida um teste com mais de uma ideia, ou com mais de umas 30 linhas, em `test.step`s com títulos em inglês, cada um dizendo o que confere (`await test.step("the copy keeps the photos", async () => { … })`). O relatório e o trace de uma falha mostram então o passo em que ela quebrou, não só uma lista de ações. O comentário acima do teste guarda o porquê, em até 3 linhas. Um fluxo em `./locators/` roda como um passo encaixotado (`test.step(título, corpo, { box: true })`), então uma falha dentro de `logIn()` ou `fillItem()` aponta para a linha do teste, não para dentro do arquivo de locators.
 9. Procure a tela ou o fluxo no [mapa de cobertura](#mapa-de-cobertura) antes: um comportamento que outro teste confere fica com ele. Depois acrescente a linha do teste, e atualize as linhas de um teste que você remove ou cujas conferências mudam de lugar.
 10. Escreva-o em português, o primeiro idioma dos apps. Cada tela mantém um teste em inglês, com `test.use({ language: "en-US" })` e os locators no mesmo idioma, para um texto que ficou fora dos catálogos aparecer ali.
+
+### Escrevendo uma feature
+
+Os fluxos `@smoke` da web são features em Gherkin, que se leem como o fluxo que o usuário percorre, sem o código: o login, a lista do Estoque, cadastrar e editar um item, e navegar pelo Catálogo até uma ficha de motor, com um cenário que confere que a guarda da API vale numa feature também. O [playwright-bdd](https://vitalets.github.io/playwright-bdd/) escreve cada feature como um teste do Playwright, então os cenários dela rodam nos dois projetos, no CI, com as fixtures, os relatórios e os traces de uma spec.
+
+```
+apps/web/features/
+├── <fluxo>.feature       # login, inventory-list, inventory-form, catalog, api-guard
+└── steps/
+    ├── fixtures.ts       # o test das features: o do E2E (sessão, estoque, substitutos, guarda) junto com o do playwright-bdd
+    ├── common.ts         # os passos que qualquer feature pode usar
+    └── <fluxo>.ts        # os passos de cada fluxo
+```
+
+1. Uma feature é um fluxo, com o nome dele, como uma spec. O `Feature:` diz numa linha o que o fluxo faz. Cada `Scenario:` tem o título de um teste, `Web:` e o comportamento em inglês, com o que confere e por quê num comentário `#` logo acima.
+2. As tags são tags do Gherkin com os valores de `TEST_TAGS`: a área e `@smoke` na feature, `@desktop-only` ou `@mobile-only` num cenário que só vale numa tela. Um cenário que muda com a tela vira dois, um por tela, nunca um passo que lê `isMobile`; o que eles têm em comum vai num `Background:` ou num cenário próprio. `@fail` marca um cenário que tem que falhar, como o `test.fail()`.
+3. Um passo diz o que o usuário faz ou vê, em inglês e sem os textos da tela: `When they send a wrong password`, `Then the login says it was refused, and the password is emptied`. O código dele pega os textos dos catálogos (`LOGIN_MESSAGES`, `INVENTORY_SCREEN_TEXTS`…). Um valor de que o cenário trata, como o nome de um item ou os campos que ele preenche, vai no passo como `{string}` ou `{int}`, ou numa tabela de dados.
+4. Os passos são feitos com `Given`, `When` e `Then` de `steps/fixtures.ts`, então cada cenário parte do estado das fixtures e toda chamada à API é respondida por um substituto. Eles acham os elementos por `e2e/locators/` e usam os substitutos e os dados de teste de `e2e/`, como uma spec. Um fluxo que começa em outro lugar estende o test com as opções dele e faz os passos a partir dele, exportado para o bddgen achá-lo: o `signedOutTest = test.extend({ signedIn: false })` do login. Um passo que outra feature tem é reaproveitado, não escrito de novo.
+5. O bddgen escreve os testes das features em `.features-gen/`, que está no `.gitignore`, e o `test:e2e` o roda antes. Cada tamanho de tela tem dois projetos com o nome dele, um para as specs e um para esses testes, então `--project=desktop` roda os dois. Nunca edite os testes gerados: uma falha se corrige na feature ou nos passos dela.
+6. Um comportamento que uma feature confere não é conferido de novo numa spec, e a linha dele no [mapa de cobertura](#mapa-de-cobertura) cita a feature.
 
 ### Escrevendo testes com os agentes do Playwright
 
@@ -1046,7 +1097,8 @@ pnpm --filter @apc/web exec playwright install chromium
 
 | Comando | O que faz |
 |---|---|
-| `pnpm --filter @apc/web test:e2e` | E2E da web, nos dois projetos |
+| `pnpm --filter @apc/web test:e2e` | E2E da web, nos dois projetos: o bddgen escreve os testes das features, e o Playwright os roda com as specs |
+| `pnpm --filter @apc/web exec bddgen` | Escreve os testes das features, antes de rodar o Playwright à mão |
 | `pnpm --filter @apc/web exec playwright test e2e/login.spec.ts` | Uma spec |
 | `pnpm --filter @apc/web exec playwright test e2e/login.spec.ts:31` | O teste daquela linha |
 | `pnpm --filter @apc/web exec playwright test -g "user menu"` | Os testes cujo título casa |
