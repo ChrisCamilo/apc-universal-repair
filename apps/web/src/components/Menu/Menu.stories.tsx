@@ -62,9 +62,9 @@ function UserMenu() {
     <div className="flex min-h-[calc(var(--spacing)*130)] justify-end p-6">
       <Menu
         label="Menu do usuário"
-        trigger={<UserBadge initials="AS" name="ana.souza" />}
+        trigger={<UserBadge initials="TU" name="test.user" />}
       >
-        <MenuHeader title="ana.souza" subtitle="Oficina APC" />
+        <MenuHeader title="test.user" subtitle="Oficina APC" />
         <MenuLabel>Aparência</MenuLabel>
         <Switch checked={dark} onCheckedChange={setDark}>
           Modo escuro

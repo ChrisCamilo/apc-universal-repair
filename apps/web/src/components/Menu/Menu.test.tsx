@@ -41,7 +41,7 @@ test('Web: the menu opens with its items and roles', async () => {
   await trigger.click()
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'true')
   await expect.element(screen.getByRole('menu', { name: 'Menu do usuário' })).toBeVisible()
-  await expect.element(screen.getByText('ana.souza', { exact: true }).last()).toBeVisible()
+  await expect.element(screen.getByText('test.user', { exact: true }).last()).toBeVisible()
   await expect.element(screen.getByText('Aparência')).toBeVisible()
   await expect.element(screen.getByRole('menuitemcheckbox', { name: 'Modo escuro' })).toHaveFocus()
   await expect.element(screen.getByRole('menuitemradio', { name: 'GT4' })).toBeInTheDocument()
@@ -241,19 +241,19 @@ test('Web: on a phone the theme choice sits below its label and fits the menu', 
 // already named, with the username beside them at desktop width and left out on a 360px phone.
 test('Web: the user badge shows the initials, and the username only on wider screens', async () => {
   const { colors } = themes.eighties.night
-  const screen = await render(<Menu label="ana.souza, menu do usuário" trigger={<UserBadge initials="AS" name="ana.souza" />}>{null}</Menu>)
+  const screen = await render(<Menu label="test.user, menu do usuário" trigger={<UserBadge initials="TU" name="test.user" />}>{null}</Menu>)
   const badge = screen.getByTestId('common.user-badge.initials')
   const initials = badge.element()
   expect(getComputedStyle(initials).backgroundColor).toBe(rgb(colors.accent))
   expect(getComputedStyle(initials).color).toBe(rgb(colors.onAccent))
   expect(initials.getAttribute('aria-hidden')).toBe('true')
-  expect(initials.getAttribute('data-initials')).toBe('AS')
+  expect(initials.getAttribute('data-initials')).toBe('TU')
   expect(getComputedStyle(initials, '::before').content).not.toBe('none')
-  expect(screen.getByRole('button').element().textContent).toBe('ana.souza')
-  await expect.element(screen.getByText('ana.souza')).toBeVisible()
+  expect(screen.getByRole('button').element().textContent).toBe('test.user')
+  await expect.element(screen.getByText('test.user')).toBeVisible()
   await page.viewport(MIN_MOBILE_WIDTH, MIN_MOBILE_HEIGHT)
   try {
-    await expect.element(screen.getByText('ana.souza')).not.toBeVisible()
+    await expect.element(screen.getByText('test.user')).not.toBeVisible()
     await expect.element(badge).toBeVisible()
   } finally {
     await page.viewport(MIN_DESKTOP_WIDTH, MIN_DESKTOP_HEIGHT)
@@ -265,8 +265,8 @@ function UserMenu({ onTutorial }: { onTutorial: () => void }) {
   const [style, setStyle] = useState('eighties')
   const [reorder, setReorder] = useState(false)
   return (
-    <Menu label="Menu do usuário" trigger={<span>ana.souza</span>}>
-      <MenuHeader title="ana.souza" subtitle="Oficina APC" />
+    <Menu label="Menu do usuário" trigger={<span>test.user</span>}>
+      <MenuHeader title="test.user" subtitle="Oficina APC" />
       <MenuLabel>Aparência</MenuLabel>
       <Switch checked={dark} onCheckedChange={setDark}>
         Modo escuro
