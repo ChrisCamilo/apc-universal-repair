@@ -471,6 +471,7 @@ Always keep them up to date, **in the same pull request** as the change:
 The project is all rights reserved ([LICENSE](LICENSE), `"license": "UNLICENSED"` in every `package.json`), and every package it installs is audited ([docs/licenses.md](docs/licenses.md)):
 
 - **Adding or upgrading a dependency:** run `pnpm licenses:write` on Windows and commit `THIRD_PARTY_NOTICES.md`, its copy in the phone app's assets and `docs/licenses.md`, in the same pull request. CI's `pnpm licenses:check` fails when a shipped package is missing from the notices.
+- **Dependabot's pull requests** (`.github/dependabot.yml`, every Monday, a week after each release): they change only the `package.json` files and the lockfile. Before merging one, check out its branch, add a commit with the notices above when the shipped packages changed, and, for a Playwright bump, the image tag in `ci.yml` and `pages.yml`, as the [`apc-dependency`](.claude/skills/apc-dependency/SKILL.md) skill says. It is ready to merge once CI passes.
 - **Allowed licenses:** permissive ones only (`ALLOWED` in `scripts/licenses.mjs`). CI fails on any other, development dependencies included, unless it is reviewed in `REVIEWED`, with why it is fine in English and Portuguese. Never add a GPL, AGPL or SSPL package to what ships: it would ask to open the project's code.
 - **Outside contributions** are only taken with a signed assignment of their rights (CLA).
 
