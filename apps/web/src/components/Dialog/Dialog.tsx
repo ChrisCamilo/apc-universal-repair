@@ -22,7 +22,7 @@ import { usePresence } from '../usePresence.ts'
 // at the right of its title row.
 
 // The elements the focus can start on: the scrolling body is focusable too, but the focus belongs on a control.
-const CONTROLS = 'input, select, textarea, button, [href], [tabindex]:not([tabindex="-1"])'
+export const CONTROLS = 'input, select, textarea, button, [href], [tabindex]:not([tabindex="-1"])'
 
 type DialogProps = {
   open: boolean
