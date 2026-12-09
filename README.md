@@ -119,7 +119,7 @@ pnpm dev                                  # API on :3333 (its docs at /docs), we
 pnpm --filter @apc/web exec playwright install chromium   # once, before the first test run
 ```
 
-Log in with a test user from `packages/domain/src/auth/testUsers.ts`, such as `christian.camilo` / `opala4100` (test values only), or create an account with *Criar conta*.
+Log in with a test user from `packages/domain/src/auth/testUsers.ts`, such as `test.user` / `opala4100` (test values only), or create an account with *Criar conta*.
 
 | Command | What it does |
 |---|---|
@@ -257,7 +257,7 @@ pnpm dev                                  # API na porta 3333 (a documentação 
 pnpm --filter @apc/web exec playwright install chromium   # uma vez, antes de rodar os testes
 ```
 
-Entre com um usuário de teste de `packages/domain/src/auth/testUsers.ts`, como `christian.camilo` / `opala4100` (valores só de teste), ou crie uma conta em *Criar conta*.
+Entre com um usuário de teste de `packages/domain/src/auth/testUsers.ts`, como `test.user` / `opala4100` (valores só de teste), ou crie uma conta em *Criar conta*.
 
 | Comando | O que faz |
 |---|---|
