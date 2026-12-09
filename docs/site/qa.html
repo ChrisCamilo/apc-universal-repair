@@ -1365,9 +1365,10 @@
           checks: [
             { pt: '`pnpm lint`, `pnpm typecheck` e `pnpm test`', en: '`pnpm lint`, `pnpm typecheck` and `pnpm test`' },
             { pt: 'Os `@smoke` da web e do desktop quando o fluxo principal muda', en: 'The web and desktop `@smoke` tests when the main flow changes' },
-            { pt: '`git diff --cached` sem linhas que só mudaram de fim de linha (CRLF)', en: '`git diff --cached` with no lines that only changed their line endings (CRLF)' }
+            { pt: '`git diff --cached` sem linhas que só mudaram de fim de linha (CRLF)', en: '`git diff --cached` with no lines that only changed their line endings (CRLF)' },
+            { pt: '`pnpm test:coverage` para ver o código que nenhum teste unitário ou de componente roda: a parcela de linhas, branches e funções de cada pacote, e no `coverage/lcov-report/` da web e do celular as linhas de cada arquivo', en: '`pnpm test:coverage` to see the code no unit or component test runs: each package’s share of lines, branches and functions, and in the web’s and phone’s `coverage/lcov-report/` each file’s lines' }
           ],
-          cmd: ['pnpm lint && pnpm typecheck && pnpm test', 'pnpm --filter @apc/web test:e2e:smoke'],
+          cmd: ['pnpm lint && pnpm typecheck && pnpm test', 'pnpm --filter @apc/web test:e2e:smoke', 'pnpm test:coverage'],
           blocks: { pt: 'Qualquer falha local: não se faz commit de algo quebrado.', en: 'Any local failure: nothing broken is committed.' },
           src: ['docs/testing.md', '.claude/skills/apc-pr/SKILL.md']
         },
@@ -1410,6 +1411,7 @@
           checks: [
             { pt: 'A falha aparece na linha do PR (reporter `github`), com o relatório HTML e os traces guardados por 7 dias', en: 'A failure shows on the pull request line (`github` reporter), with the HTML report and traces kept for 7 days' },
             { pt: '`test.only` esquecido falha a execução (`forbidOnly`)', en: 'A forgotten `test.only` fails the run (`forbidOnly`)' },
+            { pt: 'A cobertura de cada pacote na página *Summary* da execução, e os relatórios lcov no artefato `coverage`: medida, não barreira, e sem os E2E', en: 'Each package’s coverage on the run’s *Summary* page, and the lcov reports in the `coverage` artifact: measured, not a gate, and without the E2E' },
             { pt: 'Detalhes na seção Gates', en: 'Details in the Gates section' }
           ],
           blocks: { pt: 'Qualquer job vermelho.', en: 'Any red job.' },
@@ -1702,7 +1704,7 @@
             { pt: 'Lint, com a guarda de estilos, a de textos e os schemas Prisma iguais', en: 'Lint, with the style guard, the text guard and alike Prisma schemas' },
             { pt: 'Typecheck', en: 'Typecheck' },
             { pt: 'Build', en: 'Build' },
-            { pt: 'Testes unitários: pacotes, API, componentes web, celular, processo principal', en: 'Unit tests: packages, API, web components, phone, main process' },
+            { pt: 'Testes unitários: pacotes, API, componentes web, celular, processo principal, medindo a cobertura de cada pacote, que vai no resumo da execução e num artefato', en: 'Unit tests: packages, API, web components, phone, main process, measuring each package’s coverage, which goes in the run’s summary and an artifact' },
             { pt: 'Screenshots dos componentes base contra as referências, que vão num artefato quando faltam ou mudam', en: 'The base components’ screenshots against their references, which go in an artifact when missing or changed' },
             { pt: 'E2E da web nos dois projetos, 2 novas tentativas, um teste que só passa numa delas falha, relatório guardado se falhar', en: 'Web E2E in both projects, 2 retries, a test that only passes on one of them fails, report kept on failure' }
           ]
