@@ -210,6 +210,7 @@ export const DASHBOARD_TEXTS = catalog(
     tabs: { inventory: "Estoque", catalog: "Catálogo" },
     tabsTitle: "Abas",
     userMenu: "Menu do usuário",
+    userMenuOf: (username: string) => `${username}, menu do usuário`,
   },
   {
     account: "Account",
@@ -230,5 +231,6 @@ export const DASHBOARD_TEXTS = catalog(
     tabs: { inventory: "Inventory", catalog: "Catalog" },
     tabsTitle: "Tabs",
     userMenu: "User menu",
+    userMenuOf: (username) => `${username}, user menu`,
   },
 );
