@@ -170,7 +170,9 @@ Log in with a test user from `packages/domain/src/auth/testUsers.ts`, such as `t
 | `pnpm lint` | Lints every package |
 | `pnpm typecheck` | Typechecks the code the build doesn't check (API and shared tests, mobile) |
 | `pnpm test` | Runs the unit and component tests (shared, API, web in Chromium, mobile, desktop) |
-| `pnpm test:e2e` | Runs the web E2E tests at 1280×720 and 360×780, starting the API and the web app |
+| `pnpm test:coverage` | Runs them measuring each package's coverage, then prints it as a table |
+| `pnpm --filter @apc/web test:e2e` | Runs the web E2E tests at 1280×720 and 360×780, starting the API and the web app; port 3333 must be free |
+| `pnpm test:e2e` | Builds every package, then runs the web, desktop and phone E2E; the phone's needs its APKs built and an Android emulator running ([how](docs/testing.md#how-the-phone-e2e-run)) |
 | `pnpm --filter @apc/api start` | Starts the built API with Node (run `pnpm build` first) |
 | `pnpm --filter @apc/api photos:compress` | Reduces photos stored before photos were reduced on saving (once; safe to run again) |
 
@@ -341,7 +343,9 @@ Entre com um usuário de teste de `packages/domain/src/auth/testUsers.ts`, como 
 | `pnpm lint` | Roda o lint em todos os pacotes |
 | `pnpm typecheck` | Checa os tipos do código que o build não checa (testes da API e do shared, celular) |
 | `pnpm test` | Roda os testes unitários e de componente (shared, API, web no Chromium, celular, desktop) |
-| `pnpm test:e2e` | Roda os testes E2E da web em 1280×720 e 360×780, subindo a API e o app web |
+| `pnpm test:coverage` | Roda-os medindo a cobertura de cada pacote, e depois a mostra numa tabela |
+| `pnpm --filter @apc/web test:e2e` | Roda os testes E2E da web em 1280×720 e 360×780, subindo a API e o app web; a porta 3333 precisa estar livre |
+| `pnpm test:e2e` | Faz o build de todos os pacotes e depois roda os E2E da web, do desktop e do celular; o do celular precisa dos APKs gerados e de um emulador Android rodando ([como](docs/testing.md#como-o-e2e-do-celular-roda)) |
 | `pnpm --filter @apc/api start` | Sobe a API compilada com o Node (rode `pnpm build` antes) |
 | `pnpm --filter @apc/api photos:compress` | Reduz as fotos guardadas antes de as fotos serem reduzidas ao salvar (uma vez; pode rodar de novo) |
 
