@@ -17,8 +17,6 @@ const ISSUES = "https://github.com/ChrisCamilo/apc-universal-repair/issues";
 
 /** The known violations, by issue. */
 export const KNOWN_VIOLATIONS: KnownViolation[] = [
-  // The user menu's trigger, named "Menu do usuário" but showing the username.
-  { issue: 598, rule: "label-content-name-mismatch", element: /data-tour="user-menu"/ },
   // A phone's Alertas, whose badge comes before its label in the page.
   { issue: 599, rule: "label-content-name-mismatch", element: /data-tour="bell"/ },
   // The bell's popover, a menu holding a list and the settings' button.
