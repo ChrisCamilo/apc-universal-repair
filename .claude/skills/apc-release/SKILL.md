@@ -71,7 +71,7 @@ Wait for that run with one `gh run watch <id> --exit-status`, run in the backgro
 - Read `gh run view <id> --log-failed`, and find the cause.
 - A cause in the code or the tooling is fixed through a PR as above (Auto-fix, merge), then the workflow runs again on the new `main`.
 - The phone E2E (the *Android* workflow's `e2e` job) failing stops the release: its `android-e2e-artifacts` artifact has Detox's logs, screenshots and recordings of the failed tests.
-- The update test (*Test an update from the latest release*) failing stops it too: its output says which check failed, and the `desktop-update-test-logs` artifact has the app's and the server's logs.
+- The update test (*Test an update from the latest release*) failing stops it too: its output says which check failed, and the `desktop-update-test-data` artifact has the app's data folder, its logs included.
 - A flaky step, one that passes on a rerun with nothing changed, is still looked into before rerunning with `gh run rerun <id> --failed`. Say what flaked.
 - The workflow refuses a version already released. If a broken release `v<x.y.z>` or its tag already exists, never delete it yourself: tell the user what is wrong with it and ask.
 

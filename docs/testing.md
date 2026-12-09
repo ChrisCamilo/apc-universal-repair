@@ -189,7 +189,7 @@ test("Desktop: …", { tag: [TEST_TAGS.setup] }, async ({ launchApp }) => {
 
 - **Where it runs:** the Desktop workflow, on `windows-latest`. In the release, between packaging and publishing, a failure stops the release. On pull requests, its own job (`update`) runs when they change the installer (`apps/desktop/build/`, `electron-builder.yml`), the migrations, the desktop's `config.ts` or `database.ts`, or the test itself, and skips its steps otherwise.
 - **Only on CI:** both installers carry the real app's `appId`, so on a computer with APC installed the first one would update it. The script refuses to run outside GitHub Actions' Windows runner, a new machine each time. To try an update on your own Windows, follow the installer tests' procedure instead ([apc-installer](../.claude/skills/apc-installer/SKILL.md)).
-- **Its own data and port:** the app runs with a `userData` folder of its own (`APC_USER_DATA`) and a free port (`APC_SERVER_PORT`). When the test fails, the app's logs from that folder are uploaded in the `desktop-update-test-logs` artifact, kept 7 days.
+- **Its own data and port:** the app runs with a `userData` folder of its own (`APC_USER_DATA`) and a free port (`APC_SERVER_PORT`). When the test fails, that folder is uploaded in the `desktop-update-test-data` artifact, kept 7 days: the app's and the server's logs, `config.json` and the database.
 
 ### How the phone E2E run
 
@@ -837,7 +837,7 @@ O `apps/desktop/scripts/update-test.ts` faz uma atualização do jeito que o Win
 
 - **Onde roda:** no workflow Desktop, no `windows-latest`. Na release, entre o empacotamento e a publicação, uma falha para a release. Nos pull requests, o job próprio dele (`update`) roda quando eles mudam o instalador (`apps/desktop/build/`, `electron-builder.yml`), as migrations, o `config.ts` ou o `database.ts` do desktop, ou o próprio teste, e pula os passos nos outros.
 - **Só no CI:** os dois instaladores levam o `appId` do app de verdade, então num computador com o APC instalado o primeiro o atualizaria. O script se recusa a rodar fora da máquina Windows do GitHub Actions, uma máquina nova a cada vez. Para testar uma atualização no seu Windows, siga o procedimento dos testes do instalador ([apc-installer](../.claude/skills/apc-installer/SKILL.md)).
-- **Dados e porta próprios:** o app roda com uma pasta `userData` própria (`APC_USER_DATA`) e uma porta livre (`APC_SERVER_PORT`). Quando o teste falha, os logs do app nessa pasta são enviados no artefato `desktop-update-test-logs`, guardado por 7 dias.
+- **Dados e porta próprios:** o app roda com uma pasta `userData` própria (`APC_USER_DATA`) e uma porta livre (`APC_SERVER_PORT`). Quando o teste falha, essa pasta é enviada no artefato `desktop-update-test-data`, guardado por 7 dias: os logs do app e do servidor, o `config.json` e o banco.
 
 ### Como o E2E do celular roda
 

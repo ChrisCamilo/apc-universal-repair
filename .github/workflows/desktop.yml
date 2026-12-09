@@ -120,12 +120,12 @@ jobs:
             --from "$(ls "$RUNNER_TEMP"/latest/*.exe)" --to "apps/desktop/release/APC-Universal-Repair-Setup-$version.exe" \
             --version "$version" --user-data "$RUNNER_TEMP/update-test"
 
-      - name: Upload the app's logs
+      - name: Upload the app's data folder
         if: failure() && steps.paths.outputs.needed == 'true'
         uses: actions/upload-artifact@v7
         with:
-          name: desktop-update-test-logs
-          path: ${{ runner.temp }}/update-test/logs/
+          name: desktop-update-test-data
+          path: ${{ runner.temp }}/update-test/
           retention-days: 7
 
   apk:
@@ -191,12 +191,12 @@ jobs:
             --from "$(ls "$RUNNER_TEMP"/latest/*.exe)" --to "apps/desktop/release/APC-Universal-Repair-Setup-$VERSION.exe" \
             --version "$VERSION" --user-data "$RUNNER_TEMP/update-test"
 
-      - name: Upload the app's logs from the update test
+      - name: Upload the app's data folder from the update test
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: desktop-update-test-logs
-          path: ${{ runner.temp }}/update-test/logs/
+          name: desktop-update-test-data
+          path: ${{ runner.temp }}/update-test/
           retention-days: 7
 
       - name: Download the phone app's APK
