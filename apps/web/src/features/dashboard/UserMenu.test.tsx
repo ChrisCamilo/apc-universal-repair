@@ -215,7 +215,8 @@ test('Web: Sobre esta versão opens the version in use and its notes', async () 
   await expect.element(dialog).not.toBeInTheDocument()
 })
 
-// At 360×780, checks the user menu is Conta, with the user's initials, and opens as a bottom sheet holding the same
+// At 360×780, checks the user menu is Conta, with the user's initials in the pill above its label, which comes first
+// in the page, and opens as a bottom sheet holding the same
 // items as a menu: the user, dark mode on at night, the theme, but no "Itens por página". Picking "Sobre esta versão" closes the sheet, as it
 // closes the menu, and opens the version.
 test('Web: on a phone the user menu opens from Conta as a bottom sheet', async () => {
@@ -223,7 +224,9 @@ test('Web: on a phone the user menu opens from Conta as a bottom sheet', async (
   const screen = await render(<Sample />)
   await expect.element(screen.getByRole('button', { name: 'test.user, menu do usuário' })).not.toBeInTheDocument()
   const conta = screen.getByRole('button', { name: 'Conta' })
-  await expect.element(conta).toHaveTextContent('TUConta')
+  expect(conta.element().textContent).toBe('Conta TU')
+  const pill = conta.getByTestId('dashboard.bottom-bar.item.pill').element().getBoundingClientRect()
+  expect(pill.bottom).toBeLessThanOrEqual(conta.getByTestId('dashboard.bottom-bar.item.label').element().getBoundingClientRect().top)
   await expect.element(conta).toHaveAttribute('aria-expanded', 'false')
   await conta.click()
   const sheet = screen.getByRole('dialog', { name: 'Conta' })
