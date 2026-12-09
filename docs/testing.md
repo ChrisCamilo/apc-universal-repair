@@ -48,7 +48,7 @@ flowchart LR
 | **E2E (desktop)** | Playwright's Electron support | `apps/desktop/e2e/*.spec.ts` | `pnpm --filter @apc/desktop test:e2e` |
 | **E2E (phone)** | Detox through Jest, on an Android emulator | `apps/mobile/e2e/*.e2e.ts` | `pnpm --filter @apc/mobile test:e2e` ([How the phone E2E run](#how-the-phone-e2e-run)) |
 
-`pnpm test:e2e` at the root runs Turbo's `test:e2e`, which builds first (`dependsOn: ["build"]`) and then runs the web, desktop and phone E2E; the phone's needs its APKs built and an emulator ([Running the tests](#running-the-tests)). The demo's E2E is run on its own.
+`pnpm test:e2e` at the root runs Turbo's `test:e2e`, which builds first (`dependsOn: ["build"]`) and then runs the web, desktop and phone E2E; the phone's needs its APKs built and an emulator ([Running the tests](#running-the-tests)). The demo's E2E is run on its own. `pnpm test:coverage` runs the unit and component tests measuring their coverage ([Code coverage](#code-coverage)).
 
 ### The three Playwright suites
 
@@ -612,6 +612,25 @@ writes references of that system (`-win32.png`, `-darwin.png`) on its first run 
   Download the artifact from the run's *Summary* page, unzip it and open it with `playwright show-report <folder>`. The traces of the retried tests are inside.
 - `test-results/`, `playwright-report/`, the demo's `test-results-demo/` and `playwright-report-demo/`, and `blob-report/` are in `.gitignore`.
 
+### Code coverage
+
+Each package measures how much of its code its unit and component tests run: the share of its lines, branches and functions. Coverage is measured, not a gate: no number fails a run, and none is a target yet. The E2E don't count toward it: they run the built app in a browser, and what they cover is in the [coverage map](#coverage-map).
+
+| Package | How it measures | Counts |
+|---|---|---|
+| `@apc/web` | Vitest's `@vitest/coverage-v8`, read by V8 in the tests' Chromium | every file of `src/` but the tests, the stories and `test-*`, a file no test loads at 0% |
+| `@apc/mobile` | Jest's `--coverage` | every file of `src/` but the tests, a file no test loads at 0% |
+| `@apc/api`, `@apc/desktop`, `@apc/domain`, `@apc/tokens`, `@apc/ui-spec` | Node's `--experimental-test-coverage`, through `scripts/test-coverage.mjs` | the files of `src/` the tests load, without the tests; a file no test loads is left out |
+
+| Command | What it does |
+|---|---|
+| `pnpm test:coverage` | Every package's unit and component tests, measuring coverage, then a table of each package's lines, branches and functions (`scripts/coverage-summary.mjs`) |
+| `pnpm --filter @apc/web test:coverage` | One package's, with its summary or its table per file after the tests |
+
+**Reading it.** Each package writes `coverage/lcov.info`, in `.gitignore`; the web and the phone also write `coverage/lcov-report/index.html`, which shows each file's lines the tests never run. A low share in a file points at the code to test, in the cheapest layer that catches its defects; a high one doesn't say the tests check what that code does. The tools count functions and branches differently (Node counts each function V8 compiles, Vitest and Jest the ones in the source), so compare a package with itself over time, not with another.
+
+**On CI,** the `lint-build-test` job runs `pnpm test:coverage` in place of `pnpm test`, writes the table to the run's *Summary* page and uploads every package's `coverage/` as the `coverage` artifact, kept 7 days. Turbo caches each package's reports with its tests, so a package that didn't change brings back its last ones.
+
 ### Keeping the tests up
 
 - **UI copy changes:** the E2E find elements by their Portuguese names. Rename the text in the test too, or better, read it from the shared module that already holds it (`LOGIN_MESSAGES`, `REGISTER_MESSAGES`, `ENGINE_SHEETS`), as the login and sign-up specs do.
@@ -641,7 +660,7 @@ writes references of that system (`-win32.png`, `-darwin.png`) on its first run 
 | **E2E (desktop)** | suporte a Electron do Playwright | `apps/desktop/e2e/*.spec.ts` | `pnpm --filter @apc/desktop test:e2e` |
 | **E2E (celular)** | Detox pelo Jest, num emulador Android | `apps/mobile/e2e/*.e2e.ts` | `pnpm --filter @apc/mobile test:e2e` ([Como o E2E do celular roda](#como-o-e2e-do-celular-roda)) |
 
-`pnpm test:e2e` na raiz roda o `test:e2e` do Turbo, que faz o build antes (`dependsOn: ["build"]`) e depois roda os E2E da web, do desktop e do celular; o do celular precisa dos APKs gerados e de um emulador ([Rodando os testes](#rodando-os-testes)). O E2E da demo roda à parte.
+`pnpm test:e2e` na raiz roda o `test:e2e` do Turbo, que faz o build antes (`dependsOn: ["build"]`) e depois roda os E2E da web, do desktop e do celular; o do celular precisa dos APKs gerados e de um emulador ([Rodando os testes](#rodando-os-testes)). O E2E da demo roda à parte. O `pnpm test:coverage` roda os testes unitários e de componente medindo a cobertura deles ([Cobertura de código](#cobertura-de-código)).
 
 ### As três suítes do Playwright
 
@@ -1203,6 +1222,25 @@ grava referências daquele sistema (`-win32.png`, `-darwin.png`) na primeira exe
 
   Baixe o artefato na página *Summary* da execução, descompacte e abra com `playwright show-report <pasta>`. Os traces dos testes que tiveram retentativa estão dentro.
 - `test-results/`, `playwright-report/`, os `test-results-demo/` e `playwright-report-demo/` da demo, e `blob-report/` estão no `.gitignore`.
+
+### Cobertura de código
+
+Cada pacote mede quanto do seu código os testes unitários e de componente rodam: a parcela das linhas, dos branches e das funções. A cobertura é medida, não é uma barreira: nenhum número reprova uma execução, e nenhum é meta ainda. Os E2E não contam para ela: eles rodam o app construído num navegador, e o que cobrem está no [mapa de cobertura](#mapa-de-cobertura).
+
+| Pacote | Como mede | Conta |
+|---|---|---|
+| `@apc/web` | O `@vitest/coverage-v8` do Vitest, lido pelo V8 no Chromium dos testes | todo arquivo de `src/` menos os testes, as stories e os `test-*`, um arquivo que nenhum teste carrega com 0% |
+| `@apc/mobile` | O `--coverage` do Jest | todo arquivo de `src/` menos os testes, um arquivo que nenhum teste carrega com 0% |
+| `@apc/api`, `@apc/desktop`, `@apc/domain`, `@apc/tokens`, `@apc/ui-spec` | O `--experimental-test-coverage` do Node, pelo `scripts/test-coverage.mjs` | os arquivos de `src/` que os testes carregam, sem os testes; um arquivo que nenhum teste carrega fica de fora |
+
+| Comando | O que faz |
+|---|---|
+| `pnpm test:coverage` | Os testes unitários e de componente de todos os pacotes, medindo a cobertura, e depois uma tabela com as linhas, os branches e as funções de cada pacote (`scripts/coverage-summary.mjs`) |
+| `pnpm --filter @apc/web test:coverage` | Os de um pacote, com o resumo ou a tabela por arquivo depois dos testes |
+
+**Lendo a cobertura.** Cada pacote escreve `coverage/lcov.info`, no `.gitignore`; a web e o celular escrevem também `coverage/lcov-report/index.html`, que mostra as linhas de cada arquivo que os testes nunca rodam. Uma parcela baixa num arquivo aponta o código a testar, na camada mais barata que pega os defeitos dele; uma alta não diz que os testes conferem o que esse código faz. As ferramentas contam funções e branches de jeitos diferentes (o Node conta cada função que o V8 compila, o Vitest e o Jest as do código-fonte), então compare um pacote com ele mesmo ao longo do tempo, não com outro.
+
+**No CI,** o job `lint-build-test` roda `pnpm test:coverage` no lugar de `pnpm test`, escreve a tabela na página *Summary* da execução e sobe o `coverage/` de cada pacote como o artefato `coverage`, guardado por 7 dias. O Turbo guarda em cache os relatórios de cada pacote junto com os testes, então um pacote que não mudou traz de volta os últimos.
 
 ### Mantendo os testes
 
