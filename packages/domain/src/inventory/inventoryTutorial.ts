@@ -333,7 +333,8 @@ export function inventoryTutorialParts(id: InventoryTutorialId, onward: boolean)
 
 /**
  * Lists the tutorial's steps for a screen: each with its texts, target, check, the step to go back to and what
- * "Fazer por mim" does. The texts follow the screen's layout as it is when they are listed.
+ * "Fazer por mim" does. The texts follow the screen's layout as it is when they are listed, and opening the test item
+ * offers "Fazer por mim" only once it is in the list.
  * @param screen Reads the screen as it is now.
  * @param locale The language of the texts.
  * @param parts The parts to run, from 1; all of them by default. "Pronto!", which names the whole tour, ends a run of all
@@ -366,6 +367,8 @@ export function inventoryTutorialSteps<Target>(
     screen().phone ? screen().target(onTestItem(true) ? details : "row") : screen().target(row);
   /** The filters part 2 asks for. */
   const wanted = () => (screen().phone ? TUTORIAL_PHONE_FILTERS : TUTORIAL_FILTERS);
+  /** The test item as the steps are listed: part 3, run alone, starts on one the tab makes, which may not be in the list yet. */
+  const made = testItem();
   /** Opens the edit of the test item with some values changed. */
   const editWith = (values: Partial<Record<FormField, string>>) => {
     const item = testItem();
@@ -417,12 +420,8 @@ export function inventoryTutorialSteps<Target>(
     details: {
       target: () => screen().target("row"),
       done: () => onTestItem(true) || onTestItem(false),
-      auto: () => {
-        const item = testItem();
-        if (item) {
-          screen().openForm(item, true);
-        }
-      },
+      // Offered once the test item is in the list: before, "Fazer por mim" would have nothing to open.
+      ...(made && { auto: () => screen().openForm(made, true) }),
     },
     unlock: {
       target: () => screen().target("form-edit"),

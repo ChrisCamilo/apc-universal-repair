@@ -87,6 +87,17 @@ test("Shared: each photos step is done once the screen shows it", () => {
   assert.deepEqual(calls, ["open details", "open edit", "add", "remove", "save"]);
 });
 
+// Lists the steps while the test item, which the tab makes as the tour starts, isn't in the list yet, and checks the
+// first offers no "Fazer por mim", which would open nothing, until it is: the click a web E2E made too soon was lost.
+test("Shared: the photos tour offers Fazer por mim on the test item once it is in the list", () => {
+  const { screen, calls } = fakeScreen();
+  screen.items = [];
+  assert.equal(photosTutorialSteps(() => screen, "pt-BR")[0].auto, undefined);
+  screen.items = [SAVED];
+  photosTutorialSteps(() => screen, "pt-BR")[0].auto?.();
+  assert.deepEqual(calls, ["open details"]);
+});
+
 // Checks where each step goes back to: the form closed goes back to opening the test item, but not while a change is
 // on its way; both photos taken out go back to adding them; and a save that closed the form with the photo saved stays.
 test("Shared: a photos step left goes back to where it can be done again", () => {

@@ -116,7 +116,8 @@ export function photosTutorialStepCount(): number {
 
 /**
  * Lists the tour's steps for a screen: each with its texts, target, check, the step to go back to and what "Fazer por
- * mim" does. The texts follow the screen's layout as it is when they are listed.
+ * mim" does. The texts follow the screen's layout as it is when they are listed, and the first step offers "Fazer por
+ * mim" only once the test item is in the list.
  * @param screen Reads the screen as it is now.
  * @param locale The language of the texts.
  * @returns The steps in order, every one but "Pronto!" in part 1.
@@ -135,17 +136,15 @@ export function photosTutorialSteps<Target>(screen: () => PhotosTutorialScreen<T
   const saved = () => testItem()?.brands[0].photos.length === 1;
   /** Goes back to the start of the edit when the form closes. */
   const reopen = () => (screen().form ? null : "open");
+  /** The test item as the steps are listed: the tab makes it as the tour starts, so it may not be in the list yet. */
+  const made = testItem();
 
   const bindings: Record<PhotosTutorialStepId, Omit<TutorialStep<Target>, "id" | "title" | "text" | "part">> = {
     open: {
       target: () => screen().target("row"),
       done: () => onTestItem(true) || onTestItem(false),
-      auto: () => {
-        const item = testItem();
-        if (item) {
-          screen().openForm(item, true);
-        }
-      },
+      // Offered once the test item is in the list: before, "Fazer por mim" would have nothing to open.
+      ...(made && { auto: () => screen().openForm(made, true) }),
     },
     unlock: {
       target: () => screen().target("form-edit"),

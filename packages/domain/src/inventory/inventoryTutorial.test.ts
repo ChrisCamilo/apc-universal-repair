@@ -195,6 +195,17 @@ test("Shared: part 3 edits the test item twice, then deletes it", () => {
   assert.equal(step("confirm").done?.(), true);
 });
 
+// Lists part 3 while the test item, which the tab makes as the part starts alone, isn't in the list yet, and checks
+// its first step offers no "Fazer por mim", which would open nothing, until it is.
+test("Shared: part 3 offers Fazer por mim on the test item once it is in the list", () => {
+  const { screen, calls } = fakeScreen();
+  const details = () => inventoryTutorialSteps(() => screen, "pt-BR", [3]).find((each) => each.id === "details")!;
+  assert.equal(details().auto, undefined);
+  screen.items = [SAVED];
+  details().auto?.();
+  assert.deepEqual(calls, ["open TUTORIAL-001 details"]);
+});
+
 // Lists the steps on a phone and checks they name the + and the full-word choices, while a desktop keeps its words,
 // and the filters leave the category out; then checks the second edit and the delete point at the test item's card,
 // and at Editar and Excluir item once its details are open, not at a row's pencil and trash.
