@@ -130,7 +130,7 @@ test('Mobile: empty fields are not sent and the cursor goes to the first one', a
   expect(shows(tree, LOGIN_MESSAGES['pt-BR'].password)).toBe(true);
   expect(focus.mock.contexts.at(-1)).toBe(field(tree, 'Usuário').instance);
 
-  await type(tree, 'Usuário', 'christian.camilo');
+  await type(tree, 'Usuário', 'test.user');
   expect(shows(tree, LOGIN_MESSAGES['pt-BR'].username)).toBe(false);
   await press(tree, 'Entrar');
   expect(shows(tree, LOGIN_MESSAGES['pt-BR'].password)).toBe(true);
@@ -153,7 +153,7 @@ test('Mobile: the keyboard keys move to the password and send the login', async 
   expect(focus.mock.contexts.at(-1)).toBe(field(tree, 'Senha').instance);
   await type(tree, 'Senha', USER.password);
   await ReactTestRenderer.act(async () => field(tree, 'Senha').props.onSubmitEditing());
-  expect(onLoggedIn).toHaveBeenCalledWith(expect.objectContaining({ username: USER.username, initials: 'CC' }));
+  expect(onLoggedIn).toHaveBeenCalledWith(expect.objectContaining({ username: USER.username, initials: 'TU' }));
   focus.mockRestore();
 });
 
@@ -277,7 +277,7 @@ test('Mobile: a phone waiting for authorization shows its code and logs in once 
   try {
     const onLoggedIn = jest.fn();
     const statuses: DeviceStatus[] = ['pending', 'authorized'];
-    const sessionUser = { id: USER.id, username: USER.username, displayName: USER.displayName, initials: 'CC', inventoryTutorialSeen: false };
+    const sessionUser = { id: USER.id, username: USER.username, displayName: USER.displayName, initials: 'TU', inventoryTutorialSeen: false };
     const login = jest.fn<ReturnType<AuthService['login']>, Parameters<AuthService['login']>>();
     login.mockResolvedValueOnce({ pending: 'K7Q2ZD' }).mockResolvedValueOnce(sessionUser);
     const waiting: AuthService = { ...AUTH, login, deviceStatus: async () => statuses.shift()! };

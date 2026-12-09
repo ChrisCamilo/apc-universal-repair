@@ -4,6 +4,6 @@ import type { TestUser } from "./auth.ts";
 // in the same way. Test values only: never put a real password here. The real backend (EP-10) replaces them.
 
 export const TEST_USERS: readonly TestUser[] = [
-  { id: "user-christian", username: "christian.camilo", displayName: "Christian Camilo", password: "opala4100" },
+  { id: "user-test", username: "test.user", displayName: "Test User", password: "opala4100" },
   { id: "user-oficina", username: "oficina", displayName: "Oficina APC", password: "chevette1600" },
 ];

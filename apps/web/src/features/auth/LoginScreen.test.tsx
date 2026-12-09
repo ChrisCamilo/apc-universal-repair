@@ -17,7 +17,7 @@ const AUTH = createMockAuth({ getItem: async () => null, setItem: async () => {}
 const root = document.documentElement
 const USER = TEST_USERS[0]
 /** The test user as a login hands them over. */
-const SESSION_USER: SessionUser = { id: USER.id, username: USER.username, displayName: USER.displayName, initials: 'CC', inventoryTutorialSeen: false }
+const SESSION_USER: SessionUser = { id: USER.id, username: USER.username, displayName: USER.displayName, initials: 'TU', inventoryTutorialSeen: false }
 
 /**
  * Converts a hex color to the `rgb(r, g, b)` form the browser reports for computed styles.
@@ -70,7 +70,7 @@ test('Web: empty fields are not sent and the cursor goes to the first one', asyn
   await expect.element(screen.getByLabelText('Usuário')).toHaveAttribute('aria-invalid', 'true')
   await expect.element(screen.getByLabelText('Usuário')).toHaveFocus()
 
-  await userEvent.type(screen.getByLabelText('Usuário'), 'christian.camilo')
+  await userEvent.type(screen.getByLabelText('Usuário'), 'test.user')
   await expect.element(screen.getByText(LOGIN_MESSAGES['pt-BR'].username)).not.toBeInTheDocument()
   await screen.getByRole('button', { name: 'Entrar' }).click()
   await expect.element(screen.getByText(LOGIN_MESSAGES['pt-BR'].password)).toBeVisible()
@@ -95,7 +95,7 @@ test('Web: Enter sends the filled-in login and hands over the user', async () =>
   await userEvent.keyboard('{Enter}')
   expect(login).toHaveBeenCalledWith({ username: USER.username, password: USER.password }, 'pt-BR')
   await expect.poll(() => onLoggedIn.mock.calls.length).toBe(1)
-  expect(onLoggedIn).toHaveBeenCalledWith(expect.objectContaining({ username: USER.username, initials: 'CC' }))
+  expect(onLoggedIn).toHaveBeenCalledWith(expect.objectContaining({ username: USER.username, initials: 'TU' }))
   login.mockRestore()
 })
 

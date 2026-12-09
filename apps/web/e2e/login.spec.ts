@@ -61,7 +61,7 @@ test("Web: the login checks the fields and the user, and saves the session", { t
   await expect(page).toHaveURL(/\/inventory$/);
   await expect(dashboard(page).tab("inventory")).toHaveAttribute("aria-selected", "true");
   const session = () => page.evaluate((key) => JSON.parse(localStorage.getItem(key) ?? "null"), SESSION_STORAGE_KEY);
-  expect(await session()).toMatchObject({ username: USER.username, displayName: USER.displayName, initials: "CC", token: `token-${USER.id}` });
+  expect(await session()).toMatchObject({ username: USER.username, displayName: USER.displayName, initials: "TU", token: `token-${USER.id}` });
   await page.reload();
   expect(await session()).toMatchObject({ username: USER.username });
 });
