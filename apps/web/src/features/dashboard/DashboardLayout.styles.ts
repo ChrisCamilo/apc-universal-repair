@@ -43,7 +43,8 @@ export const bottomBar = recipe(
         'pb-[max(--spacing(4.5),env(safe-area-inset-bottom))]',
       ],
       item: [...BAR_ITEM.item, 'hover:text-text'],
-      pill: BAR_ITEM.pill,
+      // Above the label, which comes first in the page (see BottomBarItem.tsx).
+      pill: [BAR_ITEM.pill, 'order-first'],
       label: BAR_ITEM.label,
       badge: [
         'absolute top-0 right-3 grid h-4 min-w-4 place-items-center rounded-pill bg-accent px-1',

@@ -208,7 +208,8 @@ test('Web: in the desktop app, errors and warnings ask for a Windows notificatio
   await expect.element(screen.getByRole('button', { name: /^Notificações/ })).toHaveAccessibleName('Notificações')
 })
 
-// At 360×780, shows two toasts and checks the bell is Alertas, its name and badge counting 2 unread. It opens the
+// At 360×780, shows two toasts and checks the bell is Alertas, its name and badge counting 2 unread, the badge on the
+// bell's pill above the label but after it in the page, so the text it reads, "Alertas 2", is in its name. It opens the
 // notifications as a full screen, newest first, with "Tempo do aviso" on top, its − and + 44px for a finger; opening
 // marks them read. "Limpar notificações" empties the list, and the × closes the screen, leaving Alertas with no count.
 test('Web: on a phone the notifications open from Alertas as a full screen', async () => {
@@ -218,7 +219,13 @@ test('Web: on a phone the notifications open from Alertas as a full screen', asy
   await screen.getByRole('button', { name: 'Sucesso' }).click()
   await screen.getByRole('button', { name: 'Erro' }).click()
   await expect.element(screen.getByTestId('dashboard.bottom-bar.item.pill.badge')).toHaveTextContent('2')
-  await screen.getByRole('button', { name: 'Alertas, 2 não lidas' }).click()
+  const alertas = screen.getByRole('button', { name: 'Alertas, 2 não lidas' })
+  expect(alertas.element().textContent).toBe('Alertas 2')
+  const pill = alertas.getByTestId('dashboard.bottom-bar.item.pill').element().getBoundingClientRect()
+  const badge = alertas.getByTestId('dashboard.bottom-bar.item.pill.badge').element().getBoundingClientRect()
+  expect(pill.bottom).toBeLessThanOrEqual(alertas.getByTestId('dashboard.bottom-bar.item.label').element().getBoundingClientRect().top)
+  expect([badge.top >= pill.top, badge.right <= pill.right]).toEqual([true, true])
+  await alertas.click()
 
   const dialog = screen.getByRole('dialog', { name: 'Notificações' })
   await expect.element(dialog).toBeVisible()
