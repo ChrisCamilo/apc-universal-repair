@@ -64,8 +64,8 @@ test('Web: fields are labeled, typed into and described by their error', async (
       <TextField label="Código da peça" value="" onValueChange={() => {}} error="Informe o código da peça." />
     </>,
   )
-  await screen.getByLabelText('Usuário').fill('christian')
-  expect(onValueChange).toHaveBeenLastCalledWith('christian')
+  await screen.getByLabelText('Usuário').fill('test')
+  expect(onValueChange).toHaveBeenLastCalledWith('test')
 
   const code = screen.getByLabelText('Código da peça')
   await expect.element(code).toHaveAttribute('aria-invalid', 'true')

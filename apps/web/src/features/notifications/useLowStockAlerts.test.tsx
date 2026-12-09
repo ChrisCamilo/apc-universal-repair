@@ -12,7 +12,7 @@ import { NotificationsMenu } from './NotificationsMenu.tsx'
 import { useLowStockAlerts } from './useLowStockAlerts.ts'
 import { testItem } from '@apc/domain/test-items'
 
-const USER: SessionUser = { id: 'user-christian', username: 'christian.camilo', displayName: 'Christian Camilo', initials: 'CC', inventoryTutorialSeen: true }
+const USER: SessionUser = { id: 'user-test', username: 'test.user', displayName: 'Test User', initials: 'TU', inventoryTutorialSeen: true }
 const FILTER = item('a', 'Filtro de óleo', 8, 2)
 const PADS = item('b', 'Pastilha de freio', 9, 3)
 const PUMP = item('c', "Bomba d'água", 4, 1)

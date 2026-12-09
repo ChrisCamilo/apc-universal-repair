@@ -59,7 +59,7 @@ async function mount(state: 'active' | 'background') {
       <SafeAreaProvider initialMetrics={SAFE_AREA}>
         <ThemeProvider>
           <ToastProvider>
-            <NotificationsMenu userId="user-christian" />
+            <NotificationsMenu userId="user-test" />
             <Triggers />
           </ToastProvider>
         </ThemeProvider>

@@ -7,7 +7,7 @@ import { RequireSession } from './RequireSession.tsx'
 import { SessionProvider } from './SessionProvider.tsx'
 import { useSession } from './sessionContext.ts'
 
-const USER: SessionUser = { id: 'user-christian', username: 'christian.camilo', displayName: 'Christian Camilo', initials: 'CC', inventoryTutorialSeen: true }
+const USER: SessionUser = { id: 'user-test', username: 'test.user', displayName: 'Test User', initials: 'TU', inventoryTutorialSeen: true }
 
 // No API runs: every call answers ok unless a test answers otherwise.
 beforeEach(() => {
@@ -44,7 +44,7 @@ test('Web: nothing shows while the session is read, then a logged user gets thro
   const screen = await render(<App auth={auth} />)
   expect(screen.container.textContent).toBe('')
   answer(USER)
-  await expect.element(screen.getByText('Painel de christian.camilo')).toBeVisible()
+  await expect.element(screen.getByText('Painel de test.user')).toBeVisible()
 })
 
 // Opens /inventory?q=freio with no saved session, and checks the guard sends the user to /login and tells it where
@@ -71,7 +71,7 @@ test('Web: a login made while the session is read is kept', async () => {
   // let the read's answer reach the provider before looking
   await auth.currentUser()
   await new Promise((resolve) => setTimeout(resolve, 50))
-  await expect.element(screen.getByText('Logado: christian.camilo')).toBeVisible()
+  await expect.element(screen.getByText('Logado: test.user')).toBeVisible()
 })
 
 // Reads a saved session with its token, has the API refuse the token on the Dashboard's first call, and checks the

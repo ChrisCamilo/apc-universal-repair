@@ -18,7 +18,7 @@ import { LocaleContext } from '../../app/useLocale.ts'
 
 const root = document.documentElement
 const ANA: SessionUser = { id: 'user-ana', username: 'ana.souza', displayName: 'Ana Souza', initials: 'AS', inventoryTutorialSeen: true }
-const USER: SessionUser = { id: 'user-christian', username: 'christian.camilo', displayName: 'Christian Camilo', initials: 'CC', inventoryTutorialSeen: true }
+const USER: SessionUser = { id: 'user-test', username: 'test.user', displayName: 'Test User', initials: 'TU', inventoryTutorialSeen: true }
 
 /**
  * Converts a hex color to the `rgb(r, g, b)` form the browser reports for computed styles.

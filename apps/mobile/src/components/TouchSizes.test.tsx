@@ -68,7 +68,7 @@ async function mount() {
             emptyLabel="Nenhuma"
           />
           <Select label="Ordenar" options={OPTIONS} value="freios" onValueChange={() => {}} />
-          <Menu label="Menu do usuário" trigger={<Text>CC</Text>}>
+          <Menu label="Menu do usuário" trigger={<Text>TU</Text>}>
             <MenuItem onSelect={() => {}}>Sair</MenuItem>
           </Menu>
         </ThemeProvider>

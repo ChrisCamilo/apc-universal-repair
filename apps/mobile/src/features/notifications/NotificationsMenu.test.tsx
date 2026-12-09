@@ -19,7 +19,7 @@ import { LocaleContext } from '../../app/locale';
 import type { Locale } from '@apc/domain/locale';
 
 const SAFE_AREA = { frame: { x: 0, y: 0, width: MIN_MOBILE_WIDTH, height: MIN_MOBILE_HEIGHT }, insets: { top: 0, left: 0, right: 0, bottom: 0 } };
-const USER_ID = 'user-christian';
+const USER_ID = 'user-test';
 // The trees rendered by the test running, unmounted after it so no toast timer outlives it.
 const mounted: ReactTestRenderer.ReactTestRenderer[] = [];
 
