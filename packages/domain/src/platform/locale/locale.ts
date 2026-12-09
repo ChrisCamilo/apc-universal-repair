@@ -15,6 +15,11 @@ export const LOCALE_NAMES: Record<Locale, string> = { "pt-BR": "Português", "en
 export const LOCALE_STORAGE_KEY = "apc-locale";
 /** The languages, Portuguese first. */
 export const LOCALES = ["pt-BR", "en-US"] as const;
+/**
+ * The order names are listed in, pt-BR's, made once: localeCompare with a locale sets its collation up again on each
+ * call, which on a phone (Hermes) makes a sort of a few hundred names take seconds.
+ */
+const NAME_ORDER = new Intl.Collator("pt-BR");
 
 /** A language the apps speak. */
 export type Locale = (typeof LOCALES)[number];
@@ -68,4 +73,14 @@ export function perLocale<Value>(build: (locale: Locale) => Value): Catalog<Valu
  */
 export function isLocale(value: unknown): value is Locale {
   return LOCALES.includes(value as Locale);
+}
+
+/**
+ * Compares two names in the order the lists are sorted in, pt-BR's, as Array.prototype.sort takes it.
+ * @param a A name.
+ * @param b Another name.
+ * @returns Below zero when a comes first, above when b does, zero when they sort alike.
+ */
+export function compareNames(a: string, b: string): number {
+  return NAME_ORDER.compare(a, b);
 }
