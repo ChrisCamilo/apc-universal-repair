@@ -1,6 +1,13 @@
-# APC Universal Repair
+<p align="center">
+  <img src="docs/banner/banner.jpg" alt="APC Universal Repair" width="480">
+</p>
 
-[![CI](https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml?query=branch%3Amain)
+<p align="center">
+  <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI"></a>
+  <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/pages.yml?query=branch%3Amain"><img src="https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/pages.yml/badge.svg?branch=main" alt="Pages: the demo and its E2E"></a>
+  <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/desktop.yml?query=branch%3Amain"><img src="https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/desktop.yml/badge.svg?branch=main" alt="Desktop: the Windows app's E2E and release"></a>
+  <a href="https://github.com/ChrisCamilo/apc-universal-repair/releases/latest"><img src="https://img.shields.io/github/v/release/ChrisCamilo/apc-universal-repair?label=release" alt="Latest release"></a>
+</p>
 
 🇺🇸 [English (US)](#-english-us) | 🇧🇷 [Português (Brasil)](#-português-brasil)
 
@@ -8,14 +15,7 @@
 
 ## 🇺🇸 English (US)
 
-### About
-
-**APC Universal Repair** helps mechanics, enthusiasts and vehicle owners keep maintenance right by making each vehicle's original technical data easy to reach. It has two parts:
-
-- **Catalog:** vehicles organized by brand, model, generation, version, years and engine. Later, each one's 3D model, how every part was originally assembled, bolt sizes, torque values, original part codes, diagnostics and reference prices.
-- **Parts inventory:** a workshop keeps track of the parts in stock and finds, from a part's code, which vehicles it fits.
-
-It runs as a Windows desktop app with the server inside, an Android app on the same Wi-Fi, and a web app.
+A parts inventory and a vehicle catalog for car workshops: a Windows desktop app with the server inside, an Android app paired with it on the workshop's Wi-Fi that also works offline, and a web app, in Portuguese and English. **Today** it keeps the stock, with photos, search and CSV and Mercado Livre export, and browses vehicles from the brand down to each engine's sheet. **Planned:** 3D models, the original assembly of each part, torque values, diagnostics and reference prices.
 
 🌐 **Try it:** the [interactive demo](https://chriscamilo.github.io/apc-universal-repair/demo/) is the real web app, logged in with a sample workshop's stock, with no server: everything stays in your browser and starts over on reload. The [Storybook](https://chriscamilo.github.io/apc-universal-repair/storybook/?path=/story/screens--dashboard&panel=false) shows the design system and the screens in every style, day and night.
 
@@ -146,14 +146,7 @@ All rights reserved. The code is public to be read and evaluated: anyone may clo
 
 ## 🇧🇷 Português (Brasil)
 
-### Sobre
-
-O **APC Universal Repair** ajuda mecânicos, entusiastas e donos de veículos a manter a manutenção certa, deixando os dados técnicos originais de cada veículo fáceis de achar. Ele tem duas partes:
-
-- **Catálogo:** veículos organizados por marca, modelo, geração, versão, anos e motor. Depois, o modelo 3D de cada um, como cada peça foi montada originalmente, medidas de parafusos, torque, códigos originais das peças, diagnósticos e valores de referência.
-- **Estoque de peças:** a oficina controla as peças que tem e descobre, pelo código de uma peça, em quais veículos ela serve.
-
-Ele roda como um app desktop para Windows com o servidor dentro, um app Android na mesma rede Wi-Fi e um app web.
+Um estoque de peças e um catálogo de veículos para oficinas mecânicas: um app desktop para Windows com o servidor dentro, um app Android pareado com ele no Wi-Fi da oficina que também funciona offline, e um app web, em português e inglês. **Hoje** ele controla o estoque, com fotos, busca e exportação por CSV e para o Mercado Livre, e navega pelos veículos da marca até a ficha de cada motor. **Planejado:** modelos 3D, a montagem original de cada peça, torque, diagnósticos e valores de referência.
 
 🌐 **Experimente:** a [demo interativa](https://chriscamilo.github.io/apc-universal-repair/demo/) é o app web de verdade, já logado com o estoque de uma oficina de exemplo, sem servidor: tudo fica no seu navegador e volta ao início ao recarregar. O [Storybook](https://chriscamilo.github.io/apc-universal-repair/storybook/?path=/story/screens--dashboard&panel=false) mostra o design system e as telas em todos os estilos, de dia e de noite.
 
