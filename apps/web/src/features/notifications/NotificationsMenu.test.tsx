@@ -17,7 +17,7 @@ import { NotificationsMenu } from './NotificationsMenu.tsx'
 import { LocaleContext } from '../../app/useLocale.ts'
 
 const root = document.documentElement
-const ANA: SessionUser = { id: 'user-ana', username: 'ana.souza', displayName: 'Ana Souza', initials: 'AS', inventoryTutorialSeen: true }
+const NEW_USER: SessionUser = { id: 'user-new', username: 'new.user', displayName: 'New User', initials: 'NU', inventoryTutorialSeen: true }
 const USER: SessionUser = { id: 'user-test', username: 'test.user', displayName: 'Test User', initials: 'TU', inventoryTutorialSeen: true }
 
 /**
@@ -120,7 +120,7 @@ test('Web: the bell says when it has nothing, and clears what it has', async () 
 // Saves notifications for another user, logs in as this one and checks the bell shows none of them; switching to that
 // user shows theirs.
 test("Web: each user sees only their own notifications", async () => {
-  saveUnread(ANA, 3)
+  saveUnread(NEW_USER, 3)
   const screen = await render(<Sample />)
   await expect.element(screen.getByRole('button', { name: /^Notificações/ })).toHaveAccessibleName('Notificações')
   await screen.getByRole('button', { name: 'Trocar usuário' }).click()
@@ -265,7 +265,7 @@ function Sample() {
     <SessionContext.Provider value={{ user, expired: false, setUser, markInventoryTutorialSeen: () => {} }}>
       <ToastProvider>
         <NotificationsMenu />
-        <Triggers onSwitch={() => setUser(ANA)} />
+        <Triggers onSwitch={() => setUser(NEW_USER)} />
       </ToastProvider>
     </SessionContext.Provider>
   )
