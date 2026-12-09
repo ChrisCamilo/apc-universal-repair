@@ -26,7 +26,7 @@ import type { DeviceSigner } from "../devices/devices.ts";
 const USER = TEST_USERS[0];
 
 // A sign-up as typed, every field fine.
-const NEW_USER = { displayName: "Ana Souza", username: "Ana.Souza", email: " ana@oficina.com ", password: "freio1234", confirm: "freio1234" };
+const NEW_USER = { displayName: "New User", username: "New.User", email: " new@oficina.com ", password: "freio1234", confirm: "freio1234" };
 // The setup's fetch, put back after each test that stands in for it.
 const GLOBAL_FETCH = globalThis.fetch;
 // A user as the screens see them.
@@ -158,7 +158,7 @@ test("Shared: a saved session that isn't one counts as logged out", async () => 
 // Takes the initials of names with two, three and one words, and with extra spaces.
 test("Shared: initials take the first letters of the first and last words", () => {
   assert.equal(initials("Test User"), "TU");
-  assert.equal(initials("ana maria  souza"), "AS");
+  assert.equal(initials("new test  user"), "NU");
   assert.equal(initials("  Oficina "), "O");
 });
 
@@ -184,8 +184,8 @@ test("Shared: each sign-up field that breaks a rule gets its message", () => {
   });
   assert.deepEqual(Object.keys(empty), ["displayName", "username", "email", "password", "confirm"]);
   assert.deepEqual(registerErrors({ ...NEW_USER, username: "an" }, "pt-BR"), { username: REGISTER_MESSAGES["pt-BR"].usernameFormat });
-  assert.deepEqual(registerErrors({ ...NEW_USER, username: "ana souza" }, "pt-BR"), { username: REGISTER_MESSAGES["pt-BR"].usernameFormat });
-  assert.deepEqual(registerErrors({ ...NEW_USER, email: "ana@" }, "pt-BR"), { email: REGISTER_MESSAGES["pt-BR"].emailFormat });
+  assert.deepEqual(registerErrors({ ...NEW_USER, username: "new user" }, "pt-BR"), { username: REGISTER_MESSAGES["pt-BR"].usernameFormat });
+  assert.deepEqual(registerErrors({ ...NEW_USER, email: "new@" }, "pt-BR"), { email: REGISTER_MESSAGES["pt-BR"].emailFormat });
   assert.deepEqual(registerErrors({ ...NEW_USER, password: "curta", confirm: "curta" }, "pt-BR"), { password: REGISTER_MESSAGES["pt-BR"].passwordShort });
   assert.deepEqual(registerErrors({ ...NEW_USER, confirm: "freio12345" }, "pt-BR"), { confirm: REGISTER_MESSAGES["pt-BR"].confirmMismatch });
 });
@@ -193,8 +193,8 @@ test("Shared: each sign-up field that breaks a rule gets its message", () => {
 // Reads a sign-up through the API's schema and checks the name and e-mail are trimmed and the username lowercased,
 // and that a username, e-mail or password breaking a rule is refused with the form's message.
 test("Shared: the API reads a sign-up under the form's rules", () => {
-  assert.deepEqual(userCreateSchema.parse(NEW_USER), { displayName: "Ana Souza", username: "ana.souza", email: "ana@oficina.com", password: "freio1234" });
-  const wrong = userCreateSchema.safeParse({ ...NEW_USER, username: "a b", email: "ana", password: "curta" });
+  assert.deepEqual(userCreateSchema.parse(NEW_USER), { displayName: "New User", username: "new.user", email: "new@oficina.com", password: "freio1234" });
+  const wrong = userCreateSchema.safeParse({ ...NEW_USER, username: "a b", email: "new", password: "curta" });
   assert.ok(!wrong.success);
   assert.deepEqual(
     wrong.error.issues.map((issue) => [issue.path[0], issue.message]),
@@ -212,12 +212,12 @@ test("Shared: the mocked sign-up logs the new user in and refuses a taken userna
   const { store, saved } = memoryStore();
   const auth = createMockAuth(store, TEST_USERS, 0);
   const created = await auth.register(NEW_USER, "pt-BR");
-  const user = { id: "user-ana.souza", username: "ana.souza", displayName: "Ana Souza", initials: "AS", inventoryTutorialSeen: false };
+  const user = { id: "user-new.user", username: "new.user", displayName: "New User", initials: "NU", inventoryTutorialSeen: false };
   assert.deepEqual(created, { user });
   assert.deepEqual(JSON.parse(saved.get(SESSION_STORAGE_KEY)!), user);
   await auth.logout();
-  assert.deepEqual(await auth.login({ username: "ana.souza", password: NEW_USER.password }, "pt-BR"), user);
-  assert.deepEqual(await auth.register({ ...NEW_USER, username: "ANA.SOUZA" }, "pt-BR"), { refused: REGISTER_MESSAGES["pt-BR"].taken });
+  assert.deepEqual(await auth.login({ username: "new.user", password: NEW_USER.password }, "pt-BR"), user);
+  assert.deepEqual(await auth.register({ ...NEW_USER, username: "NEW.USER" }, "pt-BR"), { refused: REGISTER_MESSAGES["pt-BR"].taken });
   assert.deepEqual(await auth.register({ ...NEW_USER, username: USER.username }, "pt-BR"), { refused: REGISTER_MESSAGES["pt-BR"].taken });
 });
 
@@ -264,10 +264,10 @@ test("Shared: an entry code logs in through the API, or says why it was refused"
 // Signs up through the API stand-in: a 201 saves the user and the token, a 409 says the username is taken, and a
 // failed request or any other answer says the account couldn't be created.
 test("Shared: the API sign-up saves the user and the token, or says why it was refused", async () => {
-  const created = answering(201, { ...LOGGED_IN, username: "ana.souza", displayName: "Ana Souza", initials: "AS", token: "t2" });
+  const created = answering(201, { ...LOGGED_IN, username: "new.user", displayName: "New User", initials: "NU", token: "t2" });
   const { store, saved } = memoryStore();
   const sent = { displayName: NEW_USER.displayName, username: NEW_USER.username, email: NEW_USER.email, password: NEW_USER.password };
-  const user = { id: "u1", username: "ana.souza", displayName: "Ana Souza", initials: "AS", inventoryTutorialSeen: false };
+  const user = { id: "u1", username: "new.user", displayName: "New User", initials: "NU", inventoryTutorialSeen: false };
   assert.deepEqual(await createApiAuth(store, "/api", DEVICE, created.send).register(sent, "pt-BR"), { user });
   assert.deepEqual(created.sent, [{ url: "/api/users", body: { ...sent, device: PROOF } }]);
   assert.deepEqual(JSON.parse(saved.get(SESSION_STORAGE_KEY)!), { ...user, token: "t2" });

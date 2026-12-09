@@ -10,9 +10,9 @@ import { assertRefused } from "../../http/testReplies.js";
 const app = buildApp();
 // A sign-up with every field fine, the device's proof well formed (validation runs before it is checked).
 const NEW_USER = {
-  displayName: "Ana Souza",
-  username: "ana.souza",
-  email: "ana@oficina.com",
+  displayName: "New User",
+  username: "new.user",
+  email: "new@oficina.com",
   password: "freio1234",
   device: { publicKey: "cGs", nonce: "bm9uY2U", signature: "c2ln" },
 };
@@ -25,7 +25,7 @@ test("API: a sign-up breaking the form's rules is refused per field", async () =
   const cases = [
     { field: "displayName", value: "  ", message: REGISTER_MESSAGES["pt-BR"].displayName },
     { field: "username", value: "a b", message: REGISTER_MESSAGES["pt-BR"].usernameFormat },
-    { field: "email", value: "ana@", message: REGISTER_MESSAGES["pt-BR"].emailFormat },
+    { field: "email", value: "new@", message: REGISTER_MESSAGES["pt-BR"].emailFormat },
     { field: "password", value: "curta", message: REGISTER_MESSAGES["pt-BR"].passwordShort },
   ];
   for (const { field, value, message } of cases) {
@@ -39,7 +39,7 @@ test("API: a sign-up breaking the form's rules is refused per field", async () =
 // Logs in without a username, with only spaces and without a password, and checks each is refused before the
 // database is asked.
 test("API: a login needs a username and a password", async () => {
-  for (const payload of [{ password: "x" }, { username: "  ", password: "x" }, { username: "ana.souza", password: "" }]) {
+  for (const payload of [{ password: "x" }, { username: "  ", password: "x" }, { username: "new.user", password: "" }]) {
     const response = await app.inject({ method: "POST", url: "/sessions", payload });
     assert.equal(response.statusCode, 400, JSON.stringify(payload));
   }
@@ -48,8 +48,8 @@ test("API: a login needs a username and a password", async () => {
 // Turns a user row into the session, before and after the tutorial was seen, and checks the initials and that only a
 // row with a date counts as seen.
 test("API: the session says whether the user has seen the Inventory tutorial", () => {
-  const row = { id: "u1", username: "ana.souza", displayName: "Ana Souza", inventoryTutorialSeenAt: null };
-  assert.deepEqual(sessionOf(row), { id: "u1", username: "ana.souza", displayName: "Ana Souza", initials: "AS", inventoryTutorialSeen: false });
+  const row = { id: "u1", username: "new.user", displayName: "New User", inventoryTutorialSeenAt: null };
+  assert.deepEqual(sessionOf(row), { id: "u1", username: "new.user", displayName: "New User", initials: "NU", inventoryTutorialSeen: false });
   assert.equal(sessionOf({ ...row, inventoryTutorialSeenAt: new Date() }).inventoryTutorialSeen, true);
 });
 

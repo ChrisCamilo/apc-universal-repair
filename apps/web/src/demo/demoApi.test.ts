@@ -97,10 +97,10 @@ test('Web: the demo signs up, logs in and out as the API does', async () => {
   expect(await refusal(await call('GET', '/items'))).toEqual([401, 'loggedOut'])
   expect(await refusal(await call('GET', '/items', undefined, 'not-a-session'))).toEqual([401, 'loggedOut'])
 
-  const signUp = { displayName: 'Ana Souza', username: 'Ana.Souza', email: 'ana@oficina.com', password: 'freio1234', device: DEVICE }
+  const signUp = { displayName: 'New User', username: 'New.User', email: 'new@oficina.com', password: 'freio1234', device: DEVICE }
   const created = await call('POST', '/users', signUp)
   expect(created.status).toBe(201)
-  expect(loggedInSchema.parse(await created.json())).toMatchObject({ username: 'ana.souza', initials: 'AS', inventoryTutorialSeen: false })
+  expect(loggedInSchema.parse(await created.json())).toMatchObject({ username: 'new.user', initials: 'NU', inventoryTutorialSeen: false })
   const again = await call('POST', '/users', signUp)
   expect(await refusal(again)).toEqual([409, 'usernameTaken'])
   expect([again.status, (await again.json()).details[0].field]).toEqual([409, 'username'])
@@ -108,14 +108,14 @@ test('Web: the demo signs up, logs in and out as the API does', async () => {
   expect(await refusal(invalid)).toEqual([400, 'invalid'])
   expect((await invalid.json()).details.map((detail: { field: string }) => detail.field)).toEqual(['username', 'password'])
 
-  const ana = (await (await call('POST', '/sessions', { username: 'ana.souza', password: 'freio1234', device: DEVICE })).json()).token
-  expect((await call('PUT', '/users/me/inventory-tutorial', undefined, ana)).status).toBe(204)
-  expect((await (await call('POST', '/sessions', { username: 'ana.souza', password: 'freio1234', device: DEVICE })).json()).inventoryTutorialSeen).toBe(true)
-  expect((await call('DELETE', '/sessions/current', undefined, ana)).status).toBe(204)
-  expect(await refusal(await call('GET', '/items', undefined, ana))).toEqual([401, 'loggedOut'])
+  const newToken = (await (await call('POST', '/sessions', { username: 'new.user', password: 'freio1234', device: DEVICE })).json()).token
+  expect((await call('PUT', '/users/me/inventory-tutorial', undefined, newToken)).status).toBe(204)
+  expect((await (await call('POST', '/sessions', { username: 'new.user', password: 'freio1234', device: DEVICE })).json()).inventoryTutorialSeen).toBe(true)
+  expect((await call('DELETE', '/sessions/current', undefined, newToken)).status).toBe(204)
+  expect(await refusal(await call('GET', '/items', undefined, newToken))).toEqual([401, 'loggedOut'])
   expect((await as('GET', '/items')).status).toBe(200)
   expect(await refusal(await as('GET', '/nada'))).toEqual([404, 'routeNotFound'])
-  expect(token).not.toBe(ana)
+  expect(token).not.toBe(newToken)
 })
 
 // Reads the demo's stock newest first, then searches, filters by stock status, sorts by price one page at a time and

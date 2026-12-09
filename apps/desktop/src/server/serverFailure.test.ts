@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { lastServerError, serverFailure } from "./serverFailure.ts";
 import { setLanguage } from "../texts.ts";
 
-const LOG = "C:\\Users\\ana\\AppData\\Roaming\\APC Universal Repair\\logs\\api.log";
+const LOG = "C:\\Users\\test\\AppData\\Roaming\\APC Universal Repair\\logs\\api.log";
 
 // Reads logs where the server wrote a JSON error, crashed with a plain error, or only started, and checks the last
 // error since its last start is found, an error of an earlier start is left out, and a line cut short is skipped.

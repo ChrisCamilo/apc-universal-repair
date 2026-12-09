@@ -14,7 +14,7 @@ import { themeStorage, ThemeProvider } from '../../app/theme';
 import { LocaleContext } from '../../app/locale';
 
 // The fields as a new user fills them in, by label.
-const NEW_USER = { Nome: 'Ana Souza', Usuário: 'Ana.Souza', 'E-mail': 'ana@oficina.com', Senha: 'freio1234', 'Confirmar senha': 'freio1234' };
+const NEW_USER = { Nome: 'New User', Usuário: 'New.User', 'E-mail': 'new@oficina.com', Senha: 'freio1234', 'Confirmar senha': 'freio1234' };
 
 /**
  * Builds a sign-up that keeps no session and answers at once, knowing the test users.
@@ -168,8 +168,8 @@ test('Mobile: the keyboard keys move through the fields and send the sign-up', a
   }
   expect(field(tree, 'Confirmar senha').props.returnKeyType).toBe('go');
   await ReactTestRenderer.act(async () => field(tree, 'Confirmar senha').props.onSubmitEditing());
-  expect(register).toHaveBeenCalledWith({ displayName: 'Ana Souza', username: 'Ana.Souza', email: 'ana@oficina.com', password: 'freio1234' }, 'pt-BR');
-  expect(onRegistered).toHaveBeenCalledWith({ id: 'user-ana.souza', username: 'ana.souza', displayName: 'Ana Souza', initials: 'AS', inventoryTutorialSeen: false });
+  expect(register).toHaveBeenCalledWith({ displayName: 'New User', username: 'New.User', email: 'new@oficina.com', password: 'freio1234' }, 'pt-BR');
+  expect(onRegistered).toHaveBeenCalledWith({ id: 'user-new.user', username: 'new.user', displayName: 'New User', initials: 'NU', inventoryTutorialSeen: false });
   focus.mockRestore();
 });
 

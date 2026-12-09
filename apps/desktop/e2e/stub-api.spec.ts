@@ -49,7 +49,7 @@ const CALLS: Record<string, (call: Call) => Promise<Answer>> = {
   "PUT /users/me/inventory-tutorial": (call) => call("PUT", "/users/me/inventory-tutorial"),
   "GET /items": (call) => call("GET", "/items?page=1&pageSize=50"),
   "GET /devices": (call) => call("GET", "/devices"),
-  "POST /devices/:id/authorize": (call) => call("POST", "/devices/device-phone/authorize", { name: "Celular da Ana" }),
+  "POST /devices/:id/authorize": (call) => call("POST", "/devices/device-phone/authorize", { name: "Celular de teste" }),
   "DELETE /devices/:id": (call) => call("DELETE", "/devices/device-tablet"),
   ...Object.fromEntries(Object.values(ITEM_LIST_PATHS).map((path) => [`GET ${path}`, (call: Call) => call("GET", path)])),
 };
@@ -63,8 +63,8 @@ const CALLS: Record<string, (call: Call) => Promise<Answer>> = {
 function waiting(id: string, code: string): Device {
   return {
     id,
-    username: "ana.souza",
-    displayName: "Ana Souza",
+    username: "new.user",
+    displayName: "New User",
     name: "",
     code,
     status: "pending",

@@ -119,7 +119,7 @@ test('Mobile: with no session the app opens on the login and goes on to the Dash
 // field and checks the Dashboard takes its place once the API creates them, with the Inventory tutorial starting on
 // this first login and marked seen on the API.
 test('Mobile: the login leads to the sign-up, which goes on to the Dashboard', async () => {
-  const fetch = serveUser({ id: 'u1', username: 'ana.souza', displayName: 'Ana Souza', initials: 'AS', inventoryTutorialSeen: false });
+  const fetch = serveUser({ id: 'u1', username: 'new.user', displayName: 'New User', initials: 'NU', inventoryTutorialSeen: false });
   const tree = await mountApp();
   const input = (label: string) => tree.root.find((n) => n.type === TextInput && n.props.accessibilityLabel === label);
   const pressable = (label: string) =>
@@ -136,7 +136,7 @@ test('Mobile: the login leads to the sign-up, which goes on to the Dashboard', a
   expect(showsLogin(tree)).toBe(true);
 
   await ReactTestRenderer.act(async () => pressable('Criar conta').props.onPress());
-  const typed = { Nome: 'Ana Souza', Usuário: 'ana.souza', 'E-mail': 'ana@oficina.com', Senha: 'freio1234', 'Confirmar senha': 'freio1234' };
+  const typed = { Nome: 'New User', Usuário: 'new.user', 'E-mail': 'new@oficina.com', Senha: 'freio1234', 'Confirmar senha': 'freio1234' };
   for (const [label, text] of Object.entries(typed)) {
     await ReactTestRenderer.act(async () => input(label).props.onChangeText(text));
   }
@@ -146,7 +146,7 @@ test('Mobile: the login leads to the sign-up, which goes on to the Dashboard', a
   expect(showsSignUp()).toBe(false);
   expect(tree.root.findAll((n) => n.type === Text && n.props.children === 'Abra o cadastro').length).toBeGreaterThan(0);
   expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/users\/me\/inventory-tutorial$/), expect.objectContaining({ method: 'PUT' }));
-  expect(await savedSession()).toMatchObject({ username: 'ana.souza', token: 't1', inventoryTutorialSeen: true });
+  expect(await savedSession()).toMatchObject({ username: 'new.user', token: 't1', inventoryTutorialSeen: true });
   // The tutorial's timers stop with the app.
   await ReactTestRenderer.act(async () => tree.unmount());
 });

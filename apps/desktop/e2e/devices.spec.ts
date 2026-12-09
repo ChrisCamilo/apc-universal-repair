@@ -11,8 +11,8 @@ import { devices } from "../../web/e2e/locators/setup.ts";
 /** A phone that logged in and waits to be authorized. */
 const PHONE: Device = {
   id: "device-phone",
-  username: "ana.souza",
-  displayName: "Ana Souza",
+  username: "new.user",
+  displayName: "New User",
   name: "",
   code: "K7Q2ZD",
   status: "pending",
@@ -32,14 +32,14 @@ test("Desktop: a waiting device is authorized on the server's computer", { tag: 
   await logIn(page, TEST_USERS[0]);
 
   const { approval, authorized } = devices(page);
-  await expect(approval.root).toContainText("Ana Souza (ana.souza) quer entrar por um dispositivo novo.");
+  await expect(approval.root).toContainText("New User (new.user) quer entrar por um dispositivo novo.");
   await expect(approval.code("K7Q2ZD")).toBeVisible();
-  await approval.name.fill("Celular da Ana");
+  await approval.name.fill("Celular de teste");
   await approval.approve.click();
   await expect(approval.root).toBeHidden();
 
   const menu = userMenu(page);
   await menu.trigger.click();
   await menu.item("Dispositivos").click();
-  await expect(authorized).toContainText("Celular da Ana");
+  await expect(authorized).toContainText("Celular de teste");
 });

@@ -14,8 +14,8 @@ import { LocaleContext } from '../../app/useLocale.ts'
 const ON_SQLITE: Extract<ServerSettings, { kind: 'own' }> = {
   kind: 'own',
   database: 'sqlite',
-  location: 'C:\\Users\\ana\\AppData\\Roaming\\APC Universal Repair\\data',
-  photos: 'C:\\Users\\ana\\AppData\\Roaming\\APC Universal Repair\\data\\photos',
+  location: 'C:\\Users\\test\\AppData\\Roaming\\APC Universal Repair\\data',
+  photos: 'C:\\Users\\test\\AppData\\Roaming\\APC Universal Repair\\data\\photos',
   port: 3000,
   phoneAccess: true,
   phoneAddress: '192.168.0.10',
@@ -143,7 +143,7 @@ test('Web: the Servidor dialog shows the database in use, the port and the phone
   const screen = await renderSettings()
   await screen.getByRole('button', { name: 'Abrir as configurações' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Servidor e banco de dados' })
-  await expect.element(dialog.getByText('SQLite criptografado, em C:\\Users\\ana\\AppData\\Roaming\\APC Universal Repair\\data')).toBeVisible()
+  await expect.element(dialog.getByText('SQLite criptografado, em C:\\Users\\test\\AppData\\Roaming\\APC Universal Repair\\data')).toBeVisible()
   await expect.element(dialog.getByText('3000')).toBeVisible()
   await expect.element(dialog.getByText('https://192.168.0.10:3000')).toBeVisible()
   await expect.element(dialog.getByRole('button', { name: 'Usar PostgreSQL' })).not.toBeInTheDocument()
@@ -578,7 +578,7 @@ test('Web: the Servidor dialog reads in English', async () => {
   )
   await screen.getByRole('button', { name: 'Abrir as configurações' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Server and database' })
-  await expect.element(dialog.getByText('Encrypted SQLite, at C:\\Users\\ana\\AppData\\Roaming\\APC Universal Repair\\data')).toBeVisible()
+  await expect.element(dialog.getByText('Encrypted SQLite, at C:\\Users\\test\\AppData\\Roaming\\APC Universal Repair\\data')).toBeVisible()
   await expect.element(dialog.getByRole('heading', { name: 'Phone access' })).toBeVisible()
   await expect.element(dialog.getByRole('heading', { name: 'Import data from another server' })).toBeVisible()
   await expect.element(dialog.getByRole('button', { name: 'Close' }).first()).toBeVisible()

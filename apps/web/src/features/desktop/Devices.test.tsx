@@ -15,8 +15,8 @@ import { LocaleContext } from '../../app/useLocale.ts'
 /** A device, as the API lists it. */
 const DEVICE: Device = {
   id: 'd1',
-  username: 'ana.souza',
-  displayName: 'Ana Souza',
+  username: 'new.user',
+  displayName: 'New User',
   name: '',
   code: 'K7Q2ZD',
   status: 'pending',
@@ -78,15 +78,15 @@ test('Web: a waiting device is asked about on the server\'s computer and authori
   const screen = await render(<DeviceApprovals />)
   const dialog = screen.getByRole('dialog', { name: DEVICE_MESSAGES['pt-BR'].approveTitle })
   await expect.element(dialog).toBeVisible()
-  await expect.element(dialog.getByText('Ana Souza (ana.souza) quer entrar por um dispositivo novo.', { exact: false })).toBeVisible()
+  await expect.element(dialog.getByText('New User (new.user) quer entrar por um dispositivo novo.', { exact: false })).toBeVisible()
   await expect.element(dialog.getByText('K7Q2ZD', { exact: true })).toBeVisible()
-  expect(notify).toHaveBeenCalledWith('Dispositivo novo', 'Ana Souza quer entrar por um dispositivo novo, código K7Q2ZD.')
+  expect(notify).toHaveBeenCalledWith('Dispositivo novo', 'New User quer entrar por um dispositivo novo, código K7Q2ZD.')
 
-  await dialog.getByLabelText('Nome do dispositivo').fill('Celular da Ana')
+  await dialog.getByLabelText('Nome do dispositivo').fill('Celular de teste')
   await dialog.getByRole('button', { name: 'Autorizar' }).click()
   await expect.element(screen.getByRole('dialog')).not.toBeInTheDocument()
   const sent = api.mock.calls.find(([, init]) => init?.method === 'POST')!
-  expect([String(sent[0]), JSON.parse(String(sent[1]!.body))]).toEqual(['/api/devices/d1/authorize', { name: 'Celular da Ana' }])
+  expect([String(sent[0]), JSON.parse(String(sent[1]!.body))]).toEqual(['/api/devices/d1/authorize', { name: 'Celular de teste' }])
 })
 
 // Refuses a waiting device and checks it is removed and the dialog goes away.
@@ -101,12 +101,12 @@ test('Web: a waiting device can be refused', async () => {
 // Opens Dispositivos with an authorized phone and the computer in use, and checks each shows its name and whose it is,
 // only the phone can be removed, renaming saves the name typed, and removing asks first.
 test('Web: Dispositivos lists the authorized devices, to rename and remove', async () => {
-  const phone = { ...DEVICE, status: 'authorized' as const, name: 'Celular da Ana', lastUsedAt: '2026-11-04T21:30:00.000Z' }
+  const phone = { ...DEVICE, status: 'authorized' as const, name: 'Celular de teste', lastUsedAt: '2026-11-04T21:30:00.000Z' }
   const here = { ...DEVICE, id: 'd2', status: 'authorized' as const, name: 'Este computador', current: true }
   const api = serveDevices([phone, here, { ...DEVICE, id: 'd3' }])
   const screen = await render(<DevicesDialog open onClose={() => {}} />)
   const list = screen.getByRole('list', { name: 'Dispositivos autorizados' })
-  await expect.element(list.getByText('Celular da Ana')).toBeVisible()
+  await expect.element(list.getByText('Celular de teste')).toBeVisible()
   await expect.element(list.getByText('Este computador (este dispositivo)')).toBeVisible()
   expect(list.getByRole('listitem').elements()).toHaveLength(2)
   expect(list.getByRole('button', { name: 'Remover' }).elements()).toHaveLength(1)
@@ -154,7 +154,7 @@ test('Web: a device given no name is shown by its code, in the language chosen',
 
 // Opens Dispositivos in English, and checks the list, a device never used, this device and removing read in English.
 test('Web: Dispositivos reads in English', async () => {
-  const phone = { ...DEVICE, status: 'authorized' as const, name: 'Celular da Ana' }
+  const phone = { ...DEVICE, status: 'authorized' as const, name: 'Celular de teste' }
   const here = { ...DEVICE, id: 'd2', status: 'authorized' as const, name: 'Este computador', current: true }
   serveDevices([phone, here])
   const screen = await render(

@@ -89,15 +89,16 @@ async function startFromScratch(page: Page): Promise<void> {
 }
 
 /**
- * Signs Ana up from the login, and skips the Inventory tutorial her first login starts, leaving the empty Inventory.
+ * Signs the new user up from the login, and skips the Inventory tutorial their first login starts, leaving the empty
+ * Inventory.
  * @param page The app's window.
  */
 async function signUp(page: Page): Promise<void> {
   await loginForm(page).signUp.click();
   const form = registerForm(page);
-  await form.displayName.fill("Ana Souza");
-  await form.username.fill("ana.souza");
-  await form.email.fill("ana@oficina.com");
+  await form.displayName.fill("New User");
+  await form.username.fill("new.user");
+  await form.email.fill("new@oficina.com");
   await form.password.fill("freio1234");
   await form.confirm.fill("freio1234");
   await form.submit.click();
@@ -283,7 +284,7 @@ test("Desktop: an old server's SQLite file imports into a fresh install", { tag:
 
   await settings.close.click();
   await expect(page).toHaveURL(/^app:\/\/apc\/login/);
-  await logIn(page, { username: "ana.souza", password: "freio1234" });
+  await logIn(page, { username: "new.user", password: "freio1234" });
 });
 
 // Starts the app after the installer's PostgreSQL choice, and checks the server waits while the dialog asks for the
@@ -317,7 +318,7 @@ test("Desktop: the SQLite file is encrypted with a key kept for the next start",
   const data = path.join(first.userData, "data", "apc.db");
   expect(readFileSync(data).subarray(0, 15).toString("latin1")).not.toBe("SQLite format 3");
   for (const file of [data, `${data}-wal`].filter((each) => existsSync(each))) {
-    expect(readFileSync(file).includes("ana.souza")).toBe(false);
+    expect(readFileSync(file).includes("new.user")).toBe(false);
   }
   expect(readFileSync(path.join(first.userData, "config.json"), "utf8").includes(key)).toBe(false);
   expect(readConfig(first.userData).sqliteKeySaved).toBe(true);
@@ -425,7 +426,7 @@ test("Desktop: a missing or wrong SQLite key is asked for, never replaced", { ta
   // The copy is checked and kept, and the server started on it, while the screen shows its spinner.
   await expect.poll(() => readConfig(userData).sqliteKeySaved, { timeout: 60_000 }).toBe(true);
   expect(readConfig(userData).sqliteKey).not.toBe(wrongKey);
-  // Ana's session, from before the key was lost, is still in the data the key opens again.
+  // The new user's session, from before the key was lost, is still in the data the key opens again.
   await expect(dashboard(page).tab("inventory")).toHaveAttribute("aria-selected", "true", { timeout: 60_000 });
   await expect(failure.root).toHaveCount(0);
   await expect(inventory(page).empty).toBeVisible();
