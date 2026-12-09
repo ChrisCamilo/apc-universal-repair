@@ -22,6 +22,10 @@ Keep the groups this change touches and delete the rest. Tick what is done; an i
 - [ ] A row in the coverage map of `docs/testing.md`
 - [ ] Texts in the catalogs, in Portuguese and English
 
+**Web flow**
+- [ ] The features in `apps/web/features/` match the task's acceptance criteria, scenario by scenario
+- [ ] A new or changed step reuses the E2E's fixtures, locators and stand-ins
+
 **API route or database**
 - [ ] The route list in `@apc/domain/api-routes` and `API:` tests
 - [ ] The stand-ins: `demoApi.ts`, `e2e/stubs/` and the desktop's `stubApi.ts`
