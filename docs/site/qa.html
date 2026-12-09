@@ -958,7 +958,7 @@
         <p class="lede" data-t="heroLede"></p>
         <div class="legend" id="legend"></div>
         <div class="gauges" id="gauges"></div>
-        <p class="muted small" data-t="gaugesNote"></p>
+        <p class="muted small" data-t-html="gaugesNote"></p>
       </section>
 
       <section id="pipeline">
@@ -1201,8 +1201,8 @@
           en: 'How APC checks a change, from its task to the app installed in the workshop: who checks what, what stops a merge or a release, and what is still a risk. It is a working page: pick what you changed, tick the checklist, open an exploratory session.'
         },
         gaugesNote: {
-          pt: 'Contagem de 2 de dezembro de 2026, no main. Os números de E2E são testes; os outros, arquivos de teste.',
-          en: 'Counted on December 2, 2026, on main. The E2E numbers are tests; the others are test files.'
+          pt: 'Números do CI em 9 de dezembro de 2026: <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48430787779">CI</a> e <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48430787798">Pages</a> na main, <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48429177652">Desktop</a> e <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48429178441">o tempo do CI</a> no PR #650, e <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48404772974">a última execução</a> do E2E do celular. As porcentagens são as linhas que os testes unitários e de componente rodam em cada pacote.',
+          en: 'CI’s numbers on December 9, 2026: <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48430787779">CI</a> and <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48430787798">Pages</a> on main, <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48429177652">Desktop</a> and <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48429178441">CI’s time</a> on pull request #650, and the phone E2E’s <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48404772974">latest run</a>. The shares are the lines the unit and component tests run in each package.'
         },
         pipeEyebrow: { pt: 'Linha de revisão', en: 'Inspection line' },
         pipeTitle: { pt: 'Da task ao app instalado', en: 'From the task to the installed app' },
@@ -1303,14 +1303,16 @@
       ];
 
       var GAUGES = [
-        { n: 118, max: 120, l: { pt: 'testes E2E da web, em 34 specs, nas 2 telas', en: 'web E2E tests, in 34 specs, at 2 sizes' } },
-        { n: 26, max: 120, l: { pt: 'testes E2E do app desktop (Electron)', en: 'desktop app E2E tests (Electron)' } },
-        { n: 6, max: 120, l: { pt: 'testes E2E do demo no Pages', en: 'demo E2E tests on Pages' } },
-        { n: 7, max: 120, l: { pt: 'testes E2E do app de celular num emulador Android', en: 'phone app E2E tests on an Android emulator' } },
-        { n: 62, max: 120, l: { pt: 'arquivos de teste de componente web', en: 'web component test files' } },
-        { n: 62, max: 120, l: { pt: 'arquivos de teste do app de celular', en: 'phone app test files' } },
-        { n: 45, max: 120, l: { pt: 'arquivos de teste da API (21 contra o banco)', en: 'API test files (21 against the database)' } },
-        { n: 40, max: 120, l: { pt: 'arquivos de teste dos pacotes compartilhados', en: 'shared package test files' } },
+        { n: 228, max: 800, l: { pt: 'testes E2E da web nas 2 telas, 8 deles cenários Gherkin', en: 'web E2E tests at 2 sizes, 8 of them Gherkin scenarios' } },
+        { n: 26, max: 800, l: { pt: 'testes E2E do app desktop (Electron), mais o teste de atualização antes de cada release', en: 'desktop app E2E tests (Electron), plus the update test before each release' } },
+        { n: 12, max: 800, l: { pt: 'testes E2E do demo no Pages, nas 2 telas', en: 'demo E2E tests on Pages, at 2 sizes' } },
+        { n: 7, max: 800, l: { pt: 'testes E2E do celular num emulador Android, antes de cada release', en: 'phone E2E tests on an Android emulator, before each release' } },
+        { n: 792, max: 800, l: { pt: 'testes de componente web, mais 56 de screenshot · 82,7% das linhas', en: 'web component tests, plus 56 screenshot tests · 82.7% of lines' } },
+        { n: 706, max: 800, l: { pt: 'testes do app de celular · 95,2% das linhas', en: 'phone app tests · 95.2% of lines' } },
+        { n: 93, max: 800, l: { pt: 'testes da API, mais 82 contra cada banco · 81,2% das linhas', en: 'API tests, plus 82 against each database · 81.2% of lines' } },
+        { n: 366, max: 800, l: { pt: 'testes dos pacotes compartilhados · de 98,7% a 100% das linhas', en: 'shared package tests · 98.7% to 100% of lines' } },
+        { n: 80, max: 800, l: { pt: 'testes do processo principal do desktop · 96,8% das linhas', en: 'desktop main process tests · 96.8% of lines' } },
+        { n: 6.5, show: { pt: '6,5', en: '6.5' }, max: 10, l: { pt: 'minutos do CI num pull request, 8,5 com o workflow Desktop', en: 'minutes of CI on a pull request, 8.5 with the Desktop workflow' } },
         { n: 8, max: 8, l: { pt: 'combinações de estilo e modo em cada componente', en: 'style and mode combinations on every component' } }
       ];
 
@@ -1520,12 +1522,12 @@
             { pt: 'A API stand-in atrás da API real: `stub-api.spec.ts` a confere contra a lista de rotas', en: 'The stand-in API falling behind the real one: `stub-api.spec.ts` checks it against the route list' }
           ],
           misses: [
-            { pt: 'O instalador NSIS e uma atualização de verdade', en: 'The NSIS installer and a real update' },
+            { pt: 'As páginas do instalador NSIS; uma atualização de verdade fica com o teste de atualização do workflow', en: 'The NSIS installer’s pages; a real update is left to the workflow’s update test' },
             { pt: 'Roda no CI só em PRs que tocam desktop, web ou pacotes', en: 'Runs on CI only for pull requests that touch the desktop, web or packages' }
           ]
         },
         {
-          id: 'e2e-demo', name: { pt: 'E2E demo', en: 'Demo E2E' }, count: '6', w: '56%', tint: '28%',
+          id: 'e2e-demo', name: { pt: 'E2E demo', en: 'Demo E2E' }, count: '12', w: '56%', tint: '28%',
           tool: 'Playwright', where: 'apps/web/e2e-demo/*.spec.ts', cmd: 'pnpm --filter @apc/web test:e2e:demo',
           catches: [
             { pt: 'O site como o Pages serve: caminhos, 404 que volta ao demo, a API no navegador', en: 'The site as Pages serves it: paths, the 404 that sends back to the demo, the API in the browser' },
@@ -1534,7 +1536,7 @@
           misses: [{ pt: 'A API real e o banco', en: 'The real API and the database' }]
         },
         {
-          id: 'e2e-web', name: { pt: 'E2E web', en: 'Web E2E' }, count: '118', w: '66%', tint: '22%',
+          id: 'e2e-web', name: { pt: 'E2E web', en: 'Web E2E' }, count: '228', w: '66%', tint: '22%',
           tool: 'Playwright · desktop 1280×720 + mobile 360×780', where: 'apps/web/e2e/*.spec.ts · apps/web/features/*.feature', cmd: 'pnpm --filter @apc/web test:e2e',
           catches: [
             { pt: 'Os fluxos de usuário de cada tela, nas duas telas mínimas, em português e num teste em inglês', en: 'The user flows of each screen, at both minimum sizes, in Portuguese and in one English test' },
@@ -1549,7 +1551,7 @@
           ]
         },
         {
-          id: 'component', name: { pt: 'Componente web', en: 'Web component' }, count: '62', w: '74%', tint: '17%',
+          id: 'component', name: { pt: 'Componente web', en: 'Web component' }, count: '792', w: '74%', tint: '17%',
           tool: 'Vitest Browser Mode · Chromium', where: 'apps/web/src/**/*.test.tsx', cmd: 'pnpm test',
           catches: [
             { pt: 'Um componente sozinho em cada estilo (`eighties`, `gt4`, `bmw90`, `fiat90`) e modo, com CSS e tokens de verdade', en: 'One component alone in every style (`eighties`, `gt4`, `bmw90`, `fiat90`) and mode, with real CSS and tokens' },
@@ -1562,13 +1564,13 @@
           ]
         },
         {
-          id: 'mobile', name: { pt: 'Celular', en: 'Phone' }, count: '62', w: '80%', tint: '13%',
+          id: 'mobile', name: { pt: 'Celular', en: 'Phone' }, count: '706', w: '80%', tint: '13%',
           tool: 'Jest · react-test-renderer', where: 'apps/mobile/src/**/*.test.tsx', cmd: 'pnpm test',
           catches: [{ pt: 'Componentes e telas do app nativo, sync e pareamento em lógica', en: 'Components and screens of the native app, sync and pairing logic' }],
           misses: [{ pt: 'Os fluxos num emulador, que ficam com o E2E do celular', en: 'The flows on an emulator, left to the phone E2E' }]
         },
         {
-          id: 'api', name: { pt: 'API + banco', en: 'API + database' }, count: '45', w: '86%', tint: '10%',
+          id: 'api', name: { pt: 'API + banco', en: 'API + database' }, count: '93 + 82', w: '86%', tint: '10%',
           tool: 'node:test · tsx', where: 'apps/api/src/**/*.test.ts · *.db-test.ts', cmd: 'pnpm --filter @apc/api test:db',
           catches: [
             { pt: 'Rotas, sessões e recusas; `apiRoutes.test.ts` falha quando as rotas diferem da lista', en: 'Routes, sessions and refusals; `apiRoutes.test.ts` fails when the routes differ from the list' },
@@ -1578,13 +1580,13 @@
           misses: [{ pt: 'Como as telas usam as respostas', en: 'How screens use the answers' }]
         },
         {
-          id: 'desktop-unit', name: { pt: 'Processo principal', en: 'Main process' }, count: '20', w: '90%', tint: '8%',
+          id: 'desktop-unit', name: { pt: 'Processo principal', en: 'Main process' }, count: '80', w: '90%', tint: '8%',
           tool: 'node:test', where: 'apps/desktop/src/**/*.test.ts', cmd: 'pnpm test',
           catches: [{ pt: 'Configuração, servidor, atualizações e janelas do Electron, sem abrir o app', en: 'Electron configuration, server, updates and windows, without opening the app' }],
           misses: [{ pt: 'O app empacotado', en: 'The packaged app' }]
         },
         {
-          id: 'shared', name: { pt: 'Pacotes compartilhados', en: 'Shared packages' }, count: '40', w: '95%', tint: '6%',
+          id: 'shared', name: { pt: 'Pacotes compartilhados', en: 'Shared packages' }, count: '366', w: '95%', tint: '6%',
           tool: 'node:test', where: 'packages/*/src/**/*.test.ts', cmd: 'pnpm test',
           catches: [
             { pt: 'As regras de `@apc/domain`: busca e ordenação, CSV, checagens de formulário, a lista de rotas', en: 'The `@apc/domain` rules: search and sort, CSV, form checks, the route list' },
@@ -1976,7 +1978,7 @@
           return '<div class="panel gauge"><svg viewBox="0 0 100 56" aria-hidden="true">' +
             '<path class="track" d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke-width="8" stroke-linecap="round"/>' +
             '<path class="fill" d="M10 50 A40 40 0 0 1 90 50" fill="none" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '" data-off="' + off + '"/>' +
-            '</svg><div class="num">' + g.n + '</div><div class="lbl">' + L(g.l) + '</div></div>';
+            '</svg><div class="num">' + (g.show ? L(g.show) : g.n) + '</div><div class="lbl">' + L(g.l) + '</div></div>';
         }).join('');
         requestAnimationFrame(function () {
           document.querySelectorAll('.gauge .fill').forEach(function (p) {
