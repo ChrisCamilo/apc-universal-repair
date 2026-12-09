@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { formatPrice } from "../../inventory/items.ts";
-import { catalog, DEFAULT_LOCALE, formatDateTime, formatNumber, isLocale, LOCALE_NAMES, LOCALES } from "./locale.ts";
+import { catalog, compareNames, DEFAULT_LOCALE, formatDateTime, formatNumber, isLocale, LOCALE_NAMES, LOCALES } from "./locale.ts";
 
 // Checks the apps speak Portuguese and English, start in Portuguese, and offer each language by its own name.
 test("Shared: the apps speak Portuguese and English, Portuguese first", () => {
@@ -45,4 +45,13 @@ test("Shared: numbers, prices and dates are written in each language's way", () 
   const moment = new Date(2026, 10, 25, 13, 5);
   assert.match(formatDateTime(moment, "pt-BR"), /^25 de nov\. de 2026,? 13:05$/);
   assert.match(formatDateTime(moment, "en-US"), /^Nov 25, 2026,? 1:05\sPM$/);
+});
+
+// Sorts names with accents, cases and spaces and checks they come in pt-BR order, as localeCompare with "pt-BR" puts
+// them, which the lists were sorted with before one collation made once took its place.
+test("Shared: names sort in pt-BR order", () => {
+  const names = ["Évora", "eco", "Zafira", "Água", "agrale", "Fiat", "Citroën", "Chevrolet", "ônix", "Onix"];
+  const sorted = [...names].sort(compareNames);
+  assert.deepEqual(sorted, [...names].sort((a, b) => a.localeCompare(b, "pt-BR")));
+  assert.deepEqual(sorted, ["agrale", "Água", "Chevrolet", "Citroën", "eco", "Évora", "Fiat", "Onix", "ônix", "Zafira"]);
 });
