@@ -1350,7 +1350,8 @@
             { pt: 'Movimento reduzido; um teste de animação liga a sua', en: 'Reduced motion; a motion test turns its own on' },
             { pt: 'As duas telas mínimas: 360×780 e 1280×720, e o notebook 1360×768 e 1360×689', en: 'Both minimum sizes: 360×780 and 1280×720, and the 1360×768 and 1360×689 notebook' },
             { pt: 'Elementos por `e2e/locators/<escopo>.ts`, como o usuário os vê', en: 'Elements through `e2e/locators/<scope>.ts`, as the user sees them' },
-            { pt: 'Teste longo dividido em `test.step` com títulos do que confere', en: 'A long test split into `test.step`s titled after what they check' }
+            { pt: 'Teste longo dividido em `test.step` com títulos do que confere', en: 'A long test split into `test.step`s titled after what they check' },
+            { pt: 'Os fluxos `@smoke` da web em Gherkin (`features/*.feature`), com passos que reaproveitam as fixtures e os locators', en: 'The web `@smoke` flows in Gherkin (`features/*.feature`), with steps that reuse the fixtures and locators' }
           ],
           blocks: { pt: 'Um comportamento novo sem teste, ou um teste que repete outro.', en: 'A new behavior without a test, or a test that repeats another.' },
           src: ['AGENTS.md', 'docs/testing.md', '.claude/skills/apc-test/SKILL.md']
@@ -1521,7 +1522,7 @@
         },
         {
           id: 'e2e-web', name: { pt: 'E2E web', en: 'Web E2E' }, count: '118', w: '66%', tint: '22%',
-          tool: 'Playwright · desktop 1280×720 + mobile 360×780', where: 'apps/web/e2e/*.spec.ts', cmd: 'pnpm --filter @apc/web test:e2e',
+          tool: 'Playwright · desktop 1280×720 + mobile 360×780', where: 'apps/web/e2e/*.spec.ts · apps/web/features/*.feature', cmd: 'pnpm --filter @apc/web test:e2e',
           catches: [
             { pt: 'Os fluxos de usuário de cada tela, nas duas telas mínimas, em português e num teste em inglês', en: 'The user flows of each screen, at both minimum sizes, in Portuguese and in one English test' },
             { pt: 'Toda chamada à API respondida por um stand-in; uma esquecida falha o teste (guarda 501)', en: 'Every API call answered by a stand-in; a forgotten one fails the test (501 guard)' },
