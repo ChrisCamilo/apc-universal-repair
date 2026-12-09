@@ -34,7 +34,7 @@ function rgb(hex: string): string {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
   return `rgb(${r}, ${g}, ${b})`
 }
-const USER: SessionUser = { id: 'user-christian', username: 'christian.camilo', displayName: 'Christian Camilo', initials: 'CC', inventoryTutorialSeen: true }
+const USER: SessionUser = { id: 'user-test', username: 'test.user', displayName: 'Test User', initials: 'TU', inventoryTutorialSeen: true }
 
 beforeAll(async () => {
   const tag = document.createElement('style')
@@ -55,15 +55,17 @@ beforeEach(() => {
   root.lang = 'pt-BR'
 })
 
-// Opens the menu and checks the trigger and the header show the logged user, and the menu holds dark mode (on, at
-// night), the theme on the active style, the tab reorder choice, off until turned on, and the Inventory's section,
-// with no choice of opening an item on a row's click, which the list always does.
+// Opens the menu and checks the trigger and the header show the logged user, the trigger named after the username it
+// shows, and the menu holds dark mode (on, at night), the theme on the active style, the tab reorder choice, off until
+// turned on, and the Inventory's section, with no choice of opening an item on a row's click, which the list always does.
 test('Web: the user menu shows the logged user and the display preferences', async () => {
   const screen = await render(<Sample />)
-  const trigger = screen.getByRole('button', { name: 'Menu do usuário' })
-  await expect.element(trigger).toHaveTextContent('CCchristian.camilo')
+  const trigger = screen.getByRole('button', { name: 'test.user, menu do usuário' })
+  expect(trigger.element().textContent).toBe('test.user')
+  expect(trigger.element().querySelector('[data-initials]')?.getAttribute('data-initials')).toBe('TU')
+  await expect.element(trigger).toHaveAccessibleName('test.user, menu do usuário')
   await trigger.click()
-  await expect.element(screen.getByRole('menu').getByText('Christian Camilo')).toBeVisible()
+  await expect.element(screen.getByRole('menu').getByText('Test User')).toBeVisible()
   await expect.element(screen.getByRole('menuitemcheckbox', { name: 'Modo escuro' })).toHaveAttribute('aria-checked', 'true')
   await expect.element(screen.getByRole('menuitemradio', { name: 'Anos 80' })).toHaveAttribute('aria-checked', 'true')
   await expect.element(screen.getByRole('menuitemcheckbox', { name: /Arrastar para reordenar/ })).toHaveAttribute('aria-checked', 'false')
@@ -74,7 +76,7 @@ test('Web: the user menu shows the logged user and the display preferences', asy
 // Opens the menu and checks "Tutoriais" shows the play icon, its ring and triangle, in the accent.
 test('Web: Tutoriais shows the play icon', async () => {
   const screen = await render(<Sample />)
-  await screen.getByRole('button', { name: 'Menu do usuário' }).click()
+  await screen.getByRole('button', { name: 'test.user, menu do usuário' }).click()
   const icon = screen.getByRole('menuitem', { name: 'Tutoriais' }).element().querySelector('svg')!
   expect(icon.querySelector('circle')).not.toBeNull()
   expect(icon.querySelector('path')!.getAttribute('d')).toBe((playIcon[1] as { d: string }).d)
@@ -85,7 +87,7 @@ test('Web: Tutoriais shows the play icon', async () => {
 // open between the two.
 test('Web: dark mode and the theme apply and are saved at once, keeping the menu open', async () => {
   const screen = await render(<Sample />)
-  await screen.getByRole('button', { name: 'Menu do usuário' }).click()
+  await screen.getByRole('button', { name: 'test.user, menu do usuário' }).click()
   await screen.getByRole('menuitemcheckbox', { name: 'Modo escuro' }).click()
   await expect.poll(() => root.dataset.mode).toBe('day')
   expect(localStorage.getItem(THEME_STORAGE_KEYS.mode)).toBe('day')
@@ -97,11 +99,12 @@ test('Web: dark mode and the theme apply and are saved at once, keeping the menu
   await expect.element(screen.getByRole('menu')).toBeVisible()
 })
 
-// Picks English under "Idioma", Português chosen until then, and checks the page is marked English, the menu reads in
-// English, and the choice is saved on the device, keeping the menu open, and comes back chosen when it is drawn again.
+// Picks English under "Idioma", Português chosen until then, and checks the page is marked English, the menu and its
+// trigger read in English, and the choice is saved on the device, keeping the menu open, and comes back chosen when it
+// is drawn again.
 test('Web: the language applies and is saved at once, and comes back', async () => {
   const screen = await render(<Sample />)
-  await screen.getByRole('button', { name: 'Menu do usuário' }).click()
+  await screen.getByRole('button', { name: 'test.user, menu do usuário' }).click()
   await expect.element(screen.getByRole('menu').getByText('Idioma')).toBeVisible()
   await expect.element(screen.getByRole('menuitemradio', { name: 'Português' })).toHaveAttribute('aria-checked', 'true')
   expect(root.lang).toBe('pt-BR')
@@ -112,9 +115,10 @@ test('Web: the language applies and is saved at once, and comes back', async () 
   await expect.element(screen.getByRole('menu').getByText('Appearance')).toBeVisible()
   await expect.element(screen.getByRole('menuitem', { name: 'Log out' })).toBeVisible()
   await userEvent.keyboard('{Escape}')
+  await expect.element(screen.getByRole('button', { name: 'test.user, user menu' })).toHaveAccessibleName('test.user, user menu')
 
   const again = await render(<Sample />)
-  await again.getByRole('button', { name: 'User menu' }).last().click()
+  await again.getByRole('button', { name: 'test.user, user menu' }).last().click()
   await expect.element(again.getByRole('menuitemradio', { name: 'English' })).toHaveAttribute('aria-checked', 'true')
 })
 
@@ -125,7 +129,7 @@ test('Web: the desktop app is told the language on opening and on each change', 
   window.apcDesktop = { setLocale } as unknown as DesktopBridge
   const screen = await render(<Sample />)
   expect(setLocale.mock.calls).toEqual([['pt-BR']])
-  await screen.getByRole('button', { name: 'Menu do usuário' }).click()
+  await screen.getByRole('button', { name: 'test.user, menu do usuário' }).click()
   await screen.getByRole('menuitemradio', { name: 'English' }).click()
   await expect.poll(() => setLocale.mock.calls).toEqual([['pt-BR'], ['en-US']])
 })
@@ -136,7 +140,7 @@ test('Web: the desktop app starts in the language chosen at install, until one i
   const setLocale = vi.fn()
   window.apcDesktop = { locale: 'en-US', setLocale } as unknown as DesktopBridge
   const english = await render(<Sample />)
-  await english.getByRole('button', { name: 'User menu' }).click()
+  await english.getByRole('button', { name: 'test.user, user menu' }).click()
   await expect.element(english.getByRole('menuitemradio', { name: 'English' })).toHaveAttribute('aria-checked', 'true')
   expect(setLocale.mock.calls).toEqual([['en-US']])
   expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBeNull()
@@ -144,19 +148,19 @@ test('Web: the desktop app starts in the language chosen at install, until one i
 
   localStorage.setItem(LOCALE_STORAGE_KEY, 'pt-BR')
   const saved = await render(<Sample />)
-  await expect.element(saved.getByRole('button', { name: 'Menu do usuário' })).toBeVisible()
+  await expect.element(saved.getByRole('button', { name: 'test.user, menu do usuário' })).toBeVisible()
 })
 
 // Turns tab reordering on and checks it is saved on the device and comes back on when the menu is drawn again.
 test('Web: the tab reorder choice is saved and comes back', async () => {
   const screen = await render(<Sample />)
-  await screen.getByRole('button', { name: 'Menu do usuário' }).click()
+  await screen.getByRole('button', { name: 'test.user, menu do usuário' }).click()
   await screen.getByRole('menuitemcheckbox', { name: /Arrastar para reordenar/ }).click()
   expect(localStorage.getItem(REORDER_TABS_STORAGE_KEY)).toBe('true')
   await userEvent.keyboard('{Escape}')
 
   const again = await render(<Sample />)
-  await again.getByRole('button', { name: 'Menu do usuário' }).last().click()
+  await again.getByRole('button', { name: 'test.user, menu do usuário' }).last().click()
   await expect.element(again.getByRole('menuitemcheckbox', { name: /Arrastar para reordenar/ })).toHaveAttribute('aria-checked', 'true')
 })
 
@@ -164,7 +168,7 @@ test('Web: the tab reorder choice is saved and comes back', async () => {
 // with 25 chosen until then.
 test('Web: the items per page default is saved and comes back', async () => {
   const screen = await render(<Sample />)
-  await screen.getByRole('button', { name: 'Menu do usuário' }).click()
+  await screen.getByRole('button', { name: 'test.user, menu do usuário' }).click()
   await expect.element(screen.getByRole('menuitemradio', { name: '25' })).toHaveAttribute('aria-checked', 'true')
   await screen.getByRole('menuitemradio', { name: '50' }).click()
   expect(localStorage.getItem(PAGE_SIZE_STORAGE_KEY)).toBe('50')
@@ -172,7 +176,7 @@ test('Web: the items per page default is saved and comes back', async () => {
   await userEvent.keyboard('{Escape}')
 
   const again = await render(<Sample />)
-  await again.getByRole('button', { name: 'Menu do usuário' }).last().click()
+  await again.getByRole('button', { name: 'test.user, menu do usuário' }).last().click()
   await expect.element(again.getByRole('menuitemradio', { name: '50' })).toHaveAttribute('aria-checked', 'true')
 })
 
@@ -183,7 +187,7 @@ test('Web: Sair ends the session and goes to the login, keeping the preferences'
   localStorage.setItem(THEME_STORAGE_KEYS.style, 'fiat90')
   localStorage.setItem(REORDER_TABS_STORAGE_KEY, 'true')
   const screen = await render(<Sample />)
-  await screen.getByRole('button', { name: 'Menu do usuário' }).click()
+  await screen.getByRole('button', { name: 'test.user, menu do usuário' }).click()
   const items = screen.getByRole('menu').element().querySelectorAll('[role^="menuitem"]')
   expect(items[items.length - 1].textContent).toBe('Sair')
   await expect.element(screen.getByRole('menu').getByRole('separator')).toBeInTheDocument()
@@ -198,7 +202,7 @@ test('Web: Sair ends the session and goes to the login, keeping the preferences'
 // the app was built for, with its notes, which the build found in docs/releases, until Fechar closes it.
 test('Web: Sobre esta versão opens the version in use and its notes', async () => {
   const screen = await render(<Sample />)
-  await screen.getByRole('button', { name: 'Menu do usuário' }).click()
+  await screen.getByRole('button', { name: 'test.user, menu do usuário' }).click()
   const items = screen.getByRole('menu').element().querySelectorAll('[role^="menuitem"]')
   expect(items[items.length - 2].textContent).toBe('Sobre esta versão')
   await screen.getByRole('menuitem', { name: 'Sobre esta versão' }).click()
@@ -217,14 +221,14 @@ test('Web: Sobre esta versão opens the version in use and its notes', async () 
 test('Web: on a phone the user menu opens from Conta as a bottom sheet', async () => {
   await page.viewport(MIN_MOBILE_WIDTH, MIN_MOBILE_HEIGHT)
   const screen = await render(<Sample />)
-  await expect.element(screen.getByRole('button', { name: 'Menu do usuário' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'test.user, menu do usuário' })).not.toBeInTheDocument()
   const conta = screen.getByRole('button', { name: 'Conta' })
-  await expect.element(conta).toHaveTextContent('CCConta')
+  await expect.element(conta).toHaveTextContent('TUConta')
   await expect.element(conta).toHaveAttribute('aria-expanded', 'false')
   await conta.click()
   const sheet = screen.getByRole('dialog', { name: 'Conta' })
   const menu = sheet.getByRole('menu', { name: 'Menu do usuário' })
-  await expect.element(menu.getByText('Christian Camilo')).toBeVisible()
+  await expect.element(menu.getByText('Test User')).toBeVisible()
   await expect.element(menu.getByRole('menuitemcheckbox', { name: 'Modo escuro' })).toHaveAttribute('aria-checked', 'true')
   await expect.element(menu.getByRole('menuitemradio', { name: 'Anos 80' })).toHaveAttribute('aria-checked', 'true')
   // The Inventory loads more as it scrolls on a phone, with no pages to size.
@@ -241,7 +245,7 @@ test('Web: on a phone the user menu opens from Conta as a bottom sheet', async (
 test('Web: Tutoriais opens the tutorials by feature, and a tutorial starts its tour', async () => {
   const start = vi.fn()
   const screen = await render(<Sample start={start} />)
-  await screen.getByRole('button', { name: 'Menu do usuário' }).click()
+  await screen.getByRole('button', { name: 'test.user, menu do usuário' }).click()
   await screen.getByRole('menuitem', { name: 'Tutoriais' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Tutoriais' })
   await expect.element(dialog.getByRole('button', { name: /Estoque/ })).toHaveAttribute('aria-expanded', 'true')
@@ -280,7 +284,7 @@ test('Web: on a phone Tutoriais fills the screen, with a back button', async () 
 test('Web: Tutoriais reads in English', async () => {
   localStorage.setItem(LOCALE_STORAGE_KEY, 'en-US')
   const screen = await render(<Sample />)
-  await screen.getByRole('button', { name: 'User menu' }).click()
+  await screen.getByRole('button', { name: 'test.user, user menu' }).click()
   await screen.getByRole('menuitem', { name: 'Tutorials' }).click()
   const dialog = screen.getByRole('dialog', { name: 'Tutorials' })
   await expect.element(dialog.getByText('8 tutorials')).toBeVisible()
@@ -294,7 +298,7 @@ test('Web: Tutoriais reads in English', async () => {
 // Servidor dialog.
 test('Web: in the desktop app the user menu opens the Servidor dialog', async () => {
   const plain = await render(<Sample />)
-  await plain.getByRole('button', { name: 'Menu do usuário' }).click()
+  await plain.getByRole('button', { name: 'test.user, menu do usuário' }).click()
   await expect.element(plain.getByRole('menuitem', { name: 'Tutoriais' })).toBeVisible()
   await expect.element(plain.getByRole('menuitem', { name: 'Servidor e banco de dados' })).not.toBeInTheDocument()
   plain.unmount()
@@ -302,7 +306,7 @@ test('Web: in the desktop app the user menu opens the Servidor dialog', async ()
   window.apcDesktop = { server: {}, setLocale: () => {} } as unknown as DesktopBridge
   const openServerSettings = vi.fn()
   const screen = await render(<Sample openServerSettings={openServerSettings} />)
-  await screen.getByRole('button', { name: 'Menu do usuário' }).click()
+  await screen.getByRole('button', { name: 'test.user, menu do usuário' }).click()
   await screen.getByRole('menuitem', { name: 'Servidor e banco de dados' }).click()
   expect(openServerSettings).toHaveBeenCalledOnce()
 })

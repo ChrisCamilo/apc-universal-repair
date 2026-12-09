@@ -18,9 +18,9 @@ test.use({ colorScheme: "dark" });
 // off and picks GT4 with the menu staying open, and checks both apply at once and are still there after a reload.
 // On the phone, the menu also stays on screen.
 test("Web: the user menu changes and keeps the display preferences", { tag: [TEST_TAGS.dashboard, TEST_TAGS.theme] }, async ({ page, isMobile }) => {
-  const { trigger, menu, checkbox, radio } = userMenu(page);
+  const { trigger, userInitials, menu, checkbox, radio } = userMenu(page);
   await page.goto("/inventory");
-  await expect(trigger.getByText(initials(USER.displayName))).toBeVisible();
+  await expect(userInitials(initials(USER.displayName))).toBeVisible();
   if (!isMobile) {
     await expect(trigger.getByText(USER.username)).toBeVisible();
   } else {

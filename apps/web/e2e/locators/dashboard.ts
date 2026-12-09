@@ -40,9 +40,14 @@ export function dashboard(page: Page, locale: Locale = DEFAULT_LOCALE) {
  */
 export function userMenu(page: Page, locale: Locale = DEFAULT_LOCALE) {
   const texts = DASHBOARD_TEXTS[locale];
+  // On a desktop the trigger and the menu are named after the logged user, whoever it is.
+  const named = texts.userMenuOf(".+");
+  const trigger = page.getByRole("button", { name: new RegExp(`^(${named}|${texts.account})$`) });
   return {
-    trigger: page.getByRole("button", { name: new RegExp(`^(${texts.userMenu}|${texts.account})$`) }),
-    menu: page.getByRole("menu", { name: texts.userMenu }),
+    trigger,
+    // The user's initials on the trigger: drawn from their data attribute on a desktop, written in Conta's pill on a phone.
+    userInitials: (text: string) => trigger.locator(`[data-initials="${text}"]`).or(trigger.getByText(text, { exact: true })),
+    menu: page.getByRole("menu", { name: new RegExp(`^(${named}|${texts.userMenu})$`) }),
     // The bottom sheet the menu opens in on a phone.
     sheet: page.getByRole("dialog", { name: texts.account }),
     item: (name: string) => page.getByRole("menuitem", { name }),

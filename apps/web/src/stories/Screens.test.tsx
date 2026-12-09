@@ -132,7 +132,7 @@ for (const size of SIZES) {
     await expect.element(screen.getByRole('table', { name: 'Itens do estoque' })).toBeVisible()
     expect(scrollsSideways()).toBe(false)
     expect(tabOverflows()).toBe(false)
-    await screen.getByRole('button', { name: 'Menu do usuário' }).click()
+    await screen.getByRole('button', { name: 'test.user, menu do usuário' }).click()
     const menu = screen.getByRole('menu').element().getBoundingClientRect()
     expect(menu.left).toBeGreaterThanOrEqual(0)
     expect(menu.right).toBeLessThanOrEqual(size.width)

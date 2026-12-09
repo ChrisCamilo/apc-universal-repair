@@ -41,7 +41,7 @@ test('Web: the menu opens with its items and roles', async () => {
   await trigger.click()
   await expect.element(trigger).toHaveAttribute('aria-expanded', 'true')
   await expect.element(screen.getByRole('menu', { name: 'Menu do usuário' })).toBeVisible()
-  await expect.element(screen.getByText('christian.camilo', { exact: true }).last()).toBeVisible()
+  await expect.element(screen.getByText('test.user', { exact: true }).last()).toBeVisible()
   await expect.element(screen.getByText('Aparência')).toBeVisible()
   await expect.element(screen.getByRole('menuitemcheckbox', { name: 'Modo escuro' })).toHaveFocus()
   await expect.element(screen.getByRole('menuitemradio', { name: 'GT4' })).toBeInTheDocument()
@@ -236,21 +236,25 @@ test('Web: on a phone the theme choice sits below its label and fits the menu', 
   }
 })
 
-// Puts the user badge in a trigger and checks the initials sit on the accent in its contrast color, hidden from
-// screen readers since the trigger is already named, with the username beside them at desktop width and left
-// out on a 360px phone.
+// Puts the user badge in a trigger and checks the initials sit on the accent in its contrast color, drawn by CSS
+// rather than written, so the trigger's only text is the username, and hidden from screen readers since the trigger is
+// already named, with the username beside them at desktop width and left out on a 360px phone.
 test('Web: the user badge shows the initials, and the username only on wider screens', async () => {
   const { colors } = themes.eighties.night
-  const screen = await render(<Menu label="Menu do usuário" trigger={<UserBadge initials="CC" name="christian.camilo" />}>{null}</Menu>)
-  const initials = screen.getByText('CC').element()
+  const screen = await render(<Menu label="test.user, menu do usuário" trigger={<UserBadge initials="TU" name="test.user" />}>{null}</Menu>)
+  const badge = screen.getByTestId('common.user-badge.initials')
+  const initials = badge.element()
   expect(getComputedStyle(initials).backgroundColor).toBe(rgb(colors.accent))
   expect(getComputedStyle(initials).color).toBe(rgb(colors.onAccent))
   expect(initials.getAttribute('aria-hidden')).toBe('true')
-  await expect.element(screen.getByText('christian.camilo')).toBeVisible()
+  expect(initials.getAttribute('data-initials')).toBe('TU')
+  expect(getComputedStyle(initials, '::before').content).not.toBe('none')
+  expect(screen.getByRole('button').element().textContent).toBe('test.user')
+  await expect.element(screen.getByText('test.user')).toBeVisible()
   await page.viewport(MIN_MOBILE_WIDTH, MIN_MOBILE_HEIGHT)
   try {
-    await expect.element(screen.getByText('christian.camilo')).not.toBeVisible()
-    await expect.element(screen.getByText('CC')).toBeVisible()
+    await expect.element(screen.getByText('test.user')).not.toBeVisible()
+    await expect.element(badge).toBeVisible()
   } finally {
     await page.viewport(MIN_DESKTOP_WIDTH, MIN_DESKTOP_HEIGHT)
   }
@@ -261,8 +265,8 @@ function UserMenu({ onTutorial }: { onTutorial: () => void }) {
   const [style, setStyle] = useState('eighties')
   const [reorder, setReorder] = useState(false)
   return (
-    <Menu label="Menu do usuário" trigger={<span>christian.camilo</span>}>
-      <MenuHeader title="christian.camilo" subtitle="Oficina APC" />
+    <Menu label="Menu do usuário" trigger={<span>test.user</span>}>
+      <MenuHeader title="test.user" subtitle="Oficina APC" />
       <MenuLabel>Aparência</MenuLabel>
       <Switch checked={dark} onCheckedChange={setDark}>
         Modo escuro

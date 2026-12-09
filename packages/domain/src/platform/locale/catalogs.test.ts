@@ -113,6 +113,7 @@ test("Shared: the screens speak English", () => {
   assert.deepEqual([COMPONENT_TEXTS["en-US"].filterMenu.active(1), COMPONENT_TEXTS["en-US"].filterSheet.show(1), COMPONENT_TEXTS["en-US"].filterSheet.show(3)], ["Filters, 1 on", "Show 1 item", "Show 3 items"]);
   assert.equal(COMPONENT_TEXTS["en-US"].tour.part(1, 3, "Add an item"), "Part 1 of 3 · Add an item");
   assert.deepEqual(DASHBOARD_TEXTS["en-US"].tabs, { inventory: "Inventory", catalog: "Catalog" });
+  assert.equal(DASHBOARD_TEXTS["en-US"].userMenuOf("test.user"), "test.user, user menu");
   assert.equal(AUTH_TEXTS["en-US"].login.logIn, "Log in");
   assert.equal(NOTIFICATION_TEXTS["en-US"].unread("2"), "Notifications, 2 unread");
   assert.deepEqual([CATALOG_SCREEN_TEXTS["en-US"].results.heading(1), CATALOG_SCREEN_TEXTS["en-US"].results.heading(2)], ["Part in stock with this code", "Parts in stock with this code"]);
