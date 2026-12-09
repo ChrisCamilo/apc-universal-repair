@@ -49,7 +49,8 @@ const user = TEST_USERS[0];
 install(from);
 const before = await openApp();
 console.log(`The latest release, ${before}, answers on ${server}.`);
-const token = await signIn("/users", { displayName: user.displayName, username: user.username, password: user.password });
+// example.com is reserved for examples, so the address reaches no one.
+const token = await signIn("/users", { displayName: user.displayName, username: user.username, email: `${user.username}@example.com`, password: user.password });
 await call("POST", "/items", token, ITEM);
 const key = readConfig(userData).sqliteKey;
 if (!key) {
