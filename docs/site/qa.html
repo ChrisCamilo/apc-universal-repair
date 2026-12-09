@@ -967,6 +967,9 @@
         <p class="lede" data-t="pipeLede"></p>
         <div class="stations" id="stations"></div>
         <div class="panel detail" id="station-detail" aria-live="polite"></div>
+        <h3 data-t="criteriaTitle"></h3>
+        <p class="lede" data-t="criteriaLede"></p>
+        <div class="lifecycle" id="criteria"></div>
       </section>
 
       <section id="layers">
@@ -1238,6 +1241,11 @@
           en: 'A bug is only fixed when a test that failed now passes and stays in the project. Severity says how fast; the project priority (P0–P2) says where it goes.'
         },
         sevTitle: { pt: 'Severidade', en: 'Severity' },
+        criteriaTitle: { pt: 'Dos critérios de aceite à feature', en: 'From acceptance criteria to a feature' },
+        criteriaLede: {
+          pt: 'Uma task que muda um fluxo da web traz o comportamento esperado em Gherkin, e esses cenários viram o teste do fluxo.',
+          en: 'A task that changes a web flow brings its expected behavior in Gherkin, and those scenarios become the flow’s test.'
+        },
         reportTitle: { pt: 'Como reportar', en: 'How to report' },
         flakyEyebrow: { pt: 'Testes instáveis', en: 'Flaky tests' },
         flakyTitle: { pt: 'Protocolo para um teste flaky', en: 'Protocol for a flaky test' },
@@ -1315,13 +1323,15 @@
             en: 'Every change starts as an issue labeled `task`, linked to its epic. The draft is approved before the issue exists.'
           },
           checks: [
+            { pt: 'Aberta pelo formulário de task, com `### Deliverables`, `### Tests` e `### Definition of Done`', en: 'Opened with the task form, with `### Deliverables`, `### Tests` and `### Definition of Done`' },
+            { pt: '`### Acceptance criteria` em Gherkin quando muda um fluxo da web: os cenários que a feature vai ter', en: '`### Acceptance criteria` in Gherkin when it changes a web flow: the scenarios the feature will have' },
             { pt: 'Seção `### Tests`: quais suítes e arquivos vão cobrir a mudança, antes de começar', en: 'A `### Tests` section: which suites and files will cover the change, before work starts' },
             { pt: '`### Definition of Done` como checklist `- [ ]`', en: '`### Definition of Done` as a `- [ ]` checklist' },
             { pt: 'Estimativa (Fibonacci modificado), prioridade P0–P2 e tamanho XS–XL', en: 'Estimate (modified Fibonacci), priority P0–P2 and size XS–XL' },
             { pt: '`Part of #épico` e `Blocked by #n` também registrados no GitHub', en: '`Part of #epic` and `Blocked by #n`, also registered on GitHub' }
           ],
           blocks: { pt: 'Sem o que testar definido, a task não está pronta para começar.', en: 'Without what to test defined, the task is not ready to start.' },
-          src: ['AGENTS.md', '.claude/skills/apc-task/SKILL.md']
+          src: ['AGENTS.md', '.github/ISSUE_TEMPLATE/task.yml', '.claude/skills/apc-task/SKILL.md']
         },
         {
           name: { pt: 'Branch', en: 'Branch' },
@@ -1609,6 +1619,7 @@
             { pt: 'Um componente base com a aparência mudada de propósito: referências de screenshot novas, do artefato do CI, conferidas antes do commit', en: 'A base component whose look changed on purpose: new screenshot references, from CI’s artifact, looked at before the commit' },
             { pt: 'O spec E2E da tela atualizado, nos projetos `desktop` e `mobile`, com o teste `@a11y` de uma tela nova', en: 'The screen E2E spec updated, in the `desktop` and `mobile` projects, with an `@a11y` test for a new screen' },
             { pt: 'Locators novos em `e2e/locators/<escopo>.ts`, sem asserções', en: 'New locators in `e2e/locators/<scope>.ts`, with no assertions' },
+            { pt: 'Num fluxo da web, as features de `apps/web/features/` batem com os critérios de aceite da task, cenário por cenário', en: 'In a web flow, the features in `apps/web/features/` match the task’s acceptance criteria, scenario by scenario' },
             { pt: 'Linha no mapa de cobertura de `docs/testing.md`', en: 'A row in the coverage map of `docs/testing.md`' },
             { pt: 'Receita de estilo e style ids, sem valores fixos', en: 'Style recipe and style ids, with no hardcoded values' },
             { pt: 'Prints no PR', en: 'Screenshots in the pull request' }
@@ -1772,6 +1783,13 @@
         { t: '@bundled', d: { pt: 'O desktop com o servidor que vem junto, bem mais lento', en: 'The desktop with the server it ships, much slower' } },
         { t: '@desktop-only', d: { pt: 'Tela de desktop: o projeto `mobile` a deixa de fora', en: 'A desktop screen: the `mobile` project leaves it out' } },
         { t: '@mobile-only', d: { pt: 'Tela de celular: o projeto `desktop` a deixa de fora', en: 'A phone screen: the `desktop` project leaves it out' } }
+      ];
+
+      var CRITERIA = [
+        { n: { pt: 'Critérios na task', en: 'Criteria in the task' }, d: { pt: 'O formulário de task pede `### Acceptance criteria`: cenários em Gherkin, `Web:` e o comportamento, sem os textos da tela.', en: 'The task form asks for `### Acceptance criteria`: Gherkin scenarios, `Web:` and the behavior, without the screen’s texts.' } },
+        { n: { pt: 'Feature', en: 'Feature' }, d: { pt: 'Cada cenário vira, ou muda, um cenário de uma feature em `apps/web/features/`, com o mesmo título e passos.', en: 'Each scenario becomes, or changes, a scenario of a feature in `apps/web/features/`, with the same title and steps.' } },
+        { n: { pt: 'Passos e código', en: 'Steps and code' }, d: { pt: 'Os passos em `features/steps/` reaproveitam as fixtures, os locators e os substitutos do E2E; o código muda até os cenários passarem nos dois projetos.', en: 'The steps in `features/steps/` reuse the E2E’s fixtures, locators and stand-ins; the code changes until the scenarios pass in both projects.' } },
+        { n: { pt: 'Revisão', en: 'Review' }, d: { pt: 'O PR confere, cenário por cenário, que as features batem com os critérios da task.', en: 'The pull request checks, scenario by scenario, that the features match the task’s criteria.' } }
       ];
 
       var LIFECYCLE = [
@@ -2065,6 +2083,12 @@
         $('tag-detail').innerHTML = '<h3><code>' + t.t + '</code></h3><p style="margin:0">' + rich(t.d) + '</p>' + cmds.concat(list).map(cmdBlock).join('');
       }
 
+      function renderCriteria() {
+        $('criteria').innerHTML = CRITERIA.map(function (s, i) {
+          return '<div class="life"><span class="muted small">' + String(i + 1).padStart(2, '0') + '</span><b>' + L(s.n) + '</b><p>' + rich(s.d) + '</p></div>';
+        }).join('');
+      }
+
       function renderBugs() {
         $('lifecycle').innerHTML = LIFECYCLE.map(function (s, i) {
           return '<div class="life"><span class="muted small">' + String(i + 1).padStart(2, '0') + '</span><b>' + L(s.n) + '</b><p>' + rich(s.d) + '</p></div>';
@@ -2153,6 +2177,7 @@
         renderImpact();
         renderGates();
         renderTags();
+        renderCriteria();
         renderBugs();
         renderFlaky();
         renderRelease();

@@ -154,6 +154,21 @@ Blocked by #21, #27
 Part of #20
 ```
 
+A task is opened with the task form (`.github/ISSUE_TEMPLATE/task.yml`), whose fields become its sections: the problem as the user sees it today, `### Deliverables`, `### Acceptance criteria`, `### Tests`, `### Definition of Done`, and the branch and references.
+
+### Acceptance criteria
+
+A task that changes a web flow states its expected behavior as Gherkin scenarios under `### Acceptance criteria`, before work starts. They are written as a feature's scenarios are ([docs/testing.md](docs/testing.md#writing-a-feature)): titled `Web:` and the behavior in English, with steps that say what a user does or sees, without the screen's texts.
+
+```gherkin
+Scenario: Web: a part code in use is named before Save
+  Given the Inventory is open with the test stock
+  When they type a code another item uses in a new item
+  Then the code field names that item
+```
+
+Each scenario becomes a scenario of a feature in `apps/web/features/`, or changes the one that checks that behavior, with the same title and steps unless the review agrees on a change; the task's `### Tests` names the feature. The pull request checks the features match the criteria. A task that changes no web flow leaves the section empty.
+
 ### Bugs
 
 A bug is reported with the bug form (`.github/ISSUE_TEMPLATE/bug.yml`), labeled `bug`: what happened, what was expected, the steps, the version, the app, the style and mode, the screen size, the language, the evidence and a severity. Triage adds the area label, the epic and the project fields, as for a task, and the `### Deliverables`, `### Tests` and `### Definition of Done` sections. The severity says how urgent the bug is; the priority says where it goes in the epic.

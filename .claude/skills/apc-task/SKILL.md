@@ -17,11 +17,14 @@ Never create the issue before the user approves the draft. The draft has:
 - **Body,** in this order:
   1. One paragraph on the problem as the user sees it today.
   2. `### Deliverables`: what changes, as bullets, and what must not change (e.g. "The desktop details do not change").
-  3. `### Tests`: which suites and files cover it (web E2E spec and project, component test, mobile test).
-  4. `### Definition of Done`: a `- [ ]` checklist.
-  5. `**Phase:** 2 — together with ...` for phase tasks.
-  6. `Branch: \`<type>/<epic-slug>-<short-description>\``.
-  7. The references, last: `Blocked by #a, #b` (omit when nothing blocks it), then `Part of #<epic>`.
+  3. `### Acceptance criteria`, for a task that changes a web flow: its expected behavior as Gherkin scenarios in a ```` ```gherkin ```` block, written as a feature's (AGENTS.md "Acceptance criteria"). Each becomes or changes a scenario of a feature in `apps/web/features/`. Leave the section out when the task changes no web flow.
+  4. `### Tests`: which suites and files cover it (the feature, web E2E spec and project, component test, mobile test).
+  5. `### Definition of Done`: a `- [ ]` checklist.
+  6. `**Phase:** 2 — together with ...` for phase tasks.
+  7. `Branch: \`<type>/<epic-slug>-<short-description>\``.
+  8. The references, last: `Blocked by #a, #b` (omit when nothing blocks it), then `Part of #<epic>`.
+
+These are the sections of the task form (`.github/ISSUE_TEMPLATE/task.yml`), which a task opened on GitHub's site uses.
 - **Labels:** `task` and the epic's area label (`setup`, `design-system`, `auth`, `dashboard`, `inventory`, `notifications`, `backend`, `optimizations`, `qa`, `mobile`). An epic gets `epic` and its area.
 - **Fields to propose:** Estimate (`0, 0.5, 1, 2, 3, 5, 8, 13, 20, 40, 100`), Priority (`P0` foundation, `P1` closes the epic, `P2` last), Size (`XS`–`XL`, consistent with the estimate).
 
