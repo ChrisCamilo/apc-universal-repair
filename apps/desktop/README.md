@@ -26,15 +26,14 @@ Versions are published on demand as [GitHub Releases](https://github.com/ChrisCa
 1. In a pull request, raise `version` in `apps/desktop/package.json`, `apps/api/package.json` and `apps/mobile/package.json` to the same one, and add the notes in `docs/releases/v<version>.md`, English then Portuguese.
 2. Before merging it, run an exploratory session for each area the release changes, with that area's charter from the [QA page](https://chriscamilo.github.io/apc-universal-repair/qa.html#explore) and its timebox, on the installed app or a real phone when the charter asks for one. Paste each session's notes (the page's *Copy as Markdown*) into the pull request, under *Exploratory sessions*.
 3. Merge it, then run *Actions → Desktop → Run workflow* on `main`.
-4. The workflow builds and smoke-tests the app, runs the phone E2E on an Android emulator (a failure stops the release) and creates the release `v<version>` with those notes, the installer, `latest.yml` and the blockmap (what the updater reads), the portable exe and the phone's APK, which the *Android* workflow builds signed with the upload key. Without the upload key in the secrets, the release goes out without the APK, since a debug-signed one can't update the phones.
+4. The workflow builds and smoke-tests the app, runs the phone E2E on an Android emulator and tests an update from the latest release to this one ([how](../../docs/testing.md#how-the-update-test-runs)), a failure in either stopping the release. Then it creates the release `v<version>` with those notes, the installer, `latest.yml` and the blockmap (what the updater reads), the portable exe and the phone's APK, which the *Android* workflow builds signed with the upload key. Without the upload key in the secrets, the release goes out without the APK, since a debug-signed one can't update the phones.
 5. Check it on the devices, and write the results in a comment on the release pull request:
-   - **The update:** build the previous version's installer and the new one under a test `appId`, away from the real data as the installer tests are (a backup of `%APPDATA%\APC Universal Repair` with hashes). Install the previous one, add an item, then install the new one over it. The app opens on the same data, and the real data's hashes still match.
    - **The installed app, in 10 minutes:** log in, the Inventory's list, create and edit an item, the Catalog down to an engine sheet, the bell.
    - **The phone:** paired with a server already on the new version, it says the version is out, opens and installs the APK, and still lists the stock after it, without a new QR code. The phone E2E already ran the main flows on an emulator in step 4; this check covers what they can't: the update itself, on a real phone.
 
 What fails, in a session or a check, becomes a bug issue with its severity (AGENTS.md, "Bugs"). An `S1` gets a patch release.
 
-A version already released, or different versions in the three apps, are refused. Pull requests only run the smoke test.
+A version already released, or different versions in the three apps, are refused. Pull requests run the smoke test, and the update test when they change the installer, the migrations or the desktop's config.
 
 ### Good to know
 
@@ -70,15 +69,14 @@ As versões são publicadas sob demanda como [GitHub Releases](https://github.co
 1. Num pull request, suba o `version` em `apps/desktop/package.json`, `apps/api/package.json` e `apps/mobile/package.json` para a mesma versão, e escreva as notas em `docs/releases/v<versão>.md`, em inglês e depois em português.
 2. Antes do merge, faça uma sessão exploratória para cada área que a release muda, com a missão dessa área na [página de QA](https://chriscamilo.github.io/apc-universal-repair/qa.html#explore) e o tempo dela, no app instalado ou num celular de verdade quando a missão pede. Cole as anotações de cada sessão (o *Copiar em Markdown* da página) no pull request, em *Sessões exploratórias*.
 3. Faça o merge e rode *Actions → Desktop → Run workflow* na `main`.
-4. O workflow gera e testa o app, roda o E2E do celular num emulador Android (uma falha para a release) e cria a release `v<versão>` com essas notas, o instalador, o `latest.yml` e o blockmap (o que o atualizador lê), o exe portátil e o APK do celular, que o workflow *Android* gera assinado com a chave de upload. Sem a chave de upload nos secrets, a release sai sem o APK, já que um assinado com a de debug não atualiza os celulares.
+4. O workflow gera e testa o app, roda o E2E do celular num emulador Android e testa uma atualização da última release para esta ([como](../../docs/testing.md#como-o-teste-de-atualização-roda)), e uma falha em qualquer um para a release. Depois cria a release `v<versão>` com essas notas, o instalador, o `latest.yml` e o blockmap (o que o atualizador lê), o exe portátil e o APK do celular, que o workflow *Android* gera assinado com a chave de upload. Sem a chave de upload nos secrets, a release sai sem o APK, já que um assinado com a de debug não atualiza os celulares.
 5. Confira nos aparelhos e escreva os resultados num comentário no pull request da release:
-   - **A atualização:** gere o instalador da versão anterior e o da nova com um `appId` de teste, longe dos dados reais como nos testes do instalador (uma cópia de `%APPDATA%\APC Universal Repair` com hashes). Instale a anterior, crie um item e instale a nova por cima. O app abre com os mesmos dados, e os hashes dos dados reais continuam iguais.
    - **O app instalado, em 10 minutos:** login, a lista do Estoque, criar e editar um item, o Catálogo até a ficha de um motor, o sino.
    - **O celular:** pareado com um servidor já na versão nova, ele avisa da versão, abre e instala o APK e continua listando o estoque depois, sem um QR code novo. O E2E do celular já rodou os fluxos principais num emulador no passo 4; esta conferência cobre o que eles não cobrem: a própria atualização, num celular de verdade.
 
 O que falhar, numa sessão ou numa conferência, vira uma issue de bug com a severidade (AGENTS.md, "Bugs"). Um `S1` ganha uma release de correção.
 
-Uma versão já publicada, ou versões diferentes nos três apps, são recusadas. Os pull requests rodam só o smoke test.
+Uma versão já publicada, ou versões diferentes nos três apps, são recusadas. Os pull requests rodam o smoke test, e o teste de atualização quando mudam o instalador, as migrations ou a configuração do desktop.
 
 ### Bom saber
 
