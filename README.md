@@ -48,6 +48,15 @@ The counts include the few tests a run skips where they don't apply, and the web
 
 More in the [QA process](https://chriscamilo.github.io/apc-universal-repair/qa.html) page, [docs/testing.md](docs/testing.md) and [CI's latest runs on main](https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml?query=branch%3Amain).
 
+### How AI fits in
+
+The code is written with [Claude Code](https://claude.com/claude-code), in a process where a person decides what ships:
+
+1. **Spec:** each task on GitHub lists its Deliverables, its Tests and its Definition of Done.
+2. **Implementation:** Claude Code builds it following [AGENTS.md](AGENTS.md), with the commit, branch, code, style and test rules, and opens the pull request.
+3. **Review:** during the prompt, in the pull request while CI runs, and by testing the built app; what needs changing goes back as feedback in a new session.
+4. **A failing test is fixed, never weakened:** no assertion is loosened, and no test is skipped or given a longer wait to pass. When the app is wrong, the test stays red and the bug gets its issue.
+
 ### Features
 
 **Inventory**
@@ -207,6 +216,15 @@ As contagens incluem os poucos testes que uma execução pula onde não se aplic
 - **Cobertura:** as linhas, os branches e as funções de cada pacote estão no resumo de cada execução do CI, medidos mas ainda não uma barreira.
 
 Mais na página do [Processo de QA](https://chriscamilo.github.io/apc-universal-repair/qa.html), no [docs/testing.md](docs/testing.md#-português-brasil) e nas [últimas execuções do CI na main](https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml?query=branch%3Amain).
+
+### Como a IA entra
+
+O código é escrito com o [Claude Code](https://claude.com/claude-code), num processo em que uma pessoa decide o que vai para o app:
+
+1. **Especificação:** cada task no GitHub lista as Entregas, os Testes e a Definição de Pronto.
+2. **Implementação:** o Claude Code a constrói seguindo o [AGENTS.md](AGENTS.md), com as regras de commit, branch, código, estilo e testes, e abre o pull request.
+3. **Revisão:** durante o prompt, no pull request enquanto o CI roda, e testando o app construído; o que precisa mudar volta como feedback numa sessão nova.
+4. **Um teste que falha é corrigido, nunca enfraquecido:** nenhuma asserção é afrouxada, e nenhum teste é pulado ou ganha uma espera maior para passar. Quando o app está errado, o teste fica vermelho e o bug ganha a sua issue.
 
 ### Funcionalidades
 
