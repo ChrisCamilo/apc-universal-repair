@@ -30,7 +30,8 @@ import { TutorialsDialog } from './TutorialsDialog.tsx'
 import { useTutorials } from './tutorialsContext.ts'
 
 // The user menu at the right of the Dashboard header: the logged user's initials and username on the trigger
-// (initials only on phones), and the display preferences. Dark mode and the theme go through the ThemeProvider,
+// (initials only on phones), which is named after the username it shows ("ana.souza, menu do usuário"), so
+// voice control reaches it by what it says, and the display preferences. Dark mode and the theme go through the ThemeProvider,
 // which applies and saves them at once, and "Idioma" (Português · English) through the LocaleProvider the same way;
 // "Arrastar para reordenar" goes through the Dashboard (TabReorderContext), which saves it and makes the tabs reorderable
 // while it is on; "Itens por página" sets how many items the Inventory
@@ -146,7 +147,7 @@ export function UserMenu() {
           </BottomSheet>
         </>
       ) : (
-        <Menu label={texts.userMenu} data-tour="user-menu" trigger={<UserBadge initials={user.initials} name={user.username} />}>
+        <Menu label={texts.userMenuOf(user.username)} data-tour="user-menu" trigger={<UserBadge initials={user.initials} name={user.username} />}>
           {items}
         </Menu>
       )}

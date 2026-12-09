@@ -236,8 +236,8 @@ function UserMenu() {
   const [style, setStyle] = useState('eighties')
   const [reorder, setReorder] = useState(false)
   return (
-    <Menu label="Menu do usuário" trigger={<UserBadge initials="CC" name="christian.camilo" />}>
-      <MenuHeader title="christian.camilo" subtitle="Oficina APC" />
+    <Menu label="ana.souza, menu do usuário" trigger={<UserBadge initials="AS" name="ana.souza" />}>
+      <MenuHeader title="ana.souza" subtitle="Oficina APC" />
       <MenuLabel>Aparência</MenuLabel>
       <Switch checked={dark} onCheckedChange={setDark}>
         Modo escuro
