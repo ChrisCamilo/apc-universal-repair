@@ -182,20 +182,23 @@ test("Shared: the tour spotlight dims the rest of the screen in black", () => {
 for (const style of STYLES) {
   for (const mode of MODES) {
     // Lays the warn and danger row tints, at rest and on hover, over the canvas and the panel, and checks
-    // the text color stays readable (AA) on every tinted row, since the status is shown by the tint alone.
+    // the text, the muted text (a part's code and brand) and the status color itself (the Baixo and Esgotado
+    // labels) stay readable (AA) on every tinted row, since the status is shown by the tint alone.
     test(`Shared: ${style}/${mode} text stays readable on status rows`, () => {
       const { colors } = themes[style][mode];
       const tints = scales.statusTint;
       for (const background of [colors.canvas, colors.panel]) {
-        for (const [color, opacity] of [
-          [colors.warn, tints.warn],
-          [colors.warn, tints.warnHover],
-          [colors.danger, tints.danger],
-          [colors.danger, tints.dangerHover],
+        for (const [status, opacity] of [
+          ["warn", tints.warn],
+          ["warn", tints.warnHover],
+          ["danger", tints.danger],
+          ["danger", tints.dangerHover],
         ] as const) {
-          const row = over(color, background, opacity);
-          const ratio = contrast(colors.text, row);
-          assert.ok(ratio >= 4.5, `text on ${row} is ${ratio.toFixed(2)}:1`);
+          const row = over(colors[status], background, opacity);
+          for (const token of ["text", "textMuted", status] as const) {
+            const ratio = contrast(colors[token], row);
+            assert.ok(ratio >= 4.5, `${token} ${colors[token]} on ${row} is ${ratio.toFixed(2)}:1`);
+          }
         }
       }
     });

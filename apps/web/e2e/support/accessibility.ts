@@ -17,12 +17,6 @@ const ISSUES = "https://github.com/ChrisCamilo/apc-universal-repair/issues";
 
 /** The known violations, by issue. */
 export const KNOWN_VIOLATIONS: KnownViolation[] = [
-  // Muted text and the stock labels on the warn and danger rows' tints.
-  {
-    issue: 601,
-    rule: "color-contrast",
-    element: /data-testid="(common\.table-title\.(code|details)|inventory\.inventory-tab\.quantity\.tag)"/,
-  },
   // The Catalog's tree items, whose text holds their branch.
   { issue: 602, rule: "label-content-name-mismatch", element: /role="treeitem"/ },
 ];
