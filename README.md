@@ -42,7 +42,7 @@ The counts include the few tests a run skips where they don't apply, and the web
 
 - **No real API in the web E2E:** a stand-in answers each call, and a test checks every stand-in against the API's route list and schemas. A call left unanswered gets a 501 from a guard that fails the test; only the health check reaches the real API.
 - **Shared fixtures, locators and tags:** a test starts from fixtures (`signedIn`, `stock`), finds elements by their role through one locator file per area, and carries an area tag and kind tags (`@smoke`, `@a11y`, `@layout`…) from one list, which pick what runs.
-- **No flaky tests:** `failOnFlakyTests` fails the job when a test passes only on a retry, keeping the retry's trace for the fix, and `forbidOnly` fails a `test.only` left behind.
+- **Flaky tests fail the build:** `failOnFlakyTests` fails the job when a test passes only on a retry, keeping the retry's trace for the fix, and `forbidOnly` fails a `test.only` left behind.
 - **Accessibility:** every screen has an axe check of its labels, ARIA roles and contrast.
 - **Visual regression:** the base components are compared with reference screenshots in every style and mode, made in Playwright's Linux image so they hold on CI.
 - **Coverage:** each package's lines, branches and functions are in every CI run's summary, measured but not a gate yet. Lines run by the unit and component tests on main: `@apc/ui-spec` 100%, `@apc/tokens` 99.0%, `@apc/domain` 98.7%, `@apc/desktop` 96.8%, `@apc/mobile` 95.2%, `@apc/web` 82.7% and `@apc/api` 81.2% ([the run's summary](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48430787779)).
@@ -97,18 +97,18 @@ The code is written with [Claude Code](https://claude.com/claude-code), in a pro
 
 | Epic | Tasks done | Left |
 |---|---|---|
-| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 42 of 42 | — |
+| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 44 of 44 | — |
 | [Design System](https://github.com/ChrisCamilo/apc-universal-repair/issues/2) | 30 of 30 | — |
 | [Auth](https://github.com/ChrisCamilo/apc-universal-repair/issues/3) | 6 of 6 | — |
 | [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), with the Catalog tab | 18 of 18 | — |
-| [Inventory](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 43 of 46 | The stock's starting categories and part brands, checking the vehicle lists against SENATRAN's fleet data, and a photos-tutorial test that sometimes fails |
+| [Inventory](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 44 of 46 | The stock's starting categories and part brands, and checking the vehicle lists against SENATRAN's fleet data |
 | [Mobile Redesign](https://github.com/ChrisCamilo/apc-universal-repair/issues/348) | 20 of 20 | — |
 | [Notifications & Toasts](https://github.com/ChrisCamilo/apc-universal-repair/issues/182) | 10 of 10 | — |
 | [Backend](https://github.com/ChrisCamilo/apc-universal-repair/issues/211): sessions, SQLite or PostgreSQL, pairing | 19 of 19 | — |
 | [Internationalization](https://github.com/ChrisCamilo/apc-universal-repair/issues/542) | 8 of 8 | — |
 | [Offline Mode](https://github.com/ChrisCamilo/apc-universal-repair/issues/400) | 12 of 13 | Testing the sync between the computer and two phones |
-| [QA & Test Quality](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 32 of 32 | — |
-| [Optimizations & Genericity](https://github.com/ChrisCamilo/apc-universal-repair/issues/132) | 13 of 13 | Ongoing, between feature epics |
+| [QA & Test Quality](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 33 of 33 | — |
+| [Optimizations & Genericity](https://github.com/ChrisCamilo/apc-universal-repair/issues/132) | 14 of 14 | Ongoing, between feature epics |
 | [Car Specs](https://github.com/ChrisCamilo/apc-universal-repair/issues/5) | No tasks yet | To be scheduled |
 | Later: 3D viewer, maintenance specs, diagnostics, pricing | — | Not started |
 
@@ -216,7 +216,7 @@ As contagens incluem os poucos testes que uma execução pula onde não se aplic
 
 - **Nenhuma API de verdade no E2E da web:** um substituto responde cada chamada, e um teste confere cada substituto contra a lista de rotas e os schemas da API. Uma chamada sem resposta recebe um 501 de uma guarda que reprova o teste; só o health check chega na API de verdade.
 - **Fixtures, locators e tags compartilhados:** um teste parte das fixtures (`signedIn`, `stock`), acha os elementos pelo papel deles por um arquivo de locators por área, e leva uma tag de área e tags de tipo (`@smoke`, `@a11y`, `@layout`…) de uma lista só, que escolhem o que roda.
-- **Nenhum teste instável:** o `failOnFlakyTests` reprova o job quando um teste só passa numa nova tentativa, guardando o trace dela para a correção, e o `forbidOnly` reprova um `test.only` esquecido.
+- **Teste instável derruba o build:** o `failOnFlakyTests` reprova o job quando um teste só passa numa nova tentativa, guardando o trace dela para a correção, e o `forbidOnly` reprova um `test.only` esquecido.
 - **Acessibilidade:** cada tela tem uma conferência do axe dos rótulos, papéis ARIA e contraste.
 - **Regressão visual:** os componentes base são comparados com screenshots de referência em cada estilo e modo, feitos na imagem Linux do Playwright para valerem no CI.
 - **Cobertura:** as linhas, os branches e as funções de cada pacote estão no resumo de cada execução do CI, medidos mas ainda não uma barreira. As linhas que os testes unitários e de componente rodam na main: `@apc/ui-spec` 100%, `@apc/tokens` 99,0%, `@apc/domain` 98,7%, `@apc/desktop` 96,8%, `@apc/mobile` 95,2%, `@apc/web` 82,7% e `@apc/api` 81,2% ([o resumo da execução](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48430787779)).
@@ -271,18 +271,18 @@ O código é escrito com o [Claude Code](https://claude.com/claude-code), num pr
 
 | Épico | Tasks concluídas | Falta |
 |---|---|---|
-| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 42 de 42 | — |
+| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 44 de 44 | — |
 | [Design System](https://github.com/ChrisCamilo/apc-universal-repair/issues/2) | 30 de 30 | — |
 | [Auth](https://github.com/ChrisCamilo/apc-universal-repair/issues/3) | 6 de 6 | — |
 | [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), com a aba Catálogo | 18 de 18 | — |
-| [Estoque](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 43 de 46 | As categorias e marcas de peça iniciais do estoque, conferir as listas de veículos com os dados da frota do SENATRAN, e um teste do tutorial de fotos que às vezes falha |
+| [Estoque](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 44 de 46 | As categorias e marcas de peça iniciais do estoque, e conferir as listas de veículos com os dados da frota do SENATRAN |
 | [Redesign para celular](https://github.com/ChrisCamilo/apc-universal-repair/issues/348) | 20 de 20 | — |
 | [Notificações e avisos](https://github.com/ChrisCamilo/apc-universal-repair/issues/182) | 10 de 10 | — |
 | [Backend](https://github.com/ChrisCamilo/apc-universal-repair/issues/211): sessões, SQLite ou PostgreSQL, pareamento | 19 de 19 | — |
 | [Internacionalização](https://github.com/ChrisCamilo/apc-universal-repair/issues/542) | 8 de 8 | — |
 | [Modo offline](https://github.com/ChrisCamilo/apc-universal-repair/issues/400) | 12 de 13 | Testar a sincronização entre o computador e dois celulares |
-| [QA e qualidade dos testes](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 32 de 32 | — |
-| [Otimizações e generalização](https://github.com/ChrisCamilo/apc-universal-repair/issues/132) | 13 de 13 | Contínuo, entre os épicos de funcionalidade |
+| [QA e qualidade dos testes](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 33 de 33 | — |
+| [Otimizações e generalização](https://github.com/ChrisCamilo/apc-universal-repair/issues/132) | 14 de 14 | Contínuo, entre os épicos de funcionalidade |
 | [Ficha técnica](https://github.com/ChrisCamilo/apc-universal-repair/issues/5) | Sem tasks ainda | Sem data |
 | Depois: visualizador 3D, ficha de manutenção, diagnósticos, valores de referência | — | Não começado |
 
