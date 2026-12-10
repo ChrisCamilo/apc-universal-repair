@@ -20,7 +20,7 @@ jobs:
     # downloaded for the browser. Its tag is the Playwright version the lockfile resolves, which
     # scripts/playwright-image.mjs checks below; a Playwright bump changes it too.
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --user 1001
     # A container's steps run in sh unless told otherwise; the steps are written for bash, as on the runner.
     defaults:

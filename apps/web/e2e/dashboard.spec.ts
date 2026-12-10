@@ -54,9 +54,9 @@ test("Web: tabs have their own routes and the last one is remembered", { tag: [T
   await expect(page).toHaveURL(/\/inventory$/);
 });
 
-// Makes the content far taller than the window and scrolls over it, and checks the page itself never scrolls: the
-// header stays at the top, in view, and the content scrolls inside its frame instead, never sideways. A phone's page
-// scrolls as a whole instead (see the bottom bar's test).
+// Makes the content far taller and wider than the window and scrolls over it, sideways and down, and checks the page
+// itself never scrolls: the header stays at the top, in view, and the content scrolls inside its frame instead, never
+// sideways. A phone's page scrolls as a whole instead (see the bottom bar's test).
 test("Web: the page never scrolls and the header stays in view", { tag: [TEST_TAGS.dashboard, TEST_TAGS.layout, TEST_TAGS.desktopOnly] }, async ({ page }) => {
   const { header, main } = dashboard(page);
   await page.goto("/inventory");
@@ -65,16 +65,20 @@ test("Web: the page never scrolls and the header stays in view", { tag: [TEST_TA
   await page.evaluate(() => {
     const filler = document.createElement("div");
     filler.style.height = "3000px";
+    filler.style.minWidth = "3000px";
     filler.style.flexShrink = "0";
     document.querySelector("main")!.append(filler);
   });
   await page.mouse.move(100, 400);
+  await page.mouse.wheel(600, 0);
   await page.mouse.wheel(0, 600);
+  // the wheel's events scroll in order, so the content has had its sideways turn once it has scrolled down
   await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBeGreaterThan(500);
 
   expect(await page.evaluate(() => [window.scrollY, document.scrollingElement!.scrollHeight - window.innerHeight])).toEqual([0, 0]);
   expect((await header.boundingBox())!.y).toBe(0);
-  await expect(main).toHaveCSS("overflow-x", "hidden");
+  expect(await main.evaluate((element) => element.scrollLeft)).toBe(0);
+  expect(await page.evaluate(() => window.scrollX)).toBe(0);
 });
 
 // On a phone, with the Catalog saved first in the tab order, checks the tabs sit in the bar at the bottom of the screen

@@ -3,8 +3,9 @@ packages:
   - "packages/*"
 allowBuilds:
   '@prisma/engines': true
-  # SQLite's native module, with SQLite3 Multiple Ciphers to encrypt the file, downloaded prebuilt for the platform.
-  better-sqlite3-multiple-ciphers: true
+  # SQLite's native module, with SQLite3 Multiple Ciphers to encrypt the file: its binaries come prebuilt in the package,
+  # and pnpm would otherwise compile it again with node-gyp for its binding.gyp.
+  better-sqlite3-multiple-ciphers: false
   # Detox's install script builds its iOS framework on macOS and rewrites the app's Gradle wrapper to a version it
   # picks for older React Native releases; the phone app keeps its own wrapper, and takes Detox's Android library
   # prebuilt from the package.
@@ -22,4 +23,4 @@ minimumReleaseAgeExclude:
 overrides:
   # better-sqlite3 with SQLite3 Multiple Ciphers built in, under the same name, so the API, its scripts and Prisma's
   # adapter open the SQLite file encrypted (see apps/api/src/db/provider.ts).
-  better-sqlite3: npm:better-sqlite3-multiple-ciphers@12.11.1
+  better-sqlite3: npm:better-sqlite3-multiple-ciphers@13.2.0
