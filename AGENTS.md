@@ -135,6 +135,8 @@ Tasks that belong to phase 2 end their title with `(phase 2)` and state it in th
 
 ## Task Conventions
 
+Work starts from a task: before the branch is made, find the issue it answers, or open one with the task form and its fields, so every pull request closes an issue. The exceptions are a release's pull request (`Release <x.y.z>`) and the merge of Dependabot's updates, which have no issue.
+
 Every task (an issue labeled `task`) must have, before work starts:
 
 - **Estimate** in story points, using the Modified Fibonacci scale: `0`, `0.5`, `1`, `2`, `3`, `5`, `8`, `13`, `20`, `40`, `100`. Set it in the `Estimate` field of the [APC Universal Repair project](https://github.com/users/ChrisCamilo/projects/1).
