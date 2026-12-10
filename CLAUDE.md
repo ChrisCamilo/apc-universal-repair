@@ -8,6 +8,7 @@ This file gives Claude Code operating instructions for **APC Universal Repair**.
 
 ## Critical Rules
 
+- **Work starts from a task.** Before writing code for work no issue covers, draft its task with the `apc-task` skill and start once the issue exists; only a release and Dependabot's updates go without one (AGENTS.md "Task Conventions").
 - **Never make a single bundled commit.** Split work into multiple commits in logical/execution order, one idea per commit, following the types in AGENTS.md.
 - Branch names follow `<type>/<epic-slug>-<short-description>`; commit messages are in English, `type: Short imperative description`; a pull request for an issue is titled `APC-<issue number> - <issue title>`.
 - **Keep English and Portuguese in parity:** the READMEs and the docs have both halves, and the apps' texts live in catalogs with both languages (AGENTS.md "Texts in both languages").

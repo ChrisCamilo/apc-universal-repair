@@ -1,11 +1,13 @@
 ---
 name: apc-task
-description: Create or fill in a task or epic issue in the APC Universal Repair repository (ChrisCamilo/apc-universal-repair), with its estimate, priority, size, epic and blockers. Use when the user asks to open, write, plan or split a task, issue or epic for APC.
+description: Create or fill in a task or epic issue in the APC Universal Repair repository (ChrisCamilo/apc-universal-repair), with its estimate, priority, size, epic and blockers. Use when the user asks to open, write, plan or split a task, issue or epic for APC, and before starting any APC work that has no issue yet.
 ---
 
 # Creating an APC task
 
 AGENTS.md ("Epic Structure" and "Task Conventions") is the source of truth. Read it first; this skill is the procedure.
+
+Work starts from a task (AGENTS.md "Task Conventions"): when the user asks for work that no issue covers, other than a release or Dependabot's updates, draft its task before writing code or making the branch, and start once the user approves and the issue exists. Look for an open issue that already covers it first (`gh issue list --search "<words>"`).
 
 A bug follows the same steps, labeled `bug` instead of `task`: its first paragraph says what happened and what was expected, and the body adds the fields of `.github/ISSUE_TEMPLATE/bug.yml` (steps, version, app, style and mode, size, language, evidence) and its severity (AGENTS.md "Bugs"). Its `### Tests` names the test that fails before the fix.
 
