@@ -73,7 +73,7 @@ jobs:
     # Playwright's own image, as the CI workflow's lint-build-test job: no browser download and no apt for the demo's
     # tests. Its tag follows the lockfile's Playwright version (scripts/playwright-image.mjs).
     container:
-      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
       options: --user 1001
     # A container's steps run in sh unless told otherwise; the steps are written for bash, as on the runner.
     defaults:
