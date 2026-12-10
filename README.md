@@ -97,18 +97,18 @@ The code is written with [Claude Code](https://claude.com/claude-code), in a pro
 
 | Epic | Tasks done | Left |
 |---|---|---|
-| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 42 of 42 | — |
+| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 44 of 44 | — |
 | [Design System](https://github.com/ChrisCamilo/apc-universal-repair/issues/2) | 30 of 30 | — |
 | [Auth](https://github.com/ChrisCamilo/apc-universal-repair/issues/3) | 6 of 6 | — |
 | [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), with the Catalog tab | 18 of 18 | — |
-| [Inventory](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 43 of 46 | The stock's starting categories and part brands, checking the vehicle lists against SENATRAN's fleet data, and a photos-tutorial test that sometimes fails |
+| [Inventory](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 44 of 46 | The stock's starting categories and part brands, and checking the vehicle lists against SENATRAN's fleet data |
 | [Mobile Redesign](https://github.com/ChrisCamilo/apc-universal-repair/issues/348) | 20 of 20 | — |
 | [Notifications & Toasts](https://github.com/ChrisCamilo/apc-universal-repair/issues/182) | 10 of 10 | — |
 | [Backend](https://github.com/ChrisCamilo/apc-universal-repair/issues/211): sessions, SQLite or PostgreSQL, pairing | 19 of 19 | — |
 | [Internationalization](https://github.com/ChrisCamilo/apc-universal-repair/issues/542) | 8 of 8 | — |
 | [Offline Mode](https://github.com/ChrisCamilo/apc-universal-repair/issues/400) | 12 of 13 | Testing the sync between the computer and two phones |
-| [QA & Test Quality](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 32 of 32 | — |
-| [Optimizations & Genericity](https://github.com/ChrisCamilo/apc-universal-repair/issues/132) | 13 of 13 | Ongoing, between feature epics |
+| [QA & Test Quality](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 33 of 33 | — |
+| [Optimizations & Genericity](https://github.com/ChrisCamilo/apc-universal-repair/issues/132) | 14 of 14 | Ongoing, between feature epics |
 | [Car Specs](https://github.com/ChrisCamilo/apc-universal-repair/issues/5) | No tasks yet | To be scheduled |
 | Later: 3D viewer, maintenance specs, diagnostics, pricing | — | Not started |
 
@@ -271,18 +271,18 @@ O código é escrito com o [Claude Code](https://claude.com/claude-code), num pr
 
 | Épico | Tasks concluídas | Falta |
 |---|---|---|
-| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 42 de 42 | — |
+| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 44 de 44 | — |
 | [Design System](https://github.com/ChrisCamilo/apc-universal-repair/issues/2) | 30 de 30 | — |
 | [Auth](https://github.com/ChrisCamilo/apc-universal-repair/issues/3) | 6 de 6 | — |
 | [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), com a aba Catálogo | 18 de 18 | — |
-| [Estoque](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 43 de 46 | As categorias e marcas de peça iniciais do estoque, conferir as listas de veículos com os dados da frota do SENATRAN, e um teste do tutorial de fotos que às vezes falha |
+| [Estoque](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 44 de 46 | As categorias e marcas de peça iniciais do estoque, e conferir as listas de veículos com os dados da frota do SENATRAN |
 | [Redesign para celular](https://github.com/ChrisCamilo/apc-universal-repair/issues/348) | 20 de 20 | — |
 | [Notificações e avisos](https://github.com/ChrisCamilo/apc-universal-repair/issues/182) | 10 de 10 | — |
 | [Backend](https://github.com/ChrisCamilo/apc-universal-repair/issues/211): sessões, SQLite ou PostgreSQL, pareamento | 19 de 19 | — |
 | [Internacionalização](https://github.com/ChrisCamilo/apc-universal-repair/issues/542) | 8 de 8 | — |
 | [Modo offline](https://github.com/ChrisCamilo/apc-universal-repair/issues/400) | 12 de 13 | Testar a sincronização entre o computador e dois celulares |
-| [QA e qualidade dos testes](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 32 de 32 | — |
-| [Otimizações e generalização](https://github.com/ChrisCamilo/apc-universal-repair/issues/132) | 13 de 13 | Contínuo, entre os épicos de funcionalidade |
+| [QA e qualidade dos testes](https://github.com/ChrisCamilo/apc-universal-repair/issues/325) | 33 de 33 | — |
+| [Otimizações e generalização](https://github.com/ChrisCamilo/apc-universal-repair/issues/132) | 14 de 14 | Contínuo, entre os épicos de funcionalidade |
 | [Ficha técnica](https://github.com/ChrisCamilo/apc-universal-repair/issues/5) | Sem tasks ainda | Sem data |
 | Depois: visualizador 3D, ficha de manutenção, diagnósticos, valores de referência | — | Não começado |
 
