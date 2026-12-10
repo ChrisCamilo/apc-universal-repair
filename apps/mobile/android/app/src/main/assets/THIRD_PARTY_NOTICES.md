@@ -10297,7 +10297,7 @@ See the License for the specific language governing permissions and
 limitations under the License.
 ~~~~
 
-### react 19.3.0
+### react 19.3.1
 
 MIT
 
@@ -10335,7 +10335,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/facebook/react#readme
 ~~~~
 
-### react-dom 19.3.0
+### react-dom 19.3.1
 
 MIT
 
