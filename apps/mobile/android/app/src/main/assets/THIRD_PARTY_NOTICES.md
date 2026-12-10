@@ -7217,7 +7217,7 @@ The complete list of contributors can be found at:
 - https://github.com/garycourt/uri-js/graphs/contributors
 ~~~~
 
-### fastify 5.12.4
+### fastify 5.12.8
 
 MIT
 
@@ -7411,7 +7411,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### find-my-way 9.9.0
+### find-my-way 9.10.2
 
 MIT
 
