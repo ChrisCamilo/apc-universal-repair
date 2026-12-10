@@ -24,7 +24,7 @@
     "@apc/domain": "workspace:*",
     "@apc/ui-spec": "workspace:*",
     "@electron/rebuild": "^4.2.1",
-    "@playwright/test": "^1.63.0",
+    "@playwright/test": "^1.65.2",
     "@types/node": "^22.20.2",
     "electron": "^44.7.0",
     "electron-builder": "^26.15.3",
