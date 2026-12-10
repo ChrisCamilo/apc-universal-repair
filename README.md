@@ -42,7 +42,7 @@ The counts include the few tests a run skips where they don't apply, and the web
 
 - **No real API in the web E2E:** a stand-in answers each call, and a test checks every stand-in against the API's route list and schemas. A call left unanswered gets a 501 from a guard that fails the test; only the health check reaches the real API.
 - **Shared fixtures, locators and tags:** a test starts from fixtures (`signedIn`, `stock`), finds elements by their role through one locator file per area, and carries an area tag and kind tags (`@smoke`, `@a11y`, `@layout`…) from one list, which pick what runs.
-- **No flaky tests:** `failOnFlakyTests` fails the job when a test passes only on a retry, keeping the retry's trace for the fix, and `forbidOnly` fails a `test.only` left behind.
+- **Flaky tests fail the build:** `failOnFlakyTests` fails the job when a test passes only on a retry, keeping the retry's trace for the fix, and `forbidOnly` fails a `test.only` left behind.
 - **Accessibility:** every screen has an axe check of its labels, ARIA roles and contrast.
 - **Visual regression:** the base components are compared with reference screenshots in every style and mode, made in Playwright's Linux image so they hold on CI.
 - **Coverage:** each package's lines, branches and functions are in every CI run's summary, measured but not a gate yet. Lines run by the unit and component tests on main: `@apc/ui-spec` 100%, `@apc/tokens` 99.0%, `@apc/domain` 98.7%, `@apc/desktop` 96.8%, `@apc/mobile` 95.2%, `@apc/web` 82.7% and `@apc/api` 81.2% ([the run's summary](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48430787779)).
@@ -216,7 +216,7 @@ As contagens incluem os poucos testes que uma execução pula onde não se aplic
 
 - **Nenhuma API de verdade no E2E da web:** um substituto responde cada chamada, e um teste confere cada substituto contra a lista de rotas e os schemas da API. Uma chamada sem resposta recebe um 501 de uma guarda que reprova o teste; só o health check chega na API de verdade.
 - **Fixtures, locators e tags compartilhados:** um teste parte das fixtures (`signedIn`, `stock`), acha os elementos pelo papel deles por um arquivo de locators por área, e leva uma tag de área e tags de tipo (`@smoke`, `@a11y`, `@layout`…) de uma lista só, que escolhem o que roda.
-- **Nenhum teste instável:** o `failOnFlakyTests` reprova o job quando um teste só passa numa nova tentativa, guardando o trace dela para a correção, e o `forbidOnly` reprova um `test.only` esquecido.
+- **Teste instável derruba o build:** o `failOnFlakyTests` reprova o job quando um teste só passa numa nova tentativa, guardando o trace dela para a correção, e o `forbidOnly` reprova um `test.only` esquecido.
 - **Acessibilidade:** cada tela tem uma conferência do axe dos rótulos, papéis ARIA e contraste.
 - **Regressão visual:** os componentes base são comparados com screenshots de referência em cada estilo e modo, feitos na imagem Linux do Playwright para valerem no CI.
 - **Cobertura:** as linhas, os branches e as funções de cada pacote estão no resumo de cada execução do CI, medidos mas ainda não uma barreira. As linhas que os testes unitários e de componente rodam na main: `@apc/ui-spec` 100%, `@apc/tokens` 99,0%, `@apc/domain` 98,7%, `@apc/desktop` 96,8%, `@apc/mobile` 95,2%, `@apc/web` 82,7% e `@apc/api` 81,2% ([o resumo da execução](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48430787779)).
