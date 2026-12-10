@@ -4,15 +4,13 @@
 //   database tasks the app runs beside it (apps/api/src/db/tasks/tasks.ts), sharing their code through chunks/;
 // - migrations/: its SQL files, one folder per database, which the API applies on start (APC_MIGRATIONS_DIR);
 // - node_modules/: the two native modules esbuild can't bundle: better-sqlite3, which the workspace installs as
-//   better-sqlite3-multiple-ciphers to encrypt the SQLite file (pnpm-workspace.yaml), compiled for this Electron by
-//   @electron/rebuild, as its releases have no prebuilt binaries for it (which takes Visual Studio's C++ build tools),
-//   and sharp, whose binaries work on any Node.
-// The native modules only change with their versions or Electron's, so they are fetched again only then. On a
+//   better-sqlite3-multiple-ciphers to encrypt the SQLite file (pnpm-workspace.yaml), and sharp. Both come with
+//   prebuilt binaries on Node-API, which work in any Node and any Electron.
+// The native modules only change with their versions, so they are fetched again only then. On a
 // computer other than Windows only the JavaScript and the migrations are bundled, as the app ships for Windows only.
 import { execSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { rebuild } from "@electron/rebuild";
 import { build } from "esbuild";
 
 /** The desktop app's folder. */
@@ -71,25 +69,20 @@ cpSync(path.join(API, "prisma", "sqlite", "migrations"), path.join(OUT, "migrati
 if (process.platform === "win32") {
   const apiPackage = path.join(API, "package.json");
   const versions = Object.fromEntries(NATIVE.map((name) => [name, versionOf(apiPackage, name)]));
-  const electron = versionOf(path.join(DESKTOP, "package.json"), "electron");
-  const stamp = JSON.stringify({ electron, ...versions });
+  const stamp = JSON.stringify(versions);
   const stampFile = path.join(OUT, "node_modules", ".apc-stamp");
   if (!existsSync(stampFile) || readFileSync(stampFile, "utf8") !== stamp) {
     rmSync(path.join(OUT, "node_modules"), { recursive: true, force: true });
     writeFileSync(path.join(OUT, "package.json"), `${JSON.stringify({ name: "apc-server", private: true, type: "module", dependencies: versions }, null, 2)}\n`);
     execSync("npm install --omit=dev --ignore-scripts --no-audit --no-fund --no-package-lock", { cwd: OUT, stdio: "inherit" });
-    // projectRootPath keeps it in OUT: without it, it walks up and rebuilds the workspace's copy too, which the API's
-    // tests and dev server load in Node.
-    await rebuild({ buildPath: OUT, projectRootPath: OUT, electronVersion: electron, onlyModules: ["better-sqlite3"], force: true });
-    // Only the module and the compiled binary ship: not SQLite's sources nor the compiler's leftovers, ~70 MB.
+    // Only the module and Windows' binary ship: not SQLite's sources nor the other platforms' binaries, ~60 MB.
     const sqlite = path.join(OUT, "node_modules", "better-sqlite3");
-    const binary = path.join(sqlite, "build", "Release", "better_sqlite3.node");
-    const kept = readFileSync(binary);
-    for (const folder of ["build", "deps", "src", "bin"]) {
+    for (const folder of ["deps", "src"]) {
       rmSync(path.join(sqlite, folder), { recursive: true, force: true });
     }
-    mkdirSync(path.dirname(binary), { recursive: true });
-    writeFileSync(binary, kept);
+    for (const binary of readdirSync(path.join(sqlite, "prebuilds"))) {
+      if (binary !== "win32-x64.node") rmSync(path.join(sqlite, "prebuilds", binary));
+    }
     writeFileSync(stampFile, stamp);
   }
 }
