@@ -129,7 +129,7 @@ A **pnpm** + **Turborepo** monorepo:
 
 | Package | What it is |
 |---|---|
-| `apps/web` | Web app — React 19, Vite 8, Tailwind CSS 4, React Router 8 and Storybook 10 |
+| `apps/web` | Web app — React 19, Vite 8, Tailwind CSS 4, React Router 8 and Storybook 11 |
 | `apps/mobile` | Mobile app — React Native 0.88, with VisionCamera to read the server's QR code |
 | `apps/desktop` | Windows desktop app — Electron 44 with the web build, packaged by electron-builder |
 | `apps/api` | API — Fastify 5, Zod, Prisma 7 on SQLite or PostgreSQL, with sharp to reduce the photos |
@@ -303,7 +303,7 @@ Monorepo com **pnpm** + **Turborepo**:
 
 | Pacote | O que é |
 |---|---|
-| `apps/web` | App web — React 19, Vite 8, Tailwind CSS 4, React Router 8 e Storybook 10 |
+| `apps/web` | App web — React 19, Vite 8, Tailwind CSS 4, React Router 8 e Storybook 11 |
 | `apps/mobile` | App para celular — React Native 0.88, com o VisionCamera para ler o QR code do servidor |
 | `apps/desktop` | App desktop para Windows — Electron 44 com o build da web, empacotado pelo electron-builder |
 | `apps/api` | API — Fastify 5, Zod, Prisma 7 com SQLite ou PostgreSQL, e sharp para reduzir as fotos |

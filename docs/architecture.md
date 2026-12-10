@@ -354,7 +354,7 @@ Um id é `<escopo>.<componente>[.<slot>…]`, ex.: `common.dialog.header.close`,
 | `packages/domain` | The contract and the rules: Zod schemas of every request and response, the writing rule, search and sort, form checks, CSV reading and writing, the Mercado Livre listings, the API's route list. No UI, so web, mobile and the API behave the same. | TypeScript, Zod 4 |
 | `packages/ui-spec` | The component contracts: what a button, a dialog, a table, a tree or a tour does, the same on web and mobile. | TypeScript |
 | `packages/tokens` | The design tokens of the 4 styles and 2 modes, the typography, the icons, the style ids and the style guard. | TypeScript |
-| `apps/web` | The web app: login and sign-up, Dashboard with the Inventory and Catalog tabs, design system components. | React 19, Vite 8, Tailwind CSS 4, React Router 8, Storybook 10, fflate (the Mercado Livre zip) |
+| `apps/web` | The web app: login and sign-up, Dashboard with the Inventory and Catalog tabs, design system components. | React 19, Vite 8, Tailwind CSS 4, React Router 8, Storybook 11, fflate (the Mercado Livre zip) |
 | `apps/mobile` | The phone app, the same screens with React Native components, its Inventory on an encrypted copy of the server's inventory. | React Native 0.88, AsyncStorage, react-native-keychain, react-native-svg, image and document pickers |
 | `apps/desktop` | The Windows desktop app: the web build in an Electron window, the API forwarded through `app://apc`, and the local API started when it doesn't answer. | Electron 44, electron-builder (NSIS and portable) |
 | `apps/api` | The REST API: users (sign-up and login), items, item lists, photos, CSV import, the catalog and the change feed a phone's copy follows. Validates every request with the shared schemas. | Fastify 5, Prisma 7 (PostgreSQL with adapter-pg, or SQLite with adapter-better-sqlite3), sharp, @fastify/multipart; in development, @fastify/swagger with Swagger UI |
@@ -394,7 +394,7 @@ Um id é `<escopo>.<componente>[.<slot>…]`, ex.: `common.dialog.header.close`,
 | Web end-to-end tests | Playwright, at 1280×720 and 360×780, with its `@smoke` flows written in Gherkin through playwright-bdd |
 | Mobile tests | Jest with react-test-renderer |
 | Mobile end-to-end tests | Detox 20 through Jest, on an Android emulator |
-| Design system catalog | Storybook 10 |
+| Design system catalog | Storybook 11 |
 | Desktop app tests | Node test runner, and Playwright's Electron support for the smoke test |
 | Style recipes | tailwind-variants with tailwind-merge (web), `createStyles` over `StyleSheet` (mobile), both giving style ids |
 | CI | GitHub Actions: lint, typecheck, build, tests and E2E on every pull request |
@@ -410,7 +410,7 @@ Um id é `<escopo>.<componente>[.<slot>…]`, ex.: `common.dialog.header.close`,
 | `packages/domain` | O contrato e as regras: schemas Zod de cada requisição e resposta, a regra de escrita, busca e ordenação, as validações do formulário, a leitura e a escrita do CSV, os anúncios do Mercado Livre e a lista de rotas da API. Sem interface, para web, celular e API funcionarem igual. | TypeScript, Zod 4 |
 | `packages/ui-spec` | Os contratos dos componentes: o que um botão, um diálogo, uma tabela, uma árvore ou um tour fazem, igual na web e no celular. | TypeScript |
 | `packages/tokens` | Os tokens de design dos 4 estilos e 2 modos, a tipografia, os ícones, os ids de estilo e a guarda de estilos. | TypeScript |
-| `apps/web` | O app web: login e cadastro, Dashboard com as abas Estoque e Catálogo, componentes do design system. | React 19, Vite 8, Tailwind CSS 4, React Router 8, Storybook 10, fflate (o zip do Mercado Livre) |
+| `apps/web` | O app web: login e cadastro, Dashboard com as abas Estoque e Catálogo, componentes do design system. | React 19, Vite 8, Tailwind CSS 4, React Router 8, Storybook 11, fflate (o zip do Mercado Livre) |
 | `apps/mobile` | O app para celular, com as mesmas telas em componentes React Native, o Estoque dele numa cópia criptografada do estoque do servidor. | React Native 0.88, AsyncStorage, react-native-keychain, react-native-svg, seletores de imagem e de documentos |
 | `apps/desktop` | O app desktop para Windows: o build da web numa janela do Electron, a API encaminhada pelo `app://apc` e a API local ligada quando não responde. | Electron 44, electron-builder (NSIS e portátil) |
 | `apps/api` | A API REST: usuários (cadastro e login), itens, listas, fotos, importação de CSV, o catálogo e o feed de mudanças que a cópia do celular segue. Valida cada requisição com os schemas compartilhados. | Fastify 5, Prisma 7 (PostgreSQL com adapter-pg, ou SQLite com adapter-better-sqlite3), sharp, @fastify/multipart; em desenvolvimento, @fastify/swagger com o Swagger UI |
@@ -450,7 +450,7 @@ Um id é `<escopo>.<componente>[.<slot>…]`, ex.: `common.dialog.header.close`,
 | Testes de ponta a ponta da web | Playwright, em 1280×720 e 360×780, com os fluxos `@smoke` escritos em Gherkin pelo playwright-bdd |
 | Testes do celular | Jest com react-test-renderer |
 | Testes de ponta a ponta do celular | Detox 20 pelo Jest, num emulador Android |
-| Catálogo do design system | Storybook 10 |
+| Catálogo do design system | Storybook 11 |
 | Testes do app desktop | Test runner do Node, e o suporte a Electron do Playwright no smoke test |
 | Receitas de estilo | tailwind-variants com tailwind-merge (web), `createStyles` sobre o `StyleSheet` (celular), as duas dando os ids de estilo |
 | CI | GitHub Actions: lint, typecheck, build, testes e E2E em todo pull request |
