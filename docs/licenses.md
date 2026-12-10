@@ -17,11 +17,11 @@ APC Universal Repair is all rights reserved ([LICENSE](../LICENSE), `UNLICENSED`
 
 ### Every installed package, by license
 
-1455 packages, development ones included:
+1449 packages, development ones included:
 
 | License | Packages |
 |---|---|
-| MIT | 1188 |
+| MIT | 1182 |
 | ISC | 84 |
 | Apache-2.0 | 61 |
 | BSD-3-Clause | 41 |
@@ -109,11 +109,11 @@ O APC Universal Repair tem todos os direitos reservados ([LICENSE](../LICENSE), 
 
 ### Todos os pacotes instalados, por licença
 
-1455 pacotes, os de desenvolvimento inclusive:
+1449 pacotes, os de desenvolvimento inclusive:
 
 | Licença | Pacotes |
 |---|---|
-| MIT | 1188 |
+| MIT | 1182 |
 | ISC | 84 |
 | Apache-2.0 | 61 |
 | BSD-3-Clause | 41 |
