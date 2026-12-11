@@ -1,35 +1,77 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { share, table, totals } from "./coverage-summary.mjs";
+import { merge, share, table } from "./coverage-summary.mjs";
 
-// The coverage summary CI writes to its job's summary (scripts/coverage-summary.mjs): how it adds up an lcov report
-// and writes each package's row.
+// The coverage summary CI writes to its run's summary (scripts/coverage-summary.mjs): how it adds up a package's lcov
+// reports and writes each package's row.
 
-/** An lcov report of two files, as Node, Vitest and Jest write it. */
-const LCOV = [
+/** An lcov report of two files, as Node, Vitest and Jest write it: two functions named `a`, as two methods may be. */
+const UNIT = [
   "TN:",
   "SF:src/a.ts",
-  "FNF:4",
-  "FNH:3",
-  "BRF:10",
-  "BRH:5",
-  "LF:20",
-  "LH:18",
+  "FN:1,a",
+  "FN:5,anonymous_1",
+  "FN:9,a",
+  "FNDA:2,a",
+  "FNDA:0,anonymous_1",
+  "FNDA:0,a",
+  "FNF:3",
+  "FNH:1",
+  "BRDA:1,0,0,3",
+  "BRDA:1,0,1,-",
+  "BRF:2",
+  "BRH:1",
+  "DA:1,3",
+  "DA:2,0",
+  "DA:5,0",
+  "DA:9,1",
+  "LF:4",
+  "LH:2",
   "end_of_record",
   "SF:src/b.ts",
-  "FNF:1",
-  "FNH:1",
-  "BRF:0",
-  "BRH:0",
-  "LF:5",
-  "LH:2",
+  "DA:1,1",
+  "LF:1",
+  "LH:1",
   "end_of_record",
   "",
 ].join("\r\n");
 
-// Checks the lines, branches and functions of every file are added up, with Windows line endings too.
+/**
+ * The database tests' report of the same package, as another run numbers them: the anonymous function and the blocks
+ * get other numbers, and it loads a file the unit tests don't.
+ */
+const DATABASE = [
+  "TN:",
+  "SF:src/a.ts",
+  "FN:1,a",
+  "FN:5,anonymous_0",
+  "FN:9,a",
+  "FNDA:0,a",
+  "FNDA:4,anonymous_0",
+  "FNDA:0,a",
+  "BRDA:1,7,0,0",
+  "BRDA:1,7,1,5",
+  "DA:1,0",
+  "DA:2,4",
+  "DA:5,1",
+  "DA:9,0",
+  "end_of_record",
+  "SF:src/c.ts",
+  "DA:1,0",
+  "end_of_record",
+  "",
+].join("\n");
+
+// Checks one report's lines, branches and functions are added up over its files, with Windows line endings, and a
+// function that shares its name with another counts by its own FNDA.
 test("Repo: the coverage summary adds up an lcov report's files", () => {
-  assert.deepEqual(totals(LCOV), { lines: { found: 25, hit: 20 }, branches: { found: 10, hit: 5 }, functions: { found: 5, hit: 4 } });
+  assert.deepEqual(merge([UNIT]), { lines: { found: 5, hit: 3 }, branches: { found: 2, hit: 1 }, functions: { found: 3, hit: 1 } });
+});
+
+// Checks the API's unit and database reports count each line, branch and function once, as run when either ran it,
+// though the two runs number its anonymous functions and blocks apart (#657).
+test("Repo: the coverage summary joins a package's reports", () => {
+  assert.deepEqual(merge([UNIT, DATABASE]), { lines: { found: 6, hit: 5 }, branches: { found: 2, hit: 2 }, functions: { found: 3, hit: 2 } });
 });
 
 // Checks a share is written with one decimal and its counts, and a kind the code has none of as a dash, not 0% or NaN.
@@ -40,7 +82,7 @@ test("Repo: the coverage summary writes a share, or a dash when there is nothing
 
 // Checks the table has a row per package, by its name, with its lines, branches and functions.
 test("Repo: the coverage summary has a row per package", () => {
-  const summary = table({ "@apc/domain": totals(LCOV) });
+  const summary = table({ "@apc/domain": merge([UNIT]) });
   assert.match(summary, /^\| Package \| Lines \| Branches \| Functions \|$/m);
-  assert.match(summary, /^\| `@apc\/domain` \| 80\.0% \(20\/25\) \| 50\.0% \(5\/10\) \| 80\.0% \(4\/5\) \|$/m);
+  assert.match(summary, /^\| `@apc\/domain` \| 60\.0% \(3\/5\) \| 50\.0% \(1\/2\) \| 33\.3% \(1\/3\) \|$/m);
 });
