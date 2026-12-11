@@ -1425,7 +1425,7 @@
             { pt: 'A falha aparece na linha do PR (reporter `github`), com o relatório HTML e os traces guardados por 7 dias', en: 'A failure shows on the pull request line (`github` reporter), with the HTML report and traces kept for 7 days' },
             { pt: 'O relatório do E2E da web da última execução verde da main fica no site do Pages, em `/report/`', en: 'The web E2E report from main’s latest green run is on the Pages site, at `/report/`' },
             { pt: '`test.only` esquecido falha a execução (`forbidOnly`)', en: 'A forgotten `test.only` fails the run (`forbidOnly`)' },
-            { pt: 'A cobertura de cada pacote na página *Summary* da execução, e os relatórios lcov no artefato `coverage`: medida, não barreira, e sem os E2E', en: 'Each package’s coverage on the run’s *Summary* page, and the lcov reports in the `coverage` artifact: measured, not a gate, and without the E2E' },
+            { pt: 'A cobertura de cada pacote na página *Summary* da execução, e os relatórios lcov no artefato `coverage`: as linhas de cada pacote com um piso que reprova a execução, e sem os E2E', en: 'Each package’s coverage on the run’s *Summary* page, and the lcov reports in the `coverage` artifact: each package’s lines with a floor that fails the run, and without the E2E' },
             { pt: 'Detalhes na seção Gates', en: 'Details in the Gates section' }
           ],
           blocks: { pt: 'Qualquer job vermelho.', en: 'Any red job.' },
@@ -1730,7 +1730,14 @@
             { pt: 'Aplicar as migrations num banco vazio', en: 'Apply the migrations to an empty database' },
             { pt: 'Conferir que o banco bate com o schema', en: 'Check the database matches its schema' },
             { pt: 'Popular com o seed', en: 'Seed it' },
-            { pt: 'Testes da API contra o banco', en: 'API tests against the database' }
+            { pt: 'Testes da API contra o banco, medindo a cobertura deles', en: 'API tests against the database, measuring their coverage' }
+          ]
+        },
+        {
+          name: 'ci.yml · coverage', trigger: { pt: 'depois do lint-build-test e das migrations', en: 'after lint-build-test and the migrations' },
+          steps: [
+            { pt: 'Somar a cobertura de cada pacote, a da API com os testes de banco, no resumo da execução', en: 'Add up each package’s coverage, the API’s with its database tests, in the run’s summary' },
+            { pt: 'Falhar quando as linhas de um pacote ficam abaixo do piso dele', en: 'Fail when a package’s lines fall under its floor' }
           ]
         },
         {
