@@ -1,11 +1,12 @@
 import { DEVICE_KEY_ALGORITHM, signNonce, toBase64url } from '@apc/domain/device-crypto';
-import { itemListResponseSchema, type Item } from '@apc/domain/items';
+import { itemListResponseSchema, type Item, type ItemUpdate } from '@apc/domain/items';
 import { TEST_USERS } from '@apc/domain/test-users';
 import { callServer, type TestServer } from './server';
 
 // The server's computer, as the tests play it against the API a test file started (see server.ts): it logs a test user
 // in from its own device, as the desktop app does, to show what its Servidor dialog shows to type in (the address as
-// the emulator reaches it, the certificate's fingerprint and an entry code) and to read what the server holds.
+// the emulator reaches it, the certificate's fingerprint and an entry code), to read what the server holds and to change
+// an item there.
 
 /** What the phone types in to pair: the address, the fingerprint and the entry code. */
 export type PairingInvite = { address: string; fingerprint: string; entry: string };
@@ -55,6 +56,21 @@ export async function markTutorialSeen(server: TestServer, user = TEST_USERS[0])
 export async function serverItems(server: TestServer): Promise<Item[]> {
   const token = await logInFromComputer(server);
   return itemListResponseSchema.parse(await callServer(server, 'GET', '/items', undefined, token)).items;
+}
+
+/**
+ * Changes an item on the server, as the computer's Inventory saves an edit.
+ * @param server The API.
+ * @param code The part code of one of its brands.
+ * @param changes The fields to change, e.g. its minimum stock.
+ * @returns The item, changed.
+ */
+export async function changeServerItem(server: TestServer, code: string, changes: ItemUpdate): Promise<Item> {
+  const item = (await serverItems(server)).find((each) => each.brands.some((brand) => brand.code === code));
+  if (!item) {
+    throw new Error(`The server holds no item ${code}.`);
+  }
+  return callServer<Item>(server, 'PATCH', `/items/${item.id}`, changes, await logInFromComputer(server));
 }
 
 /** How long the phone has to send a change to the server, in ms: it syncs at once, or on its next round when offline. */
