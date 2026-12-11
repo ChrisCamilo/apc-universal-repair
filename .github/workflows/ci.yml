@@ -74,7 +74,7 @@ jobs:
         run: pnpm turbo run build
 
       # The unit and component tests, measuring the code they run: each package's coverage/lcov.info, added up per
-      # package, with the API's database tests, by the coverage job below. Coverage is measured, not a gate, and the
+      # package, with the API's database tests, by the coverage job below, which fails a package under its floor. The
       # E2E don't count toward it (docs/testing.md).
       - name: Unit tests, with their coverage
         run: pnpm turbo run test:coverage
@@ -189,8 +189,8 @@ jobs:
           path: apps/api/coverage/db-${{ matrix.database.name }}.info
           retention-days: 7
 
-  # Adds up each package's coverage, the API's with its database tests on both databases, in the run's summary
-  # (scripts/coverage-summary.mjs).
+  # Adds up each package's coverage, the API's with its database tests on both databases, in the run's summary, and
+  # fails when a package's lines are under its floor (FLOORS in scripts/coverage-summary.mjs).
   coverage:
     needs: [lint-build-test, migrations]
     runs-on: ubuntu-latest
