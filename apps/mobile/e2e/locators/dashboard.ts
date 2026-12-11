@@ -10,13 +10,14 @@ import { button } from './common';
 /**
  * Finds the Dashboard's header and bottom bar.
  * @param locale The language the screen is in.
- * @returns The header's title, as a tab names it, the tabs, Alertas and Conta.
+ * @returns The header's title, as a tab names it, the sync's status under it, the tabs, Alertas and Conta.
  */
 export function dashboard(locale: Locale = DEFAULT_LOCALE) {
   const texts = DASHBOARD_TEXTS[locale];
   const upper = (text: string) => text.toLocaleUpperCase(locale);
   return {
     title: (tab: string) => element(by.id('dashboard.dashboard.header.title').and(by.text(upper(tab)))),
+    syncStatus: element(by.id('dashboard.dashboard.header.sync.text')),
     inventoryTab: button(texts.tabs.inventory, locale),
     catalogTab: button(texts.tabs.catalog, locale),
     // Its name carries the unread count, which changes: found by its label's text.

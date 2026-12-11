@@ -4,6 +4,7 @@ import { INVENTORY_SCREEN_TEXTS } from '@apc/domain/inventory-texts';
 import { BRAND_FIELD_LABELS, ITEM_FIELD_LABELS, VEHICLE_FIELD_LABELS } from '@apc/domain/item-form';
 import { STOCK_STATUS_SHORT } from '@apc/domain/items';
 import { DEFAULT_LOCALE, type Locale } from '@apc/domain/locale';
+import { PHONE_TEXTS } from '../../src/app/phoneTexts';
 import { button, field } from './common';
 
 // The Inventory tab (src/features/inventory/InventoryTab.tsx), its cards, and the item's form and details
@@ -15,14 +16,16 @@ type Status = keyof (typeof STOCK_STATUS_SHORT)[Locale];
 /**
  * Finds the Inventory's elements.
  * @param locale The language the screen is in.
- * @returns The scrolling page, the round +, a text such as the counter, a card's name, a card's quantity or status, and
- * a quick status filter with its count.
+ * @returns The scrolling page, the round +, the copy's notice and its "Resolver conflitos", a text such as the counter,
+ * a card's name, a card's quantity or status, and a quick status filter with its count.
  */
 export function inventory(locale: Locale = DEFAULT_LOCALE) {
   const card = (name: string) => by.id('common.data-table.table.row').withDescendant(by.text(name));
   return {
     page: by.id('inventory.inventory-tab.scroll'),
     newItem: element(by.label(INVENTORY_SCREEN_TEXTS[locale].newItem)),
+    copy: element(by.id('inventory.inventory-tab.copy')),
+    settleConflicts: button(PHONE_TEXTS[locale].inventory.settleConflicts, locale),
     text: (text: string) => element(by.text(text)),
     item: (name: string) => element(by.id('inventory.inventory-tab.name').and(by.text(name))),
     quantity: (name: string) => element(by.id('inventory.inventory-tab.quantity.value').withAncestor(card(name))),
@@ -43,6 +46,7 @@ export function itemForm(locale: Locale = DEFAULT_LOCALE) {
     body: by.id('common.dialog.body'),
     name: field(ITEM_FIELD_LABELS[locale].name),
     category: field(ITEM_FIELD_LABELS[locale].category),
+    minQuantity: field(ITEM_FIELD_LABELS[locale].minQuantity),
     list: by.id('common.combobox.list'),
     option: (name: string) => element(by.id('common.combobox.list.option.text').and(by.text(name))),
     addVehicle: button(texts.addVehicle, locale),
