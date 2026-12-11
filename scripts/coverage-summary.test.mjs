@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { test } from "node:test";
-import { merge, share, table } from "./coverage-summary.mjs";
+import { checkFloors, FLOORS, merge, share, table } from "./coverage-summary.mjs";
 
 // The coverage summary CI writes to its run's summary (scripts/coverage-summary.mjs): how it adds up a package's lcov
 // reports and writes each package's row.
@@ -85,4 +87,53 @@ test("Repo: the coverage summary has a row per package", () => {
   const summary = table({ "@apc/domain": merge([UNIT]) });
   assert.match(summary, /^\| Package \| Lines \| Branches \| Functions \|$/m);
   assert.match(summary, /^\| `@apc\/domain` \| 60\.0% \(3\/5\) \| 50\.0% \(1\/2\) \| 33\.3% \(1\/3\) \|$/m);
+});
+
+/**
+ * A package's coverage whose tests run a given number of its 1,000 lines.
+ * @param {number} hit The lines run.
+ * @returns {import("./coverage-summary.mjs").Coverage} The coverage.
+ */
+const ofLines = (hit) => ({ lines: { found: 1000, hit }, branches: { found: 0, hit: 0 }, functions: { found: 0, hit: 0 } });
+
+// Checks a package at its floor or over it passes, and one under it fails, saying by how much (#658).
+test("Repo: the coverage floors pass a package at or over its floor and fail one under it", () => {
+  const floors = { "@apc/web": { lines: 82 } };
+  assert.equal(checkFloors({ "@apc/web": ofLines(820) }, { "@apc/web": ["lcov.info"] }, floors).passed, true);
+  assert.equal(checkFloors({ "@apc/web": ofLines(900) }, { "@apc/web": ["lcov.info"] }, floors).passed, true);
+  const under = checkFloors({ "@apc/web": ofLines(819) }, { "@apc/web": ["lcov.info"] }, floors);
+  assert.equal(under.passed, false);
+  assert.match(under.text, /`@apc\/web`: its tests run 81\.90% of its lines, 0\.10 points under its floor of 82%/);
+});
+
+// Checks a package with no floor, and a floor with no report, fail, so a new package can't go unchecked.
+test("Repo: the coverage floors fail a package with no floor or no report", () => {
+  assert.equal(checkFloors({ "@apc/new": ofLines(1000) }, { "@apc/new": ["lcov.info"] }, {}).passed, false);
+  assert.equal(checkFloors({}, {}, { "@apc/web": { lines: 82 } }).passed, false);
+});
+
+// Checks the API's floor waits for its database tests' reports: without them, as in a local run, it isn't checked;
+// with them, it is.
+test("Repo: the coverage floors check the API only with its database tests", () => {
+  const floors = { "@apc/api": { lines: 95, needs: "db" } };
+  const local = checkFloors({ "@apc/api": ofLines(720) }, { "@apc/api": ["lcov.info"] }, floors);
+  assert.equal(local.passed, true);
+  assert.match(local.text, /`@apc\/api` isn't checked/);
+  assert.equal(checkFloors({ "@apc/api": ofLines(720) }, { "@apc/api": ["db-sqlite.info", "lcov.info"] }, floors).passed, false);
+  assert.equal(checkFloors({ "@apc/api": ofLines(958) }, { "@apc/api": ["db-sqlite.info", "lcov.info"] }, floors).passed, true);
+});
+
+// Checks every package with a test:coverage script has its floor, so a new one is checked from its first run.
+test("Repo: every package that measures coverage has a floor", () => {
+  const root = path.join(import.meta.dirname, "..");
+  const measured = ["apps", "packages"]
+    .flatMap((workspace) => readdirSync(path.join(root, workspace)).map((folder) => path.join(root, workspace, folder, "package.json")))
+    .filter((file) => existsSync(file))
+    .map((file) => JSON.parse(readFileSync(file, "utf8")))
+    .filter((manifest) => manifest.scripts?.["test:coverage"] !== undefined)
+    .map((manifest) => manifest.name);
+  assert.ok(measured.length > 0);
+  for (const name of measured) {
+    assert.ok(FLOORS[name] !== undefined && FLOORS[name].lines <= 100, `${name} has no floor`);
+  }
 });

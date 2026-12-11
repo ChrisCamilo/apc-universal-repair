@@ -1,8 +1,8 @@
 // Writes each package's code coverage as a Markdown table (#615), from the lcov reports in its coverage/ folder: the
 // coverage/lcov.info its test:coverage writes, and for the API the db-<database>.info of its database tests, which
 // CI's migrations jobs write (#657). It is the share of lines, branches and functions those tests run. `pnpm
-// test:coverage` prints it after the tests, and CI's coverage job adds it to the run's summary. Coverage is measured,
-// not a gate: this never fails on a low number.
+// test:coverage` prints it after the tests, and CI's coverage job adds it to the run's summary. Then it checks each
+// package's lines against its floor (#658) and fails when one is under it.
 import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -15,7 +15,25 @@ const WORKSPACES = ["apps", "packages"];
 /**
  * @typedef {{ found: number, hit: number }} Count How many of a kind the code has, and how many the tests ran.
  * @typedef {{ lines: Count, branches: Count, functions: Count }} Coverage A package's coverage.
+ * @typedef {{ lines: number, needs?: string }} Floor The share of a package's lines its tests must run, in percent,
+ *   and the start of a report's name its share must include to be checked.
  */
+
+/**
+ * Each package's floor, a little under its share of lines when it was set (#658). Raise it by hand when the package's
+ * share goes up for good; never lower it to let a pull request through. The API's counts its database tests, whose
+ * reports (db-*.info) only CI's migrations jobs and `test:db:coverage` write: without one, its floor isn't checked.
+ * @type {Record<string, Floor>}
+ */
+export const FLOORS = {
+  "@apc/api": { lines: 95, needs: "db" },
+  "@apc/desktop": { lines: 96 },
+  "@apc/domain": { lines: 98 },
+  "@apc/mobile": { lines: 94.5 },
+  "@apc/tokens": { lines: 98.5 },
+  "@apc/ui-spec": { lines: 99.5 },
+  "@apc/web": { lines: 82 },
+};
 
 /**
  * Adds up a package's lcov reports, one or more, as the API's unit and database tests write them (#657): a line, branch
@@ -94,9 +112,46 @@ export function table(packages) {
   return ["### Code coverage", "", "| Package | Lines | Branches | Functions |", "|---|---|---|---|", ...rows, ""].join("\n");
 }
 
+/**
+ * Checks each package's lines against its floor: a package under its floor, with no floor or with no report fails.
+ * @param {Record<string, Coverage>} packages Each package's coverage, by its name.
+ * @param {Record<string, string[]>} reports The names of each package's reports, by its name.
+ * @param {Record<string, Floor>} floors Each package's floor, by its name.
+ * @returns {{ passed: boolean, text: string }} Whether every package checked is at or over its floor, and what the
+ *   check found, as Markdown under a heading.
+ */
+export function checkFloors(packages, reports, floors) {
+  /** @type {string[]} */
+  const found = [];
+  let passed = true;
+  for (const name of [...new Set([...Object.keys(packages), ...Object.keys(floors)])].sort()) {
+    const floor = floors[name];
+    const coverage = packages[name];
+    if (floor === undefined) {
+      passed = false;
+      found.push(`- \`${name}\` has no floor: add one to \`FLOORS\` in \`scripts/coverage-summary.mjs\`.`);
+    } else if (coverage === undefined) {
+      passed = false;
+      found.push(`- \`${name}\` has no coverage report.`);
+    } else if (floor.needs !== undefined && !(reports[name] ?? []).some((report) => report.startsWith(floor.needs))) {
+      found.push(`- \`${name}\` isn't checked: its floor counts its \`${floor.needs}*.info\` reports, which this run doesn't have.`);
+    } else {
+      const lines = coverage.lines.found === 0 ? 100 : (coverage.lines.hit / coverage.lines.found) * 100;
+      if (lines < floor.lines) {
+        passed = false;
+        found.push(`- \`${name}\`: its tests run ${lines.toFixed(2)}% of its lines, ${(floor.lines - lines).toFixed(2)} points under its floor of ${floor.lines}%.`);
+      }
+    }
+  }
+  const verdict = passed ? "Every package checked is at or over its floor." : "Coverage fails: test the code left untested, or give a new package its floor (docs/testing.md, Code coverage).";
+  return { passed, text: ["### Coverage floors", "", ...found, ...(found.length > 0 ? [""] : []), verdict, ""].join("\n") };
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   /** @type {Record<string, Coverage>} */
   const packages = {};
+  /** @type {Record<string, string[]>} */
+  const reportNames = {};
   for (const workspace of WORKSPACES) {
     for (const folder of readdirSync(path.join(ROOT, workspace)).sort()) {
       const reports = path.join(ROOT, workspace, folder, "coverage");
@@ -104,12 +159,15 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       if (files.length > 0) {
         const { name } = JSON.parse(readFileSync(path.join(ROOT, workspace, folder, "package.json"), "utf8"));
         packages[name] = merge(files.map((file) => readFileSync(path.join(reports, file), "utf8")));
+        reportNames[name] = files;
       }
     }
   }
-  const summary = table(packages);
+  const floors = checkFloors(packages, reportNames, FLOORS);
+  const summary = `${table(packages)}\n${floors.text}`;
   console.log(summary);
   if (process.env.GITHUB_STEP_SUMMARY) {
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`);
   }
+  process.exitCode = floors.passed ? 0 : 1;
 }
