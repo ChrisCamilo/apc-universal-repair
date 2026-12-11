@@ -120,9 +120,10 @@ describe('Mobile: sync away from the server', () => {
     await pullToSync();
     await waitFor(list.settleConflicts).toBeVisible().withTimeout(30000);
     await list.settleConflicts.tap();
-    await expect(settle.value(title, '2')).toBeVisible();
-    await expect(settle.value(title, '4')).toBeVisible();
-    await settle.keepMine(title).tap();
+    await expect(settle.card(title)).toBeVisible();
+    await expect(settle.value('2')).toBeVisible();
+    await expect(settle.value('4')).toBeVisible();
+    await settle.keepMine.tap();
     await waitFor(settle.card(title)).not.toExist().withTimeout(10000);
 
     await serverItemOnceSynced(server(), DISPUTED.code, (item) => item.minQuantity === 4);
