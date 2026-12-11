@@ -650,7 +650,7 @@ writes references of that system (`-win32.png`, `-darwin.png`) on its first run 
 
 ### Code coverage
 
-Each package measures how much of its code its unit and component tests run, and the API's database tests too: the share of its lines, branches and functions. Coverage is measured, not a gate: no number fails a run, and none is a target yet. The E2E don't count toward it: they run the built app in a browser, and what they cover is in the [coverage map](#coverage-map).
+Each package measures how much of its code its unit and component tests run, and the API's database tests too: the share of its lines, branches and functions. Each package's lines have a floor a run can't go under, a little under its share when it was set ([Floors](#floors)); the branches and functions are measured only. The E2E don't count toward it: they run the built app in a browser, and what they cover is in the [coverage map](#coverage-map).
 
 | Package | How it measures | Counts |
 |---|---|---|
@@ -667,6 +667,14 @@ Each package measures how much of its code its unit and component tests run, and
 **Reading it.** Each package writes `coverage/lcov.info`, in `.gitignore`, and the table adds up every `.info` report in a package's `coverage/`; the web and the phone also write `coverage/lcov-report/index.html`, which shows each file's lines the tests never run. A low share in a file points at the code to test, in the cheapest layer that catches its defects; a high one doesn't say the tests check what that code does. The tools count functions and branches differently (Node counts each function V8 compiles, Vitest and Jest the ones in the source), so compare a package with itself over time, not with another.
 
 **On CI,** the `lint-build-test` job runs each package's `test:coverage` in place of `pnpm test` and uploads every package's `coverage/` as the `coverage` artifact; each `migrations` job runs `test:db:coverage` on its database and uploads its report as `coverage-db-postgresql` or `coverage-db-sqlite`. All are kept 7 days. Once they pass, the `coverage` job adds them up and writes the table to the run's *Summary* page and its log. Turbo caches each package's reports with its tests, so a package that didn't change brings back its last ones.
+
+#### Floors
+
+`FLOORS` in `scripts/coverage-summary.mjs` holds each package's floor: the share of its lines its tests must run, less than a point under its share when it was set, rounded down to the half point. After the table, the summary checks each package against its floor, and fails `pnpm test:coverage` and CI's `coverage` job when one is under it, with no floor or with no report, saying which and by how much. The API's floor counts its database tests, so it is checked only when their reports are there: on CI, or locally after `test:db:coverage`; `pnpm test:coverage` alone says it isn't checked.
+
+- **Under the floor:** test the code the pull request left untested, in the cheapest layer that catches its defects. Never lower a floor to let a pull request through.
+- **The share went up for good:** raise the floor in the same pull request or a later one, to less than a point under the new share, so the gain is kept.
+- **A new package with `test:coverage`:** add its floor; `coverage-summary.test.mjs` fails while a package that measures coverage has none.
 
 ### Keeping the tests up
 
@@ -1298,7 +1306,7 @@ grava referências daquele sistema (`-win32.png`, `-darwin.png`) na primeira exe
 
 ### Cobertura de código
 
-Cada pacote mede quanto do seu código os testes unitários e de componente rodam, e a API também os seus testes de banco: a parcela das linhas, dos branches e das funções. A cobertura é medida, não é uma barreira: nenhum número reprova uma execução, e nenhum é meta ainda. Os E2E não contam para ela: eles rodam o app construído num navegador, e o que cobrem está no [mapa de cobertura](#mapa-de-cobertura).
+Cada pacote mede quanto do seu código os testes unitários e de componente rodam, e a API também os seus testes de banco: a parcela das linhas, dos branches e das funções. As linhas de cada pacote têm um piso abaixo do qual uma execução não pode ficar, um pouco abaixo da parcela de quando ele foi definido ([Pisos](#pisos)); os branches e as funções só são medidos. Os E2E não contam para ela: eles rodam o app construído num navegador, e o que cobrem está no [mapa de cobertura](#mapa-de-cobertura).
 
 | Pacote | Como mede | Conta |
 |---|---|---|
@@ -1315,6 +1323,14 @@ Cada pacote mede quanto do seu código os testes unitários e de componente roda
 **Lendo a cobertura.** Cada pacote escreve `coverage/lcov.info`, no `.gitignore`, e a tabela soma todo relatório `.info` do `coverage/` de um pacote; a web e o celular escrevem também `coverage/lcov-report/index.html`, que mostra as linhas de cada arquivo que os testes nunca rodam. Uma parcela baixa num arquivo aponta o código a testar, na camada mais barata que pega os defeitos dele; uma alta não diz que os testes conferem o que esse código faz. As ferramentas contam funções e branches de jeitos diferentes (o Node conta cada função que o V8 compila, o Vitest e o Jest as do código-fonte), então compare um pacote com ele mesmo ao longo do tempo, não com outro.
 
 **No CI,** o job `lint-build-test` roda o `test:coverage` de cada pacote no lugar de `pnpm test` e sobe o `coverage/` de cada pacote como o artefato `coverage`; cada job `migrations` roda o `test:db:coverage` no seu banco e sobe o relatório como `coverage-db-postgresql` ou `coverage-db-sqlite`. Todos ficam guardados por 7 dias. Quando eles passam, o job `coverage` os soma e escreve a tabela na página *Summary* da execução e no log dele. O Turbo guarda em cache os relatórios de cada pacote junto com os testes, então um pacote que não mudou traz de volta os últimos.
+
+#### Pisos
+
+O `FLOORS` do `scripts/coverage-summary.mjs` guarda o piso de cada pacote: a parcela das linhas que os testes dele precisam rodar, menos de um ponto abaixo da parcela de quando ele foi definido, arredondada para baixo até o meio ponto. Depois da tabela, o resumo confere cada pacote com o seu piso, e reprova o `pnpm test:coverage` e o job `coverage` do CI quando um fica abaixo dele, sem piso ou sem relatório, dizendo qual e por quanto. O piso da API conta os testes de banco, então só é conferido quando os relatórios deles estão lá: no CI, ou localmente depois do `test:db:coverage`; o `pnpm test:coverage` sozinho diz que ele não foi conferido.
+
+- **Abaixo do piso:** teste o código que o pull request deixou sem teste, na camada mais barata que pega os defeitos dele. Nunca baixe um piso para um pull request passar.
+- **A parcela subiu de vez:** suba o piso no mesmo pull request ou num seguinte, para menos de um ponto abaixo da parcela nova, e o ganho fica guardado.
+- **Um pacote novo com `test:coverage`:** acrescente o piso dele; o `coverage-summary.test.mjs` reprova enquanto um pacote que mede a cobertura não tiver piso.
 
 ### Mantendo os testes
 
