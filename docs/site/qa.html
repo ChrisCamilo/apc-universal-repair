@@ -1503,10 +1503,11 @@
           cmd: 'pnpm --filter @apc/mobile test:e2e',
           catches: [
             { pt: 'O build de release num emulador: o pareamento por HTTPS com o certificado fixado, a barra inferior, a lista do Estoque e o formulário do item', en: 'The release build on an emulator: pairing over HTTPS with the pinned certificate, the bottom bar, the Inventory list and the item form' },
-            { pt: 'A API de verdade, com um SQLite semeado por spec: o que o celular salva chega ao servidor', en: 'The real API, with a seeded SQLite per spec: what the phone saves reaches the server' }
+            { pt: 'A API de verdade, com um SQLite semeado por spec: o que o celular salva chega ao servidor', en: 'The real API, with a seeded SQLite per spec: what the phone saves reaches the server' },
+            { pt: 'O celular com o servidor desligado: as alterações esperam e chegam quando ele volta, e um conflito com o computador é resolvido', en: 'The phone with the server off: its changes wait and reach it once it is back, and a conflict with the computer is settled' }
           ],
           misses: [
-            { pt: 'Um aparelho de verdade, a câmera do QR Code e o celular offline', en: 'A real device, the QR code camera and the phone offline' },
+            { pt: 'Um aparelho de verdade, a câmera do QR Code e o Wi-Fi da loja', en: 'A real device, the QR code camera and the shop’s Wi-Fi' },
             { pt: 'Roda no CI à mão e antes de cada release (Actions → Android), nunca nos PRs', en: 'Runs on CI by hand and before each release (Actions → Android), never on pull requests' }
           ]
         },
