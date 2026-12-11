@@ -14,7 +14,9 @@ import { generate } from 'selfsigned';
 // and photos live in a folder of their own in the system's temporary folder, migrated and seeded with the test users and
 // sample items (prisma/seed.ts), so the tests never touch a database of this computer's, and each file starts from the
 // same data. The emulator's requests reach it from 127.0.0.1, which it takes for
-// the server's own computer: the app's device is authorized at once, with no wait for "Aguardando autorização".
+// the server's own computer: the app's device is authorized at once, with no wait for "Aguardando autorização". A test
+// can turn it off as the computer goes off (pauseServer) and on again as it was (resumeServer), to see the phone work
+// away from it.
 
 /** The API's folder. */
 const API_DIR = path.resolve(__dirname, '../../../api');
@@ -23,8 +25,8 @@ const START_TIMEOUT_MS = 60_000;
 
 /** The API started for the tests: its port and its certificate's fingerprint, as the pairing carries it. */
 export type TestServer = { port: number; fingerprint: string };
-/** The API's process and its folder, to stop and remove them after the tests. */
-export type RunningServer = TestServer & { process: ChildProcess; dir: string };
+/** The API's process, its environment and its folder, to stop it, start it again and remove its folder after the tests. */
+export type RunningServer = TestServer & { process: ChildProcess; env: NodeJS.ProcessEnv; dir: string };
 
 /**
  * Finds a port no program holds on the loopback.
@@ -132,16 +134,30 @@ export async function startServer(): Promise<RunningServer> {
   };
   runApiScript('scripts/db.ts', ['migrate'], env);
   runApiScript('prisma/seed.ts', [], env);
-  const child = spawn(process.execPath, ['--import', 'tsx', 'src/server.ts'], { cwd: API_DIR, env, stdio: 'ignore' });
-  const server: RunningServer = { port, fingerprint: fingerprintOf(new X509Certificate(made.cert)), process: child, dir };
+  const server = { port, fingerprint: fingerprintOf(new X509Certificate(made.cert)), env, dir };
+  try {
+    return { ...server, process: await launch(server) };
+  } catch (error) {
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    throw error;
+  }
+}
+
+/**
+ * Starts the API's process, and waits until it answers /health.
+ * @param server The API: its port, its certificate's fingerprint and its environment.
+ * @returns The process.
+ */
+async function launch(server: TestServer & { env: NodeJS.ProcessEnv }): Promise<ChildProcess> {
+  const child = spawn(process.execPath, ['--import', 'tsx', 'src/server.ts'], { cwd: API_DIR, env: server.env, stdio: 'ignore' });
   const endsAt = Date.now() + START_TIMEOUT_MS;
   for (;;) {
     try {
       await callServer(server, 'GET', '/health');
-      return server;
+      return child;
     } catch (error) {
       if (Date.now() > endsAt || child.exitCode !== null) {
-        await stopServer(server);
+        await exit(child);
         throw new Error(`The API didn't start: ${(error as Error).message}`);
       }
       await new Promise((resolve) => setTimeout(resolve, 500));
@@ -150,15 +166,40 @@ export async function startServer(): Promise<RunningServer> {
 }
 
 /**
+ * Stops the API's process, unless it has already exited.
+ * @param child The process.
+ */
+async function exit(child: ChildProcess): Promise<void> {
+  if (child.exitCode === null && child.signalCode === null) {
+    const exited = new Promise((resolve) => child.once('exit', resolve));
+    child.kill();
+    await exited;
+  }
+}
+
+/**
+ * Turns the API off, as the computer goes off, keeping its database and certificate for resumeServer.
+ * @param server The API.
+ */
+export async function pauseServer(server: RunningServer): Promise<void> {
+  await exit(server.process);
+}
+
+/**
+ * Turns the API on again after pauseServer, on the same port, with the same database and certificate, once it answers
+ * /health.
+ * @param server The API.
+ */
+export async function resumeServer(server: RunningServer): Promise<void> {
+  server.process = await launch(server);
+}
+
+/**
  * Stops the API and, once it has exited and let go of its SQLite file, removes its folder.
  * @param server The API.
  */
 export async function stopServer(server: RunningServer): Promise<void> {
-  if (server.process.exitCode === null) {
-    const exited = new Promise((resolve) => server.process.once('exit', resolve));
-    server.process.kill();
-    await exited;
-  }
+  await exit(server.process);
   rmSync(server.dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }
 
@@ -166,7 +207,7 @@ export async function stopServer(server: RunningServer): Promise<void> {
  * Starts the API before the file's tests and stops it after them, so each file starts from the seeded data.
  * @returns Gives the API, once started.
  */
-export function useTestServer(): () => TestServer {
+export function useTestServer(): () => RunningServer {
   let server: RunningServer | undefined;
   beforeAll(async () => {
     server = await startServer();
