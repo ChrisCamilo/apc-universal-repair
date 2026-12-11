@@ -74,10 +74,10 @@ jobs:
         run: pnpm turbo run build
 
       # The unit and component tests, measuring the code they run: each package's coverage/lcov.info, added up per
-      # package in the job's summary (scripts/coverage-summary.mjs). Coverage is measured, not a gate, and the E2E
-      # don't count toward it (docs/testing.md).
+      # package, with the API's database tests, by the coverage job below. Coverage is measured, not a gate, and the
+      # E2E don't count toward it (docs/testing.md).
       - name: Unit tests, with their coverage
-        run: pnpm test:coverage
+        run: pnpm turbo run test:coverage
 
       - name: Upload the coverage reports
         uses: actions/upload-artifact@v7
@@ -178,5 +178,41 @@ jobs:
       - name: Seed it
         run: pnpm --filter @apc/api db:seed
 
-      - name: API tests against the database
-        run: pnpm --filter @apc/api test:db
+      # The coverage job adds this database's report, coverage/db-<database>.info, to the API's unit tests' report.
+      - name: API tests against the database, with their coverage
+        run: pnpm --filter @apc/api test:db:coverage --report=db-${{ matrix.database.name }}.info
+
+      - name: Upload the coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-db-${{ matrix.database.name }}
+          path: apps/api/coverage/db-${{ matrix.database.name }}.info
+          retention-days: 7
+
+  # Adds up each package's coverage, the API's with its database tests on both databases, in the run's summary
+  # (scripts/coverage-summary.mjs).
+  coverage:
+    needs: [lint-build-test, migrations]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # The artifact keeps the folders from the repository's root: apps/<app>/coverage/ and packages/<package>/coverage/.
+      - name: Download the unit tests' coverage
+        uses: actions/download-artifact@v8
+        with:
+          name: coverage
+
+      - name: Download the database tests' coverage
+        uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-db-*
+          path: apps/api/coverage
+          merge-multiple: true
+
+      - name: Write the coverage summary
+        run: node scripts/coverage-summary.mjs
