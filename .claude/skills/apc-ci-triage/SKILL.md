@@ -17,7 +17,8 @@ gh run view <run-id> --log-failed
 | Workflow | Job | Failure artifact |
 |---|---|---|
 | `ci.yml` | `lint-build-test`: licenses, lint, typecheck, build, `test:coverage`, screenshots, web E2E | `coverage`, `screenshots`, `playwright-report` |
-| `ci.yml` | `migrations (sqlite / postgres)`: migrate, `db:check`, seed, `test:db` | none: the log |
+| `ci.yml` | `migrations (sqlite / postgresql)`: migrate, `db:check`, seed, `test:db:coverage` | `coverage-db-sqlite`, `coverage-db-postgresql` (the coverage, not the failure) |
+| `ci.yml` | `coverage`: adds up the coverage reports | none: the log |
 | `desktop.yml` | `smoke` (desktop E2E), `update` (the update test) | `desktop-playwright-report`, `desktop-update-test-data` |
 | `pages.yml` | `build` (demo E2E) | `demo-playwright-report` |
 | `android.yml` | `e2e` (Detox, by hand and before releases) | `android-e2e-artifacts` |

@@ -25,6 +25,8 @@
     "test:coverage": "node ../../scripts/test-coverage.mjs --import tsx \"src/**/*.test.ts\"",
     "pretest:db": "pnpm run db:generate",
     "test:db": "tsx --test --test-concurrency=1 \"src/**/*.db-test.ts\"",
+    "pretest:db:coverage": "pnpm run db:generate",
+    "test:db:coverage": "node ../../scripts/test-coverage.mjs --import tsx --test-concurrency=1 \"src/**/*.db-test.ts\" --report=db.info",
     "pretypecheck": "pnpm run db:generate",
     "typecheck": "tsc -p tsconfig.test.json"
   },

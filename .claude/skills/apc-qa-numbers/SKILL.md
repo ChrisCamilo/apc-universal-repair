@@ -30,14 +30,14 @@ The log is colored: strip the escapes before searching. Turbo replays a cached p
 | Layer | Where in the log | Line |
 |---|---|---|
 | Shared packages, API, desktop main process | `lint-build-test`, coverage step | Node's spec reporter: `ℹ tests N`, `ℹ skipped N`, one pair per package; `# tests N` is `scripts/`'s, under `licenses:check` |
-| API against each database | the `migrations (sqlite)` and `migrations (postgresql)` jobs | `# tests N` |
+| API against each database | the `migrations (sqlite)` and `migrations (postgresql)` jobs | `ℹ tests N` |
 | Web component | coverage step | Vitest's `Tests  N passed (N)`, beside `Test Files  68 passed` |
 | Screenshot | screenshots step | the second Vitest `Tests  N passed (N)`, 7 test files |
 | Phone | coverage step | Jest's `Tests:       1 skipped, 705 passed, 706 total` |
 | Web E2E, demo E2E | CI's E2E step, Pages' `build` job | Playwright's `226 passed (5.9m)` and `2 skipped` on their own lines; both sizes count |
 | Desktop E2E, update | Desktop's `smoke` and `update` jobs | `N passed` |
 | Phone E2E | Android's `e2e` job | Detox's `Tests: N passed` |
-| Coverage | coverage step: the table with the columns Package, Lines, Branches and Functions, from `scripts/coverage-summary.mjs`, also on the run's *Summary* | each package's lines |
+| Coverage | the `coverage` job: the table with the columns Package, Lines, Branches and Functions, from `scripts/coverage-summary.mjs`, also on the run's *Summary*; the API's row has its database tests in | each package's lines |
 
 Counts include the tests a run skips where they don't apply (`226 passed` and `2 skipped` are 228). Node prints the five Node packages in no fixed order: each pair follows its package's `##[group]@apc/<package>:test:coverage` line. Shared packages are the sum of `@apc/domain`, `@apc/tokens` and `@apc/ui-spec`. Note how many Gherkin scenarios and features the web E2E has (`apps/web/features/`).
 
