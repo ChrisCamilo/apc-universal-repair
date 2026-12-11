@@ -11,7 +11,8 @@ import { CONFLICT_MESSAGES } from '@apc/domain/sync-conflicts';
  * @returns A card by its title, a value it shows, and its "Manter do celular".
  */
 export function conflicts(locale: Locale = DEFAULT_LOCALE) {
-  const card = (title: string) => by.id('inventory.conflicts-dialog.list.card').and(by.label(title));
+  // Its title is a heading, which Android has in capitals.
+  const card = (title: string) => by.id('inventory.conflicts-dialog.list.card').withDescendant(by.text(title.toLocaleUpperCase(locale)));
   return {
     card: (title: string) => element(card(title)),
     value: (title: string, value: string) => element(by.text(value).withAncestor(card(title))),
