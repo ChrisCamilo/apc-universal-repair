@@ -349,47 +349,149 @@
         line-height: 1.3;
       }
 
-      /* Pipeline: the stations a change goes through. */
-      .stations {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
-        gap: 8px;
-        counter-reset: station;
+      /* Pipeline: the stations on a belt the pull request moves along, bending with the screen's width. */
+      .stage {
+        position: relative;
+        border-radius: 14px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
+        background: var(--panel) linear-gradient(180deg, var(--sheen), transparent 42%);
+      }
+      .stage > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .belt {
+        fill: none;
+        stroke: color-mix(in srgb, var(--hairline) 70%, transparent);
+        stroke-width: 12;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .run {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 3;
+        stroke-dasharray: 1 15;
+        stroke-linecap: round;
+        animation: run 900ms linear infinite;
+      }
+      .chev {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      @keyframes run {
+        to {
+          stroke-dashoffset: -16;
+        }
+      }
+      .tok {
+        filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 85%, transparent));
+      }
+      .tok circle {
+        fill: var(--accent);
+        transition: fill 250ms var(--ease);
+      }
+      .tok text {
+        fill: var(--on-accent);
+        font: 700 13px var(--display);
+        letter-spacing: 0.06em;
+        text-anchor: middle;
+        dominant-baseline: central;
       }
       .station {
-        position: relative;
-        text-align: left;
-        padding: 10px 12px;
+        position: absolute;
+        z-index: 1;
+        transform: translate(-50%, -22px);
+        width: 126px;
+        padding: 0;
+        border: 0;
         border-radius: 12px;
-        border: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
-        background: var(--panel);
+        background: none;
         cursor: pointer;
-        display: grid;
-        gap: 2px;
-        transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        text-align: center;
       }
-      .station::before {
-        counter-increment: station;
-        content: counter(station, decimal-leading-zero);
-        font: 700 0.78rem var(--display);
-        letter-spacing: 0.1em;
-        color: var(--text-muted);
+      .station i {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font: 700 0.95rem var(--display);
+        font-style: normal;
+        letter-spacing: 0.06em;
+        background: var(--panel-raised);
+        border: 2px solid var(--hairline);
+        transition: border-color 300ms var(--ease), background-color 300ms var(--ease), box-shadow 300ms var(--ease);
       }
       .station span {
-        font: 600 0.95rem/1.2 var(--display);
+        padding: 1px 6px;
+        font: 600 0.9rem/1.15 var(--display);
         letter-spacing: 0.05em;
         text-transform: uppercase;
       }
-      .station:hover {
+      .station:hover i {
         border-color: var(--accent);
       }
-      .station[aria-pressed='true'] {
-        background: var(--accent);
-        color: var(--on-accent);
-        border-color: var(--accent);
+      .station[aria-pressed='true'] span {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 4px;
       }
-      .station[aria-pressed='true']::before {
-        color: inherit;
+      .station.lit i {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 20%, var(--panel-raised));
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 14%, transparent);
+        animation: lit 500ms var(--ease);
+      }
+      @keyframes lit {
+        from {
+          transform: scale(1.3);
+        }
+      }
+      .line-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .cap {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 30px;
+        font: 600 1.05rem/1.3 var(--display);
+        letter-spacing: 0.03em;
+      }
+      .cap::before {
+        content: '';
+        flex: none;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--c, var(--accent));
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--c, var(--accent)) 25%, transparent);
+        animation: blink 1.4s infinite;
+      }
+      @keyframes blink {
+        50% {
+          box-shadow: 0 0 0 1px color-mix(in srgb, var(--c, var(--accent)) 25%, transparent);
+        }
+      }
+      .paused *,
+      .paused *::before {
+        animation-play-state: paused !important;
       }
       .detail {
         display: grid;
@@ -934,6 +1036,7 @@
         *::before,
         *::after {
           transition: none !important;
+          animation: none !important;
         }
       }
     </style>
@@ -965,7 +1068,15 @@
         <span class="eyebrow" data-t="pipeEyebrow"></span>
         <h2 data-t="pipeTitle"></h2>
         <p class="lede" data-t="pipeLede"></p>
-        <div class="stations" id="stations"></div>
+        <div class="stage" id="stage">
+          <svg id="belt" aria-hidden="true"></svg>
+          <div id="stations" role="group" data-t-label="stationsLabel"></div>
+        </div>
+        <div class="line-bar">
+          <p class="cap" id="line-cap"></p>
+          <button class="btn" type="button" id="anim-pause" aria-pressed="false"></button>
+        </div>
+        <div class="legend" id="line-keys"></div>
         <div class="panel detail" id="station-detail" aria-live="polite"></div>
         <h3 data-t="criteriaTitle"></h3>
         <p class="lede" data-t="criteriaLede"></p>
@@ -1207,8 +1318,19 @@
         pipeEyebrow: { pt: 'Linha de revisão', en: 'Inspection line' },
         pipeTitle: { pt: 'Da task ao app instalado', en: 'From the task to the installed app' },
         pipeLede: {
-          pt: 'Onze estações. Clique numa para ver o que acontece nela, o que é conferido e o que faz a mudança parar ali.',
-          en: 'Eleven stations. Click one to see what happens there, what is checked and what stops the change there.'
+          pt: 'Onze estações numa linha de montagem. O pull request anda por elas, e o que acontece com ele aparece também nas seções abaixo. Clique numa estação para ver o que acontece nela, o que é conferido e o que faz a mudança parar ali.',
+          en: 'Eleven stations on an assembly line. The pull request moves along them, and what happens to it shows in the sections below too. Click a station to see what happens there, what is checked and what stops the change there.'
+        },
+        stationsLabel: { pt: 'Estações da linha', en: 'Stations of the line' },
+        pauseAnim: { pt: 'Pausar animação', en: 'Pause the animation' },
+        resumeAnim: { pt: 'Continuar animação', en: 'Resume the animation' },
+        keyPath: { pt: 'caminho da mudança', en: 'the change’s path' },
+        keyPr: { pt: 'o pull request', en: 'the pull request' },
+        capGo: { pt: 'A mudança sai da task e anda pela linha, estação por estação.', en: 'The change leaves its task and moves down the line, station by station.' },
+        capEnd: { pt: 'Entregue. A próxima task já espera na fila.', en: 'Delivered. The next task is already waiting.' },
+        capStill: {
+          pt: 'Animação parada: a mudança já passou pelas onze estações. Escolha uma para ver o que ela confere.',
+          en: 'Animation stopped: the change has gone through all eleven stations. Pick one to see what it checks.'
         },
         layersEyebrow: { pt: 'Estratégia', en: 'Strategy' },
         layersTitle: { pt: 'As camadas de teste', en: 'The layers of tests' },
@@ -1995,10 +2117,18 @@
         });
       }
 
+      // The buttons are made once, since the line places them and lights them as the pull request goes by.
       function renderStations() {
-        $('stations').innerHTML = STATIONS.map(function (s, i) {
-          return '<button class="station" type="button" data-station="' + i + '" aria-pressed="' + (i === state.station) + '" aria-controls="station-detail"><span>' + L(s.name) + '</span></button>';
-        }).join('');
+        var box = $('stations');
+        if (!box.children.length) {
+          box.innerHTML = STATIONS.map(function (s, i) {
+            return '<button class="station" type="button" data-station="' + i + '" aria-controls="station-detail"><i>' + String(i + 1).padStart(2, '0') + '</i><span></span></button>';
+          }).join('');
+        }
+        [].forEach.call(box.children, function (b, i) {
+          b.setAttribute('aria-pressed', String(i === state.station));
+          b.lastChild.textContent = L(STATIONS[i].name);
+        });
         var s = STATIONS[state.station];
         $('station-detail').innerHTML =
           '<div class="detail-head"><h3>' + String(state.station + 1).padStart(2, '0') + ' · ' + L(s.name) + ' ' + badge(s.status) + '</h3>' +
@@ -2183,6 +2313,195 @@
         }).join('');
       }
 
+      // The assembly line. The pull request moves along the belt and lights each station it passes; at the installed
+      // app it waits a moment and starts again. With reduced motion the line shows the change already gone through.
+      var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function setC(el, c) {
+        if (el && el.getAttribute('class') !== c) el.setAttribute('class', c);
+      }
+      var LINE = (function () {
+        var SPD = 200;
+        var CAP = { go: UI.capGo, end: UI.capEnd };
+        var KEYS = [
+          ['<path d="M2 6H30M24 1l6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>', UI.keyPath],
+          ['<circle cx="17" cy="6" r="6" fill="var(--accent)"/>', UI.keyPr]
+        ];
+        var svg = null, belt = null, tok = null, btns = [];
+        var lens = [], total = 0;
+        var TL = [], si = 0, prog = 0, mode = 'go', cyc = 0;
+        var started = false, still = false, paused = false, last = 0;
+        function sc() {
+          return cyc % 2 === 0 ? 'A' : 'B';
+        }
+        function build() {
+          TL = [
+            { m: 'go', from: function () { return 0; }, to: function () { return total; } },
+            { m: 'end', ms: function () { return 2400; } }
+          ];
+        }
+        function capText() {
+          if (still) return L(UI.capStill);
+          var c = CAP[mode];
+          return L(c[sc()] || c);
+        }
+        function layout() {
+          var stage = $('stage');
+          var W = stage.clientWidth;
+          if (!W) return;
+          var cols = W >= 980 ? 6 : W >= 720 ? 4 : W >= 500 ? 3 : 2;
+          var px = W >= 500 ? 92 : 72;
+          var rh = W >= 500 ? 172 : 162;
+          var top = 64;
+          stage.style.height = top + (Math.ceil(STATIONS.length / cols) - 1) * rh + 132 + 'px';
+          var P = STATIONS.map(function (s, i) {
+            var r = Math.floor(i / cols);
+            var c = r % 2 ? cols - 1 - (i % cols) : i % cols;
+            return { x: px + (c * (W - 2 * px)) / (cols - 1), y: top + r * rh };
+          });
+          // A row runs straight; the belt turns to the next row on the side it reached.
+          function seg(a, b) {
+            if (a.y === b.y) return ' L' + b.x + ' ' + b.y;
+            var k = a.x > W / 2 ? 66 : -66;
+            return ' C' + (a.x + k) + ' ' + a.y + ' ' + (b.x + k) + ' ' + b.y + ' ' + b.x + ' ' + b.y;
+          }
+          var d = 'M' + P[0].x + ' ' + P[0].y;
+          var upTo = [d];
+          for (var i = 1; i < P.length; i++) {
+            d += seg(P[i - 1], P[i]);
+            upTo.push(d);
+          }
+          svg = $('belt');
+          svg.innerHTML = '<path class="belt" d="' + d + '"/><path class="run" d="' + d + '"/>' +
+            '<path id="belt-meas" d="" style="visibility:hidden;fill:none"/><g class="tok"><circle r="16"/><text>PR</text></g>';
+          belt = svg.querySelector('.belt');
+          tok = svg.querySelector('.tok');
+          var meas = $('belt-meas');
+          lens = upTo.map(function (p) {
+            meas.setAttribute('d', p);
+            return meas.getTotalLength();
+          });
+          total = lens[lens.length - 1];
+          var chev = '';
+          for (i = 0; i < P.length - 1; i++) {
+            var m = (lens[i] + lens[i + 1]) / 2;
+            var p = belt.getPointAtLength(m);
+            var q = belt.getPointAtLength(m + 1);
+            chev += '<path class="chev" d="M-5 -6 L3 0 L-5 6" transform="translate(' + p.x + ' ' + p.y + ') rotate(' + (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI + ')"/>';
+          }
+          svg.querySelector('.run').insertAdjacentHTML('afterend', chev);
+          btns = [].slice.call($('stations').children);
+          btns.forEach(function (b, i) {
+            b.style.left = P[i].x + 'px';
+            b.style.top = P[i].y + 'px';
+          });
+          apply();
+          place();
+        }
+        function apply() {
+          var cap = $('line-cap');
+          setC(cap, 'cap');
+          if (cap.textContent !== capText()) cap.textContent = capText();
+        }
+        function enter(i) {
+          si = i;
+          prog = 0;
+          mode = TL[i].m;
+          if (i === 0) btns.forEach(function (b) { b.classList.remove('lit'); });
+          apply();
+        }
+        function next() {
+          if (si + 1 < TL.length) return enter(si + 1);
+          cyc++;
+          build();
+          enter(0);
+        }
+        function place() {
+          if (!tok) return;
+          var s = TL[si];
+          var l = total;
+          if (!s.ms) {
+            l = Math.min(s.from() + prog, s.to());
+            btns.forEach(function (b, i) {
+              if (lens[i] <= l + 0.5) b.classList.add('lit');
+            });
+          }
+          var p = belt.getPointAtLength(l);
+          tok.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ')');
+        }
+        function tick(dt) {
+          var s = TL[si];
+          if (s.ms) {
+            prog += dt;
+            if (prog >= s.ms()) next();
+          } else {
+            prog += (dt / 1000) * SPD;
+            if (prog >= s.to() - s.from()) {
+              prog = s.to() - s.from();
+              place();
+              next();
+            }
+          }
+          place();
+        }
+        function showStill() {
+          still = true;
+          cyc = 1;
+          build();
+          enter(TL.length - 1);
+          btns.forEach(function (b) { b.classList.add('lit'); });
+          place();
+        }
+        function loop(t) {
+          var dt = Math.min(64, t - last);
+          last = t;
+          if (!paused && tok) tick(dt);
+          requestAnimationFrame(loop);
+        }
+        // The language changed: the captions, the keys and the pause button again.
+        function refresh() {
+          var pb = $('anim-pause');
+          pb.hidden = RM;
+          pb.textContent = L(paused ? UI.resumeAnim : UI.pauseAnim);
+          pb.setAttribute('aria-pressed', String(paused));
+          $('line-keys').innerHTML = KEYS.map(function (k) {
+            return '<span><svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true">' + k[0] + '</svg> ' + L(k[1]) + '</span>';
+          }).join('');
+          if (started) {
+            apply();
+            place();
+          }
+        }
+        function start() {
+          started = true;
+          btns = [].slice.call($('stations').children);
+          build();
+          if (RM) {
+            showStill();
+          } else {
+            enter(0);
+            requestAnimationFrame(function (t) {
+              last = t;
+              loop(t);
+            });
+          }
+          new ResizeObserver(layout).observe($('stage'));
+        }
+        function restart() {
+          if (!started) return;
+          if (RM) return showStill();
+          cyc = 0;
+          build();
+          enter(0);
+          place();
+        }
+        function togglePause() {
+          paused = !paused;
+          document.documentElement.classList.toggle('paused', paused);
+          refresh();
+        }
+        return { start: start, refresh: refresh, restart: restart, togglePause: togglePause };
+      })();
+
       function renderAll() {
         renderChrome();
         renderGauges();
@@ -2198,6 +2517,7 @@
         renderCharters();
         renderRules();
         renderGaps();
+        LINE.refresh();
         $('notes').value = state.notes;
       }
 
@@ -2207,6 +2527,7 @@
         var d = b.dataset;
         var root = document.documentElement;
         if (d.copy) return copy(d.copy);
+        if (b.id === 'anim-pause') return LINE.togglePause();
         if (d.lang) {
           lang = d.lang;
           save('lang', lang);
@@ -2339,6 +2660,7 @@
       document.documentElement.dataset.style = load('style', 'eighties');
       document.documentElement.dataset.mode = load('mode', 'night');
       renderAll();
+      LINE.start();
     </script>
   </body>
 </html>
