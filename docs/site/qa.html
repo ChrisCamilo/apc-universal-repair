@@ -49,6 +49,7 @@
         --ok: #4caf7a;
         --warn: #e0b030;
         --gap: #e0605a;
+        --bug: #b48ae0;
         --display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
         --body: 'Barlow', system-ui, sans-serif;
         --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
@@ -88,6 +89,7 @@
         --ok: #1d7a48;
         --warn: #8a6300;
         --gap: #b02a24;
+        --bug: #6a3d9a;
         color-scheme: light;
       }
       * {
@@ -349,47 +351,529 @@
         line-height: 1.3;
       }
 
-      /* Pipeline: the stations a change goes through. */
-      .stations {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
-        gap: 8px;
-        counter-reset: station;
+      /* Pipeline: the stations on a belt the pull request moves along, bending with the screen's width. */
+      .stage {
+        position: relative;
+        border-radius: 14px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
+        background: var(--panel) linear-gradient(180deg, var(--sheen), transparent 42%);
+      }
+      .stage > svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .belt {
+        fill: none;
+        stroke: color-mix(in srgb, var(--hairline) 70%, transparent);
+        stroke-width: 12;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .run {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 3;
+        stroke-dasharray: 1 15;
+        stroke-linecap: round;
+        animation: run 900ms linear infinite;
+      }
+      .chev {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 2.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      @keyframes run {
+        to {
+          stroke-dashoffset: -16;
+        }
+      }
+      .tok {
+        filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 85%, transparent));
+      }
+      .tok circle {
+        fill: var(--accent);
+        transition: fill 250ms var(--ease);
+      }
+      .tok text {
+        fill: var(--on-accent);
+        font: 700 13px var(--display);
+        letter-spacing: 0.06em;
+        text-anchor: middle;
+        dominant-baseline: central;
       }
       .station {
-        position: relative;
-        text-align: left;
-        padding: 10px 12px;
+        position: absolute;
+        z-index: 1;
+        transform: translate(-50%, -22px);
+        width: 126px;
+        padding: 0;
+        border: 0;
         border-radius: 12px;
-        border: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
-        background: var(--panel);
+        background: none;
         cursor: pointer;
-        display: grid;
-        gap: 2px;
-        transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        text-align: center;
       }
-      .station::before {
-        counter-increment: station;
-        content: counter(station, decimal-leading-zero);
-        font: 700 0.78rem var(--display);
-        letter-spacing: 0.1em;
-        color: var(--text-muted);
+      .station i {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font: 700 0.95rem var(--display);
+        font-style: normal;
+        letter-spacing: 0.06em;
+        background: var(--panel-raised);
+        border: 2px solid var(--hairline);
+        transition: border-color 300ms var(--ease), background-color 300ms var(--ease), box-shadow 300ms var(--ease);
       }
       .station span {
-        font: 600 0.95rem/1.2 var(--display);
+        padding: 1px 6px;
+        font: 600 0.9rem/1.15 var(--display);
         letter-spacing: 0.05em;
         text-transform: uppercase;
       }
-      .station:hover {
+      .station:hover i {
         border-color: var(--accent);
       }
-      .station[aria-pressed='true'] {
-        background: var(--accent);
-        color: var(--on-accent);
-        border-color: var(--accent);
+      .station[aria-pressed='true'] span {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 4px;
       }
-      .station[aria-pressed='true']::before {
-        color: inherit;
+      .station.lit i {
+        border-color: var(--accent);
+        background: color-mix(in srgb, var(--accent) 20%, var(--panel-raised));
+        box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 14%, transparent);
+        animation: lit 500ms var(--ease);
+      }
+      @keyframes lit {
+        from {
+          transform: scale(1.3);
+        }
+      }
+      .line-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .cap {
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 30px;
+        font: 600 1.05rem/1.3 var(--display);
+        letter-spacing: 0.03em;
+      }
+      .cap::before {
+        content: '';
+        flex: none;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--c, var(--accent));
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--c, var(--accent)) 25%, transparent);
+        animation: blink 1.4s infinite;
+      }
+      @keyframes blink {
+        50% {
+          box-shadow: 0 0 0 1px color-mix(in srgb, var(--c, var(--accent)) 25%, transparent);
+        }
+      }
+      .back {
+        fill: none;
+        stroke: var(--gap);
+        stroke-width: 5;
+        stroke-dasharray: 8 8;
+        stroke-linecap: round;
+        opacity: 0;
+        animation: run 800ms linear infinite reverse;
+        transition: opacity 300ms var(--ease);
+      }
+      .back.hot {
+        opacity: 1;
+      }
+      .bugp {
+        fill: none;
+        stroke: var(--bug);
+        stroke-width: 2.5;
+        stroke-dasharray: 2 9;
+        stroke-linecap: round;
+        opacity: 0.45;
+        transition: opacity 300ms var(--ease), stroke-width 300ms var(--ease);
+      }
+      .bugp.hot {
+        opacity: 1;
+        stroke-width: 4.5;
+        stroke-dasharray: 8 8;
+        animation: run 800ms linear infinite reverse;
+      }
+      .tok.bad circle {
+        fill: var(--gap);
+      }
+      .tok.bug circle {
+        fill: var(--bug);
+      }
+      .tok.good circle {
+        fill: var(--ok);
+      }
+      .station.busy i {
+        border-color: var(--accent);
+        animation: busy 1s ease-in-out infinite;
+      }
+      .station.fail i {
+        border-color: var(--gap);
+        background: color-mix(in srgb, var(--gap) 28%, var(--panel-raised));
+        box-shadow: 0 0 0 8px color-mix(in srgb, var(--gap) 18%, transparent);
+        animation: shake 450ms;
+      }
+      .station.pass i {
+        border-color: var(--ok);
+        background: color-mix(in srgb, var(--ok) 26%, var(--panel-raised));
+        box-shadow: 0 0 0 8px color-mix(in srgb, var(--ok) 18%, transparent);
+      }
+      @keyframes busy {
+        50% {
+          box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 22%, transparent);
+        }
+      }
+      @keyframes shake {
+        25% {
+          transform: translateX(-5px);
+        }
+        75% {
+          transform: translateX(5px);
+        }
+      }
+      /* A path's label, shown while the pull request is on it. */
+      .plbl {
+        position: absolute;
+        z-index: 1;
+        transform: translate(-50%, -50%);
+        padding: 2px 9px;
+        border-radius: 7px;
+        border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+        background: var(--panel);
+        color: var(--c);
+        font: 600 0.8rem var(--display);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 300ms var(--ease);
+      }
+      .plbl.hot {
+        opacity: 1;
+      }
+      .cap.bad {
+        --c: var(--gap);
+      }
+      .cap.bug {
+        --c: var(--bug);
+      }
+      .cap.good {
+        --c: var(--ok);
+      }
+
+      /* CI's workflows in parallel, in step with the line: from the pull request to the merge and Pages. */
+      .runs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .runs b {
+        padding: 1px 10px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 70%, transparent);
+        color: var(--text-muted);
+        font: 600 0.75rem var(--display);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        transition: border-color 300ms var(--ease), color 300ms var(--ease);
+      }
+      .runs b.on {
+        border-color: var(--accent);
+        color: var(--text);
+      }
+      .runs b.bad {
+        border-color: var(--gap);
+        color: var(--text);
+      }
+      .runs b.good {
+        border-color: var(--ok);
+        color: var(--text);
+      }
+      .flow {
+        position: relative;
+        display: grid;
+        grid-template-columns: minmax(0, 170px) minmax(0, 1fr) minmax(0, 200px);
+        gap: 28px 60px;
+        align-items: center;
+      }
+      .wires {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        overflow: visible;
+      }
+      .wire {
+        fill: none;
+        stroke: color-mix(in srgb, var(--hairline) 80%, transparent);
+        stroke-width: 2;
+        transition: stroke 300ms var(--ease), opacity 300ms var(--ease);
+      }
+      .wire.live {
+        stroke: var(--accent);
+        stroke-width: 2.5;
+        stroke-dasharray: 6 6;
+        animation: run 700ms linear infinite;
+      }
+      .wire.ok {
+        stroke: var(--ok);
+      }
+      .wire.bad {
+        stroke: var(--gap);
+        stroke-width: 2.5;
+      }
+      .wire.off {
+        opacity: 0.18;
+      }
+      .arrowhead {
+        fill: var(--text-muted);
+      }
+      .node,
+      .lane {
+        position: relative;
+        border-radius: 12px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
+        background: var(--panel);
+        transition: border-color 300ms var(--ease), box-shadow 300ms var(--ease), opacity 300ms var(--ease);
+      }
+      .node {
+        padding: 12px 14px;
+        font: 600 1rem/1.2 var(--display);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .node small {
+        display: block;
+        margin-top: 4px;
+        font: 400 0.82rem/1.35 var(--body);
+        letter-spacing: 0;
+        text-transform: none;
+        color: var(--text-muted);
+      }
+      .node.run,
+      .lane.run {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+      }
+      .node.done,
+      .lane.done {
+        border-color: var(--ok);
+      }
+      .node.bad,
+      .lane.fail {
+        border-color: var(--gap);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--gap) 20%, transparent);
+      }
+      .lanes {
+        display: grid;
+        gap: 10px;
+      }
+      .lane {
+        padding: 10px 14px;
+      }
+      .lane.off {
+        opacity: 0.38;
+      }
+      .lane header {
+        display: grid;
+        line-height: 1.3;
+      }
+      .lane header b {
+        font: 600 0.95rem var(--display);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .lane header small {
+        color: var(--text-muted);
+        font-size: 0.8rem;
+      }
+      .lane .skip {
+        display: none;
+        color: var(--text-muted);
+      }
+      .lane.off .skip {
+        display: inline;
+      }
+      .ci-steps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 7px;
+      }
+      .ci-steps span {
+        padding: 1px 9px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 70%, transparent);
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        transition: border-color 250ms var(--ease), background-color 250ms var(--ease), color 250ms var(--ease);
+      }
+      .ci-steps span.run {
+        border-color: var(--accent);
+        color: var(--text);
+        background: color-mix(in srgb, var(--accent) 20%, transparent);
+      }
+      .ci-steps span.done {
+        border-color: color-mix(in srgb, var(--ok) 60%, transparent);
+        color: var(--text);
+        background: color-mix(in srgb, var(--ok) 14%, transparent);
+      }
+      .ci-steps span.fail {
+        border-color: var(--gap);
+        color: var(--text);
+        background: color-mix(in srgb, var(--gap) 22%, transparent);
+      }
+      .endcol {
+        display: grid;
+        gap: 44px;
+      }
+      .down {
+        display: none;
+      }
+      @media (max-width: 820px) {
+        .flow {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 10px;
+        }
+        .wires {
+          display: none;
+        }
+        .endcol {
+          gap: 10px;
+        }
+        .down {
+          display: block;
+          justify-self: center;
+          position: relative;
+          width: 2px;
+          height: 26px;
+          background: var(--accent);
+        }
+        .down::after {
+          content: '';
+          position: absolute;
+          left: -6px;
+          bottom: -2px;
+          border: 7px solid transparent;
+          border-top: 9px solid var(--accent);
+          border-bottom: 0;
+        }
+      }
+      /* The triage of a red run: a real failure or a flaky test, lit in step with the line. */
+      .tri {
+        display: grid;
+        grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+        gap: 16px 42px;
+        align-items: center;
+      }
+      .tri .node {
+        border-style: dashed;
+      }
+      .tri .node::after {
+        content: '';
+        position: absolute;
+        right: -44px;
+        top: 50%;
+        width: 42px;
+        height: 2px;
+        background: color-mix(in srgb, var(--hairline) 80%, transparent);
+      }
+      .branches {
+        display: grid;
+        gap: 12px;
+        padding-left: 24px;
+      }
+      .br {
+        position: relative;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
+        background: var(--panel);
+        transition: border-color 300ms var(--ease), box-shadow 300ms var(--ease), opacity 300ms var(--ease);
+      }
+      .br::before,
+      .br::after {
+        content: '';
+        position: absolute;
+        left: -24px;
+        background: color-mix(in srgb, var(--hairline) 80%, transparent);
+      }
+      .br::before {
+        top: 50%;
+        width: 24px;
+        height: 2px;
+      }
+      .br::after {
+        width: 2px;
+      }
+      .br:first-child::after {
+        top: 50%;
+        bottom: -7px;
+      }
+      .br:last-child::after {
+        top: -7px;
+        bottom: 50%;
+      }
+      .br b {
+        font: 600 0.95rem var(--display);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .br.on {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+      }
+      .br.done {
+        border-color: var(--ok);
+      }
+      .br.dim {
+        opacity: 0.4;
+      }
+      @media (max-width: 760px) {
+        .tri {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .tri .node::after {
+          display: none;
+        }
+        /* Stacked, the bracket comes down from the triage above it. */
+        .branches {
+          margin-left: 18px;
+        }
+        .br:first-child::after {
+          top: -16px;
+        }
+      }
+      .paused *,
+      .paused *::before {
+        animation-play-state: paused !important;
       }
       .detail {
         display: grid;
@@ -738,6 +1222,9 @@
         letter-spacing: 0.06em;
         text-transform: uppercase;
       }
+      .sev button.hot {
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 35%, transparent);
+      }
       .sev button[aria-pressed='true'] {
         background: color-mix(in srgb, var(--c) 18%, var(--panel));
         border-color: var(--c);
@@ -766,6 +1253,17 @@
         margin: 0;
         font-size: 0.88rem;
         color: var(--text-muted);
+      }
+      /* A step the line is on, or has gone past. */
+      .life {
+        transition: border-color 300ms var(--ease), box-shadow 300ms var(--ease);
+      }
+      .life.run {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+      }
+      .life.done {
+        border-color: var(--ok);
       }
 
       /* Tags explorer. */
@@ -934,6 +1432,7 @@
         *::before,
         *::after {
           transition: none !important;
+          animation: none !important;
         }
       }
     </style>
@@ -965,7 +1464,17 @@
         <span class="eyebrow" data-t="pipeEyebrow"></span>
         <h2 data-t="pipeTitle"></h2>
         <p class="lede" data-t="pipeLede"></p>
-        <div class="stations" id="stations"></div>
+        <div class="stage" id="stage">
+          <svg id="belt" aria-hidden="true"></svg>
+          <span class="plbl" id="lbl-back" style="--c: var(--gap)" data-t="lblBack" aria-hidden="true"></span>
+          <span class="plbl" id="lbl-bug" style="--c: var(--bug)" data-t="lblBug" aria-hidden="true"></span>
+          <div id="stations" role="group" data-t-label="stationsLabel"></div>
+        </div>
+        <div class="line-bar">
+          <p class="cap" id="line-cap"></p>
+          <button class="btn" type="button" id="anim-pause" aria-pressed="false"></button>
+        </div>
+        <div class="legend" id="line-keys"></div>
         <div class="panel detail" id="station-detail" aria-live="polite"></div>
         <h3 data-t="criteriaTitle"></h3>
         <p class="lede" data-t="criteriaLede"></p>
@@ -996,6 +1505,11 @@
         <span class="eyebrow" data-t="gatesEyebrow"></span>
         <h2 data-t="gatesTitle"></h2>
         <p class="lede" data-t="gatesLede"></p>
+        <p class="lede" data-t="gatesFlow"></p>
+        <div class="runs" aria-hidden="true"><b id="ci-r1" data-t="run1"></b><b id="ci-r2" data-t="run2"></b></div>
+        <p class="cap" id="ci-cap"></p>
+        <div class="flow" id="ci-flow"></div>
+        <h3 data-t="gatesListTitle"></h3>
         <div id="gate-list"></div>
       </section>
 
@@ -1011,6 +1525,7 @@
         <span class="eyebrow" data-t="bugsEyebrow"></span>
         <h2 data-t="bugsTitle"></h2>
         <p class="lede" data-t="bugsLede"></p>
+        <p class="lede" data-t="bugsPath"></p>
         <div class="lifecycle" id="lifecycle"></div>
         <h3 data-t="sevTitle"></h3>
         <div class="sev" id="sev"></div>
@@ -1023,6 +1538,9 @@
         <span class="eyebrow" data-t="flakyEyebrow"></span>
         <h2 data-t="flakyTitle"></h2>
         <p class="lede" data-t="flakyLede"></p>
+        <h3 data-t="triTitle"></h3>
+        <div class="tri" id="triage"></div>
+        <h3 data-t="flakyStepsTitle"></h3>
         <div class="panel"><ol class="steps-line" id="flaky-steps"></ol></div>
       </section>
 
@@ -1030,6 +1548,10 @@
         <span class="eyebrow" data-t="releaseEyebrow"></span>
         <h2 data-t="releaseTitle"></h2>
         <p class="lede" data-t="releaseLede"></p>
+        <h3 data-t="relGateTitle"></h3>
+        <p class="lede" data-t="relGateLede"></p>
+        <div class="lifecycle" id="rel-gate"></div>
+        <h3 data-t="releaseListTitle"></h3>
         <div class="panel" id="release-out"></div>
       </section>
 
@@ -1207,8 +1729,46 @@
         pipeEyebrow: { pt: 'Linha de revisão', en: 'Inspection line' },
         pipeTitle: { pt: 'Da task ao app instalado', en: 'From the task to the installed app' },
         pipeLede: {
-          pt: 'Onze estações. Clique numa para ver o que acontece nela, o que é conferido e o que faz a mudança parar ali.',
-          en: 'Eleven stations. Click one to see what happens there, what is checked and what stops the change there.'
+          pt: 'Onze estações numa linha de montagem. O pull request anda por elas, e o que acontece com ele aparece também nas seções abaixo. Clique numa estação para ver o que acontece nela, o que é conferido e o que faz a mudança parar ali.',
+          en: 'Eleven stations on an assembly line. The pull request moves along them, and what happens to it shows in the sections below too. Click a station to see what happens there, what is checked and what stops the change there.'
+        },
+        stationsLabel: { pt: 'Estações da linha', en: 'Stations of the line' },
+        pauseAnim: { pt: 'Pausar animação', en: 'Pause the animation' },
+        resumeAnim: { pt: 'Continuar animação', en: 'Resume the animation' },
+        keyPath: { pt: 'caminho da mudança', en: 'the change’s path' },
+        keyPr: { pt: 'o pull request', en: 'the pull request' },
+        capGo: { pt: 'A mudança sai da task e anda pela linha, estação por estação.', en: 'The change leaves its task and moves down the line, station by station.' },
+        capEnd: { pt: 'Entregue sem bugs. A próxima task já espera na fila.', en: 'Delivered with no bugs. The next task is already waiting.' },
+        capGoFix: { pt: 'A correção do bug sai da task: o teste que falha vem antes do código.', en: 'The bug’s fix leaves its task: the failing test comes before the code.' },
+        capBug: { pt: 'Na oficina, alguém acha um bug: ele volta para a linha como task.', en: 'In the workshop, someone finds a bug: it comes back to the line as a task.' },
+        lblBug: { pt: 'Bug achado: volta como task', en: 'Bug found: back as a task' },
+        keyBug: { pt: 'bug achado depois: volta como task', en: 'a bug found later: back as a task' },
+        capCi1: { pt: 'No CI: os workflows que o PR toca rodam em paralelo.', en: 'At CI: the workflows the pull request touches run in parallel.' },
+        capFail: { pt: 'CI vermelho: o E2E da web falhou na linha do PR.', en: 'CI is red: the web E2E failed on the pull request line.' },
+        capBack: {
+          pt: 'De volta para a bancada: o código é corrigido, e o teste passa sem ser afrouxado.',
+          en: 'Back to the bench: the code is fixed, and the test passes without being loosened.'
+        },
+        capTriageReal: { pt: 'Triagem: a falha é de verdade, o código está errado.', en: 'Triage: the failure is real, the code is wrong.' },
+        capTriageFlaky: {
+          pt: 'Triagem: o teste é instável. Repete, grava o trace e acha a espera errada.',
+          en: 'Triage: the test is flaky. Repeat it, record the trace and find the wrong wait.'
+        },
+        capBackFlaky: { pt: 'De volta para a bancada: corrige-se a espera, nunca o timeout.', en: 'Back to the bench: the wait is fixed, never the timeout.' },
+        capRel: {
+          pt: 'Release: o workflow Desktop testa o celular, confere a versão, empacota, testa a atualização e publica.',
+          en: 'Release: the Desktop workflow tests the phone app, checks the version, packages, tests the update and publishes.'
+        },
+        capGo3: { pt: 'A versão nova chega ao app instalado.', en: 'The new version reaches the installed app.' },
+        capRetry: { pt: 'Conferência local de novo, um commit novo, um push novo.', en: 'Local checks again, a new commit, a new push.' },
+        capCi2: { pt: 'De novo no CI, agora com a correção.', en: 'At CI again, now with the fix.' },
+        capPass: { pt: 'CI verde em todos os workflows que o PR tocou.', en: 'CI is green on every workflow the pull request touched.' },
+        capGo2: { pt: 'Revisão e merge: o Pages publica o site.', en: 'Review and merge: Pages publishes the site.' },
+        lblBack: { pt: 'Falhou: volta para a bancada', en: 'Failed: back to the bench' },
+        keyBack: { pt: 'volta quando o CI falha', en: 'back when CI fails' },
+        capStill: {
+          pt: 'Animação parada: a mudança já passou pelas onze estações. Escolha uma para ver o que ela confere.',
+          en: 'Animation stopped: the change has gone through all eleven stations. Pick one to see what it checks.'
         },
         layersEyebrow: { pt: 'Estratégia', en: 'Strategy' },
         layersTitle: { pt: 'As camadas de teste', en: 'The layers of tests' },
@@ -1219,8 +1779,8 @@
         impactEyebrow: { pt: 'Interativo', en: 'Interactive' },
         impactTitle: { pt: 'O que a sua mudança precisa levar', en: 'What your change must bring' },
         impactLede: {
-          pt: 'Marque o que a mudança toca. A lista junta o que cada parte exige no mesmo PR e mostra quais workflows vão rodar. O template de PR traz o mesmo checklist; copie este, já marcado, em Markdown para o corpo do PR.',
-          en: 'Pick what the change touches. The list puts together what each part requires in the same pull request and shows which workflows will run. The pull request template has the same checklist; copy this one, already ticked, as Markdown into the pull request body.'
+          pt: 'Marque o que a mudança toca. A lista junta o que cada parte exige no mesmo PR e mostra quais workflows vão rodar; o fluxo do CI, em Gates, apaga os que não rodam. O template de PR traz o mesmo checklist; copie este, já marcado, em Markdown para o corpo do PR.',
+          en: 'Pick what the change touches. The list puts together what each part requires in the same pull request and shows which workflows will run; CI’s flow, in Gates, dims the ones that do not. The pull request template has the same checklist; copy this one, already ticked, as Markdown into the pull request body.'
         },
         gatesEyebrow: { pt: 'Gates de qualidade', en: 'Quality gates' },
         gatesTitle: { pt: 'O que roda, e quando', en: 'What runs, and when' },
@@ -1228,6 +1788,31 @@
           pt: 'Os workflows do GitHub Actions e o que cada um confere. Um PR só é mergeado com todos os que rodaram verdes; quem merge é sempre o dono do repositório, nunca um agente por conta própria.',
           en: 'The GitHub Actions workflows and what each one checks. A pull request is merged only with every workflow that ran green; the repository owner merges, never an agent on its own.'
         },
+        gatesFlow: {
+          pt: 'Os workflows abrem em paralelo, junto com o pull request da linha acima. A cobertura espera os testes unitários e os dos dois bancos; o merge espera tudo.',
+          en: 'The workflows open in parallel, in step with the pull request on the line above. Coverage waits for the unit tests and both databases’ tests; the merge waits for everything.'
+        },
+        gatesListTitle: { pt: 'O que cada workflow confere', en: 'What each workflow checks' },
+        run1: { pt: 'Execução 1', en: 'Run 1' },
+        run2: { pt: 'Execução 2', en: 'Run 2' },
+        notRun: { pt: ' · não roda neste PR', en: ' · does not run on this pull request' },
+        nodePr: { pt: 'Pull request aberto', en: 'Pull request opened' },
+        nodePrSub: { pt: 'ou um push na main', en: 'or a push to main' },
+        nodeCov: { pt: 'Cobertura', en: 'Coverage' },
+        nodeCovSub: { pt: 'soma cada pacote e reprova abaixo do piso', en: 'adds up each package and fails under its floor' },
+        nodeMerge: { pt: 'Merge pelo dono', en: 'Merge by the owner' },
+        nodeMergeSub: { pt: 'nunca por um agente sem o pedido dele', en: 'never by an agent without the owner asking' },
+        nodePub: { pt: 'Pages publica', en: 'Pages publishes' },
+        nodePubSub: { pt: 'Storybook, demo e o relatório do E2E em `/report/`', en: 'Storybook, demo and the E2E report at `/report/`' },
+        ciIdle: { pt: 'Esperando o push do pull request.', en: 'Waiting for the pull request’s push.' },
+        ciRun1: { pt: 'Execução 1: os jobs que o PR toca rodam em paralelo.', en: 'Run 1: the jobs the pull request touches run in parallel.' },
+        ciFail1: { pt: 'Execução 1: o E2E da web falhou. Hora da triagem.', en: 'Run 1: the web E2E failed. Time for the triage.' },
+        ciRun2: { pt: 'Execução 2, depois do novo push: os mesmos jobs, do zero.', en: 'Run 2, after the new push: the same jobs, from scratch.' },
+        ciCov: { pt: 'Cobertura: cada pacote precisa ficar acima do seu piso.', en: 'Coverage: each package must stay above its floor.' },
+        ciGreen: { pt: 'Tudo verde. Agora o diff é revisado.', en: 'All green. Now the diff is reviewed.' },
+        ciMerge: { pt: 'Revisado: o dono do repositório faz o merge.', en: 'Reviewed: the repository owner merges.' },
+        ciPages: { pt: 'O Pages refaz o site, roda o E2E do demo e só então publica.', en: 'Pages rebuilds the site, runs the demo E2E and only then publishes.' },
+        ciPublished: { pt: 'Publicado. Um build que falha nunca substitui o site no ar.', en: 'Published. A failed build never replaces the site that is up.' },
         tagsEyebrow: { pt: 'Tags do Playwright', en: 'Playwright tags' },
         tagsTitle: { pt: 'Rodar só o que importa', en: 'Run only what matters' },
         tagsLede: {
@@ -1240,6 +1825,12 @@
           pt: 'Um bug só está resolvido quando um teste que falhava passa a passar e fica no projeto. A severidade diz quão rápido; a prioridade do projeto (P0–P2) diz onde entra.',
           en: 'A bug is only fixed when a test that failed now passes and stays in the project. Severity says how fast; the project priority (P0–P2) says where it goes.'
         },
+        bugsPath: {
+          pt: 'Na linha de revisão, um bug achado no app instalado volta para a task pelo caminho pontilhado: as quatro primeiras etapas acontecem nesse caminho de volta, e as três últimas são a linha de novo.',
+          en: 'On the inspection line, a bug found in the installed app goes back to the task along the dotted path: the first four steps happen on that way back, and the last three are the line again.'
+        },
+        lifeBack: { pt: 'no caminho de volta', en: 'on the way back' },
+        lifeAgain: { pt: 'na linha de novo', en: 'down the line again' },
         sevTitle: { pt: 'Severidade', en: 'Severity' },
         criteriaTitle: { pt: 'Dos critérios de aceite à feature', en: 'From acceptance criteria to a feature' },
         criteriaLede: {
@@ -1253,7 +1844,20 @@
           pt: 'Um teste que às vezes falha é um bug: do teste ou do app. O CI tenta de novo até 2 vezes, para gravar o trace, mas um teste que só passa numa nova tentativa derruba o job (`failOnFlakyTests`) e aparece como flaky no relatório.',
           en: 'A test that sometimes fails is a bug, in the test or in the app. CI retries up to 2 times to record a trace, but a test that only passes on a retry fails the job (`failOnFlakyTests`) and shows as flaky in the report.'
         },
+        triTitle: { pt: 'Quando fica vermelho: falha de verdade ou teste instável?', en: 'When it turns red: a real failure or a flaky test?' },
+        triQ: { pt: 'Triagem da falha', en: 'Triage of the failure' },
+        triQSub: {
+          pt: 'O E2E da web já tentou de novo 2 vezes, e um teste que só passa numa nova tentativa também reprova a execução.',
+          en: 'The web E2E already retried 2 times, and a test that only passes on a retry fails the run too.'
+        },
+        flakyStepsTitle: { pt: 'Os passos com um teste instável', en: 'The steps with a flaky test' },
         releaseEyebrow: { pt: 'Release', en: 'Release' },
+        relGateTitle: { pt: 'O gate do workflow Desktop', en: 'The Desktop workflow’s gate' },
+        relGateLede: {
+          pt: 'Rodado à mão no main (Actions → Desktop → Run workflow). Qualquer passo que falha para a release antes de ela ser publicada.',
+          en: 'Run by hand on main (Actions → Desktop → Run workflow). Any step that fails stops the release before it is published.'
+        },
+        releaseListTitle: { pt: 'O checklist', en: 'The checklist' },
         releaseTitle: { pt: 'Checklist de uma versão', en: 'Checklist of a version' },
         releaseLede: {
           pt: 'Do PR de release à versão instalada no Windows e no celular. As marcas ficam salvas neste navegador; limpe ao começar a próxima.',
@@ -1607,9 +2211,9 @@
         }
       ];
 
+      // ci.yml runs on every pull request; the others by the paths the pull request touches.
       var WF = {
         ci: 'ci.yml',
-        mig: 'ci.yml · migrations',
         desk: 'desktop.yml',
         pages: 'pages.yml',
         android: 'android.yml'
@@ -1630,7 +2234,7 @@
           ]
         },
         {
-          id: 'copy', name: { pt: 'Texto da interface', en: 'UI copy' }, wf: ['ci', 'pages'],
+          id: 'copy', name: { pt: 'Texto da interface', en: 'UI copy' }, wf: ['ci', 'desk', 'pages'],
           items: [
             { pt: 'Português e inglês nos catálogos da área (`lint:texts` barra texto solto)', en: 'Portuguese and English in the area catalogs (`lint:texts` stops loose text)' },
             { pt: 'Testes lendo o texto do módulo que o guarda, não repetindo a string', en: 'Tests reading the text from the module that holds it, not repeating the string' },
@@ -1639,7 +2243,7 @@
           ]
         },
         {
-          id: 'api', name: { pt: 'Rota da API', en: 'API route' }, wf: ['ci', 'mig', 'pages'],
+          id: 'api', name: { pt: 'Rota da API', en: 'API route' }, wf: ['ci', 'desk', 'pages', 'android'],
           items: [
             { pt: 'A rota com os schemas Zod de `@apc/domain` e testes `API:` ao lado', en: 'The route with its `@apc/domain` Zod schemas and `API:` tests beside it' },
             { pt: 'A entrada em `@apc/domain/api-routes`', en: 'Its entry in `@apc/domain/api-routes`' },
@@ -1650,7 +2254,7 @@
           ]
         },
         {
-          id: 'db', name: { pt: 'Schema do banco', en: 'Database schema' }, wf: ['ci', 'mig'],
+          id: 'db', name: { pt: 'Schema do banco', en: 'Database schema' }, wf: ['ci', 'desk', 'pages'],
           items: [
             { pt: 'Os dois `schema.prisma` (PostgreSQL e SQLite) mudados igual', en: 'Both `schema.prisma` files (PostgreSQL and SQLite) changed alike' },
             { pt: 'Uma migration para cada banco, aplicada num banco vazio', en: 'One migration per database, applied to an empty database' },
@@ -1668,7 +2272,7 @@
           ]
         },
         {
-          id: 'installer', name: { pt: 'Instalador', en: 'Installer' }, wf: ['desk'],
+          id: 'installer', name: { pt: 'Instalador', en: 'Installer' }, wf: ['ci', 'desk'],
           items: [
             { pt: 'Riscos explicados e aceitos; backup dos dados reais com hashes', en: 'Risks explained and accepted; a backup of the real data with hashes' },
             { pt: 'Instalador de teste com outro `appId`', en: 'A test installer under another `appId`' },
@@ -1695,7 +2299,7 @@
           ]
         },
         {
-          id: 'tests', name: { pt: 'Só testes', en: 'Tests only' }, wf: ['ci'],
+          id: 'tests', name: { pt: 'Só testes', en: 'Tests only' }, wf: ['ci', 'desk', 'pages'],
           items: [
             { pt: 'Rodado nos dois projetos e com a suíte inteira', en: 'Run in both projects and with the whole suite' },
             { pt: 'Acrescenta cobertura que nenhum outro tem; senão sai, com o plano', en: 'Adds coverage no other test has; otherwise it goes, with its plan' },
@@ -1703,7 +2307,7 @@
           ]
         },
         {
-          id: 'docs', name: { pt: 'Só documentação', en: 'Docs only' }, wf: [],
+          id: 'docs', name: { pt: 'Só documentação', en: 'Docs only' }, wf: ['ci'],
           items: [
             { pt: 'Paridade EN/PT-BR', en: 'EN/PT-BR parity' },
             { pt: 'Diagramas Mermaid renderizando', en: 'Mermaid diagrams rendering' }
@@ -1777,6 +2381,58 @@
             { pt: 'O E2E do celular, que para a release se falhar', en: 'The phone E2E, which stops the release when it fails' },
             { pt: 'Publicar a release com o APK da mesma versão', en: 'Publish the release with the APK of the same version' }
           ]
+        }
+      ];
+
+      // CI's jobs as the line shows them in parallel. wf is the workflow in WF that runs them; ms is how long each
+      // step lasts in the animation.
+      var EVERY_PR = { pt: 'todo PR e cada push na main', en: 'every pull request and each push to main' };
+      var LANES = [
+        {
+          f: 'ci.yml · lint-build-test', wf: 'ci', w: EVERY_PR, ms: 400,
+          s: [
+            { pt: 'Imagem do Playwright', en: 'Playwright image' },
+            { pt: 'Licenças', en: 'Licenses' },
+            { pt: 'Lint e guardas', en: 'Lint and guards' },
+            'Typecheck',
+            'Build',
+            { pt: 'Unitários + cobertura', en: 'Unit + coverage' },
+            'Screenshots',
+            { pt: 'E2E web nos 2 projetos', en: 'Web E2E in both projects' }
+          ]
+        },
+        {
+          f: 'ci.yml · migrations · PostgreSQL', wf: 'ci', w: EVERY_PR, ms: 700,
+          s: [
+            { pt: 'Migrations num banco vazio', en: 'Migrations on an empty database' },
+            { pt: 'Banco bate com o schema', en: 'Database matches the schema' },
+            'Seed',
+            { pt: 'Testes da API', en: 'API tests' }
+          ]
+        },
+        {
+          f: 'ci.yml · migrations · SQLite', wf: 'ci', w: EVERY_PR, ms: 640,
+          s: [
+            { pt: 'Migrations num banco vazio', en: 'Migrations on an empty database' },
+            { pt: 'Banco bate com o schema', en: 'Database matches the schema' },
+            'Seed',
+            { pt: 'Testes da API', en: 'API tests' }
+          ]
+        },
+        {
+          f: 'desktop.yml · smoke', wf: 'desk', ms: 880,
+          w: { pt: 'toca desktop, web, Prisma, pacotes ou o lockfile', en: 'touches the desktop, web, Prisma, packages or the lockfile' },
+          s: ['windows-latest', 'Build web + desktop', { pt: 'E2E com Electron', en: 'E2E with Electron' }]
+        },
+        {
+          f: 'pages.yml · build', wf: 'pages', ms: 840,
+          w: { pt: 'toca API, web, pacotes ou o site', en: 'touches the API, web, packages or the site' },
+          s: [{ pt: 'Storybook e demo', en: 'Storybook and demo' }, { pt: 'Montar o site', en: 'Assemble the site' }, { pt: 'E2E do demo no site montado', en: 'Demo E2E on the assembled site' }]
+        },
+        {
+          f: 'android.yml', wf: 'android', ms: 760,
+          w: { pt: 'toca celular, pacotes, licenças ou o lockfile', en: 'touches the phone app, packages, licenses or the lockfile' },
+          s: [{ pt: 'Licenças Android', en: 'Android licenses' }, { pt: 'APK de release', en: 'Release APK' }, { pt: 'Avisos de licença no APK', en: 'License notices in the APK' }]
         }
       ];
 
@@ -1854,6 +2510,37 @@
         { d: { pt: 'Corrija a espera, não o timeout: `toBeVisible`, `toHaveURL`, `expect.poll`. Nunca `waitForTimeout`, timeout maior, `fixme` ou skip.', en: 'Fix the wait, not the timeout: `toBeVisible`, `toHaveURL`, `expect.poll`. Never `waitForTimeout`, a longer timeout, `fixme` or a skip.' } },
         { d: { pt: 'Se o app é que está errado, o teste fica falhando e o bug é registrado.', en: 'If the app is what is wrong, the test stays failing and the bug is reported.' } },
         { d: { pt: 'O agente `playwright-test-healer` pode ajudar; a revisão confere que nada foi afrouxado.', en: 'The `playwright-test-healer` agent can help; the review checks nothing was loosened.' } }
+      ];
+
+      // The Desktop workflow's release run, in its jobs' order: the APK job, with the phone E2E, comes first.
+      var REL_GATE = [
+        { n: { pt: 'E2E do celular', en: 'Phone E2E' }, d: { pt: 'O APK e o E2E num emulador Android.', en: 'The APK and its E2E on an Android emulator.' } },
+        { n: { pt: 'Versão conferida', en: 'Version checked' }, d: { pt: 'Recusa uma já publicada ou diferente entre desktop, API e celular.', en: 'Refuses one already released or different across desktop, API and phone.' } },
+        { n: { pt: 'Build e smoke', en: 'Build and smoke' }, d: { pt: 'O web app e o desktop, com o smoke test.', en: 'The web app and the desktop app, with the smoke test.' } },
+        { n: { pt: 'Empacotar', en: 'Package' }, d: { pt: 'Instalador, `latest.yml`, blockmap e exe portátil.', en: 'Installer, `latest.yml`, blockmap and portable exe.' } },
+        { n: { pt: 'Atualização testada', en: 'Update tested' }, d: { pt: 'Da última release para a nova, com os dados e a chave do SQLite intactos.', en: 'From the latest release to the new one, with the data and the SQLite key intact.' } },
+        { n: { pt: 'Publicar', en: 'Publish' }, d: { pt: 'Marcada como a mais recente, com o APK da mesma versão.', en: 'Marked latest, with the APK of the same version.' } }
+      ];
+
+      // The two ways out of a red run, as the triage lights them.
+      var TRIAGE = [
+        {
+          n: { pt: 'Falha de verdade', en: 'A real failure' },
+          s: [
+            { pt: 'Trace e relatório do Playwright', en: 'Playwright trace and report' },
+            { pt: 'Corrigir o código', en: 'Fix the code' },
+            { pt: 'O teste passa sem ser afrouxado', en: 'The test passes without being loosened' }
+          ]
+        },
+        {
+          n: { pt: 'Teste instável', en: 'A flaky test' },
+          s: [
+            { pt: 'Repetir 20× com 4 workers', en: 'Repeat it 20× with 4 workers' },
+            { pt: 'Gravar o trace mesmo passando', en: 'Record the trace even when it passes' },
+            { pt: 'Achar a espera errada', en: 'Find the wrong wait' },
+            { pt: 'Corrigir a espera, nunca o timeout', en: 'Fix the wait, never the timeout' }
+          ]
+        }
       ];
 
       var RELEASE = [
@@ -1995,10 +2682,18 @@
         });
       }
 
+      // The buttons are made once, since the line places them and lights them as the pull request goes by.
       function renderStations() {
-        $('stations').innerHTML = STATIONS.map(function (s, i) {
-          return '<button class="station" type="button" data-station="' + i + '" aria-pressed="' + (i === state.station) + '" aria-controls="station-detail"><span>' + L(s.name) + '</span></button>';
-        }).join('');
+        var box = $('stations');
+        if (!box.children.length) {
+          box.innerHTML = STATIONS.map(function (s, i) {
+            return '<button class="station" type="button" data-station="' + i + '" aria-controls="station-detail"><i>' + String(i + 1).padStart(2, '0') + '</i><span></span></button>';
+          }).join('');
+        }
+        [].forEach.call(box.children, function (b, i) {
+          b.setAttribute('aria-pressed', String(i === state.station));
+          b.lastChild.textContent = L(STATIONS[i].name);
+        });
         var s = STATIONS[state.station];
         $('station-detail').innerHTML =
           '<div class="detail-head"><h3>' + String(state.station + 1).padStart(2, '0') + ' · ' + L(s.name) + ' ' + badge(s.status) + '</h3>' +
@@ -2040,6 +2735,15 @@
         $('impact-chips').innerHTML = CHANGES.map(function (c) {
           return '<button class="chip" type="button" data-change="' + c.id + '" aria-pressed="' + (state.changes.indexOf(c.id) >= 0) + '">' + L(c.name) + '</button>';
         }).join('');
+        // CI's flow in Gates runs only what the kinds picked run, and the line starts again with it.
+        var runs = null;
+        if (state.changes.length) {
+          runs = [];
+          CHANGES.forEach(function (c) {
+            if (state.changes.indexOf(c.id) >= 0) runs = runs.concat(c.wf);
+          });
+        }
+        if (CI.setOn(runs)) LINE.restart();
         var groups = impactItems();
         if (!groups.length) {
           $('impact-out').innerHTML = '<p class="muted" style="margin:0">' + L(UI.pickChange) + '</p>';
@@ -2076,6 +2780,16 @@
       }
 
       function renderGates() {
+        function node(id, t, sub) {
+          return '<div class="node" id="' + id + '">' + L(UI[t]) + '<small>' + rich(UI[sub]) + '</small></div>';
+        }
+        $('ci-flow').innerHTML = '<svg class="wires" id="ci-wires" aria-hidden="true"></svg>' + node('ci-pr', 'nodePr', 'nodePrSub') +
+          '<div class="down" aria-hidden="true"></div><div class="lanes">' + LANES.map(function (l) {
+            return '<div class="lane"><header><b>' + esc(l.f) + '<span class="skip">' + L(UI.notRun) + '</span></b><small>' + L(l.w) + '</small></header>' +
+              '<div class="ci-steps">' + l.s.map(function (s) { return '<span>' + esc(L(s)) + '</span>'; }).join('') + '</div></div>';
+          }).join('') + '</div><div class="down" aria-hidden="true"></div>' +
+          '<div class="endcol">' + node('ci-cov', 'nodeCov', 'nodeCovSub') + node('ci-merge', 'nodeMerge', 'nodeMergeSub') + node('ci-pub', 'nodePub', 'nodePubSub') + '</div>';
+        CI.mount();
         $('gate-list').innerHTML = GATES.map(function (g, i) {
           return '<details class="gate"' + (i === 0 ? ' open' : '') + '><summary><b>' + esc(g.name) + '</b><small>' + L(UI.trigger) + ': ' + L(g.trigger) + '</small></summary>' +
             '<div class="gate-body"><ol class="steps-line">' + g.steps.map(function (s) { return '<li><span>' + rich(s) + '</span></li>'; }).join('') + '</ol></div></details>';
@@ -2105,7 +2819,7 @@
 
       function renderBugs() {
         $('lifecycle').innerHTML = LIFECYCLE.map(function (s, i) {
-          return '<div class="life"><span class="muted small">' + String(i + 1).padStart(2, '0') + '</span><b>' + L(s.n) + '</b><p>' + rich(s.d) + '</p></div>';
+          return '<div class="life"><span class="muted small">' + String(i + 1).padStart(2, '0') + ' · ' + L(i < 4 ? UI.lifeBack : UI.lifeAgain) + '</span><b>' + L(s.n) + '</b><p>' + rich(s.d) + '</p></div>';
         }).join('');
         $('sev').innerHTML = SEVERITY.map(function (s) {
           return '<button type="button" data-sev="' + s.id + '" aria-pressed="' + (s.id === state.sev) + '" aria-controls="sev-detail" style="--c:' + s.c + '"><b>' + s.id + ' · ' + L(s.name) + '</b><span class="muted small">' + L(UI.sevPrio) + ': ' + s.prio + '</span></button>';
@@ -2116,12 +2830,25 @@
         $('report').innerHTML = '<div class="detail-head"><span class="muted small">' + (lang === 'pt' ? 'O que o formulário de bug pede' : 'What the bug form asks for') + '</span><span>' + badge('live') + ' <a class="issue" href="' + REPO + '.github/ISSUE_TEMPLATE/bug.yml">bug.yml</a></span></div>' +
           '<pre style="margin:0;white-space:pre-wrap;font:.85rem/1.5 var(--mono);color:var(--text-muted)">' + esc(L(REPORT)) + '</pre>' +
           '<div><a class="btn primary" href="' + BUG_FORM + '" style="text-decoration:none;display:inline-block">' + L(UI.openForm) + '</a></div>';
+        BUGG.mount();
       }
 
       function renderFlaky() {
+        $('triage').innerHTML = '<div class="node" id="tri-q">' + L(UI.triQ) + '<small>' + rich(UI.triQSub) + '</small></div><div class="branches">' +
+          TRIAGE.map(function (b) {
+            return '<div class="br"><b>' + L(b.n) + '</b><div class="ci-steps">' + b.s.map(function (s) { return '<span>' + esc(L(s)) + '</span>'; }).join('') + '</div></div>';
+          }).join('') + '</div>';
+        TRI.mount();
         $('flaky-steps').innerHTML = FLAKY.map(function (f) {
           return '<li><div>' + rich(f.d) + (f.c ? cmdBlock(f.c) : '') + '</div></li>';
         }).join('');
+      }
+
+      function renderReleaseGate() {
+        $('rel-gate').innerHTML = REL_GATE.map(function (s, i) {
+          return '<div class="life"><span class="muted small">' + String(i + 1).padStart(2, '0') + '</span><b>' + L(s.n) + '</b><p>' + rich(s.d) + '</p></div>';
+        }).join('');
+        RELG.mount();
       }
 
       function renderRelease() {
@@ -2183,6 +2910,517 @@
         }).join('');
       }
 
+      // The assembly line. The pull request moves along the belt and lights each station it passes; at the installed
+      // app it waits a moment and starts again. With reduced motion the line shows the change already gone through.
+      var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function setC(el, c) {
+        if (el && el.getAttribute('class') !== c) el.setAttribute('class', c);
+      }
+      // CI in step with the line: run is 0 before the push, 1 for the run that fails and 2 for the one after the fix;
+      // t is how far into the run it is, m and p the merge's and Pages' state.
+      var CI = (function () {
+        var T0 = 550;
+        var on = LANES.map(function () { return true; });
+        var ends = [], failAt = 0, covS = 0, covE = 0, doneT = 0;
+        var el = null, wires = [];
+        var S = { run: 0, t: 0, m: '', p: '' };
+        function timing() {
+          ends = LANES.map(function (l, i) { return on[i] ? T0 + l.s.length * l.ms : T0; });
+          failAt = ends[0];
+          covS = Math.max(ends[0], ends[1], ends[2]);
+          covE = covS + 950;
+          doneT = Math.max.apply(null, [covE].concat(ends));
+        }
+        function st(t, a, b) {
+          return t < a ? '' : t < b ? 'run' : 'done';
+        }
+        // The wires between the boxes, drawn only when the flow has its three columns.
+        function layout() {
+          if (!el) return;
+          wires = [];
+          if (!window.matchMedia('(min-width: 821px)').matches) {
+            el.svg.innerHTML = '';
+            return render(S);
+          }
+          var f = el.flow.getBoundingClientRect();
+          function R(x) {
+            var r = x.getBoundingClientRect();
+            return { l: r.left - f.left, r: r.right - f.left, t: r.top - f.top, b: r.bottom - f.top, cx: (r.left + r.right) / 2 - f.left, cy: (r.top + r.bottom) / 2 - f.top };
+          }
+          function cur(a, b) {
+            var dx = (b.l - a.r) / 2;
+            return 'M' + a.r + ' ' + a.cy + ' C' + (a.r + dx) + ' ' + a.cy + ' ' + (b.l - dx) + ' ' + b.cy + ' ' + (b.l - 4) + ' ' + b.cy;
+          }
+          function vert(a, b) {
+            return 'M' + a.cx + ' ' + a.b + ' L' + b.cx + ' ' + (b.t - 4);
+          }
+          var pr = R(el.pr), cov = R(el.cov), mg = R(el.merge), pub = R(el.pub);
+          var list = [];
+          el.lanes.forEach(function (x, i) {
+            list.push({ d: cur(pr, R(x)), k: function (s) {
+              if (!on[i]) return 'wire off';
+              if (!s.run || s.t < T0) return 'wire';
+              if (s.t < ends[i]) return 'wire live';
+              return s.run === 1 && i === 0 ? 'wire bad' : 'wire ok';
+            } });
+          });
+          el.lanes.forEach(function (x, i) {
+            // The tests and both databases go to the coverage; the other workflows straight to the merge.
+            list.push(i < 3
+              ? { d: cur(R(x), cov), k: function (s) {
+                if (!s.run || s.t < ends[i]) return 'wire';
+                if (s.run === 1) return i === 0 ? 'wire bad' : 'wire';
+                return s.t < covE ? 'wire live' : 'wire ok';
+              } }
+              : { d: cur(R(x), mg), k: function (s) {
+                if (!on[i]) return 'wire off';
+                if (!s.run || s.t < ends[i] || s.run === 1) return 'wire';
+                return s.m === 'done' ? 'wire ok' : 'wire live';
+              } });
+          });
+          list.push({ d: vert(cov, mg), k: function (s) {
+            return s.run === 2 && s.t >= covE ? (s.m === 'done' ? 'wire ok' : 'wire live') : 'wire';
+          } });
+          list.push({ d: vert(mg, pub), k: function (s) {
+            return s.m === 'done' ? (s.p === 'done' ? 'wire ok' : 'wire live') : 'wire';
+          } });
+          el.svg.innerHTML = '<defs><marker id="ci-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead" d="M0 0L10 5L0 10z"/></marker></defs>' +
+            list.map(function (w) { return '<path class="wire" d="' + w.d + '" marker-end="url(#ci-arrow)"/>'; }).join('');
+          [].forEach.call(el.svg.querySelectorAll('.wire'), function (p, i) {
+            wires.push({ el: p, k: list[i].k });
+          });
+          render(S);
+        }
+        // Only the workflows in wfs run (all of them when it is null); true when that changed what runs.
+        function setOn(wfs) {
+          var now = LANES.map(function (l) { return !wfs || wfs.indexOf(l.wf) >= 0; });
+          if (now.join() === on.join()) return false;
+          on = now;
+          timing();
+          layout();
+          return true;
+        }
+        function render(s) {
+          S = s;
+          if (!el) return;
+          var run = s.run, t = s.t, fail = run === 1;
+          setC(el.pr, 'node ' + (run ? st(t, 0, T0) : ''));
+          LANES.forEach(function (l, i) {
+            if (!on[i]) {
+              setC(el.lanes[i], 'lane off');
+              el.chips[i].forEach(function (c) { setC(c, ''); });
+              return;
+            }
+            var ls = run ? st(t, T0, ends[i]) : '';
+            if (fail && i === 0 && t >= failAt) ls = 'fail';
+            setC(el.lanes[i], 'lane ' + ls);
+            el.chips[i].forEach(function (c, k) {
+              var cs = run ? st(t, T0 + k * l.ms, T0 + (k + 1) * l.ms) : '';
+              // In the first run, the web E2E is what fails.
+              if (fail && i === 0 && k === l.s.length - 1 && cs === 'done') cs = 'fail';
+              setC(c, cs);
+            });
+          });
+          setC(el.cov, 'node ' + (run === 2 ? st(t, covS, covE) : ''));
+          setC(el.merge, 'node ' + s.m);
+          setC(el.pub, 'node ' + s.p);
+          wires.forEach(function (w) { setC(w.el, w.k(s)); });
+          setC(el.r1, run === 1 ? (t >= failAt ? 'bad' : 'on') : run === 2 ? 'bad' : '');
+          setC(el.r2, run === 2 ? (t >= doneT ? 'good' : 'on') : '');
+          var txt = UI.ciIdle, c = 'cap';
+          if (run === 1) {
+            txt = t < failAt ? UI.ciRun1 : UI.ciFail1;
+            if (t >= failAt) c = 'cap bad';
+          }
+          if (run === 2) {
+            txt = t < covS ? UI.ciRun2 : t < covE ? UI.ciCov : UI.ciGreen;
+            if (t >= covE) c = 'cap good';
+          }
+          if (s.m === 'run') txt = UI.ciMerge;
+          if (s.p === 'run') txt = UI.ciPages;
+          if (s.p === 'done') txt = UI.ciPublished;
+          if (el.cap.textContent !== L(txt)) el.cap.textContent = L(txt);
+          setC(el.cap, c);
+        }
+        // The flow was drawn again: find its boxes and wire them.
+        function mount() {
+          var flow = $('ci-flow');
+          el = { flow: flow, svg: $('ci-wires'), pr: $('ci-pr'), cov: $('ci-cov'), merge: $('ci-merge'), pub: $('ci-pub'), cap: $('ci-cap'), r1: $('ci-r1'), r2: $('ci-r2') };
+          el.lanes = [].slice.call(flow.querySelectorAll('.lane'));
+          el.chips = el.lanes.map(function (x) { return [].slice.call(x.querySelectorAll('.ci-steps span')); });
+          layout();
+        }
+        timing();
+        return {
+          mount: mount,
+          layout: layout,
+          render: render,
+          setOn: setOn,
+          failAt: function () { return failAt; },
+          doneT: function () { return doneT; }
+        };
+      })();
+
+      // The triage in step with the line: stage is 'before' the red run, 'fail', 'triage' while its steps light, and
+      // 'after'; scenario A takes the real failure's branch, B the flaky test's.
+      var TRI = (function () {
+        var el = null;
+        var S = ['before', 0, 'A', 0];
+        function render(stage, prog, sc, ms) {
+          S = [stage, prog, sc, ms];
+          if (!el) return;
+          var mine = sc === 'A' ? 0 : 1;
+          if (stage === 'before') {
+            setC(el.q, 'node');
+            el.br.forEach(function (b, i) {
+              setC(b, 'br');
+              el.steps[i].forEach(function (c) { setC(c, ''); });
+            });
+            return;
+          }
+          setC(el.q, 'node ' + (stage === 'fail' ? 'bad' : 'done'));
+          el.br.forEach(function (b, i) {
+            var steps = el.steps[i];
+            if (i !== mine) {
+              setC(b, 'br dim');
+              return steps.forEach(function (c) { setC(c, ''); });
+            }
+            if (stage === 'fail') {
+              setC(b, 'br');
+              return steps.forEach(function (c) { setC(c, ''); });
+            }
+            if (stage === 'after') {
+              setC(b, 'br done');
+              return steps.forEach(function (c) { setC(c, 'done'); });
+            }
+            var d = ms / (steps.length + 0.4);
+            setC(b, 'br on');
+            steps.forEach(function (c, k) { setC(c, prog >= (k + 1) * d ? 'done' : prog >= k * d ? 'run' : ''); });
+          });
+        }
+        function mount() {
+          el = { q: $('tri-q'), br: [].slice.call($('triage').querySelectorAll('.br')) };
+          el.steps = el.br.map(function (b) { return [].slice.call(b.querySelectorAll('.ci-steps span')); });
+          render.apply(null, S);
+        }
+        return { mount: mount, render: render };
+      })();
+
+      // The release gate in step with the line: its steps light one by one while the pull request is at Release.
+      var RELG = (function () {
+        var cards = [];
+        var S = ['before', 0, 0];
+        function render(stage, prog, ms) {
+          S = [stage, prog, ms];
+          var d = ms / cards.length;
+          cards.forEach(function (c, k) {
+            setC(c, 'life' + (stage === 'after' ? ' done' : stage === 'rel' ? (prog >= (k + 1) * d ? ' done' : prog >= k * d ? ' run' : '') : ''));
+          });
+        }
+        function mount() {
+          cards = [].slice.call($('rel-gate').children);
+          render.apply(null, S);
+        }
+        return { mount: mount, render: render, n: REL_GATE.length };
+      })();
+
+      // The bug lifecycle in step with the line. In scenario A its first four steps light as the bug goes back along
+      // its path (frac is how far); in B, the fix, the last three light as the pull request passes the stations
+      // where they happen (far is how far along the belt it got, at the thresholds th). The example bug is an S2.
+      var BUGG = (function () {
+        var cards = [], s2 = null;
+        var S = ['go', 'A', 0, 0, []];
+        function render(mode, sc, frac, far, th) {
+          S = [mode, sc, frac, far, th];
+          cards.forEach(function (c, k) {
+            var st = '';
+            if (sc === 'A') {
+              if (k < 4 && mode === 'bug') st = frac >= (k + 1) / 4.3 ? 'done' : frac >= k / 4.3 ? 'run' : '';
+            } else {
+              st = k < 4 || far >= th[k - 4] ? 'done' : '';
+            }
+            setC(c, 'life' + (st ? ' ' + st : ''));
+          });
+          if (s2) s2.classList.toggle('hot', sc === 'B' || (mode === 'bug' && frac >= 2 / 4.3));
+        }
+        function mount() {
+          cards = [].slice.call($('lifecycle').children);
+          s2 = document.querySelector('#sev [data-sev="S2"]');
+          render.apply(null, S);
+        }
+        return { mount: mount, render: render };
+      })();
+
+      var LINE = (function () {
+        var SPD = 200;
+        var CAP = {
+          go: { A: UI.capGo, B: UI.capGoFix }, ci1: UI.capCi1, fail: UI.capFail, triage: { A: UI.capTriageReal, B: UI.capTriageFlaky },
+          back: { A: UI.capBack, B: UI.capBackFlaky }, retry: UI.capRetry,
+          ci2: UI.capCi2, pass: UI.capPass, go2: UI.capGo2, rel: UI.capRel, go3: UI.capGo3, bug: UI.capBug, end: UI.capEnd
+        };
+        var KEYS = [
+          ['<path d="M2 6H30M24 1l6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>', UI.keyPath],
+          ['<path d="M2 6H32" fill="none" stroke="var(--gap)" stroke-width="5" stroke-dasharray="6 5"/>', UI.keyBack],
+          ['<path d="M2 6H32" fill="none" stroke="var(--bug)" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>', UI.keyBug],
+          ['<circle cx="17" cy="6" r="6" fill="var(--accent)"/>', UI.keyPr]
+        ];
+        var svg = null, belt = null, back = null, bugp = null, tok = null, btns = [];
+        var lens = [], total = 0, BL = 0, GL = 0;
+        var TL = [], si = 0, prog = 0, mode = 'go', cyc = 0, far = 0;
+        var started = false, still = false, paused = false, last = 0;
+        function sc() {
+          return cyc % 2 === 0 ? 'A' : 'B';
+        }
+        function at(i) {
+          return function () { return lens[i]; };
+        }
+        // A step moves the pull request from one point of the belt to another, or waits ms in place. Scenario A ends
+        // with a bug found in the installed app, B is that bug's fix.
+        function build() {
+          TL = [
+            { m: 'go', from: at(0), to: at(6) },
+            { m: 'ci1', ms: CI.failAt },
+            { m: 'fail', ms: function () { return 1000; } },
+            { m: 'triage', ms: function () { return sc() === 'A' ? 2100 : 3000; } },
+            { m: 'back' },
+            { m: 'retry', from: at(2), to: at(6) },
+            { m: 'ci2', ms: CI.doneT },
+            { m: 'pass', ms: function () { return 700; } },
+            { m: 'go2', from: at(6), to: at(9) },
+            { m: 'rel', ms: function () { return RELG.n * 620; } },
+            { m: 'go3', from: at(9), to: function () { return total; } },
+            sc() === 'A' ? { m: 'bug' } : { m: 'end', ms: function () { return 2400; } }
+          ];
+        }
+        function has() {
+          return [].indexOf.call(arguments, mode) >= 0;
+        }
+        function capText() {
+          if (still) return L(UI.capStill);
+          var c = CAP[mode];
+          return L(c[sc()] || c);
+        }
+        function layout() {
+          var stage = $('stage');
+          var W = stage.clientWidth;
+          if (!W) return;
+          var cols = W >= 980 ? 6 : W >= 720 ? 4 : W >= 500 ? 3 : 2;
+          var px = W >= 500 ? 92 : 72;
+          var rh = W >= 500 ? 172 : 162;
+          var top = 64;
+          stage.style.height = top + (Math.ceil(STATIONS.length / cols) - 1) * rh + 132 + 'px';
+          var P = STATIONS.map(function (s, i) {
+            var r = Math.floor(i / cols);
+            var c = r % 2 ? cols - 1 - (i % cols) : i % cols;
+            return { x: px + (c * (W - 2 * px)) / (cols - 1), y: top + r * rh };
+          });
+          // A row runs straight; the belt turns to the next row on the side it reached.
+          function seg(a, b) {
+            if (a.y === b.y) return ' L' + b.x + ' ' + b.y;
+            var k = a.x > W / 2 ? 66 : -66;
+            return ' C' + (a.x + k) + ' ' + a.y + ' ' + (b.x + k) + ' ' + b.y + ' ' + b.x + ' ' + b.y;
+          }
+          var d = 'M' + P[0].x + ' ' + P[0].y;
+          var upTo = [d];
+          for (var i = 1; i < P.length; i++) {
+            d += seg(P[i - 1], P[i]);
+            upTo.push(d);
+          }
+          // A red run takes the pull request back over the belt, from CI to the code.
+          var bd = 'M' + P[2].x + ' ' + P[2].y;
+          for (i = 3; i <= 6; i++) bd += seg(P[i - 1], P[i]);
+          // A bug found in the installed app goes back to the task below and around the line.
+          var E = P[P.length - 1], S0 = P[0], xl = Math.max(12, px - 66), yb = E.y + 88, r = 18;
+          var gd = 'M' + E.x + ' ' + E.y + ' V' + (yb - r) + ' Q' + E.x + ' ' + yb + ' ' + (E.x - r) + ' ' + yb + ' H' + (xl + r) + ' Q' + xl + ' ' + yb + ' ' + xl + ' ' + (yb - r) +
+            ' V' + (S0.y + r) + ' Q' + xl + ' ' + S0.y + ' ' + (xl + r) + ' ' + S0.y + ' H' + S0.x;
+          svg = $('belt');
+          svg.innerHTML = '<path class="bugp" d="' + gd + '"/><path class="belt" d="' + d + '"/><path class="run" d="' + d + '"/><path class="back" d="' + bd + '"/>' +
+            '<path id="belt-meas" d="" style="visibility:hidden;fill:none"/><g class="tok"><circle r="16"/><text>PR</text></g>';
+          belt = svg.querySelector('.belt');
+          back = svg.querySelector('.back');
+          bugp = svg.querySelector('.bugp');
+          tok = svg.querySelector('.tok');
+          BL = back.getTotalLength();
+          GL = bugp.getTotalLength();
+          var meas = $('belt-meas');
+          lens = upTo.map(function (p) {
+            meas.setAttribute('d', p);
+            return meas.getTotalLength();
+          });
+          total = lens[lens.length - 1];
+          var chev = '';
+          for (i = 0; i < P.length - 1; i++) {
+            var m = (lens[i] + lens[i + 1]) / 2;
+            var p = belt.getPointAtLength(m);
+            var q = belt.getPointAtLength(m + 1);
+            chev += '<path class="chev" d="M-5 -6 L3 0 L-5 6" transform="translate(' + p.x + ' ' + p.y + ') rotate(' + (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI + ')"/>';
+          }
+          svg.querySelector('.run').insertAdjacentHTML('afterend', chev);
+          btns = [].slice.call($('stations').children);
+          btns.forEach(function (b, i) {
+            b.style.left = P[i].x + 'px';
+            b.style.top = P[i].y + 'px';
+          });
+          var mid = belt.getPointAtLength((lens[4] + lens[5]) / 2);
+          $('lbl-back').style.left = mid.x + 'px';
+          $('lbl-back').style.top = mid.y - 26 + 'px';
+          $('lbl-bug').style.left = (E.x + xl) / 2 + 'px';
+          $('lbl-bug').style.top = yb + 'px';
+          apply();
+          place();
+        }
+        function apply() {
+          var red = has('fail', 'triage', 'back');
+          if (tok) {
+            tok.classList.toggle('bad', red);
+            tok.classList.toggle('good', has('pass', 'go2', 'rel', 'go3', 'end'));
+            back.classList.toggle('hot', red);
+            tok.classList.toggle('bug', has('bug'));
+            bugp.classList.toggle('hot', has('bug'));
+          }
+          $('lbl-back').classList.toggle('hot', red);
+          $('lbl-bug').classList.toggle('hot', has('bug'));
+          if (btns.length) {
+            btns[6].classList.toggle('busy', has('ci1', 'ci2'));
+            btns[6].classList.toggle('fail', has('fail', 'triage', 'back', 'retry'));
+            btns[6].classList.toggle('pass', has('pass', 'go2', 'rel', 'go3', 'bug', 'end'));
+            btns[9].classList.toggle('busy', has('rel'));
+            btns[9].classList.toggle('pass', has('go3', 'bug', 'end'));
+          }
+          var cap = $('line-cap');
+          setC(cap, 'cap' + (red ? ' bad' : has('bug') ? ' bug' : has('pass', 'end') ? ' good' : ''));
+          if (cap.textContent !== capText()) cap.textContent = capText();
+        }
+        // What CI shows at this point of the line; l is how far along the belt the pull request is.
+        function ciState(l) {
+          if (mode === 'go') return { run: 0, t: 0, m: '', p: '' };
+          if (mode === 'ci1') return { run: 1, t: prog, m: '', p: '' };
+          if (has('fail', 'triage', 'back', 'retry')) return { run: 1, t: CI.failAt(), m: '', p: '' };
+          if (mode === 'ci2') return { run: 2, t: prog, m: '', p: '' };
+          var x = mode === 'pass' ? lens[6] : mode === 'go2' ? l : total;
+          return { run: 2, t: CI.doneT(), m: x < lens[7] ? '' : x < lens[8] ? 'run' : 'done', p: x < lens[8] ? '' : x < lens[9] ? 'run' : 'done' };
+        }
+        function enter(i) {
+          si = i;
+          prog = 0;
+          mode = TL[i].m;
+          if (i === 0) {
+            btns.forEach(function (b) { b.classList.remove('lit'); });
+            far = 0;
+          }
+          apply();
+        }
+        function next() {
+          if (si + 1 < TL.length) return enter(si + 1);
+          cyc++;
+          build();
+          enter(0);
+        }
+        function place() {
+          if (!tok) return;
+          var s = TL[si];
+          var l = has('bug', 'end') ? total : mode === 'rel' ? lens[9] : lens[6];
+          var p;
+          if (mode === 'back') {
+            p = back.getPointAtLength(Math.max(0, BL - prog));
+          } else if (mode === 'bug') {
+            p = bugp.getPointAtLength(Math.min(prog, GL));
+          } else {
+            if (!s.ms) {
+              l = Math.min(s.from() + prog, s.to());
+              far = Math.max(far, l);
+              btns.forEach(function (b, i) {
+                if (lens[i] <= l + 0.5) b.classList.add('lit');
+              });
+            }
+            p = belt.getPointAtLength(l);
+          }
+          tok.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ')');
+          CI.render(ciState(l));
+          RELG.render(mode === 'rel' ? 'rel' : has('go3', 'bug', 'end') ? 'after' : 'before', prog, s.ms ? s.ms() : 0);
+          TRI.render(has('go', 'ci1') ? 'before' : has('fail', 'triage') ? mode : 'after', prog, sc(), s.ms ? s.ms() : 0);
+          BUGG.render(mode, sc(), mode === 'bug' ? prog / GL : 0, far, [lens[2], lens[4], lens[8]]);
+        }
+        function span(s) {
+          return s.m === 'back' ? BL : s.m === 'bug' ? GL : s.to() - s.from();
+        }
+        function tick(dt) {
+          var s = TL[si];
+          if (s.ms) {
+            prog += dt;
+            if (prog >= s.ms()) next();
+          } else {
+            prog += (dt / 1000) * SPD;
+            if (prog >= span(s)) {
+              prog = span(s);
+              place();
+              next();
+            }
+          }
+          place();
+        }
+        function showStill() {
+          still = true;
+          cyc = 1;
+          build();
+          enter(TL.length - 1);
+          // Past every station, before the first layout has measured the belt.
+          far = Infinity;
+          btns.forEach(function (b) { b.classList.add('lit'); });
+          place();
+        }
+        function loop(t) {
+          var dt = Math.min(64, t - last);
+          last = t;
+          if (!paused && tok) tick(dt);
+          requestAnimationFrame(loop);
+        }
+        // The language changed: the captions, the keys and the pause button again.
+        function refresh() {
+          var pb = $('anim-pause');
+          pb.hidden = RM;
+          pb.textContent = L(paused ? UI.resumeAnim : UI.pauseAnim);
+          pb.setAttribute('aria-pressed', String(paused));
+          $('line-keys').innerHTML = KEYS.map(function (k) {
+            return '<span><svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true">' + k[0] + '</svg> ' + L(k[1]) + '</span>';
+          }).join('');
+          if (started) {
+            apply();
+            place();
+          }
+        }
+        function start() {
+          started = true;
+          btns = [].slice.call($('stations').children);
+          build();
+          if (RM) {
+            showStill();
+          } else {
+            enter(0);
+            requestAnimationFrame(function (t) {
+              last = t;
+              loop(t);
+            });
+          }
+          new ResizeObserver(layout).observe($('stage'));
+          new ResizeObserver(CI.layout).observe($('ci-flow'));
+        }
+        function restart() {
+          if (!started) return;
+          if (RM) return showStill();
+          cyc = 0;
+          build();
+          enter(0);
+          place();
+        }
+        function togglePause() {
+          paused = !paused;
+          document.documentElement.classList.toggle('paused', paused);
+          refresh();
+        }
+        return { start: start, refresh: refresh, restart: restart, togglePause: togglePause };
+      })();
+
       function renderAll() {
         renderChrome();
         renderGauges();
@@ -2194,10 +3432,12 @@
         renderCriteria();
         renderBugs();
         renderFlaky();
+        renderReleaseGate();
         renderRelease();
         renderCharters();
         renderRules();
         renderGaps();
+        LINE.refresh();
         $('notes').value = state.notes;
       }
 
@@ -2207,6 +3447,7 @@
         var d = b.dataset;
         var root = document.documentElement;
         if (d.copy) return copy(d.copy);
+        if (b.id === 'anim-pause') return LINE.togglePause();
         if (d.lang) {
           lang = d.lang;
           save('lang', lang);
@@ -2339,6 +3580,7 @@
       document.documentElement.dataset.style = load('style', 'eighties');
       document.documentElement.dataset.mode = load('mode', 'night');
       renderAll();
+      LINE.start();
     </script>
   </body>
 </html>
