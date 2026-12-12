@@ -20,19 +20,20 @@ const WORKSPACES = ["apps", "packages"];
  */
 
 /**
- * Each package's floor, a little under its share of lines when it was set (#658). Raise it by hand when the package's
- * share goes up for good; never lower it to let a pull request through. The API's counts its database tests, whose
- * reports (db-*.info) only CI's migrations jobs and `test:db:coverage` write: without one, its floor isn't checked.
+ * Each package's floor, a little under its share of lines when it was set (#658) or last raised (#675). Raise it by
+ * hand when the package's share goes up for good; never lower it to let a pull request through. The API's counts its
+ * database tests, whose reports (db-*.info) only CI's migrations jobs and `test:db:coverage` write: without one, its
+ * floor isn't checked.
  * @type {Record<string, Floor>}
  */
 export const FLOORS = {
   "@apc/api": { lines: 95, needs: "db" },
-  "@apc/desktop": { lines: 96 },
+  "@apc/desktop": { lines: 97.5 },
   "@apc/domain": { lines: 98 },
-  "@apc/mobile": { lines: 94.5 },
+  "@apc/mobile": { lines: 95 },
   "@apc/tokens": { lines: 98.5 },
   "@apc/ui-spec": { lines: 99.5 },
-  "@apc/web": { lines: 82 },
+  "@apc/web": { lines: 88.5 },
 };
 
 /**
