@@ -1772,8 +1772,8 @@
         impactEyebrow: { pt: 'Interativo', en: 'Interactive' },
         impactTitle: { pt: 'O que a sua mudança precisa levar', en: 'What your change must bring' },
         impactLede: {
-          pt: 'Marque o que a mudança toca. A lista junta o que cada parte exige no mesmo PR e mostra quais workflows vão rodar. O template de PR traz o mesmo checklist; copie este, já marcado, em Markdown para o corpo do PR.',
-          en: 'Pick what the change touches. The list puts together what each part requires in the same pull request and shows which workflows will run. The pull request template has the same checklist; copy this one, already ticked, as Markdown into the pull request body.'
+          pt: 'Marque o que a mudança toca. A lista junta o que cada parte exige no mesmo PR e mostra quais workflows vão rodar; o fluxo do CI, em Gates, apaga os que não rodam. O template de PR traz o mesmo checklist; copie este, já marcado, em Markdown para o corpo do PR.',
+          en: 'Pick what the change touches. The list puts together what each part requires in the same pull request and shows which workflows will run; CI’s flow, in Gates, dims the ones that do not. The pull request template has the same checklist; copy this one, already ticked, as Markdown into the pull request body.'
         },
         gatesEyebrow: { pt: 'Gates de qualidade', en: 'Quality gates' },
         gatesTitle: { pt: 'O que roda, e quando', en: 'What runs, and when' },
@@ -2728,6 +2728,15 @@
         $('impact-chips').innerHTML = CHANGES.map(function (c) {
           return '<button class="chip" type="button" data-change="' + c.id + '" aria-pressed="' + (state.changes.indexOf(c.id) >= 0) + '">' + L(c.name) + '</button>';
         }).join('');
+        // CI's flow in Gates runs only what the kinds picked run, and the line starts again with it.
+        var runs = null;
+        if (state.changes.length) {
+          runs = [];
+          CHANGES.forEach(function (c) {
+            if (state.changes.indexOf(c.id) >= 0) runs = runs.concat(c.wf);
+          });
+        }
+        if (CI.setOn(runs)) LINE.restart();
         var groups = impactItems();
         if (!groups.length) {
           $('impact-out').innerHTML = '<p class="muted" style="margin:0">' + L(UI.pickChange) + '</p>';
@@ -2975,6 +2984,15 @@
           });
           render(S);
         }
+        // Only the workflows in wfs run (all of them when it is null); true when that changed what runs.
+        function setOn(wfs) {
+          var now = LANES.map(function (l) { return !wfs || wfs.indexOf(l.wf) >= 0; });
+          if (now.join() === on.join()) return false;
+          on = now;
+          timing();
+          layout();
+          return true;
+        }
         function render(s) {
           S = s;
           if (!el) return;
@@ -3030,6 +3048,7 @@
           mount: mount,
           layout: layout,
           render: render,
+          setOn: setOn,
           failAt: function () { return failAt; },
           doneT: function () { return doneT; }
         };
