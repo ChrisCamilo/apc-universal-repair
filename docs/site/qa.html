@@ -1221,6 +1221,17 @@
         font-size: 0.88rem;
         color: var(--text-muted);
       }
+      /* A step the line is on, or has gone past. */
+      .life {
+        transition: border-color 300ms var(--ease), box-shadow 300ms var(--ease);
+      }
+      .life.run {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+      }
+      .life.done {
+        border-color: var(--ok);
+      }
 
       /* Tags explorer. */
       .tag-chip {
@@ -1502,6 +1513,10 @@
         <span class="eyebrow" data-t="releaseEyebrow"></span>
         <h2 data-t="releaseTitle"></h2>
         <p class="lede" data-t="releaseLede"></p>
+        <h3 data-t="relGateTitle"></h3>
+        <p class="lede" data-t="relGateLede"></p>
+        <div class="lifecycle" id="rel-gate"></div>
+        <h3 data-t="releaseListTitle"></h3>
         <div class="panel" id="release-out"></div>
       </section>
 
@@ -1701,6 +1716,11 @@
           en: 'Triage: the test is flaky. Repeat it, record the trace and find the wrong wait.'
         },
         capBackFlaky: { pt: 'De volta para a bancada: corrige-se a espera, nunca o timeout.', en: 'Back to the bench: the wait is fixed, never the timeout.' },
+        capRel: {
+          pt: 'Release: o workflow Desktop testa o celular, confere a versão, empacota, testa a atualização e publica.',
+          en: 'Release: the Desktop workflow tests the phone app, checks the version, packages, tests the update and publishes.'
+        },
+        capGo3: { pt: 'A versão nova chega ao app instalado.', en: 'The new version reaches the installed app.' },
         capRetry: { pt: 'Conferência local de novo, um commit novo, um push novo.', en: 'Local checks again, a new commit, a new push.' },
         capCi2: { pt: 'De novo no CI, agora com a correção.', en: 'At CI again, now with the fix.' },
         capPass: { pt: 'CI verde em todos os workflows que o PR tocou.', en: 'CI is green on every workflow the pull request touched.' },
@@ -1787,6 +1807,12 @@
         },
         flakyStepsTitle: { pt: 'Os passos com um teste instável', en: 'The steps with a flaky test' },
         releaseEyebrow: { pt: 'Release', en: 'Release' },
+        relGateTitle: { pt: 'O gate do workflow Desktop', en: 'The Desktop workflow’s gate' },
+        relGateLede: {
+          pt: 'Rodado à mão no main (Actions → Desktop → Run workflow). Qualquer passo que falha para a release antes de ela ser publicada.',
+          en: 'Run by hand on main (Actions → Desktop → Run workflow). Any step that fails stops the release before it is published.'
+        },
+        releaseListTitle: { pt: 'O checklist', en: 'The checklist' },
         releaseTitle: { pt: 'Checklist de uma versão', en: 'Checklist of a version' },
         releaseLede: {
           pt: 'Do PR de release à versão instalada no Windows e no celular. As marcas ficam salvas neste navegador; limpe ao começar a próxima.',
@@ -2441,6 +2467,16 @@
         { d: { pt: 'O agente `playwright-test-healer` pode ajudar; a revisão confere que nada foi afrouxado.', en: 'The `playwright-test-healer` agent can help; the review checks nothing was loosened.' } }
       ];
 
+      // The Desktop workflow's release run, in its jobs' order: the APK job, with the phone E2E, comes first.
+      var REL_GATE = [
+        { n: { pt: 'E2E do celular', en: 'Phone E2E' }, d: { pt: 'O APK e o E2E num emulador Android.', en: 'The APK and its E2E on an Android emulator.' } },
+        { n: { pt: 'Versão conferida', en: 'Version checked' }, d: { pt: 'Recusa uma já publicada ou diferente entre desktop, API e celular.', en: 'Refuses one already released or different across desktop, API and phone.' } },
+        { n: { pt: 'Build e smoke', en: 'Build and smoke' }, d: { pt: 'O web app e o desktop, com o smoke test.', en: 'The web app and the desktop app, with the smoke test.' } },
+        { n: { pt: 'Empacotar', en: 'Package' }, d: { pt: 'Instalador, `latest.yml`, blockmap e exe portátil.', en: 'Installer, `latest.yml`, blockmap and portable exe.' } },
+        { n: { pt: 'Atualização testada', en: 'Update tested' }, d: { pt: 'Da última release para a nova, com os dados e a chave do SQLite intactos.', en: 'From the latest release to the new one, with the data and the SQLite key intact.' } },
+        { n: { pt: 'Publicar', en: 'Publish' }, d: { pt: 'Marcada como a mais recente, com o APK da mesma versão.', en: 'Marked latest, with the APK of the same version.' } }
+      ];
+
       // The two ways out of a red run, as the triage lights them.
       var TRIAGE = [
         {
@@ -2753,6 +2789,13 @@
         }).join('');
       }
 
+      function renderReleaseGate() {
+        $('rel-gate').innerHTML = REL_GATE.map(function (s, i) {
+          return '<div class="life"><span class="muted small">' + String(i + 1).padStart(2, '0') + '</span><b>' + L(s.n) + '</b><p>' + rich(s.d) + '</p></div>';
+        }).join('');
+        RELG.mount();
+      }
+
       function renderRelease() {
         var total = 0;
         var done = 0;
@@ -2998,12 +3041,30 @@
         return { mount: mount, render: render };
       })();
 
+      // The release gate in step with the line: its steps light one by one while the pull request is at Release.
+      var RELG = (function () {
+        var cards = [];
+        var S = ['before', 0, 0];
+        function render(stage, prog, ms) {
+          S = [stage, prog, ms];
+          var d = ms / cards.length;
+          cards.forEach(function (c, k) {
+            setC(c, 'life' + (stage === 'after' ? ' done' : stage === 'rel' ? (prog >= (k + 1) * d ? ' done' : prog >= k * d ? ' run' : '') : ''));
+          });
+        }
+        function mount() {
+          cards = [].slice.call($('rel-gate').children);
+          render.apply(null, S);
+        }
+        return { mount: mount, render: render, n: REL_GATE.length };
+      })();
+
       var LINE = (function () {
         var SPD = 200;
         var CAP = {
           go: UI.capGo, ci1: UI.capCi1, fail: UI.capFail, triage: { A: UI.capTriageReal, B: UI.capTriageFlaky },
           back: { A: UI.capBack, B: UI.capBackFlaky }, retry: UI.capRetry,
-          ci2: UI.capCi2, pass: UI.capPass, go2: UI.capGo2, end: UI.capEnd
+          ci2: UI.capCi2, pass: UI.capPass, go2: UI.capGo2, rel: UI.capRel, go3: UI.capGo3, end: UI.capEnd
         };
         var KEYS = [
           ['<path d="M2 6H30M24 1l6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>', UI.keyPath],
@@ -3031,7 +3092,9 @@
             { m: 'retry', from: at(2), to: at(6) },
             { m: 'ci2', ms: CI.doneT },
             { m: 'pass', ms: function () { return 700; } },
-            { m: 'go2', from: at(6), to: function () { return total; } },
+            { m: 'go2', from: at(6), to: at(9) },
+            { m: 'rel', ms: function () { return RELG.n * 620; } },
+            { m: 'go3', from: at(9), to: function () { return total; } },
             { m: 'end', ms: function () { return 2400; } }
           ];
         }
@@ -3108,14 +3171,16 @@
           var red = has('fail', 'triage', 'back');
           if (tok) {
             tok.classList.toggle('bad', red);
-            tok.classList.toggle('good', has('pass', 'go2', 'end'));
+            tok.classList.toggle('good', has('pass', 'go2', 'rel', 'go3', 'end'));
             back.classList.toggle('hot', red);
           }
           $('lbl-back').classList.toggle('hot', red);
           if (btns.length) {
             btns[6].classList.toggle('busy', has('ci1', 'ci2'));
             btns[6].classList.toggle('fail', has('fail', 'triage', 'back', 'retry'));
-            btns[6].classList.toggle('pass', has('pass', 'go2', 'end'));
+            btns[6].classList.toggle('pass', has('pass', 'go2', 'rel', 'go3', 'end'));
+            btns[9].classList.toggle('busy', has('rel'));
+            btns[9].classList.toggle('pass', has('go3', 'end'));
           }
           var cap = $('line-cap');
           setC(cap, 'cap' + (red ? ' bad' : has('pass', 'end') ? ' good' : ''));
@@ -3146,7 +3211,7 @@
         function place() {
           if (!tok) return;
           var s = TL[si];
-          var l = mode === 'end' ? total : lens[6];
+          var l = mode === 'end' ? total : mode === 'rel' ? lens[9] : lens[6];
           var p;
           if (mode === 'back') {
             p = back.getPointAtLength(Math.max(0, BL - prog));
@@ -3161,6 +3226,7 @@
           }
           tok.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ')');
           CI.render(ciState(l));
+          RELG.render(mode === 'rel' ? 'rel' : has('go3', 'end') ? 'after' : 'before', prog, s.ms ? s.ms() : 0);
           TRI.render(has('go', 'ci1') ? 'before' : has('fail', 'triage') ? mode : 'after', prog, sc(), s.ms ? s.ms() : 0);
         }
         function span(s) {
@@ -3252,6 +3318,7 @@
         renderCriteria();
         renderBugs();
         renderFlaky();
+        renderReleaseGate();
         renderRelease();
         renderCharters();
         renderRules();
