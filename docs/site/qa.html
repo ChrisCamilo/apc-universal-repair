@@ -863,6 +863,13 @@
         .tri .node::after {
           display: none;
         }
+        /* Stacked, the bracket comes down from the triage above it. */
+        .branches {
+          margin-left: 18px;
+        }
+        .br:first-child::after {
+          top: -16px;
+        }
       }
       .paused *,
       .paused *::before {
