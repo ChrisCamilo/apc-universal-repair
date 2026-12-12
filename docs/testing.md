@@ -216,7 +216,7 @@ A feature writes the same values as Gherkin tags, `@inventory @smoke` ([Writing 
 | Tag | Tests |
 |---|---|
 | `@auth`, `@dashboard`, `@catalog`, `@inventory`, `@notifications`, `@setup` | The area: the style-id scope the test covers. Each test has exactly one. |
-| `@smoke` | The flows a release needs: the web app reaching the API, the login, the Inventory's list, creating and editing an item, browsing the Catalog down to an engine sheet, the desktop's sign-in, and on the phone the pairing, the Inventory's list and the item form |
+| `@smoke` | The flows a release needs: the web app reaching the API, the login, the Inventory's list, creating and editing an item, browsing the Catalog down to an engine sheet, the desktop's sign-in, and on the phone the pairing, the Inventory's list, the item form and the Catalog down to an engine sheet |
 | `@layout` | Sizes and scrolling |
 | `@theme` | The styles and modes |
 | `@a11y` | A screen's accessibility: `await expect(page).toBeAccessible()` runs axe and fails on a serious or critical violation, listing each with its elements. A violation that has its bug issue is in `KNOWN_VIOLATIONS` (`e2e/support/accessibility.ts`): the check leaves it out and names the issue in an `issue` annotation, until the pull request that fixes it removes the entry. When its issue finds axe wrong, the entry stays, with the link to axe-core's issue that says so, until the axe release that fixes it |
@@ -363,6 +363,7 @@ What each E2E test checks, by area and by screen or flow, so a test that would r
 | Car sheets | a sheet's part opens its details | `catalog-car-parts` | both |  |
 |  | a sheet opens the Inventory filtered | `catalog-car-parts` | both |  |
 | Accessibility | the tree and a sheet, or a phone's brands: axe finds no serious violation | `catalog` | both | `@a11y` |
+| Phone app | the migrated Catalog from the bottom bar: Chevrolet down to the Opala Diplomata's 1986 4.1 sheet, back to the models by ← and to the brands by Android's back | `mobile/catalog` | Android | `@smoke` |
 
 #### Notifications (`@notifications`)
 
@@ -875,7 +876,7 @@ Uma feature escreve os mesmos valores como tags do Gherkin, `@inventory @smoke` 
 | Tag | Testes |
 |---|---|
 | `@auth`, `@dashboard`, `@catalog`, `@inventory`, `@notifications`, `@setup` | A área: o escopo de style id que o teste cobre. Cada teste tem exatamente uma. |
-| `@smoke` | Os fluxos de que uma versão precisa: o app web alcançando a API, o login, a lista do Estoque, criar e editar um item, navegar pelo Catálogo até uma ficha de motor, o login do desktop, e no celular o pareamento, a lista do Estoque e o formulário do item |
+| `@smoke` | Os fluxos de que uma versão precisa: o app web alcançando a API, o login, a lista do Estoque, criar e editar um item, navegar pelo Catálogo até uma ficha de motor, o login do desktop, e no celular o pareamento, a lista do Estoque, o formulário do item e o Catálogo até uma ficha de motor |
 | `@layout` | Tamanhos e rolagem |
 | `@theme` | Os estilos e modos |
 | `@a11y` | A acessibilidade de uma tela: `await expect(page).toBeAccessible()` roda o axe e reprova uma violação séria ou crítica, listando cada uma com os elementos dela. Uma violação que já tem issue de bug fica em `KNOWN_VIOLATIONS` (`e2e/support/accessibility.ts`): a checagem a deixa de fora e cita a issue numa anotação `issue`, até o pull request que a corrige tirar a entrada. Quando a issue conclui que o axe está errado, a entrada fica, com o link para a issue do axe-core que diz isso, até a versão do axe que o corrige |
@@ -1021,6 +1022,7 @@ O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste q
 | Fichas de carro | uma peça da ficha abre os detalhes | `catalog-car-parts` | ambos |  |
 |  | uma ficha abre o Estoque filtrado | `catalog-car-parts` | ambos |  |
 | Acessibilidade | a árvore e uma ficha, ou as marcas no celular: o axe não acha violação séria | `catalog` | ambos | `@a11y` |
+| App do celular | o Catálogo das migrações pela barra inferior: da Chevrolet à ficha do 4.1 de 1986 do Opala Diplomata, de volta aos modelos pelo ← e às marcas pelo voltar do Android | `mobile/catalog` | Android | `@smoke` |
 
 #### Notificações (`@notifications`)
 
