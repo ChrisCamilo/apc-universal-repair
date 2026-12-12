@@ -49,6 +49,7 @@
         --ok: #4caf7a;
         --warn: #e0b030;
         --gap: #e0605a;
+        --bug: #b48ae0;
         --display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
         --body: 'Barlow', system-ui, sans-serif;
         --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
@@ -88,6 +89,7 @@
         --ok: #1d7a48;
         --warn: #8a6300;
         --gap: #b02a24;
+        --bug: #6a3d9a;
         color-scheme: light;
       }
       * {
@@ -502,8 +504,26 @@
       .back.hot {
         opacity: 1;
       }
+      .bugp {
+        fill: none;
+        stroke: var(--bug);
+        stroke-width: 2.5;
+        stroke-dasharray: 2 9;
+        stroke-linecap: round;
+        opacity: 0.45;
+        transition: opacity 300ms var(--ease), stroke-width 300ms var(--ease);
+      }
+      .bugp.hot {
+        opacity: 1;
+        stroke-width: 4.5;
+        stroke-dasharray: 8 8;
+        animation: run 800ms linear infinite reverse;
+      }
       .tok.bad circle {
         fill: var(--gap);
+      }
+      .tok.bug circle {
+        fill: var(--bug);
       }
       .tok.good circle {
         fill: var(--ok);
@@ -559,6 +579,9 @@
       }
       .cap.bad {
         --c: var(--gap);
+      }
+      .cap.bug {
+        --c: var(--bug);
       }
       .cap.good {
         --c: var(--ok);
@@ -1192,6 +1215,9 @@
         letter-spacing: 0.06em;
         text-transform: uppercase;
       }
+      .sev button.hot {
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 35%, transparent);
+      }
       .sev button[aria-pressed='true'] {
         background: color-mix(in srgb, var(--c) 18%, var(--panel));
         border-color: var(--c);
@@ -1434,6 +1460,7 @@
         <div class="stage" id="stage">
           <svg id="belt" aria-hidden="true"></svg>
           <span class="plbl" id="lbl-back" style="--c: var(--gap)" data-t="lblBack" aria-hidden="true"></span>
+          <span class="plbl" id="lbl-bug" style="--c: var(--bug)" data-t="lblBug" aria-hidden="true"></span>
           <div id="stations" role="group" data-t-label="stationsLabel"></div>
         </div>
         <div class="line-bar">
@@ -1491,6 +1518,7 @@
         <span class="eyebrow" data-t="bugsEyebrow"></span>
         <h2 data-t="bugsTitle"></h2>
         <p class="lede" data-t="bugsLede"></p>
+        <p class="lede" data-t="bugsPath"></p>
         <div class="lifecycle" id="lifecycle"></div>
         <h3 data-t="sevTitle"></h3>
         <div class="sev" id="sev"></div>
@@ -1703,7 +1731,11 @@
         keyPath: { pt: 'caminho da mudança', en: 'the change’s path' },
         keyPr: { pt: 'o pull request', en: 'the pull request' },
         capGo: { pt: 'A mudança sai da task e anda pela linha, estação por estação.', en: 'The change leaves its task and moves down the line, station by station.' },
-        capEnd: { pt: 'Entregue. A próxima task já espera na fila.', en: 'Delivered. The next task is already waiting.' },
+        capEnd: { pt: 'Entregue sem bugs. A próxima task já espera na fila.', en: 'Delivered with no bugs. The next task is already waiting.' },
+        capGoFix: { pt: 'A correção do bug sai da task: o teste que falha vem antes do código.', en: 'The bug’s fix leaves its task: the failing test comes before the code.' },
+        capBug: { pt: 'Na oficina, alguém acha um bug: ele volta para a linha como task.', en: 'In the workshop, someone finds a bug: it comes back to the line as a task.' },
+        lblBug: { pt: 'Bug achado: volta como task', en: 'Bug found: back as a task' },
+        keyBug: { pt: 'bug achado depois: volta como task', en: 'a bug found later: back as a task' },
         capCi1: { pt: 'No CI: os workflows que o PR toca rodam em paralelo.', en: 'At CI: the workflows the pull request touches run in parallel.' },
         capFail: { pt: 'CI vermelho: o E2E da web falhou na linha do PR.', en: 'CI is red: the web E2E failed on the pull request line.' },
         capBack: {
@@ -1786,6 +1818,12 @@
           pt: 'Um bug só está resolvido quando um teste que falhava passa a passar e fica no projeto. A severidade diz quão rápido; a prioridade do projeto (P0–P2) diz onde entra.',
           en: 'A bug is only fixed when a test that failed now passes and stays in the project. Severity says how fast; the project priority (P0–P2) says where it goes.'
         },
+        bugsPath: {
+          pt: 'Na linha de revisão, um bug achado no app instalado volta para a task pelo caminho pontilhado: as quatro primeiras etapas acontecem nesse caminho de volta, e as três últimas são a linha de novo.',
+          en: 'On the inspection line, a bug found in the installed app goes back to the task along the dotted path: the first four steps happen on that way back, and the last three are the line again.'
+        },
+        lifeBack: { pt: 'no caminho de volta', en: 'on the way back' },
+        lifeAgain: { pt: 'na linha de novo', en: 'down the line again' },
         sevTitle: { pt: 'Severidade', en: 'Severity' },
         criteriaTitle: { pt: 'Dos critérios de aceite à feature', en: 'From acceptance criteria to a feature' },
         criteriaLede: {
@@ -2765,7 +2803,7 @@
 
       function renderBugs() {
         $('lifecycle').innerHTML = LIFECYCLE.map(function (s, i) {
-          return '<div class="life"><span class="muted small">' + String(i + 1).padStart(2, '0') + '</span><b>' + L(s.n) + '</b><p>' + rich(s.d) + '</p></div>';
+          return '<div class="life"><span class="muted small">' + String(i + 1).padStart(2, '0') + ' · ' + L(i < 4 ? UI.lifeBack : UI.lifeAgain) + '</span><b>' + L(s.n) + '</b><p>' + rich(s.d) + '</p></div>';
         }).join('');
         $('sev').innerHTML = SEVERITY.map(function (s) {
           return '<button type="button" data-sev="' + s.id + '" aria-pressed="' + (s.id === state.sev) + '" aria-controls="sev-detail" style="--c:' + s.c + '"><b>' + s.id + ' · ' + L(s.name) + '</b><span class="muted small">' + L(UI.sevPrio) + ': ' + s.prio + '</span></button>';
@@ -2776,6 +2814,7 @@
         $('report').innerHTML = '<div class="detail-head"><span class="muted small">' + (lang === 'pt' ? 'O que o formulário de bug pede' : 'What the bug form asks for') + '</span><span>' + badge('live') + ' <a class="issue" href="' + REPO + '.github/ISSUE_TEMPLATE/bug.yml">bug.yml</a></span></div>' +
           '<pre style="margin:0;white-space:pre-wrap;font:.85rem/1.5 var(--mono);color:var(--text-muted)">' + esc(L(REPORT)) + '</pre>' +
           '<div><a class="btn primary" href="' + BUG_FORM + '" style="text-decoration:none;display:inline-block">' + L(UI.openForm) + '</a></div>';
+        BUGG.mount();
       }
 
       function renderFlaky() {
@@ -3059,21 +3098,49 @@
         return { mount: mount, render: render, n: REL_GATE.length };
       })();
 
+      // The bug lifecycle in step with the line. In scenario A its first four steps light as the bug goes back along
+      // its path (frac is how far); in B, the fix, the last three light as the pull request passes the stations
+      // where they happen (far is how far along the belt it got, at the thresholds th). The example bug is an S2.
+      var BUGG = (function () {
+        var cards = [], s2 = null;
+        var S = ['go', 'A', 0, 0, []];
+        function render(mode, sc, frac, far, th) {
+          S = [mode, sc, frac, far, th];
+          cards.forEach(function (c, k) {
+            var st = '';
+            if (sc === 'A') {
+              if (k < 4 && mode === 'bug') st = frac >= (k + 1) / 4.3 ? 'done' : frac >= k / 4.3 ? 'run' : '';
+            } else {
+              st = k < 4 || far >= th[k - 4] ? 'done' : '';
+            }
+            setC(c, 'life' + (st ? ' ' + st : ''));
+          });
+          if (s2) s2.classList.toggle('hot', sc === 'B' || (mode === 'bug' && frac >= 2 / 4.3));
+        }
+        function mount() {
+          cards = [].slice.call($('lifecycle').children);
+          s2 = document.querySelector('#sev [data-sev="S2"]');
+          render.apply(null, S);
+        }
+        return { mount: mount, render: render };
+      })();
+
       var LINE = (function () {
         var SPD = 200;
         var CAP = {
-          go: UI.capGo, ci1: UI.capCi1, fail: UI.capFail, triage: { A: UI.capTriageReal, B: UI.capTriageFlaky },
+          go: { A: UI.capGo, B: UI.capGoFix }, ci1: UI.capCi1, fail: UI.capFail, triage: { A: UI.capTriageReal, B: UI.capTriageFlaky },
           back: { A: UI.capBack, B: UI.capBackFlaky }, retry: UI.capRetry,
-          ci2: UI.capCi2, pass: UI.capPass, go2: UI.capGo2, rel: UI.capRel, go3: UI.capGo3, end: UI.capEnd
+          ci2: UI.capCi2, pass: UI.capPass, go2: UI.capGo2, rel: UI.capRel, go3: UI.capGo3, bug: UI.capBug, end: UI.capEnd
         };
         var KEYS = [
           ['<path d="M2 6H30M24 1l6 5-6 5" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>', UI.keyPath],
           ['<path d="M2 6H32" fill="none" stroke="var(--gap)" stroke-width="5" stroke-dasharray="6 5"/>', UI.keyBack],
+          ['<path d="M2 6H32" fill="none" stroke="var(--bug)" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>', UI.keyBug],
           ['<circle cx="17" cy="6" r="6" fill="var(--accent)"/>', UI.keyPr]
         ];
-        var svg = null, belt = null, back = null, tok = null, btns = [];
-        var lens = [], total = 0, BL = 0;
-        var TL = [], si = 0, prog = 0, mode = 'go', cyc = 0;
+        var svg = null, belt = null, back = null, bugp = null, tok = null, btns = [];
+        var lens = [], total = 0, BL = 0, GL = 0;
+        var TL = [], si = 0, prog = 0, mode = 'go', cyc = 0, far = 0;
         var started = false, still = false, paused = false, last = 0;
         function sc() {
           return cyc % 2 === 0 ? 'A' : 'B';
@@ -3081,7 +3148,8 @@
         function at(i) {
           return function () { return lens[i]; };
         }
-        // A step moves the pull request from one point of the belt to another, or waits ms in place.
+        // A step moves the pull request from one point of the belt to another, or waits ms in place. Scenario A ends
+        // with a bug found in the installed app, B is that bug's fix.
         function build() {
           TL = [
             { m: 'go', from: at(0), to: at(6) },
@@ -3095,7 +3163,7 @@
             { m: 'go2', from: at(6), to: at(9) },
             { m: 'rel', ms: function () { return RELG.n * 620; } },
             { m: 'go3', from: at(9), to: function () { return total; } },
-            { m: 'end', ms: function () { return 2400; } }
+            sc() === 'A' ? { m: 'bug' } : { m: 'end', ms: function () { return 2400; } }
           ];
         }
         function has() {
@@ -3135,13 +3203,19 @@
           // A red run takes the pull request back over the belt, from CI to the code.
           var bd = 'M' + P[2].x + ' ' + P[2].y;
           for (i = 3; i <= 6; i++) bd += seg(P[i - 1], P[i]);
+          // A bug found in the installed app goes back to the task below and around the line.
+          var E = P[P.length - 1], S0 = P[0], xl = Math.max(12, px - 66), yb = E.y + 88, r = 18;
+          var gd = 'M' + E.x + ' ' + E.y + ' V' + (yb - r) + ' Q' + E.x + ' ' + yb + ' ' + (E.x - r) + ' ' + yb + ' H' + (xl + r) + ' Q' + xl + ' ' + yb + ' ' + xl + ' ' + (yb - r) +
+            ' V' + (S0.y + r) + ' Q' + xl + ' ' + S0.y + ' ' + (xl + r) + ' ' + S0.y + ' H' + S0.x;
           svg = $('belt');
-          svg.innerHTML = '<path class="belt" d="' + d + '"/><path class="run" d="' + d + '"/><path class="back" d="' + bd + '"/>' +
+          svg.innerHTML = '<path class="bugp" d="' + gd + '"/><path class="belt" d="' + d + '"/><path class="run" d="' + d + '"/><path class="back" d="' + bd + '"/>' +
             '<path id="belt-meas" d="" style="visibility:hidden;fill:none"/><g class="tok"><circle r="16"/><text>PR</text></g>';
           belt = svg.querySelector('.belt');
           back = svg.querySelector('.back');
+          bugp = svg.querySelector('.bugp');
           tok = svg.querySelector('.tok');
           BL = back.getTotalLength();
+          GL = bugp.getTotalLength();
           var meas = $('belt-meas');
           lens = upTo.map(function (p) {
             meas.setAttribute('d', p);
@@ -3164,6 +3238,8 @@
           var mid = belt.getPointAtLength((lens[4] + lens[5]) / 2);
           $('lbl-back').style.left = mid.x + 'px';
           $('lbl-back').style.top = mid.y - 26 + 'px';
+          $('lbl-bug').style.left = (E.x + xl) / 2 + 'px';
+          $('lbl-bug').style.top = yb + 'px';
           apply();
           place();
         }
@@ -3173,17 +3249,20 @@
             tok.classList.toggle('bad', red);
             tok.classList.toggle('good', has('pass', 'go2', 'rel', 'go3', 'end'));
             back.classList.toggle('hot', red);
+            tok.classList.toggle('bug', has('bug'));
+            bugp.classList.toggle('hot', has('bug'));
           }
           $('lbl-back').classList.toggle('hot', red);
+          $('lbl-bug').classList.toggle('hot', has('bug'));
           if (btns.length) {
             btns[6].classList.toggle('busy', has('ci1', 'ci2'));
             btns[6].classList.toggle('fail', has('fail', 'triage', 'back', 'retry'));
-            btns[6].classList.toggle('pass', has('pass', 'go2', 'rel', 'go3', 'end'));
+            btns[6].classList.toggle('pass', has('pass', 'go2', 'rel', 'go3', 'bug', 'end'));
             btns[9].classList.toggle('busy', has('rel'));
-            btns[9].classList.toggle('pass', has('go3', 'end'));
+            btns[9].classList.toggle('pass', has('go3', 'bug', 'end'));
           }
           var cap = $('line-cap');
-          setC(cap, 'cap' + (red ? ' bad' : has('pass', 'end') ? ' good' : ''));
+          setC(cap, 'cap' + (red ? ' bad' : has('bug') ? ' bug' : has('pass', 'end') ? ' good' : ''));
           if (cap.textContent !== capText()) cap.textContent = capText();
         }
         // What CI shows at this point of the line; l is how far along the belt the pull request is.
@@ -3199,7 +3278,10 @@
           si = i;
           prog = 0;
           mode = TL[i].m;
-          if (i === 0) btns.forEach(function (b) { b.classList.remove('lit'); });
+          if (i === 0) {
+            btns.forEach(function (b) { b.classList.remove('lit'); });
+            far = 0;
+          }
           apply();
         }
         function next() {
@@ -3211,13 +3293,16 @@
         function place() {
           if (!tok) return;
           var s = TL[si];
-          var l = mode === 'end' ? total : mode === 'rel' ? lens[9] : lens[6];
+          var l = has('bug', 'end') ? total : mode === 'rel' ? lens[9] : lens[6];
           var p;
           if (mode === 'back') {
             p = back.getPointAtLength(Math.max(0, BL - prog));
+          } else if (mode === 'bug') {
+            p = bugp.getPointAtLength(Math.min(prog, GL));
           } else {
             if (!s.ms) {
               l = Math.min(s.from() + prog, s.to());
+              far = Math.max(far, l);
               btns.forEach(function (b, i) {
                 if (lens[i] <= l + 0.5) b.classList.add('lit');
               });
@@ -3226,11 +3311,12 @@
           }
           tok.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ')');
           CI.render(ciState(l));
-          RELG.render(mode === 'rel' ? 'rel' : has('go3', 'end') ? 'after' : 'before', prog, s.ms ? s.ms() : 0);
+          RELG.render(mode === 'rel' ? 'rel' : has('go3', 'bug', 'end') ? 'after' : 'before', prog, s.ms ? s.ms() : 0);
           TRI.render(has('go', 'ci1') ? 'before' : has('fail', 'triage') ? mode : 'after', prog, sc(), s.ms ? s.ms() : 0);
+          BUGG.render(mode, sc(), mode === 'bug' ? prog / GL : 0, far, [lens[2], lens[4], lens[8]]);
         }
         function span(s) {
-          return s.m === 'back' ? BL : s.to() - s.from();
+          return s.m === 'back' ? BL : s.m === 'bug' ? GL : s.to() - s.from();
         }
         function tick(dt) {
           var s = TL[si];
@@ -3252,6 +3338,7 @@
           cyc = 1;
           build();
           enter(TL.length - 1);
+          far = total;
           btns.forEach(function (b) { b.classList.add('lit'); });
           place();
         }
