@@ -1607,9 +1607,9 @@
         }
       ];
 
+      // ci.yml runs on every pull request; the others by the paths the pull request touches.
       var WF = {
         ci: 'ci.yml',
-        mig: 'ci.yml · migrations',
         desk: 'desktop.yml',
         pages: 'pages.yml',
         android: 'android.yml'
@@ -1630,7 +1630,7 @@
           ]
         },
         {
-          id: 'copy', name: { pt: 'Texto da interface', en: 'UI copy' }, wf: ['ci', 'pages'],
+          id: 'copy', name: { pt: 'Texto da interface', en: 'UI copy' }, wf: ['ci', 'desk', 'pages'],
           items: [
             { pt: 'Português e inglês nos catálogos da área (`lint:texts` barra texto solto)', en: 'Portuguese and English in the area catalogs (`lint:texts` stops loose text)' },
             { pt: 'Testes lendo o texto do módulo que o guarda, não repetindo a string', en: 'Tests reading the text from the module that holds it, not repeating the string' },
@@ -1639,7 +1639,7 @@
           ]
         },
         {
-          id: 'api', name: { pt: 'Rota da API', en: 'API route' }, wf: ['ci', 'mig', 'pages'],
+          id: 'api', name: { pt: 'Rota da API', en: 'API route' }, wf: ['ci', 'desk', 'pages', 'android'],
           items: [
             { pt: 'A rota com os schemas Zod de `@apc/domain` e testes `API:` ao lado', en: 'The route with its `@apc/domain` Zod schemas and `API:` tests beside it' },
             { pt: 'A entrada em `@apc/domain/api-routes`', en: 'Its entry in `@apc/domain/api-routes`' },
@@ -1650,7 +1650,7 @@
           ]
         },
         {
-          id: 'db', name: { pt: 'Schema do banco', en: 'Database schema' }, wf: ['ci', 'mig'],
+          id: 'db', name: { pt: 'Schema do banco', en: 'Database schema' }, wf: ['ci', 'desk', 'pages'],
           items: [
             { pt: 'Os dois `schema.prisma` (PostgreSQL e SQLite) mudados igual', en: 'Both `schema.prisma` files (PostgreSQL and SQLite) changed alike' },
             { pt: 'Uma migration para cada banco, aplicada num banco vazio', en: 'One migration per database, applied to an empty database' },
@@ -1668,7 +1668,7 @@
           ]
         },
         {
-          id: 'installer', name: { pt: 'Instalador', en: 'Installer' }, wf: ['desk'],
+          id: 'installer', name: { pt: 'Instalador', en: 'Installer' }, wf: ['ci', 'desk'],
           items: [
             { pt: 'Riscos explicados e aceitos; backup dos dados reais com hashes', en: 'Risks explained and accepted; a backup of the real data with hashes' },
             { pt: 'Instalador de teste com outro `appId`', en: 'A test installer under another `appId`' },
@@ -1695,7 +1695,7 @@
           ]
         },
         {
-          id: 'tests', name: { pt: 'Só testes', en: 'Tests only' }, wf: ['ci'],
+          id: 'tests', name: { pt: 'Só testes', en: 'Tests only' }, wf: ['ci', 'desk', 'pages'],
           items: [
             { pt: 'Rodado nos dois projetos e com a suíte inteira', en: 'Run in both projects and with the whole suite' },
             { pt: 'Acrescenta cobertura que nenhum outro tem; senão sai, com o plano', en: 'Adds coverage no other test has; otherwise it goes, with its plan' },
@@ -1703,7 +1703,7 @@
           ]
         },
         {
-          id: 'docs', name: { pt: 'Só documentação', en: 'Docs only' }, wf: [],
+          id: 'docs', name: { pt: 'Só documentação', en: 'Docs only' }, wf: ['ci'],
           items: [
             { pt: 'Paridade EN/PT-BR', en: 'EN/PT-BR parity' },
             { pt: 'Diagramas Mermaid renderizando', en: 'Mermaid diagrams rendering' }
