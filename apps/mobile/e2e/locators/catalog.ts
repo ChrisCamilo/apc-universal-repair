@@ -11,7 +11,8 @@ import { PHONE_TEXTS } from '../../src/app/phoneTexts';
  * Finds the Catalog's elements.
  * @param locale The language the screen is in.
  * @returns The scrolling tab, the model search, a brand's line, a tree row by the name Android reads out (its label and
- * years), the chevron that opens a model's or a version's branch, a sheet's path and title, and the header's ←.
+ * years), the chevron that opens a model's or a version's branch, a sheet's path and its title, which its style shows in
+ * capitals, and the header's ←.
  */
 export function catalog(locale: Locale = DEFAULT_LOCALE) {
   const texts = CATALOG_TEXTS[locale];
@@ -22,7 +23,7 @@ export function catalog(locale: Locale = DEFAULT_LOCALE) {
     row: (name: string) => element(by.id('common.tree-view.item.row').and(by.label(name))),
     open: (name: string) => element(by.label(PHONE_TEXTS[locale].components.toggleNode(false, name))),
     path: (path: string) => element(by.id('catalog.catalog-tab.screen.path').and(by.text(path))),
-    text: (text: string) => element(by.text(text)),
+    sheetTitle: (title: string) => element(by.text(title.toLocaleUpperCase(locale))),
     backToModels: element(by.label(texts.backToModels)),
     backToBrands: element(by.label(texts.backToBrands)),
   };

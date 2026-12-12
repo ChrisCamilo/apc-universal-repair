@@ -40,7 +40,7 @@ describe('Mobile: Catalog', () => {
     await tab.row(ENGINE).tap();
 
     await expect(tab.path('Opala › G3 › Diplomata › 1986')).toBeVisible();
-    await expect(tab.text('1986 · Chevrolet Opala Diplomata 4.1')).toBeVisible();
+    await expect(tab.sheetTitle('1986 · Chevrolet Opala Diplomata 4.1')).toBeVisible();
     await expect(bar.catalogTab).toBeVisible();
 
     await tab.backToModels.tap();
