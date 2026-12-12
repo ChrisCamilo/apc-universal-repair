@@ -763,6 +763,84 @@
           border-bottom: 0;
         }
       }
+      /* The triage of a red run: a real failure or a flaky test, lit in step with the line. */
+      .tri {
+        display: grid;
+        grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+        gap: 16px 42px;
+        align-items: center;
+      }
+      .tri .node {
+        border-style: dashed;
+      }
+      .tri .node::after {
+        content: '';
+        position: absolute;
+        right: -44px;
+        top: 50%;
+        width: 42px;
+        height: 2px;
+        background: color-mix(in srgb, var(--hairline) 80%, transparent);
+      }
+      .branches {
+        display: grid;
+        gap: 12px;
+        padding-left: 24px;
+      }
+      .br {
+        position: relative;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid color-mix(in srgb, var(--hairline) 48%, transparent);
+        background: var(--panel);
+        transition: border-color 300ms var(--ease), box-shadow 300ms var(--ease), opacity 300ms var(--ease);
+      }
+      .br::before,
+      .br::after {
+        content: '';
+        position: absolute;
+        left: -24px;
+        background: color-mix(in srgb, var(--hairline) 80%, transparent);
+      }
+      .br::before {
+        top: 50%;
+        width: 24px;
+        height: 2px;
+      }
+      .br::after {
+        width: 2px;
+      }
+      .br:first-child::after {
+        top: 50%;
+        bottom: -7px;
+      }
+      .br:last-child::after {
+        top: -7px;
+        bottom: 50%;
+      }
+      .br b {
+        font: 600 0.95rem var(--display);
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .br.on {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+      }
+      .br.done {
+        border-color: var(--ok);
+      }
+      .br.dim {
+        opacity: 0.4;
+      }
+      @media (max-width: 760px) {
+        .tri {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .tri .node::after {
+          display: none;
+        }
+      }
       .paused *,
       .paused *::before {
         animation-play-state: paused !important;
@@ -1414,6 +1492,9 @@
         <span class="eyebrow" data-t="flakyEyebrow"></span>
         <h2 data-t="flakyTitle"></h2>
         <p class="lede" data-t="flakyLede"></p>
+        <h3 data-t="triTitle"></h3>
+        <div class="tri" id="triage"></div>
+        <h3 data-t="flakyStepsTitle"></h3>
         <div class="panel"><ol class="steps-line" id="flaky-steps"></ol></div>
       </section>
 
@@ -1614,6 +1695,12 @@
           pt: 'De volta para a bancada: o código é corrigido, e o teste passa sem ser afrouxado.',
           en: 'Back to the bench: the code is fixed, and the test passes without being loosened.'
         },
+        capTriageReal: { pt: 'Triagem: a falha é de verdade, o código está errado.', en: 'Triage: the failure is real, the code is wrong.' },
+        capTriageFlaky: {
+          pt: 'Triagem: o teste é instável. Repete, grava o trace e acha a espera errada.',
+          en: 'Triage: the test is flaky. Repeat it, record the trace and find the wrong wait.'
+        },
+        capBackFlaky: { pt: 'De volta para a bancada: corrige-se a espera, nunca o timeout.', en: 'Back to the bench: the wait is fixed, never the timeout.' },
         capRetry: { pt: 'Conferência local de novo, um commit novo, um push novo.', en: 'Local checks again, a new commit, a new push.' },
         capCi2: { pt: 'De novo no CI, agora com a correção.', en: 'At CI again, now with the fix.' },
         capPass: { pt: 'CI verde em todos os workflows que o PR tocou.', en: 'CI is green on every workflow the pull request touched.' },
@@ -1692,6 +1779,13 @@
           pt: 'Um teste que às vezes falha é um bug: do teste ou do app. O CI tenta de novo até 2 vezes, para gravar o trace, mas um teste que só passa numa nova tentativa derruba o job (`failOnFlakyTests`) e aparece como flaky no relatório.',
           en: 'A test that sometimes fails is a bug, in the test or in the app. CI retries up to 2 times to record a trace, but a test that only passes on a retry fails the job (`failOnFlakyTests`) and shows as flaky in the report.'
         },
+        triTitle: { pt: 'Quando fica vermelho: falha de verdade ou teste instável?', en: 'When it turns red: a real failure or a flaky test?' },
+        triQ: { pt: 'Triagem da falha', en: 'Triage of the failure' },
+        triQSub: {
+          pt: 'O E2E da web já tentou de novo 2 vezes, e um teste que só passa numa nova tentativa também reprova a execução.',
+          en: 'The web E2E already retried 2 times, and a test that only passes on a retry fails the run too.'
+        },
+        flakyStepsTitle: { pt: 'Os passos com um teste instável', en: 'The steps with a flaky test' },
         releaseEyebrow: { pt: 'Release', en: 'Release' },
         releaseTitle: { pt: 'Checklist de uma versão', en: 'Checklist of a version' },
         releaseLede: {
@@ -2347,6 +2441,27 @@
         { d: { pt: 'O agente `playwright-test-healer` pode ajudar; a revisão confere que nada foi afrouxado.', en: 'The `playwright-test-healer` agent can help; the review checks nothing was loosened.' } }
       ];
 
+      // The two ways out of a red run, as the triage lights them.
+      var TRIAGE = [
+        {
+          n: { pt: 'Falha de verdade', en: 'A real failure' },
+          s: [
+            { pt: 'Trace e relatório do Playwright', en: 'Playwright trace and report' },
+            { pt: 'Corrigir o código', en: 'Fix the code' },
+            { pt: 'O teste passa sem ser afrouxado', en: 'The test passes without being loosened' }
+          ]
+        },
+        {
+          n: { pt: 'Teste instável', en: 'A flaky test' },
+          s: [
+            { pt: 'Repetir 20× com 4 workers', en: 'Repeat it 20× with 4 workers' },
+            { pt: 'Gravar o trace mesmo passando', en: 'Record the trace even when it passes' },
+            { pt: 'Achar a espera errada', en: 'Find the wrong wait' },
+            { pt: 'Corrigir a espera, nunca o timeout', en: 'Fix the wait, never the timeout' }
+          ]
+        }
+      ];
+
       var RELEASE = [
         {
           g: { pt: 'Preparar', en: 'Prepare' },
@@ -2628,6 +2743,11 @@
       }
 
       function renderFlaky() {
+        $('triage').innerHTML = '<div class="node" id="tri-q">' + L(UI.triQ) + '<small>' + rich(UI.triQSub) + '</small></div><div class="branches">' +
+          TRIAGE.map(function (b) {
+            return '<div class="br"><b>' + L(b.n) + '</b><div class="ci-steps">' + b.s.map(function (s) { return '<span>' + esc(L(s)) + '</span>'; }).join('') + '</div></div>';
+          }).join('') + '</div>';
+        TRI.mount();
         $('flaky-steps').innerHTML = FLAKY.map(function (f) {
           return '<li><div>' + rich(f.d) + (f.c ? cmdBlock(f.c) : '') + '</div></li>';
         }).join('');
@@ -2833,10 +2953,56 @@
         };
       })();
 
+      // The triage in step with the line: stage is 'before' the red run, 'fail', 'triage' while its steps light, and
+      // 'after'; scenario A takes the real failure's branch, B the flaky test's.
+      var TRI = (function () {
+        var el = null;
+        var S = ['before', 0, 'A', 0];
+        function render(stage, prog, sc, ms) {
+          S = [stage, prog, sc, ms];
+          if (!el) return;
+          var mine = sc === 'A' ? 0 : 1;
+          if (stage === 'before') {
+            setC(el.q, 'node');
+            el.br.forEach(function (b, i) {
+              setC(b, 'br');
+              el.steps[i].forEach(function (c) { setC(c, ''); });
+            });
+            return;
+          }
+          setC(el.q, 'node ' + (stage === 'fail' ? 'bad' : 'done'));
+          el.br.forEach(function (b, i) {
+            var steps = el.steps[i];
+            if (i !== mine) {
+              setC(b, 'br dim');
+              return steps.forEach(function (c) { setC(c, ''); });
+            }
+            if (stage === 'fail') {
+              setC(b, 'br');
+              return steps.forEach(function (c) { setC(c, ''); });
+            }
+            if (stage === 'after') {
+              setC(b, 'br done');
+              return steps.forEach(function (c) { setC(c, 'done'); });
+            }
+            var d = ms / (steps.length + 0.4);
+            setC(b, 'br on');
+            steps.forEach(function (c, k) { setC(c, prog >= (k + 1) * d ? 'done' : prog >= k * d ? 'run' : ''); });
+          });
+        }
+        function mount() {
+          el = { q: $('tri-q'), br: [].slice.call($('triage').querySelectorAll('.br')) };
+          el.steps = el.br.map(function (b) { return [].slice.call(b.querySelectorAll('.ci-steps span')); });
+          render.apply(null, S);
+        }
+        return { mount: mount, render: render };
+      })();
+
       var LINE = (function () {
         var SPD = 200;
         var CAP = {
-          go: UI.capGo, ci1: UI.capCi1, fail: UI.capFail, back: UI.capBack, retry: UI.capRetry,
+          go: UI.capGo, ci1: UI.capCi1, fail: UI.capFail, triage: { A: UI.capTriageReal, B: UI.capTriageFlaky },
+          back: { A: UI.capBack, B: UI.capBackFlaky }, retry: UI.capRetry,
           ci2: UI.capCi2, pass: UI.capPass, go2: UI.capGo2, end: UI.capEnd
         };
         var KEYS = [
@@ -2860,6 +3026,7 @@
             { m: 'go', from: at(0), to: at(6) },
             { m: 'ci1', ms: CI.failAt },
             { m: 'fail', ms: function () { return 1000; } },
+            { m: 'triage', ms: function () { return sc() === 'A' ? 2100 : 3000; } },
             { m: 'back' },
             { m: 'retry', from: at(2), to: at(6) },
             { m: 'ci2', ms: CI.doneT },
@@ -2938,7 +3105,7 @@
           place();
         }
         function apply() {
-          var red = has('fail', 'back');
+          var red = has('fail', 'triage', 'back');
           if (tok) {
             tok.classList.toggle('bad', red);
             tok.classList.toggle('good', has('pass', 'go2', 'end'));
@@ -2947,7 +3114,7 @@
           $('lbl-back').classList.toggle('hot', red);
           if (btns.length) {
             btns[6].classList.toggle('busy', has('ci1', 'ci2'));
-            btns[6].classList.toggle('fail', has('fail', 'back', 'retry'));
+            btns[6].classList.toggle('fail', has('fail', 'triage', 'back', 'retry'));
             btns[6].classList.toggle('pass', has('pass', 'go2', 'end'));
           }
           var cap = $('line-cap');
@@ -2958,7 +3125,7 @@
         function ciState(l) {
           if (mode === 'go') return { run: 0, t: 0, m: '', p: '' };
           if (mode === 'ci1') return { run: 1, t: prog, m: '', p: '' };
-          if (has('fail', 'back', 'retry')) return { run: 1, t: CI.failAt(), m: '', p: '' };
+          if (has('fail', 'triage', 'back', 'retry')) return { run: 1, t: CI.failAt(), m: '', p: '' };
           if (mode === 'ci2') return { run: 2, t: prog, m: '', p: '' };
           var x = mode === 'pass' ? lens[6] : mode === 'go2' ? l : total;
           return { run: 2, t: CI.doneT(), m: x < lens[7] ? '' : x < lens[8] ? 'run' : 'done', p: x < lens[8] ? '' : x < lens[9] ? 'run' : 'done' };
@@ -2994,6 +3161,7 @@
           }
           tok.setAttribute('transform', 'translate(' + p.x + ' ' + p.y + ')');
           CI.render(ciState(l));
+          TRI.render(has('go', 'ci1') ? 'before' : has('fail', 'triage') ? mode : 'after', prog, sc(), s.ms ? s.ms() : 0);
         }
         function span(s) {
           return s.m === 'back' ? BL : s.to() - s.from();
