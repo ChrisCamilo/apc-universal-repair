@@ -3364,7 +3364,8 @@
           cyc = 1;
           build();
           enter(TL.length - 1);
-          far = total;
+          // Past every station, before the first layout has measured the belt.
+          far = Infinity;
           btns.forEach(function (b) { b.classList.add('lit'); });
           place();
         }
