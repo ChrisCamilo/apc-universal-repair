@@ -1201,8 +1201,8 @@
           en: 'How APC checks a change, from its task to the app installed in the workshop: who checks what, what stops a merge or a release, and what is still a risk. It is a working page: pick what you changed, tick the checklist, open an exploratory session.'
         },
         gaugesNote: {
-          pt: 'Números do CI em 9 de dezembro de 2026: <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48430787779">CI</a> e <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48430787798">Pages</a> na main, <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48429177652">Desktop</a> e <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48429178441">o tempo do CI</a> no PR #650, e <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48404772974">a última execução</a> do E2E do celular. As porcentagens são as linhas que os testes unitários e de componente rodam em cada pacote, e na API também os testes de banco, sem o código que o Prisma gera, na <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48824500326">execução do PR #665</a>.',
-          en: 'CI’s numbers on December 9, 2026: <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48430787779">CI</a> and <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48430787798">Pages</a> on main, <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48429177652">Desktop</a> and <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48429178441">CI’s time</a> on pull request #650, and the phone E2E’s <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48404772974">latest run</a>. The shares are the lines the unit and component tests run in each package, and in the API its database tests too, without the code Prisma generates, in <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48824500326">pull request #665’s run</a>.'
+          pt: 'Números do CI em 12 de dezembro de 2026: <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48927096878">CI</a> e <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48927979186">Pages</a> na main depois do PR #672, <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48923980379">o Desktop</a> no PR #671, <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48926224090">o tempo do CI</a> no PR #672, e <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48920749325">a última execução</a> do E2E do celular. As porcentagens são as linhas que os testes unitários e de componente rodam em cada pacote, e na API também os testes de banco, sem o código que o Prisma gera, na mesma <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48927096878">execução do CI</a>.',
+          en: 'CI’s numbers on December 12, 2026: <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48927096878">CI</a> and <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48927979186">Pages</a> on main after pull request #672, <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48923980379">Desktop</a> on pull request #671, <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48926224090">CI’s time</a> on pull request #672, and the phone E2E’s <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48920749325">latest run</a>. The shares are the lines the unit and component tests run in each package, and in the API its database tests too, without the code Prisma generates, in the same <a href="https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/48927096878">CI run</a>.'
         },
         pipeEyebrow: { pt: 'Linha de revisão', en: 'Inspection line' },
         pipeTitle: { pt: 'Da task ao app instalado', en: 'From the task to the installed app' },
@@ -1303,16 +1303,16 @@
       ];
 
       var GAUGES = [
-        { n: 228, max: 800, l: { pt: 'testes E2E da web nas 2 telas, 8 deles cenários Gherkin', en: 'web E2E tests at 2 sizes, 8 of them Gherkin scenarios' } },
-        { n: 26, max: 800, l: { pt: 'testes E2E do app desktop (Electron), mais o teste de atualização antes de cada release', en: 'desktop app E2E tests (Electron), plus the update test before each release' } },
-        { n: 12, max: 800, l: { pt: 'testes E2E do demo no Pages, nas 2 telas', en: 'demo E2E tests on Pages, at 2 sizes' } },
-        { n: 7, max: 800, l: { pt: 'testes E2E do celular num emulador Android, antes de cada release', en: 'phone E2E tests on an Android emulator, before each release' } },
-        { n: 792, max: 800, l: { pt: 'testes de componente web, mais 56 de screenshot · 82,7% das linhas', en: 'web component tests, plus 56 screenshot tests · 82.7% of lines' } },
-        { n: 706, max: 800, l: { pt: 'testes do app de celular · 95,2% das linhas', en: 'phone app tests · 95.2% of lines' } },
-        { n: 93, max: 800, l: { pt: 'testes da API, mais 82 contra cada banco · 95,8% das linhas', en: 'API tests, plus 82 against each database · 95.8% of lines' } },
-        { n: 366, max: 800, l: { pt: 'testes dos pacotes compartilhados · de 98,7% a 100% das linhas', en: 'shared package tests · 98.7% to 100% of lines' } },
-        { n: 80, max: 800, l: { pt: 'testes do processo principal do desktop · 96,8% das linhas', en: 'desktop main process tests · 96.8% of lines' } },
-        { n: 6.5, show: { pt: '6,5', en: '6.5' }, max: 10, l: { pt: 'minutos do CI num pull request, 8,5 com o workflow Desktop', en: 'minutes of CI on a pull request, 8.5 with the Desktop workflow' } },
+        { n: 228, max: 900, l: { pt: 'testes E2E da web nas 2 telas, 8 deles cenários Gherkin', en: 'web E2E tests at 2 sizes, 8 of them Gherkin scenarios' } },
+        { n: 26, max: 900, l: { pt: 'testes E2E do app desktop (Electron), mais o teste de atualização antes de cada release', en: 'desktop app E2E tests (Electron), plus the update test before each release' } },
+        { n: 12, max: 900, l: { pt: 'testes E2E do demo no Pages, nas 2 telas', en: 'demo E2E tests on Pages, at 2 sizes' } },
+        { n: 10, max: 900, l: { pt: 'testes E2E do celular num emulador Android, antes de cada release', en: 'phone E2E tests on an Android emulator, before each release' } },
+        { n: 825, max: 900, l: { pt: 'testes de componente web, mais 56 de screenshot · 89,1% das linhas', en: 'web component tests, plus 56 screenshot tests · 89.1% of lines' } },
+        { n: 708, max: 900, l: { pt: 'testes do app de celular · 95,7% das linhas', en: 'phone app tests · 95.7% of lines' } },
+        { n: 93, max: 900, l: { pt: 'testes da API, mais 82 contra cada banco · 95,8% das linhas', en: 'API tests, plus 82 against each database · 95.8% of lines' } },
+        { n: 366, max: 900, l: { pt: 'testes dos pacotes compartilhados · de 98,7% a 100% das linhas', en: 'shared package tests · 98.7% to 100% of lines' } },
+        { n: 85, max: 900, l: { pt: 'testes do processo principal do desktop · 98,0% das linhas', en: 'desktop main process tests · 98.0% of lines' } },
+        { n: 9.5, show: { pt: '9,5', en: '9.5' }, max: 10, l: { pt: 'minutos do CI num pull request; o workflow Desktop leva 4', en: 'minutes of CI on a pull request; the Desktop workflow takes 4' } },
         { n: 8, max: 8, l: { pt: 'combinações de estilo e modo em cada componente', en: 'style and mode combinations on every component' } }
       ];
 
@@ -1497,7 +1497,7 @@
       // Widest at the base: w is the bar's width, tint how much accent it carries.
       var LAYERS = [
         {
-          id: 'e2e-mobile', name: { pt: 'E2E celular', en: 'Phone E2E' }, count: '7', w: '40%', tint: '40%',
+          id: 'e2e-mobile', name: { pt: 'E2E celular', en: 'Phone E2E' }, count: '10', w: '40%', tint: '40%',
           tool: 'Detox · Android emulator',
           where: 'apps/mobile/e2e/*.e2e.ts',
           cmd: 'pnpm --filter @apc/mobile test:e2e',
@@ -1552,7 +1552,7 @@
           ]
         },
         {
-          id: 'component', name: { pt: 'Componente web', en: 'Web component' }, count: '792', w: '74%', tint: '17%',
+          id: 'component', name: { pt: 'Componente web', en: 'Web component' }, count: '825', w: '74%', tint: '17%',
           tool: 'Vitest Browser Mode · Chromium', where: 'apps/web/src/**/*.test.tsx', cmd: 'pnpm test',
           catches: [
             { pt: 'Um componente sozinho em cada estilo (`eighties`, `gt4`, `bmw90`, `fiat90`) e modo, com CSS e tokens de verdade', en: 'One component alone in every style (`eighties`, `gt4`, `bmw90`, `fiat90`) and mode, with real CSS and tokens' },
@@ -1565,7 +1565,7 @@
           ]
         },
         {
-          id: 'mobile', name: { pt: 'Celular', en: 'Phone' }, count: '706', w: '80%', tint: '13%',
+          id: 'mobile', name: { pt: 'Celular', en: 'Phone' }, count: '708', w: '80%', tint: '13%',
           tool: 'Jest · react-test-renderer', where: 'apps/mobile/src/**/*.test.tsx', cmd: 'pnpm test',
           catches: [{ pt: 'Componentes e telas do app nativo, sync e pareamento em lógica', en: 'Components and screens of the native app, sync and pairing logic' }],
           misses: [{ pt: 'Os fluxos num emulador, que ficam com o E2E do celular', en: 'The flows on an emulator, left to the phone E2E' }]
@@ -1581,7 +1581,7 @@
           misses: [{ pt: 'Como as telas usam as respostas', en: 'How screens use the answers' }]
         },
         {
-          id: 'desktop-unit', name: { pt: 'Processo principal', en: 'Main process' }, count: '80', w: '90%', tint: '8%',
+          id: 'desktop-unit', name: { pt: 'Processo principal', en: 'Main process' }, count: '85', w: '90%', tint: '8%',
           tool: 'node:test', where: 'apps/desktop/src/**/*.test.ts', cmd: 'pnpm test',
           catches: [{ pt: 'Configuração, servidor, atualizações e janelas do Electron, sem abrir o app', en: 'Electron configuration, server, updates and windows, without opening the app' }],
           misses: [{ pt: 'O app empacotado', en: 'The packaged app' }]
