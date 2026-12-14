@@ -72,6 +72,10 @@
       "apc-dist": "./dist/inventory/itemFilters.js",
       "default": "./src/inventory/itemFilters.ts"
     },
+    "./item-sections": {
+      "apc-dist": "./dist/inventory/itemSections.js",
+      "default": "./src/inventory/itemSections.ts"
+    },
     "./item-csv": {
       "apc-dist": "./dist/inventory/itemCsv.js",
       "default": "./src/inventory/itemCsv.ts"
