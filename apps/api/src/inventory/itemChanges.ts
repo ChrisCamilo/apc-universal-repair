@@ -12,8 +12,10 @@ import { listIds } from "./listIds.js";
 // set: a brand with its id is kept and changed, one without is added, and one left out is deleted with its photos'
 // files; an item keeps at least one. A brand kept without a quantity keeps its own, as a phone sends its stock as moves.
 // A phone's edit may add a brand with the id it gave it, refused with 409 when a brand already has it. The item's
-// quantity is its brands' sum. A stock move adds to a brand's quantity,
-// which stops at 0. Each change runs on the client it is given, in a transaction the caller opens, and answers the item
+// quantity is its brands' sum. A stock move adds to a brand's quantity, which stops at 0, as a phone's moves made
+// away from the server do. A step (the − and + of the view by section) adds to it in the database itself, so steps
+// sent at once all count, and is refused with 409 when it would take the quantity below 0 or past MAX_QUANTITY. Each
+// change runs on the client it is given, in a transaction the caller opens, and answers the item
 // as saved, or why it was refused, as the route answers it; the photo files a change leaves behind are removed by the
 // caller once the transaction is in.
 
@@ -26,6 +28,10 @@ type SentCode = { code: string; field: string };
 
 /** Refuses an item id that doesn't exist. */
 export const ITEM_NOT_FOUND = notFound("itemNotFound", "Item not found.");
+/** Refuses a brand that isn't one of the item's. */
+export const BRAND_NOT_FOUND = notFound("brandNotFound", "Brand not found on this item.");
+/** Refuses a step that would take a brand's quantity below 0 or past MAX_QUANTITY. */
+const QUANTITY_OUT_OF_RANGE = conflict("quantityOutOfRange", `A quantity stays between 0 and ${MAX_QUANTITY}.`);
 /** Refuses a brand sent with the id of a brand that isn't the item's. */
 const FOREIGN_BRAND = badRequest("foreignBrand", "A brand sent with an id must be one of this item's.");
 /** Refuses an id a phone gave an item or a brand that another one already has. */
@@ -223,6 +229,30 @@ export async function deleteItem(tx: Prisma.TransactionClient, id: string): Prom
     return refused(ITEM_NOT_FOUND);
   }
   return { ok: true, value: null, files: photos.flatMap((photo) => [photo.file, photo.thumbFile]) };
+}
+
+/**
+ * Adds a step of − and + to a brand's quantity in one statement, quantity = quantity + delta, only while the result
+ * stays between 0 and MAX_QUANTITY, so steps sent at once on the same brand all count, each on the quantity the one
+ * before left. The item's quantity moves by the same delta, in the database too, so it stays its brands' sum even
+ * when two of its brands step at once.
+ * @param tx Database client, in a transaction.
+ * @param itemId The item.
+ * @param brandId The brand of it that steps.
+ * @param delta How many pieces came in (positive) or went out (negative).
+ * @returns The item as saved, or why it was refused: the item or the brand not found, or the quantity out of range.
+ */
+export async function stepQuantity(tx: Prisma.TransactionClient, itemId: string, brandId: string, delta: number): Promise<ItemChange<ItemRow>> {
+  const room = delta < 0 ? { gte: -delta } : { lte: MAX_QUANTITY - delta };
+  const { count } = await tx.itemBrand.updateMany({ where: { id: brandId, itemId, quantity: room }, data: { quantity: { increment: delta } } });
+  if (count === 0) {
+    if (await tx.itemBrand.count({ where: { id: brandId, itemId } })) {
+      return refused(QUANTITY_OUT_OF_RANGE);
+    }
+    return refused((await tx.item.count({ where: { id: itemId } })) ? BRAND_NOT_FOUND : ITEM_NOT_FOUND);
+  }
+  const row = await tx.item.update({ where: { id: itemId }, data: { quantity: { increment: delta } }, include: ITEM_INCLUDE });
+  return { ok: true, value: row, files: [] };
 }
 
 /**

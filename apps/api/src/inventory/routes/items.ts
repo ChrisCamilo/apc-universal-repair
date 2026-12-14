@@ -2,18 +2,20 @@ import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "@fastify/type-provider-zod";
 import {
   itemCreateSchema,
+  itemBrandIdParamsSchema,
   itemIdParamsSchema,
   itemListQuerySchema,
   itemListResponseSchema,
   itemSchema,
   itemUpdateSchema,
+  quantityStepSchema,
   sortItems,
 } from "@apc/domain/items";
 import { itemImportResultSchema, itemImportSchema } from "@apc/domain/item-csv";
 import { prisma } from "../../db/client.js";
 import { conflict, refuse } from "../../http/replies.js";
 import { importItems, ImportConflict } from "../import.js";
-import { createItem, deleteItem, updateItem } from "../itemChanges.js";
+import { createItem, deleteItem, stepQuantity, updateItem } from "../itemChanges.js";
 import { ITEM_INCLUDE, itemWhere, SORT_SELECT, toItem, toSortable } from "../items.js";
 import { removePhotoFiles } from "../photos.js";
 
@@ -23,7 +25,8 @@ import { removePhotoFiles } from "../photos.js";
 // matching items sort by, sorts them here and then loads only the page asked. Creating, editing and deleting follow
 // the rules a phone's batch of operations follows too (see itemChanges.ts), each in one transaction, the photo files a
 // change leaves behind removed once it is in. POST /items/import saves the items of a CSV file at once (see
-// importItems).
+// importItems). POST /items/:id/brands/:brandId/quantity adds the − and + of the view by section to a brand's quantity
+// (see stepQuantity), and answers the item.
 
 export function registerItemRoutes(app: FastifyInstance) {
   const routes = app.withTypeProvider<ZodTypeProvider>();
@@ -90,6 +93,16 @@ export function registerItemRoutes(app: FastifyInstance) {
       }
       await removePhotoFiles(change.files);
       return toItem(change.value, request.session);
+    },
+  );
+
+  routes.post(
+    "/items/:id/brands/:brandId/quantity",
+    { schema: { params: itemBrandIdParamsSchema, body: quantityStepSchema, response: { 200: itemSchema } } },
+    async (request, reply) => {
+      const { id, brandId } = request.params;
+      const change = await prisma.$transaction((tx) => stepQuantity(tx, id, brandId, request.body.delta));
+      return change.ok ? toItem(change.value, request.session) : refuse(reply, change.rejection);
     },
   );
 
