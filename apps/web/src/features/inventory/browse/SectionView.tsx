@@ -230,7 +230,7 @@ function SectionTable({ label, rows, sort, onSortChange, onOpen, sectionOf }: Se
     <DataTable
       label={label}
       columns={[
-        ...(sectionOf ? [{ key: 'section', header: texts.bar, headerHidden: true, card: 'lead' as const, cell: (row: SectionRow) => <Swatch section={sectionOf(row)} /> }] : []),
+        ...(sectionOf ? [{ key: 'section', header: texts.bar, headerHidden: true, card: 'thumb' as const, cell: (row: SectionRow) => <Swatch section={sectionOf(row)} /> }] : []),
         {
           key: 'name',
           header: texts.columns.name,
