@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { EMPTY_ITEM_FILTERS } from '@apc/domain/item-filters'
-import { itemSections, type SectionRow } from '@apc/domain/item-sections'
+import { itemSections, steppedStock, type SectionRow } from '@apc/domain/item-sections'
 import type { ItemBrand } from '@apc/domain/items'
 import type { Locale } from '@apc/domain/locale'
 import { testItem } from '@apc/domain/test-items'
@@ -138,6 +138,66 @@ for (const style of STYLES) {
   }
 }
 
+// A row's − and + are named for the part, 32px on the desktop, and step its quantity by one: the row, the section's
+// counts and the summary show it at once, and the quantity is read out as it changes. Pressing them doesn't open the
+// item.
+test('Web: − and + step a row’s quantity, named for the part', async () => {
+  const opened = vi.fn()
+  const screen = await render(<Sample onOpen={opened} />)
+  const plus = screen.getByRole('button', { name: 'Pôr mais uma de Filtro de óleo W 712/95' })
+  expect(plus.element().getBoundingClientRect().height).toBe(32)
+  await plus.click()
+  await plus.click()
+  const row = screen.getByRole('table', { name: 'Peças de Seção 10' }).getByRole('row').filter({ hasText: 'W 712/95' })
+  const amount = row.getByTestId('inventory.section-view.blocks.block.steps.amount')
+  await expect.element(amount).toHaveTextContent('10')
+  expect(amount.element().getAttribute('aria-live')).toBe('polite')
+  await expect.element(screen.getByRole('region', { name: 'Seção 10' }).getByText('2 itens · 13 peças')).toBeVisible()
+  await expect.element(screen.getByText('3 seções · 4 itens · 15 peças')).toBeVisible()
+  await screen.getByRole('button', { name: 'Tirar uma de Filtro de óleo W 712/95' }).click()
+  await expect.element(amount).toHaveTextContent('9')
+  expect(opened).not.toHaveBeenCalled()
+})
+
+// A row at 0 can't go lower and shows out of stock; a piece put in takes the tint away, and taking it out again
+// brings it back.
+test('Web: a row at 0 shows out of stock and its − can’t go lower', async () => {
+  const screen = await render(<Sample />)
+  const row = screen.getByRole('table', { name: 'Peças de Seção 02' }).getByRole('row').nth(1)
+  const minus = screen.getByRole('button', { name: 'Tirar uma de Pastilha de freio BP-1020' })
+  await expect.element(minus).toBeDisabled()
+  await screen.getByRole('button', { name: 'Pôr mais uma de Pastilha de freio BP-1020' }).click()
+  await expect.element(minus).toBeEnabled()
+  expect(row.element().dataset.status).toBeUndefined()
+  await minus.click()
+  await expect.element(minus).toBeDisabled()
+  expect(row.element().dataset.status).toBe('danger')
+})
+
+// A key held down on + presses it once: its repeats are held back, and a press of Enter steps by one.
+test('Web: a key held down on − or + presses it once', async () => {
+  const screen = await render(<Sample />)
+  const plus = screen.getByRole('button', { name: 'Pôr mais uma de Filtro de óleo W 712/95' })
+  const repeat = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true })
+  plus.element().dispatchEvent(repeat)
+  expect(repeat.defaultPrevented).toBe(true)
+  ;(plus.element() as HTMLElement).focus()
+  await userEvent.keyboard('{Enter}')
+  const row = screen.getByRole('table', { name: 'Peças de Seção 10' }).getByRole('row').filter({ hasText: 'W 712/95' })
+  await expect.element(row.getByTestId('inventory.section-view.blocks.block.steps.amount')).toHaveTextContent('9')
+})
+
+// On a phone the − and + of an open section's cards are 44px.
+test('Web: a phone’s − and + are 44px', async () => {
+  await page.viewport(MIN_MOBILE_WIDTH, MIN_MOBILE_HEIGHT)
+  const screen = await render(<Sample />)
+  await screen.getByRole('button', { name: /Seção 10/ }).click()
+  for (const name of ['Tirar uma de Filtro de óleo W 712/95', 'Pôr mais uma de Filtro de óleo W 712/95']) {
+    const box = screen.getByRole('button', { name }).element().getBoundingClientRect()
+    expect([box.width, box.height]).toEqual([44, 44])
+  }
+})
+
 // The view in English: the bar, the counts and "No location".
 test('Web: the view by section reads in English', async () => {
   const screen = await render(<Sample locale="en-US" />)
@@ -146,13 +206,15 @@ test('Web: the view by section reads in English', async () => {
   await expect.element(screen.getByRole('button', { name: 'None' })).toBeVisible()
 })
 
-/** The view on the test stock, with the bar's choices kept as the tab keeps them. */
+/** The view on the test stock, with the bar's choices and the steps of − and + kept as the tab keeps them. */
 function Sample({ search = '', onOpen = () => {}, locale = 'pt-BR' }: { search?: string; onOpen?: (row: SectionRow) => void; locale?: Locale }) {
   const [off, setOff] = useState<ReadonlySet<string>>(new Set())
-  const sections = itemSections(STOCK, { filters: EMPTY_ITEM_FILTERS, status: null, search, sort: null })
+  const [steps, setSteps] = useState<ReadonlyMap<string, number>>(new Map())
+  const step = ({ brand }: SectionRow, delta: number) => setSteps((current) => new Map(current).set(brand.id, (current.get(brand.id) ?? 0) + delta))
+  const sections = itemSections(steppedStock(STOCK, steps), { filters: EMPTY_ITEM_FILTERS, status: null, search, sort: null })
   return (
     <LocaleContext.Provider value={{ locale, setLocale: () => {} }}>
-      <SectionView sections={sections} off={off} onOffChange={setOff} sort={null} onSortChange={() => {}} onOpen={onOpen} searching={search !== ''} empty={null} />
+      <SectionView sections={sections} off={off} onOffChange={setOff} sort={null} onSortChange={() => {}} onOpen={onOpen} onStep={step} searching={search !== ''} empty={null} />
     </LocaleContext.Provider>
   )
 }
