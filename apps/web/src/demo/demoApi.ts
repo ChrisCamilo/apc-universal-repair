@@ -29,8 +29,10 @@ import {
   itemIdParamsSchema,
   itemListQuerySchema,
   itemUpdateSchema,
+  MAX_QUANTITY,
   NOT_APPLICABLE,
   optionKey,
+  quantityStepSchema,
   type Item,
   type ItemBrandCreate,
   type ItemCreate,
@@ -723,6 +725,35 @@ function itemRoutes(db: Db): Route[] {
           return codeTaken(taken)
         }
         updateItem(db, item, fields, { brands, originalCodes, vehicles })
+        return json(200, toItem(db, item))
+      },
+    },
+    {
+      method: 'POST',
+      path: '/items/:id/brands/:brandId/quantity',
+      answer: ({ params, body }) => {
+        const ids = read(itemBrandIdParamsSchema, params)
+        const sent = read(quantityStepSchema, body)
+        if (!ids.ok) {
+          return ids.answer
+        }
+        if (!sent.ok) {
+          return sent.answer
+        }
+        const item = db.items.find((each) => each.id === ids.value.id)
+        if (!item) {
+          return itemNotFound()
+        }
+        const brand = item.brands.find((each) => each.id === ids.value.brandId)
+        if (!brand) {
+          return json(404, { statusCode: 404, error: 'Not Found', message: 'Brand not found on this item.', reason: 'brandNotFound' })
+        }
+        const quantity = brand.quantity + sent.value.delta
+        if (quantity < 0 || quantity > MAX_QUANTITY) {
+          const message = `A quantity stays between 0 and ${MAX_QUANTITY}.`
+          return json(409, { statusCode: 409, error: 'Conflict', message, reason: 'quantityOutOfRange' })
+        }
+        brand.quantity = quantity
         return json(200, toItem(db, item))
       },
     },
