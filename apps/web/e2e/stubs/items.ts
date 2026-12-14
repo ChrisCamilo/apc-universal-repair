@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import {
   generationText,
   matchesSearch,
+  MAX_QUANTITY,
   NOT_APPLICABLE,
   optionKey,
   sortableOf,
@@ -36,7 +37,8 @@ import { apiUrl } from "../support/api.ts";
 // and models aren't merged here); a DELETE removes an entry no item uses, a vehicle brand or model of the catalog
 // included, and refuses one in use. A part brand is a name of each brand of an item. A name an item uses that its list
 // lacks, as an item a test creates or edits brings, is added before the list is answered, as the API adds the names an
-// item saved uses. savedItem answers a create or edit as the API would.
+// item saved uses. A step of − and + adds to a brand's quantity in the stock, and the item's with it, refused with 409
+// past 0 or MAX_QUANTITY as the API refuses it. savedItem answers a create or edit as the API would.
 
 /**
  * Adds to the item lists the names the items use that they lack, as the API adds the names of an item it saves.
@@ -198,6 +200,26 @@ export async function serveItems(page: Page, stock: Item[], onQuery?: (query: UR
       const renamed = { ...entry, name };
       Object.assign(lists, withEntry(lists, kind, renamed));
       return route.fulfill({ json: renamed });
+    },
+  );
+
+  await page.route(
+    apiUrl("/items/[^/]+/brands/[^/]+/quantity"),
+    (route) => {
+      const [, itemId, brandId] = new URL(route.request().url()).pathname.match(/\/items\/([^/]+)\/brands\/([^/]+)\//)!;
+      const index = stock.findIndex((item) => item.id === itemId);
+      const brand = stock[index]?.brands.find((each) => each.id === brandId);
+      if (!brand) {
+        return route.fulfill({ status: 404, json: { statusCode: 404, error: "Not Found", message: "Brand not found on this item.", reason: "brandNotFound" } });
+      }
+      const quantity = brand.quantity + route.request().postDataJSON().delta;
+      if (quantity < 0 || quantity > MAX_QUANTITY) {
+        return route.fulfill({ status: 409, json: { statusCode: 409, error: "Conflict", message: "Out of range.", reason: "quantityOutOfRange" } });
+      }
+      // The item is replaced, leaving the test's own item objects as they were.
+      const brands = stock[index].brands.map((each) => (each.id === brandId ? { ...each, quantity } : each));
+      stock[index] = { ...stock[index], brands, quantity: brands.reduce((sum, each) => sum + each.quantity, 0) };
+      return route.fulfill({ json: stock[index] });
     },
   );
 }

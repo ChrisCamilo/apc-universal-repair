@@ -50,6 +50,7 @@ const CALLS: Record<string, (call: Call) => Promise<Answer>> = {
   "DELETE /sessions/current": (call) => call("DELETE", "/sessions/current"),
   "PUT /users/me/inventory-tutorial": (call) => call("PUT", "/users/me/inventory-tutorial"),
   "GET /items": (call) => call("GET", "/items?page=1&pageSize=2"),
+  "POST /items/:id/brands/:brandId/quantity": (call) => call("POST", `/items/${ITEMS[0].id}/brands/${ITEMS[0].brands[0].id}/quantity`, { delta: 1 }),
   [`GET ${CATALOG_PATH}`]: (call) => call("GET", CATALOG_PATH),
   [`POST ${CATALOG_BRANDS_PATH}`]: (call) => call("POST", CATALOG_BRANDS_PATH, { name: "Renault" }),
   [`DELETE ${CATALOG_BRANDS_PATH}/:id`]: async (call) => call("DELETE", `${CATALOG_BRANDS_PATH}/${(await spare(call)).brand}`),
