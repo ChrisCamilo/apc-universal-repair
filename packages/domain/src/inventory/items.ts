@@ -250,6 +250,17 @@ export const itemBrandSchema = z.object({
 });
 export const itemBrandIdParamsSchema = z.object({ id: z.uuid(), brandId: z.uuid() });
 /**
+ * A change of a brand's quantity by a number of pieces, in (positive) or out (negative), as − and + send it to
+ * POST /items/:id/brands/:brandId/quantity: never 0, and never more than the quantity can hold.
+ */
+export const quantityStepSchema = z.object({
+  delta: z
+    .int()
+    .min(-MAX_QUANTITY)
+    .max(MAX_QUANTITY)
+    .refine((delta) => delta !== 0, "A quantity changes by at least one piece."),
+});
+/**
  * A vehicle an item fits: a vehicle brand, and its model, or null for any model of the brand; its generation's first
  * and last year, the last null while it is still made, and its version, each null or left out when not given.
  */
