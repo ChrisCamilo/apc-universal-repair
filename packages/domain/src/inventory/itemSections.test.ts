@@ -13,6 +13,7 @@ import {
   sectionLabel,
   sectionNumber,
   sectionRowTint,
+  steppedStock,
 } from "./itemSections.ts";
 import type { ItemBrand } from "./items.ts";
 import { testItem } from "./testItems.ts";
@@ -172,6 +173,19 @@ test("Shared: a row is tinted by its own quantity", () => {
   assert.equal(sectionRowTint({ item, brand: item.brands[1] }, "pt-BR")?.label, "Estoque baixo");
   const plenty = testItem({ minQuantity: 2, brands: [brand("3", "Seção 01", 5)] });
   assert.equal(sectionRowTint({ item: plenty, brand: plenty.brands[0] }, "pt-BR"), undefined);
+});
+
+// The taps on their way to the API show at once: each brand moves by its own steps, its item's total with it, and an
+// item with no step is the same object, so nothing else changes.
+test("Shared: the steps not yet saved are added to their brands and items", () => {
+  const stepped = testItem({ brands: [brand("1", "Seção 01", 2), brand("2", "Seção 02", 3)] });
+  const still = testItem({ brands: [brand("3", "Seção 01", 4)] });
+  const stock = [stepped, still];
+  assert.equal(steppedStock(stock, new Map()), stock);
+  const [moved, same] = steppedStock(stock, new Map([[stepped.brands[0].id, -2], [stepped.brands[1].id, 1]]));
+  assert.deepEqual([moved.brands[0].quantity, moved.brands[1].quantity, moved.quantity], [0, 4, 4]);
+  assert.equal(same, still);
+  assert.equal(stepped.brands[0].quantity, 2);
 });
 
 // A device keeps the view chosen; anything else it holds, or nothing, is the list.
