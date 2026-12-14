@@ -31,3 +31,16 @@ Feature: Inventory by section
     Given they chose the view by section
     When they open the Inventory again
     Then it shows the stock by section
+
+  # Presses + twice and − once on a part, waiting for each to be saved, and checks its quantity is one more than
+  # before, also once the Inventory loads again.
+  Scenario: Web: plus and minus change a part's quantity
+    Given the Inventory shows the stock by section
+    When they press plus twice and minus once on a part
+    Then its quantity is one more than before, and stays so after the Inventory loads again
+
+  # Presses − on a part with one piece left and checks its row shows it out of stock and its − can't be pressed.
+  Scenario: Web: a part brought to zero shows out of stock
+    Given a part with one piece in stock shows in its section
+    When they press minus on it
+    Then its row shows it out of stock and its minus can't go lower

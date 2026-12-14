@@ -1,4 +1,6 @@
+import type { Page } from "@playwright/test";
 import { INVENTORY_SCREEN_TEXTS } from "@apc/domain/inventory-texts";
+import { STOCK_STATUS_LABELS } from "@apc/domain/items";
 import { dataTable } from "../../e2e/locators/common.ts";
 import { inventory, sectionView } from "../../e2e/locators/inventory.ts";
 import { SECTION_ITEMS } from "../../e2e/data/items.ts";
@@ -7,19 +9,58 @@ import { expect, Given, Then, When } from "./fixtures.ts";
 
 // The steps of the Inventory by section (inventory-sections.feature), over the stock by section (e2e/data/items.ts):
 // the test stock in C-1, A-2, A-10 and B-10, a belt of two brands in A-2 and C-1, and spark plugs with no location.
+// The − and + step the shock absorber, in A-10, and the belt's brand with one piece left, in C-1. On a phone a part's
+// section is opened first.
 
 const texts = INVENTORY_SCREEN_TEXTS["pt-BR"].sections;
 /** The sections in order, and what each holds: its items (brands) and pieces. */
 const SECTIONS = [
-  { name: "C-1", items: 2, pieces: 3 },
+  { name: "C-1", items: 2, pieces: 1 },
   { name: "A-2", items: 2, pieces: 15 },
   { name: "A-10", items: 1, pieces: 4 },
   { name: "B-10", items: 1, pieces: 2 },
   { name: texts.noLocation, items: 1, pieces: 12 },
 ];
+/** The part + and − step, in A-10, with 4 pieces. */
+const STEPPED = { part: "Amortecedor AM-501", section: "A-10", quantity: 4 };
+/** The part with one piece left, in C-1. */
+const LAST = { part: "Correia dentada 94488", section: "C-1" };
+
+/**
+ * Opens a part's section on a phone, where the sections are a list; on the desktop every section shows already.
+ * @param page The test's page.
+ * @param name The section's name.
+ */
+async function showSection(page: Page, name: string) {
+  const view = sectionView(page);
+  await expect(view.names.first()).toBeVisible();
+  if (await view.open(name).isVisible()) {
+    await view.open(name).click();
+  }
+}
+
+/**
+ * Waits for the API to answer a number of steps of − and +.
+ * @param page The test's page.
+ * @param count How many.
+ * @returns Resolves once they are answered.
+ */
+function stepsAnswered(page: Page, count: number): Promise<void> {
+  return new Promise((resolve) => {
+    let answered = 0;
+    const listen = (response: { url: () => string }) => {
+      if (new URL(response.url()).pathname.endsWith("/quantity") && ++answered === count) {
+        page.off("response", listen);
+        resolve();
+      }
+    };
+    page.on("response", listen);
+  });
+}
 
 Given("the Inventory is open with the stock by section", async ({ page }) => {
-  await serveItems(page, SECTION_ITEMS);
+  // A copy, which the − and + change, leaving the stock as it is for the next test.
+  await serveItems(page, [...SECTION_ITEMS]);
   await page.goto("/inventory");
   await expect(inventory(page).table).toBeVisible();
 });
@@ -32,6 +73,26 @@ Given("the Inventory shows the stock by section", async ({ page }) => {
 Given("they chose the view by section", async ({ page }) => {
   await sectionView(page).bySection.click();
   await expect(sectionView(page).bySection).toHaveAttribute("aria-checked", "true");
+});
+
+Given("a part with one piece in stock shows in its section", async ({ page }) => {
+  await sectionView(page).bySection.click();
+  await showSection(page, LAST.section);
+  await expect(sectionView(page).quantity(LAST.part)).toHaveText(/^1(un\.)?$/);
+});
+
+When("they press plus twice and minus once on a part", async ({ page }) => {
+  const view = sectionView(page);
+  await showSection(page, STEPPED.section);
+  const answered = stepsAnswered(page, 3);
+  await view.increase(STEPPED.part).click();
+  await view.increase(STEPPED.part).click();
+  await view.decrease(STEPPED.part).click();
+  await answered;
+});
+
+When("they press minus on it", async ({ page }) => {
+  await sectionView(page).decrease(LAST.part).click();
 });
 
 When("they switch to the view by section", async ({ page }) => {
@@ -80,6 +141,21 @@ Then("only the sections holding a matching code show, each with only those items
     // A phone shows the parts found as cards, each naming its section.
     await expect(rows).toContainText("A-2");
   }
+});
+
+Then("its quantity is one more than before, and stays so after the Inventory loads again", async ({ page }) => {
+  const one = new RegExp(`^${STEPPED.quantity + 1}(un\\.)?$`);
+  await expect(sectionView(page).quantity(STEPPED.part)).toHaveText(one);
+  await page.reload();
+  await showSection(page, STEPPED.section);
+  await expect(sectionView(page).quantity(STEPPED.part)).toHaveText(one);
+});
+
+Then("its row shows it out of stock and its minus can't go lower", async ({ page }) => {
+  const view = sectionView(page);
+  await expect(view.row(LAST.part)).toHaveAttribute("data-status", "danger");
+  await expect(view.row(LAST.part)).toContainText(`${STOCK_STATUS_LABELS["pt-BR"].out}:`);
+  await expect(view.decrease(LAST.part)).toBeDisabled();
 });
 
 Then("it shows the stock by section", async ({ page }) => {
