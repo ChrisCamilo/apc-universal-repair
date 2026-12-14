@@ -17,3 +17,17 @@ export const ITEMS: Item[] = [
   item({ code: "BA-77", name: "Bomba d'água", category: "Arrefecimento", partBrand: "Urba", vehicleBrand: "Fiat", vehicleModel: "Uno", quantity: 0, minQuantity: 1, unitPriceCents: 13240, location: "C-1" }),
   item({ code: "AM-501", name: "Amortecedor", category: "Suspensão", partBrand: "Cofap", vehicleBrand: "Ford", vehicleModel: "Escort", position: "T", side: "LE", color: "PRETO", quantity: 4, minQuantity: 1, unitPriceCents: 24900, location: "A-10" }),
 ];
+// The stock by section's: the test stock, a belt of two brands kept in two sections, and spark plugs with no location.
+// By section, C-1 (1) comes first, then A-2 (2), A-10 and B-10 (10, by name), then the one with no location.
+export const SECTION_ITEMS: Item[] = [
+  ...ITEMS,
+  testItem({
+    id: crypto.randomUUID(),
+    name: "Correia dentada",
+    brands: [
+      { id: crypto.randomUUID(), partBrand: "Gates", code: "CT-488", color: "N/A", location: "A-2", quantity: 7, unitPriceCents: 100, photos: [] },
+      { id: crypto.randomUUID(), partBrand: "Dayco", code: "94488", color: "N/A", location: "C-1", quantity: 3, unitPriceCents: 100, photos: [] },
+    ],
+  }),
+  item({ code: "BPR6ES", name: "Vela de ignição", partBrand: "NGK", quantity: 12, minQuantity: 4, location: null }),
+];

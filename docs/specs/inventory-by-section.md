@@ -131,7 +131,7 @@ None of these is part of this spec. Each would be a task of its own, if it is ev
 **The section bar (desktop)**
 - One chip for each section that has rows on screen after the search and the filters, in section order.
 - Each chip has the swatch and the section's count of items, with a label that reads the name and the count: "Seção 06, 5 itens".
-- The name is also written beside the swatch when the swatch shows no number (a section with no number, and "Sem local"). A numbered swatch already shows the number, so writing "Seção 06" beside "06" would only repeat it.
+- The name is also written beside the swatch when the swatch shows no number (a section with no number, and "Sem local"), and when another section on screen has the same number ("A-2" and "B-2" both show "2"). Otherwise a numbered swatch already shows the number, so writing "Seção 06" beside "06" would only repeat it.
 - A chip is a button pressed when its section shows. Pressing it turns the section off or on.
 - "Todas" turns every section on and "Nenhuma" turns them all off.
 - **The on and off choices last while the Inventory stays open.** They are not saved: the Inventory opens again with every section on. A section turned off stays off when a search hides it and brings it back.
@@ -143,7 +143,7 @@ None of these is part of this spec. Each would be a task of its own, if it is ev
   - A bar and a swatch in the section's color.
   - The section's name as a heading.
   - The counts.
-  - A print button that opens the print dialog with only that section chosen.
+  - A print button that opens the print dialog with only that section chosen. It comes with the cards ([#693](https://github.com/ChrisCamilo/apc-universal-repair/issues/693)).
 - **Each block's table,** one row per brand row:
   - **Nome:** the item's name, with its description on a second line when it has one.
   - **Marca:** the brand row's part brand.
@@ -154,7 +154,7 @@ None of these is part of this spec. Each would be a task of its own, if it is ev
 - **Not shown in the block:** the vehicles, the original codes, the side, the material, the category, the minimum, the price and the photos. The item's details show them.
 - **The rows' order inside a block** follows the list's chosen sort and direction.
 - **Tints:**
-  - A row is tinted danger, with "Sem estoque" for screen readers, when its own quantity is 0.
+  - A row is tinted danger, with "Esgotado" for screen readers, as the list says it, when its own quantity is 0.
   - It is tinted warn when its own quantity is above 0 and its item's total is at or below the item's minimum.
 - **Opening:** clicking a row, or Enter on it, opens the item's details, as in the list. The − and + don't open them.
 
@@ -169,7 +169,7 @@ None of these is part of this spec. Each would be a task of its own, if it is ev
 - The sections are a list of 64px rows, each with its swatch, name and counts.
 - A row opens the section as a screen of its own: a header with the back arrow ("Voltar às seções"), the swatch and the name, then the brand rows as cards.
 - A card shows the same values as a table row, the − and + at 44px, and "Imprimir o cartão desta seção" in a footer fixed to the bottom.
-- A search shows the matching brand rows as cards, each with its section's swatch, instead of the list of sections.
+- A search shows the matching brand rows as cards, each with its section's swatch and its section's name first on its details line, instead of the list of sections.
 
 ### Quantity, in detail
 
@@ -281,7 +281,7 @@ None of these is part of this spec. Each would be a task of its own, if it is ev
 
 ### Decisions
 
-- **A brand row with no stock shows as the Inventory shows it today:** danger, with "Sem estoque". The notebook's yellow for 0 is not kept; yellow (warn) stays the color of low stock.
+- **A brand row with no stock shows as the Inventory shows it today:** danger, with "Esgotado". The notebook's yellow for 0 is not kept; yellow (warn) stays the color of low stock.
 - **The year stays in the description for now.** It belongs to the generation of the vehicle the part fits, which the Catalog holds. Tying them is later work.
 - **The fields read with doubt** get a task of their own, with a column in the CSV. Until then the import leaves a note in the description.
 - **The CSV export doesn't change.** The .xlsx export is a task of its own, with its library audited.
@@ -441,7 +441,7 @@ Nada disto faz parte desta spec. Cada item seria uma task própria, se um dia fo
 **A barra de seções (desktop)**
 - Um botão para cada seção com linhas na tela depois da busca e dos filtros, na ordem das seções.
 - Cada botão tem o quadrado e a contagem de itens da seção, com um rótulo que lê o nome e a contagem: "Seção 06, 5 itens".
-- O nome também aparece ao lado do quadrado quando o quadrado não mostra número (uma seção sem número e "Sem local"). Um quadrado com número já mostra o número, então escrever "Seção 06" ao lado de "06" só repetiria.
+- O nome também aparece ao lado do quadrado quando o quadrado não mostra número (uma seção sem número e "Sem local") e quando outra seção na tela tem o mesmo número ("A-2" e "B-2" mostram "2"). Fora isso, um quadrado com número já mostra o número, então escrever "Seção 06" ao lado de "06" só repetiria.
 - O botão fica pressionado quando a seção aparece. Apertá-lo desliga ou liga a seção.
 - "Todas" liga todas as seções e "Nenhuma" desliga todas.
 - **O que foi ligado e desligado dura enquanto o Estoque está aberto.** Não fica salvo: o Estoque abre de novo com todas as seções ligadas. Uma seção desligada continua desligada quando uma busca a esconde e depois a traz de volta.
@@ -453,7 +453,7 @@ Nada disto faz parte desta spec. Cada item seria uma task própria, se um dia fo
   - Uma barra e um quadrado na cor da seção.
   - O nome da seção como título.
   - As contagens.
-  - Um botão de imprimir que abre o diálogo de impressão só com essa seção escolhida.
+  - Um botão de imprimir que abre o diálogo de impressão só com essa seção escolhida. Ele chega com os cartões ([#693](https://github.com/ChrisCamilo/apc-universal-repair/issues/693)).
 - **A tabela de cada bloco,** uma linha por linha de marca:
   - **Nome:** o nome do item, com a descrição numa segunda linha quando houver.
   - **Marca:** a marca da peça da linha.
@@ -464,7 +464,7 @@ Nada disto faz parte desta spec. Cada item seria uma task própria, se um dia fo
 - **Não aparecem no bloco:** os veículos, os códigos originais, o lado, o material, a categoria, o mínimo, o preço e as fotos. Os detalhes do item mostram tudo isso.
 - **A ordem das linhas dentro de um bloco** segue a ordenação e a direção escolhidas na lista.
 - **Tons:**
-  - Uma linha fica no tom de perigo, com "Sem estoque" para leitores de tela, quando a própria quantidade é 0.
+  - Uma linha fica no tom de perigo, com "Esgotado" para leitores de tela, como a lista diz, quando a própria quantidade é 0.
   - Ela fica no tom de aviso quando a própria quantidade é maior que 0 e o total do item está no mínimo do item ou abaixo dele.
 - **Abrir:** clicar numa linha, ou apertar Enter nela, abre os detalhes do item, como na lista. O − e o + não abrem.
 
@@ -479,7 +479,7 @@ Nada disto faz parte desta spec. Cada item seria uma task própria, se um dia fo
 - As seções são uma lista de linhas de 64px, cada uma com o quadrado, o nome e as contagens.
 - Uma linha abre a seção numa tela própria: um cabeçalho com a seta de voltar ("Voltar às seções"), o quadrado e o nome, e depois as linhas de marca em cards.
 - Um card mostra os mesmos valores de uma linha da tabela, o − e o + com 44px e "Imprimir o cartão desta seção" num rodapé fixo embaixo.
-- Uma busca mostra as linhas de marca encontradas em cards, cada uma com o quadrado da sua seção, no lugar da lista de seções.
+- Uma busca mostra as linhas de marca encontradas em cards, cada uma com o quadrado da sua seção e o nome da seção no começo da linha de detalhes, no lugar da lista de seções.
 
 ### Quantidade, em detalhe
 
@@ -591,7 +591,7 @@ Nada disto faz parte desta spec. Cada item seria uma task própria, se um dia fo
 
 ### Decisões
 
-- **Uma linha de marca sem estoque aparece como o Estoque já mostra:** perigo, com "Sem estoque". O amarelo do caderno para o 0 não é mantido; o amarelo (aviso) continua sendo a cor do estoque baixo.
+- **Uma linha de marca sem estoque aparece como o Estoque já mostra:** perigo, com "Esgotado". O amarelo do caderno para o 0 não é mantido; o amarelo (aviso) continua sendo a cor do estoque baixo.
 - **O ano fica na descrição por enquanto.** Ele é da geração do veículo em que a peça serve, que o Catálogo guarda. Ligar os dois é trabalho para depois.
 - **Os campos lidos com dúvida** têm uma task própria, com uma coluna no CSV. Até lá, a importação deixa uma nota na descrição.
 - **A exportação em CSV não muda.** A exportação em .xlsx é uma task própria, com a biblioteca auditada.

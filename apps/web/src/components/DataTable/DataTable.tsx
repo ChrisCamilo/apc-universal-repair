@@ -133,6 +133,7 @@ export function DataTable<Row>({
   const sortable = columns.filter((column) => column.sortable)
   const { classes, ids } = dataTable({ fill })
   const lead = columns.some((column) => column.card === 'lead')
+  const thumb = columns.some((column) => column.card === 'thumb')
   const body = useRef<HTMLTableSectionElement>(null)
   const [shown, setShown] = useState<ShownRow<Row>[]>(() => rows.map((row) => ({ row, leaving: false })))
   const [shownFor, setShownFor] = useState(rows)
@@ -238,7 +239,7 @@ export function DataTable<Row>({
                     data-status={status?.tone}
                     aria-expanded={leaving ? undefined : rowExpanded?.(row)}
                     tabIndex={onRowOpen ? 0 : undefined}
-                    className={dataTable({ tint: status?.tone ?? 'none', openable: Boolean(onRowOpen), nested, lead }).classes.row()}
+                    className={dataTable({ tint: status?.tone ?? 'none', openable: Boolean(onRowOpen), nested, thumb, lead }).classes.row()}
                     data-testid={ids.row}
                     onClick={
                       onRowOpen &&

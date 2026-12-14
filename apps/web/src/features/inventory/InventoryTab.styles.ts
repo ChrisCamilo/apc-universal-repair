@@ -32,6 +32,8 @@ export const inventoryTab = recipe(
       list: 'flex min-h-0 flex-1 flex-col max-card:flex-none',
       toolbar: 'flex flex-wrap items-center gap-2',
       search: 'min-w-0 flex-[1_1_calc(var(--spacing)*64)] sm:max-w-xl',
+      // The choice of the list or the stock by section: on a phone, a row of its own under the search.
+      view: 'max-card:w-full',
       buttons: 'ml-auto flex flex-wrap justify-end gap-2',
       filters: 'flex flex-wrap items-center gap-x-3 gap-y-2',
       count: 'm-0 ml-auto font-mono text-xs tabular-nums text-text-muted max-card:ml-0 max-card:w-full',
@@ -80,6 +82,7 @@ export const inventoryTab = recipe(
     list: 'list',
     toolbar: 'toolbar',
     search: 'search',
+    view: 'toolbar.view',
     buttons: 'toolbar.buttons',
     filters: 'filters',
     count: 'filters.count',

@@ -112,6 +112,27 @@ export function inventory(page: Page, locale: Locale = DEFAULT_LOCALE) {
 }
 
 /**
+ * The Inventory by section: the choice of the view, the section bar's chips, each section's block by its name and the
+ * sections' names in order (a block's heading on the desktop, a row of the list on a phone), and a phone's open section.
+ * @param page The test's page.
+ * @param locale The language the page is in; Portuguese unless given.
+ * @returns The view's elements.
+ */
+export function sectionView(page: Page, locale: Locale = DEFAULT_LOCALE) {
+  const texts = INVENTORY_SCREEN_TEXTS[locale].sections;
+  return {
+    list: page.getByRole("radio", { name: texts.list }),
+    bySection: page.getByRole("radio", { name: texts.sections }),
+    // A chip, by the section's name: "Seção 06, 5 itens".
+    chip: (name: string) => page.getByRole("button", { name: new RegExp(`^${name}, \\d+ ite`) }),
+    section: (name: string) => page.getByRole("region", { name, exact: true }),
+    names: page.getByRole("heading", { level: 3 }).or(page.getByTestId("inventory.section-view.list.row.text.name")),
+    counts: page.getByTestId("inventory.section-view.blocks.block.header.counts").or(page.getByTestId("inventory.section-view.counts")),
+    summary: page.getByTestId("inventory.section-view.bar.summary"),
+  };
+}
+
+/**
  * The photo picker a brand's "Usar fotos de outra peça" opens: its search, an item found by its name, a photo by its
  * name ("Foto 1 de Filtro de óleo · Mann"), its count and its "Usar n fotos".
  * @param page The test's page.
