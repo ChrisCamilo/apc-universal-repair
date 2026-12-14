@@ -303,6 +303,34 @@ test('Web: at phone width rows become cards sorted by a select', async () => {
   }
 })
 
+// A table with no thumbnail column leaves the thumbnail's room off its cards: the main cell starts at the card's
+// left padding.
+test('Web: a card with no thumbnail column has no room for one', async () => {
+  await page.viewport(MIN_MOBILE_WIDTH, MIN_MOBILE_HEIGHT)
+  try {
+    const screen = await render(
+      <DataTable
+        label="Itens"
+        columns={[
+          { key: 'name', header: 'Nome', card: 'main', cell: (row) => row.name },
+          { key: 'qty', header: 'Qtd.', card: 'end', cell: (row) => row.qty },
+        ]}
+        rows={ITEMS}
+        rowKey={(row) => row.code}
+        sort={null}
+        onSortChange={() => {}}
+        unsortedLabel="Ordem de cadastro"
+        empty={null}
+      />,
+    )
+    const card = screen.container.querySelector('tbody tr')!
+    const left = parseFloat(getComputedStyle(card).paddingLeft)
+    expect(card.children[0].getBoundingClientRect().left - card.getBoundingClientRect().left).toBe(left)
+  } finally {
+    await page.viewport(MIN_DESKTOP_WIDTH, MIN_DESKTOP_HEIGHT)
+  }
+})
+
 // Shows a row's name, code and details in the title cell, and checks the code takes the mono face and the muted
 // color, and the details line stays hidden on the desktop table, where its columns show, and appears on a card.
 test('Web: the title cell shows the code, and the details only on a phone card', async () => {
