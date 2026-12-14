@@ -21,7 +21,8 @@ import type { DatabaseProvider } from "../provider.js";
 // holds the sample catalog and the starting lists, and given a catalog brand of the user's own after the sample's and a
 // listed model deleted from the lists, then migrated on: the sample brands and the user's keep their places and trees,
 // the other listed brands follow in the list's order with their letters, each brand's listed models come after the ones
-// it has, the deleted model isn't brought back, and running the migration again changes nothing.
+// it has, the deleted model isn't brought back, and running the migration again changes nothing. The researched models
+// the lists lack, which later migrations add (the Prisma), come last in their brand.
 
 /** The migration under test. */
 const MIGRATION = "20261113000000_catalog_starting_brands";
@@ -33,6 +34,10 @@ const opened: PrismaClient[] = [];
 const ENVEMO = { id: "00000000-0000-4000-8000-000000000001", name: "Envemo", nameKey: "envemo" };
 /** A listed model the user deleted from the lists before the migration. */
 const DELETED = { brand: "Fiat", model: "Marea" };
+/** The researched vehicles, whose later migrations add the models the lists lack at the end of their brand (the Prisma). */
+const RESEARCH = JSON.parse(
+  readFileSync(path.join(import.meta.dirname, "..", "..", "..", "..", "..", "docs", "catalog-research", "catalog-vehicles.json"), "utf8"),
+) as { brands: { name: string; models: { name: string }[] }[] };
 
 after(async () => {
   delete process.env.APC_MIGRATIONS_DIR;
@@ -95,7 +100,10 @@ async function checkMigrated(client: PrismaClient) {
     const listed = STARTING_VEHICLE_BRANDS.find((each) => optionKey(each.name) === brand.brand.nameKey)?.models ?? [];
     const kept = sample.find((each) => optionKey(each.name) === brand.brand.nameKey)?.models ?? [];
     const added = listed.filter((model) => !kept.some((each) => optionKey(each.name) === optionKey(model)));
-    const expected = [...kept.map((model) => model.name), ...added].filter(
+    const researched = RESEARCH.brands.find((each) => optionKey(each.name) === brand.brand.nameKey)?.models.map((model) => model.name) ?? [];
+    const held = [...kept.map((model) => model.name), ...added];
+    const unlisted = researched.filter((model) => !held.some((each) => optionKey(each) === optionKey(model)));
+    const expected = [...held, ...unlisted].filter(
       (model) => !(brand.brand.nameKey === optionKey(DELETED.brand) && optionKey(model) === optionKey(DELETED.model)),
     );
     assert.deepEqual(modelsOf(brand.brandId).map((model) => model.vehicleModel.name), expected, brand.brand.name);

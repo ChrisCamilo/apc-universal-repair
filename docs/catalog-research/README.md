@@ -1,7 +1,7 @@
 # Pesquisa do Catálogo: gerações, versões e motores
 
 O relatório de confiança dos veículos que o APC traz no Catálogo: de onde veio cada dado, quanto confiar nele e o que ainda falta revisar.
-Hoje são 12 modelos: Corsa, Classic, Gol, Celta, Agile, HB20, Montana, Opala, Honda Fit, Uno, Palio e Ford Ka.
+Hoje são 13 modelos: Corsa, Classic, Gol, Celta, Prisma, Agile, HB20, Montana, Opala, Honda Fit, Uno, Palio e Ford Ka.
 
 | Arquivo | O que é |
 |---|---|
@@ -10,7 +10,7 @@ Hoje são 12 modelos: Corsa, Classic, Gol, Celta, Agile, HB20, Montana, Opala, H
 | [`scripts/catalog-migration.mjs`](../../scripts/catalog-migration.mjs) | Escreve a migration de dados do JSON, para PostgreSQL e SQLite. |
 
 Os campos `confidence` e `notes` não vão para o banco: servem para a revisão.
-Os dados entraram no APC pela migration `20261202000000_catalog_vehicles`, testada em `apps/api/src/db/migrations/catalogVehicles.db-test.ts`.
+Os dados entraram no APC pela migration `20261202000000_catalog_vehicles`, testada em `apps/api/src/db/migrations/catalogVehicles.db-test.ts`, e o Prisma pela `20261214000000_catalog_prisma`, testada em `catalogPrisma.db-test.ts`.
 
 ## Como adicionar carros
 
@@ -30,11 +30,11 @@ Os dados entraram no APC pela migration `20261202000000_catalog_vehicles`, testa
 
 | | Total |
 |---|---|
-| Modelos | 12 |
-| Gerações | 31 |
-| Versões | 114 |
-| Períodos | 160 |
-| Motores | 197 |
+| Modelos | 13 |
+| Gerações | 33 |
+| Versões | 123 |
+| Períodos | 175 |
+| Motores | 215 |
 
 ## Como foi feito
 
@@ -58,6 +58,7 @@ Os dados entraram no APC pela migration `20261202000000_catalog_vehicles`, testa
 | Corsa | G1 e G2 | | |
 | Classic | | G1 | |
 | Celta | | G1 | |
+| Prisma | | G1 e G2 | |
 | Agile | G1 | | |
 | Montana | G2 e G3 | G1 | |
 | Opala | | G1, G2 e G3 | |
@@ -76,6 +77,7 @@ A migration `20261106000000_catalog` já trazia alguns destes carros, com as ger
 - **Gol:** o Catálogo tem o G1 como 1980–1994. As duas Wikipedias dizem 1980–1996, porque o Gol 1000 seguiu até 1996. O GTS 1989 já existe e cabe no período 1987–1994.
 - **Uno:** o G1 de 1984–2013 bate. O Mille 1991 já existe e cabe no período 1990–1994.
 - **Marcas novas:** Hyundai (`HY`) e Honda (`HO`). Chevrolet, Volkswagen, Fiat e Ford já estão no Catálogo.
+- **Prisma:** não está nas listas (`STARTING_VEHICLE_BRANDS`). A migration dele o cria na Chevrolet, a não ser que a lista já tenha um Prisma, como o que a importação de um CSV de estoque cria.
 
 ## Conflitos entre as fontes e o que foi escolhido
 
@@ -88,6 +90,17 @@ A migration `20261106000000_catalog` já trazia alguns destes carros, com as ger
 - Segunda reestilização: 2012 (PT) ou 2011 (EN). Fica na nota; as versões LS e LT começam em 2012.
 - Fim do 1.4: "alguns meses depois da reestilização de 2006" (PT), 2005 (ficha PT) ou 2007 (EN). Escolhido: até 2005.
 - A ficha da PT diz VHC-E até 2016, mas a produção acabou em abril de 2015. Escolhido: 2015.
+
+### Prisma
+- Não há página própria: a PT redireciona para o Onix Plus, e a EN só separa o Mk I (sedã do Celta, 2006–2012) do Mk II (sedã do Onix, 2013–2019). Os dados vieram dessas páginas, das do Celta e do Onix e da imprensa.
+- Lançamento do G1: segundo semestre de 2006 (PT) ou começo de 2007 (EN, página do Celta). Escolhido: modelo 2007.
+- 1.4 Econo.Flex do G1: o quadro da PT dá 105 cv; o texto da PT e a imprensa dão 89/97 cv até 2008 e 95/97 cv depois. Escolhido: os do texto. O torque com etanol de 2007 é 13,0 kgfm na PT e 12,9 na Carzin; o resumo não o traz.
+- Versões do G1: as Wikipedias não as dão. Joy e Maxx (1.4 desde 2007, 1.0 ou 1.4 desde 2009) e, na linha 2012, LS 1.0 e LT 1.4 vieram da imprensa e das fichas. O ano em que Joy e Maxx saem não foi confirmado.
+- Lançamento do G2: fevereiro de 2013 (EN, texto do Onix) contra 2012 no quadro do Onix. Escolhido: 2013.
+- Automático do G2: desde 2018 (PT) contra o 2º semestre de 2013 no 1.4 (imprensa, com preços de setembro de 2013). Escolhido: 2013.
+- LS no G2: só a Vrum a cita no lançamento; as outras fontes dão LT (1.0 e 1.4) e LTZ (1.4). Ficou de fora.
+- Advantage do G2: linha 2015 com 1.0, linha 2016 com 1.4 automático e linha 2019; não achei as linhas 2017 e 2018.
+- Joy Plus: em 2019 o Prisma Joy passou a se chamar Joy Plus e foi vendido até 2021 (PT). Fica no G2 do Prisma por ser o mesmo carro, e o G2 vai até 2021.
 
 ### Agile
 - Cilindrada: 1.398 cm³ (PT) contra 1.389 cm³ (EN). O 1.4 Família I tem 1.389 cm³.
@@ -184,5 +197,6 @@ Imprensa e fichas técnicas, para os pontos em que a Wikipedia falhava:
 - Honda Fit: [O Mecânico, Fit 2015 com motor 1.5 flex](https://omecanico.com.br/?p=8076) · [Garagem360, Fit sai de linha em dezembro](https://garagem360.com.br/?p=140581) · [Autopapo, City substitui Civic e Fit](https://autopapo.com.br/noticia/honda-city-hatch-sedan-precos-equipamentos-fotos-consumo/) · [Autopapo, Fit 2008 usado](https://autopapo.com.br/noticia/carro-usado-honda-fit-2008/) · [Webmotors, Fit de 2ª geração](https://www.webmotors.com.br/wm1/noticias/usado-novo-honda-fit-de-2a-geracao)
 - Ford Ka: [iCarros, Ka 2019 tem novo motor e câmbio automático](https://www.icarros.com.br/noticias/lancamentos/ford-ka-e-ka-sedan-2019-tem-novo-motor-e-cambio-automatico/24870.html) · [AutoEntusiastas, Ka 2019 ganha 1.5 tricilindro](https://autoentusiastas.com.br/2018/07/ford-ka-2019-ganha-motor-15-l-tricilindro/) · [Autopapo, Ka Sedan 2019](https://autopapo.com.br/noticia/ford-ka-sedan-avaliacao/)
 - HB20: [Autopapo, HB20 2023 em sete versões](https://autopapo.com.br/noticia/hyundai-hb20-2023-precos-e-versoes/) · [Gazeta SP, linha 2023 do HB20](https://www.gazetasp.com.br/automotor/hyundai-apresenta-a-linha-2023-do-hb20/1112361) · [Motor Show, HB20 completamente revisto](https://motorshow.com.br/hyundai-hb20-e-apresentado-completamente-revisto)
+- Prisma: [Chevrolet Prisma (EN)](https://en.wikipedia.org/wiki/Chevrolet_Prisma) · [Chevrolet Onix (EN)](https://en.wikipedia.org/wiki/Chevrolet_Onix) · [Webmotors, Prisma Joy e Maxx 1.4](https://www.webmotors.com.br/wm1/testes/chevrolet-prisma/) · [Carzin, Prisma 2007](https://carzin.com.br/chevrolet/carros/prisma/2007/ficha-tecnica/) · [Car Blog, Prisma 2010 com 1.0 VHC-E](https://www.car.blog.br/2009/05/chevrolet-prisma-2010-fotos-consumo-e.html) · [Carzin, versões de 2010](https://carzin.com.br/chevrolet/carros/prisma/2010/versoes/) · [carro.blog.br, Prisma 2012 LS e LT](https://carro.blog.br/montadoras/chevrolet/chevrolet-prisma/chevrolet-prisma-2012) · [iCarros, Prisma ganha nova chance graças ao Onix](https://www.icarros.com.br/noticias/lancamentos/prisma-ganha-nova-chance-gracas-ao-onix/13744.html) · [Car Blog, Novo Prisma 2014 automático](https://www.car.blog.br/2013/07/novo-prisma-2014-automatico-precos.html) · [iCarros, Prisma Advantage 2015](https://www.icarros.com.br/noticias/lancamentos/chevrolet-lanca-prisma-advantage-por-r$-44.776/16430.html) · [Motor Show, Advantage 1.4 na linha 2016](https://motorshow.com.br/chevrolet-prisma-ganha-versao-advantage-1-4-por-r-58-100) · [Car Blog, Prisma 2017](https://www.car.blog.br/2016/07/novo-prisma-2017-precos-consumo.html) · [Garagem360, Prisma Joy](https://garagem360.com.br/chevrolet-lanca-versao-de-entrada-joy-para-o-seda-prisma) · [Motor Show, Prisma 2019](https://motorshow.com.br/confira-as-mudancas-dos-chevrolet-onix-e-prisma-2019) · [Autopapo, Prisma vira Joy Plus](https://autopapo.com.br/noticia/joy-plus-lancamento/)
 - Novo Palio: [Motor Show, Novo Palio todo novo](https://motorshow.com.br/novo-palio-todo-novo) · [Autoo, Novo Palio](https://www.autoo.com.br/novo-palio-quer-reconquistar-coracoes/)
 - Montana: [Autoo, Montana 2014 LS 1.4](https://www.autoo.com.br/chevrolet/montana/2014/ls-14-8v-flex-manual-2p/) · [Carzin, Montana 2019](https://carzin.com.br/chevrolet/carros/montana/2019/ficha-tecnica/) · [auto-data.net, Montana II 1.4](https://www.auto-data.net/en/compare&carId1=48843&carId2=&carId3=)

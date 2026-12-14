@@ -104,11 +104,24 @@ function trimmed(held: unknown, like: unknown): unknown {
   return held;
 }
 
+/**
+ * Lists a brand's researched models that the lists didn't have, which their migrations add at the end of the brand
+ * (the Prisma, 20261214000000_catalog_prisma).
+ * @param brand The brand's name.
+ * @param known The brand's models the Catalog has before them.
+ * @returns Their names, in the research's order.
+ */
+function unlistedResearch(brand: string, known: readonly string[]): string[] {
+  const models = RESEARCH.brands.find((each) => optionKey(each.name) === optionKey(brand))?.models ?? [];
+  return models.map((model) => model.name).filter((name) => !known.some((each) => optionKey(each) === optionKey(name)));
+}
+
 // Loads the catalog and checks it is the starting one: the sample catalog's brands first, each by the id of its vehicle
 // brand in the lists, with their models, generations (named G1, G2…), versions, years and engines with their sheets, ids
 // included, and then each brand's other listed models; then the other listed brands in the list's order, with their
 // letters and their models. A listed model has an empty tree unless it was researched: then it has the researched
 // generations, and a sample model researched keeps its tree among them, its generations widened to the researched years.
+// A researched model the lists lacked (the Prisma) comes after its brand's other models.
 test("API: the catalog holds the one a new database starts with", async () => {
   const answer = await call("GET", "/catalog");
   assert.equal(answer.statusCode, 200);
@@ -124,7 +137,8 @@ test("API: the catalog holds the one a new database starts with", async () => {
   const generationsOf = (brand: string, model: string) => (researchedOf(brand, model)?.generations.map((generation) => generation.name) ?? []).sort();
   for (const [index, brand] of sample.entries()) {
     const held = catalog.brands[index];
-    const extra = (listedOf(brand.name)?.models ?? []).filter((model) => !brand.models.some((each) => optionKey(each.name) === optionKey(model)));
+    const listed = (listedOf(brand.name)?.models ?? []).filter((model) => !brand.models.some((each) => optionKey(each.name) === optionKey(model)));
+    const extra = [...listed, ...unlistedResearch(brand.name, [...brand.models.map((model) => model.name), ...listed])];
     for (const [place, model] of brand.models.entries()) {
       const researched = researchedOf(brand.name, model.name);
       const expected = {
@@ -157,7 +171,7 @@ test("API: the catalog holds the one a new database starts with", async () => {
   for (const [index, brand] of others.entries()) {
     assert.deepEqual(
       catalog.brands[sample.length + index].models.map((model) => [model.name, model.generations.map((generation) => generation.name).sort()]),
-      brand.models.map((model) => [model, generationsOf(brand.name, model)]),
+      [...brand.models, ...unlistedResearch(brand.name, brand.models)].map((model) => [model, generationsOf(brand.name, model)]),
     );
   }
 });
