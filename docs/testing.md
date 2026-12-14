@@ -298,6 +298,7 @@ What each E2E test checks, by area and by screen or flow, so a test that would r
 |  | in English: the search, counter, filters, headers and Mais ações | `inventory-list` | both |  |
 | By section | the sections in order with their counts, a code search, the view kept on the device | `inventory-sections.feature` | both | `@smoke` |
 |  | the section bar turns a section off | `inventory-sections.feature` | desktop | `@smoke` |
+|  | − and + save a part's quantity, kept after a reload; a part brought to 0 shows out of stock | `inventory-sections.feature` | both | `@smoke` |
 |  | the compiled app's layout in a notebook's window | `desktop/window` | Electron | `@layout` |
 |  | the demo opens logged in, with its notice | `demo` | both | `@demo` `@layout` |
 | Toolbar | the buttons at the panel's right edge | `inventory-toolbar` | desktop | `@layout` |
@@ -959,6 +960,7 @@ O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste q
 |  | em inglês: a busca, o contador, os filtros, os cabeçalhos e Mais ações | `inventory-list` | ambos |  |
 | Por seção | as seções em ordem com as contagens, a busca por código, a visão guardada no aparelho | `inventory-sections.feature` | ambos | `@smoke` |
 |  | a barra de seções desliga uma seção | `inventory-sections.feature` | desktop | `@smoke` |
+|  | − e + salvam a quantidade de uma peça, mantida depois de recarregar; uma peça levada a 0 aparece esgotada | `inventory-sections.feature` | ambos | `@smoke` |
 |  | o layout do app compilado na janela de um notebook | `desktop/window` | Electron | `@layout` |
 |  | a demo abre logada, com o aviso | `demo` | ambos | `@demo` `@layout` |
 | Barra de ferramentas | os botões na borda direita do painel | `inventory-toolbar` | desktop | `@layout` |

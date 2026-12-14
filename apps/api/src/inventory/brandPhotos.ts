@@ -4,8 +4,8 @@ import type { Item } from "@apc/domain/items";
 import { ITEM_PHOTO_LIMIT, PHOTO_PARTS } from "@apc/domain/photos";
 import type { ActiveSession } from "../auth/sessions.js";
 import { prisma } from "../db/client.js";
-import { badRequest, done, notFound, refused, type Rejection, type Result } from "../http/replies.js";
-import { ITEM_NOT_FOUND } from "./itemChanges.js";
+import { badRequest, done, refused, type Rejection, type Result } from "../http/replies.js";
+import { BRAND_NOT_FOUND, ITEM_NOT_FOUND } from "./itemChanges.js";
 import { ITEM_INCLUDE, toItem } from "./items.js";
 import { checkPhoto, copyStoredPhoto, removePhotoFiles, storePhoto } from "./photos.js";
 
@@ -16,8 +16,6 @@ import { checkPhoto, copyStoredPhoto, removePhotoFiles, storePhoto } from "./pho
 // PNG or WebP up to 3 MB by its content, each kept one a photo of this brand and each copied one a saved photo. Photos
 // left out are deleted with their files. The files go on disk through photos.ts.
 
-/** Refuses a brand that isn't one of the item's. */
-const BRAND_NOT_FOUND = notFound("brandNotFound", "Brand not found on this item.");
 const uuidSchema = z.uuid();
 
 /** A part of the request, as read: a file with whether it came in cut short, or a field's value. */

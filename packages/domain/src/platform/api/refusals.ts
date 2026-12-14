@@ -38,6 +38,7 @@ export const REFUSAL_REASONS = [
   "photoNotFound",
   "photoUnsigned",
   "importConflict",
+  "quantityOutOfRange",
   // The item lists.
   "entryNotFound",
   "vehicleBrandNotFound",

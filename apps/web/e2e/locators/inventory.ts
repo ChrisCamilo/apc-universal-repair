@@ -113,7 +113,8 @@ export function inventory(page: Page, locale: Locale = DEFAULT_LOCALE) {
 
 /**
  * The Inventory by section: the choice of the view, the section bar's chips, each section's block by its name and the
- * sections' names in order (a block's heading on the desktop, a row of the list on a phone), and a phone's open section.
+ * sections' names in order (a block's heading on the desktop, a row of the list on a phone), a phone's row that opens
+ * a section, and a part's − and +, its quantity and its row, by the part ("Amortecedor AM-501").
  * @param page The test's page.
  * @param locale The language the page is in; Portuguese unless given.
  * @returns The view's elements.
@@ -129,6 +130,14 @@ export function sectionView(page: Page, locale: Locale = DEFAULT_LOCALE) {
     names: page.getByRole("heading", { level: 3 }).or(page.getByTestId("inventory.section-view.list.row.text.name")),
     counts: page.getByTestId("inventory.section-view.blocks.block.header.counts").or(page.getByTestId("inventory.section-view.counts")),
     summary: page.getByTestId("inventory.section-view.bar.summary"),
+    // A phone's row of a section, which opens it as a screen of its own.
+    open: (name: string) => page.getByTestId("inventory.section-view.list.row").filter({ has: page.getByText(name, { exact: true }) }),
+    decrease: (part: string) => page.getByRole("button", { name: texts.decrease(part) }),
+    increase: (part: string) => page.getByRole("button", { name: texts.increase(part) }),
+    // The number between them; on a phone, followed by "un.".
+    quantity: (part: string) =>
+      page.getByTestId("inventory.section-view.blocks.block.steps").filter({ has: page.getByRole("button", { name: texts.increase(part) }) }).getByTestId("inventory.section-view.blocks.block.steps.amount"),
+    row: (part: string) => page.getByTestId("common.data-table.table.row").filter({ has: page.getByRole("button", { name: texts.increase(part) }) }),
   };
 }
 

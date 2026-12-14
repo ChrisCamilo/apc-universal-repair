@@ -64,6 +64,8 @@ For small work with no clear epic, the epic slug may be omitted: `<type>/<short-
 
 `main` is the single long-lived branch and should always stay deployable. Feature branches are created off `main` and merged back once done; there are no long-lived epic branches — that would be over-engineering at this stage.
 
+A pull request is merged with a merge commit (`gh pr merge <n> --merge`, or `--auto --merge` for auto-merge), never squashed or rebased: `main` keeps each of its commits, one idea each, under the merge. A squash turns them into one bundled commit on `main` that can't be split again without rewriting it (PR #701).
+
 ## Pull Request Title Convention
 
 A pull request for an issue is titled after the issue:

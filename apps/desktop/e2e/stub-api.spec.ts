@@ -25,6 +25,7 @@ const NOT_STOOD_IN = [
   "PATCH /items/:id",
   "DELETE /items/:id",
   "PUT /items/:id/brands/:brandId/photos",
+  "POST /items/:id/brands/:brandId/quantity",
   "GET /photos/:file",
   "GET /sync/changes",
   "POST /sync/operations",

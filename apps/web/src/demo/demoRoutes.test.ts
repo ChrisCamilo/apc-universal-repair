@@ -41,6 +41,10 @@ const CALLS: Record<string, (demo: Demo) => Promise<Response>> = {
   'PATCH /items/:id': async ({ call, item }) => call('PATCH', `/items/${(await item()).id}`, { name: 'Tensor renomeado' }),
   'DELETE /items/:id': async ({ call, item }) => call('DELETE', `/items/${(await item()).id}`),
   'PUT /items/:id/brands/:brandId/photos': async ({ sendPhoto }) => sendPhoto(),
+  'POST /items/:id/brands/:brandId/quantity': async ({ call, item }) => {
+    const { id, brands } = await item()
+    return call('POST', `/items/${id}/brands/${brands[0].id}/quantity`, { delta: 1 })
+  },
   'GET /photos/:file': async ({ call, sendPhoto }) => {
     const item = (await (await sendPhoto()).json()) as Item
     return call('GET', `/photos/${item.brands[0].photos[0].id}.png`)

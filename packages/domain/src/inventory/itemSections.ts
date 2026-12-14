@@ -13,7 +13,8 @@ import { matchesSearch, optionKey, STOCK_STATUS_LABELS, type Item, type ItemBran
 // the hue, so neighbors differ; a name with no number takes its number from a hash of its key; the section with no
 // location is gray. In the view each brand is checked on its own: the item's filters take or leave all its brands,
 // the part brand, color and location filters each brand by its own value, and the search a brand whose item's name or
-// original codes match, or its own code.
+// original codes match, or its own code. A brand row's quantity steps with − and +: the steps still on their way to the
+// API show at once, added to the stock as it was last loaded (steppedStock).
 
 /** The golden angle, in degrees: the hue moves this much from one section number to the next. */
 export const GOLDEN_ANGLE = 137.508;
@@ -217,6 +218,26 @@ export function sectionLabel(name: string | null): string {
 export function sectionNumber(name: string): number | null {
   const digits = /[0-9]+/.exec(name);
   return digits ? Number(digits[0]) : null;
+}
+
+/**
+ * Adds to the stock the steps of − and + still on their way to the API, so each tap shows at once on its row, its
+ * item's total, the section's counts and the summary. An item with no step is kept as it is.
+ * @param stock The items, as last loaded or as the API last answered a step.
+ * @param steps How many pieces each brand moved, by the brand's id, not yet answered.
+ * @returns The stock with the steps added.
+ */
+export function steppedStock(stock: readonly Item[], steps: ReadonlyMap<string, number>): readonly Item[] {
+  if (steps.size === 0) {
+    return stock;
+  }
+  return stock.map((item) => {
+    if (!item.brands.some((brand) => steps.has(brand.id))) {
+      return item;
+    }
+    const brands = item.brands.map((brand) => ({ ...brand, quantity: brand.quantity + (steps.get(brand.id) ?? 0) }));
+    return { ...item, brands, quantity: brands.reduce((sum, brand) => sum + brand.quantity, 0) };
+  });
 }
 
 /**

@@ -40,6 +40,7 @@ export const API_ROUTES: readonly ApiRoute[] = [
   { method: "PATCH", path: "/items/:id", responses: { 200: itemSchema } },
   { method: "DELETE", path: "/items/:id", responses: {} },
   { method: "PUT", path: "/items/:id/brands/:brandId/photos", responses: { 200: itemSchema } },
+  { method: "POST", path: "/items/:id/brands/:brandId/quantity", responses: { 200: itemSchema } },
   { method: "GET", path: "/photos/:file", responses: {} },
   { method: "GET", path: CATALOG_PATH, responses: { 200: catalogSchema } },
   { method: "POST", path: CATALOG_BRANDS_PATH, responses: { 201: catalogSchema } },

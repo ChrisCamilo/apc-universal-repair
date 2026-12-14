@@ -37,7 +37,7 @@ import {
   type ItemStatus,
 } from '@apc/domain/items'
 import { activeFilterCount, type FilterValues } from '@apc/ui-spec/filters'
-import { itemSections } from '@apc/domain/item-sections'
+import { itemSections, steppedStock } from '@apc/domain/item-sections'
 import {
   EMPTY_ITEM_FILTERS,
   FILTER_LABELS,
@@ -99,6 +99,7 @@ import { useItemLists } from './lists/useItemLists.ts'
 import { useItemPages } from './browse/useItemPages.ts'
 import { useHiddenColumns } from './browse/useHiddenColumns.ts'
 import { useInventoryView } from './browse/useInventoryView.ts'
+import { useQuantitySteps } from './browse/useQuantitySteps.ts'
 import { SectionView } from './browse/SectionView.tsx'
 import { useItems } from './browse/useItems.ts'
 import { useAutoReload } from './browse/useAutoReload.ts'
@@ -384,8 +385,16 @@ export function InventoryTab() {
     ...(opened.has(item.id) && item.brands.length > 1 ? item.brands.map((brand) => ({ item, brand })) : []),
   ])
   const failed = state.status === 'error' || (!bySection && listed.status === 'error')
-  // The stock by section, every item the search, the filters and the stock status let through, in the list's sort.
-  const sections = bySection && state.status === 'ready' ? itemSections(items, { filters, status, search, sort }) : []
+  // The − and + of the view by section: a tap shows at once, a step saved replaces its item with what the API answered,
+  // and a step refused says so, naming the part, and loads the stock again, to show what the server holds.
+  const { steps, step } = useQuantitySteps(state.replace, (item, brand) => {
+    toast.error(texts.sections.stepFailed(`${item.name} ${brand.code}`))
+    state.reload()
+    listed.reload()
+  })
+  // The stock by section, every item the search, the filters and the stock status let through, in the list's sort, with
+  // the taps of − and + not yet saved.
+  const sections = bySection && state.status === 'ready' ? itemSections(steppedStock(items, steps), { filters, status, search, sort }) : []
   // The list's total as last loaded, so the pagination keeps its pages while the next page loads; none on an error.
   const [loadedTotal, setLoadedTotal] = useState(0)
   if (listed.status === 'ready' && listed.total !== loadedTotal) {
@@ -896,6 +905,7 @@ export function InventoryTab() {
               sort={sort}
               onSortChange={(next) => narrow(() => setSort(next))}
               onOpen={({ item, brand }) => openForm(item, true, undefined, undefined, brand.id)}
+              onStep={({ item, brand }, delta) => step(item, brand, delta)}
               searching={search.trim() !== ''}
               empty={
                 items.length > 0 ? (

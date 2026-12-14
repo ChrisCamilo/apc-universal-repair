@@ -6,7 +6,8 @@ import { recipe, tv } from '../../../styles/tv.ts'
 // The look of the Inventory by section. On the desktop: the section bar, its chips each with the section's swatch and
 // count, "Todas" and "Nenhuma" and the summary in mono; under it the blocks, two columns from `desktop:` (1280px) up
 // and one below, which scroll while the bar stays. A block has a bar of the section's color along its top, the swatch,
-// the name as a heading and the counts, then the table of its parts. On a phone the page scrolls as a whole: the
+// the name as a heading and the counts, then the table of its parts, each quantity between its − and + (32px on the
+// desktop, 44px on a phone), at its right. On a phone the page scrolls as a whole: the
 // sections are 64px rows, and an open section has its header with the back arrow. The swatch holds the number in white,
 // 20px and bold (in a 28px swatch on a chip), so it reads at 3:1 on every hue; smaller text never sits on the
 // color. The section's color is a runtime value: swatchBox paints a swatch with it, and sectionBox sets it on a block
@@ -36,6 +37,8 @@ export const sectionView = recipe(
       description: 'text-xs text-text-muted',
       code: 'font-mono text-xs',
       muted: 'text-text-muted',
+      steps: 'inline-flex items-center justify-end gap-1',
+      amount: 'min-w-8 text-center',
       list: 'm-0 grid list-none gap-2 p-0',
       row: [
         'flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-tile border border-hairline-soft bg-panel px-3 text-left',
@@ -67,6 +70,8 @@ export const sectionView = recipe(
     description: 'blocks.block.name.description',
     code: 'blocks.block.code',
     muted: 'blocks.block.muted',
+    steps: 'blocks.block.steps',
+    amount: 'blocks.block.steps.amount',
     list: 'list',
     row: 'list.row',
     rowText: 'list.row.text',
