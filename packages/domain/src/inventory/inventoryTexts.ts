@@ -137,6 +137,8 @@ export const INVENTORY_SCREEN_TEXTS = catalog(
       count: (count: number) => (count === 1 ? "1 item" : `${count} itens`),
       counts: (count: number, pieces: number) =>
         `${count === 1 ? "1 item" : `${count} itens`} · ${pieces === 1 ? "1 peça" : `${pieces} peças`}`,
+      decrease: (part: string) => `Tirar uma de ${part}`,
+      increase: (part: string) => `Pôr mais uma de ${part}`,
       list: "Lista",
       noLocation: "Sem local",
       none: "Nenhuma",
@@ -145,6 +147,7 @@ export const INVENTORY_SCREEN_TEXTS = catalog(
       partial: (shown: number, total: number, pieces: number) =>
         `${shown} de ${total === 1 ? "1 item" : `${total} itens`} · ${pieces === 1 ? "1 peça" : `${pieces} peças`}`,
       sections: "Por seção",
+      stepFailed: (part: string) => `Não deu para mudar a quantidade de ${part}. Ela voltou ao que o servidor tem.`,
       summary: (sections: number, count: number, pieces: number) =>
         `${sections === 1 ? "1 seção" : `${sections} seções`} · ${count === 1 ? "1 item" : `${count} itens`} · ${pieces === 1 ? "1 peça" : `${pieces} peças`}`,
       table: (name: string) => `Peças de ${name}`,
@@ -315,6 +318,8 @@ export const INVENTORY_SCREEN_TEXTS = catalog(
       columns: { name: "Name", partBrand: "Brand", code: "Code", color: "Color", position: "Pos.", quantity: "Qty" },
       count: (count) => (count === 1 ? "1 item" : `${count} items`),
       counts: (count, pieces) => `${count === 1 ? "1 item" : `${count} items`} · ${pieces === 1 ? "1 piece" : `${pieces} pieces`}`,
+      decrease: (part) => `Take one ${part} out`,
+      increase: (part) => `Add one ${part}`,
       list: "List",
       noLocation: "No location",
       none: "None",
@@ -322,6 +327,7 @@ export const INVENTORY_SCREEN_TEXTS = catalog(
       notFound: "No part matches this search or these filters.",
       partial: (shown, total, pieces) => `${shown} of ${total === 1 ? "1 item" : `${total} items`} · ${pieces === 1 ? "1 piece" : `${pieces} pieces`}`,
       sections: "By section",
+      stepFailed: (part) => `Couldn't change the quantity of ${part}. It's back to what the server holds.`,
       summary: (sections, count, pieces) =>
         `${sections === 1 ? "1 section" : `${sections} sections`} · ${count === 1 ? "1 item" : `${count} items`} · ${pieces === 1 ? "1 piece" : `${pieces} pieces`}`,
       table: (name) => `Parts in ${name}`,
