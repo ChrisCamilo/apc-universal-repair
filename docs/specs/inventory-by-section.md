@@ -39,6 +39,10 @@ A shop's handwritten notebook went into the Inventory through the CSV import, ea
   - Then the other locations, by `nameKey`.
   - Then the brands with no location, as "Sem local".
 - **Counts:** a section's items are its brand rows, and its pieces are the sum of their quantities.
+- **Every part in the Inventory takes part,** not only the imported ones. A brand goes into the section of its location, whether typed in the item form or read from the CSV's `location` column. A location with no number, such as "Mezanino", is a section like the others. "Sem local" is a section too:
+  - It shows in the view by section.
+  - It can be chosen in the print dialog.
+  - It prints as a card of its own, so the parts with no location can still be checked on paper.
 - **Color:** it comes from the section's number and is never stored, so it is the same on every screen, on paper and in the spreadsheet.
   - The hue is the number times the golden angle (137.508°), modulo 360, at 58% saturation and 38% lightness.
   - A location with no number takes a stable hash of its `nameKey` in place of the number.
@@ -118,6 +122,10 @@ O caderno de estoque escrito à mão de uma loja entrou no Estoque pela importa�
   - Depois os outros locais, pelo `nameKey`.
   - Por último as marcas sem local, como "Sem local".
 - **Contagens:** os itens de uma seção são as suas linhas de marca, e as peças são a soma das quantidades.
+- **Todas as peças do Estoque entram,** não só as importadas. Uma marca vai para a seção do seu local, digitado no formulário do item ou lido da coluna `location` do CSV. Um local sem número, como "Mezanino", é uma seção como as outras. "Sem local" também é uma seção:
+  - Aparece na visão por seção.
+  - Pode ser escolhida no diálogo de impressão.
+  - Sai num cartão próprio, para que as peças sem local também possam ser conferidas no papel.
 - **Cor:** sai do número da seção e nunca é guardada, então é a mesma em todas as telas, no papel e na planilha.
   - O matiz é o número vezes o ângulo áureo (137,508°), módulo 360, com saturação 58% e luminosidade 38%.
   - Um local sem número usa um hash estável do seu `nameKey` no lugar do número.
