@@ -137,3 +137,16 @@ test("API: item routes reject ids that aren't UUIDs", async () => {
   assertRefused(edit, 400, "invalid");
   assertRefused(remove, 400, "invalid");
 });
+
+// Sends steps of 0 pieces, of half a piece, past a million and with no delta, and checks each is rejected naming the
+// delta, before reaching the database.
+test("API: a quantity step is a whole number of pieces, never 0", async () => {
+  const url = "/items/00000000-0000-4000-8000-000000000001/brands/00000000-0000-4000-8000-000000000002/quantity";
+  for (const payload of [{ delta: 0 }, { delta: 0.5 }, { delta: 1_000_001 }, {}]) {
+    const step = await app.inject({ headers: AUTHORIZED, method: "POST", url, payload });
+    assertRefused(step, 400, "invalid");
+    assert.equal(step.json().details[0].field, "delta");
+  }
+  const id = await app.inject({ headers: AUTHORIZED, method: "POST", url: "/items/123/brands/456/quantity", payload: { delta: 1 } });
+  assertRefused(id, 400, "invalid");
+});

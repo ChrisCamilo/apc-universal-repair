@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { access, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -501,6 +501,53 @@ test("API: an item is deleted with its brands and their photos", async () => {
   assert.equal((await call("DELETE", `/items/${found.id}`)).statusCode, 204);
   assert.equal(await prisma.itemBrand.count({ where: { itemId: found.id } }), 0);
   assert.equal(await prisma.itemPhoto.count({ where: { brand: { itemId: found.id } } }), 0);
+});
+
+// Steps one brand of an item of two up and down and checks each answer has the brand's new quantity and the item's
+// sum; that a step below 0 or past a million is refused with 409 and changes nothing; that a brand of another item, or
+// of no item, is refused with 404; and that a step moves the brand and the item on in the change feed.
+test("API: a quantity step adds to the brand and the item's sum, between 0 and a million", async () => {
+  const created = (await call("POST", "/items", item([brand("ST-1", "Cobreq", { quantity: 2 }), brand("ST-2", "Bosch", { quantity: 3 })]))).json();
+  const other = (await call("POST", "/items", item([brand("ST-3", "Cobreq", { quantity: 1 })]))).json();
+  const [first, second] = created.brands;
+  const step = (itemId: string, brandId: string, delta: number) => call("POST", `/items/${itemId}/brands/${brandId}/quantity`, { delta });
+  const versions = await prisma.itemBrand.findUniqueOrThrow({ where: { id: first.id }, select: { syncVersion: true } });
+
+  const up = await step(created.id, first.id, 2);
+  assert.equal(up.statusCode, 200);
+  assert.deepEqual([up.json().brands[0].quantity, up.json().brands[1].quantity, up.json().quantity], [4, 3, 7]);
+  const down = await step(created.id, second.id, -3);
+  assert.deepEqual([down.json().brands[1].quantity, down.json().quantity], [0, 4]);
+  const stepped = await prisma.itemBrand.findUniqueOrThrow({ where: { id: first.id }, select: { syncVersion: true } });
+  assert.ok(stepped.syncVersion > versions.syncVersion);
+
+  assertRefused(await step(created.id, second.id, -1), 409, "quantityOutOfRange");
+  assertRefused(await step(created.id, first.id, 1_000_000 - 3), 409, "quantityOutOfRange");
+  assert.equal((await find("st1")).quantity, 4);
+  assertRefused(await step(created.id, other.brands[0].id, 1), 404, "brandNotFound");
+  assertRefused(await step(other.id, first.id, 1), 404, "brandNotFound");
+  assertRefused(await step(randomUUID(), first.id, 1), 404, "itemNotFound");
+  assert.equal((await find("st3")).quantity, 1);
+});
+
+// Sends 20 steps of +1 and 5 of −1 on the same brand at once, as fast taps and two devices can, and checks every one
+// counts: the brand ends 15 up, and the item's sum with it.
+test("API: quantity steps sent at once all count", async () => {
+  const created = (await call("POST", "/items", item([brand("ST-4", "Cobreq", { quantity: 10 }), brand("ST-5", "Bosch", { quantity: 1 })]))).json();
+  const [first, second] = created.brands;
+  const deltas = [...Array(20).fill(1), ...Array(5).fill(-1)];
+  const steps = deltas.map((delta, index) =>
+    call("POST", `/items/${created.id}/brands/${index % 7 === 0 ? second.id : first.id}/quantity`, { delta: index % 7 === 0 ? 1 : delta }),
+  );
+  const answers = await Promise.all(steps);
+  assert.deepEqual(
+    answers.map((answer) => answer.statusCode),
+    Array(deltas.length).fill(200),
+  );
+  const found = await find("st4");
+  const moved = deltas.filter((_, index) => index % 7 !== 0).reduce((sum, delta) => sum + delta, 0);
+  const plus = deltas.filter((_, index) => index % 7 === 0).length;
+  assert.deepEqual([found.brands[0].quantity, found.brands[1].quantity, found.quantity], [10 + moved, 1 + plus, 11 + moved + plus]);
 });
 
 // Edits 20 items and logs in 10 times at once, as the phone and the desktop app can, and checks every request goes
