@@ -37,6 +37,7 @@ import {
   type ItemStatus,
 } from '@apc/domain/items'
 import { activeFilterCount, type FilterValues } from '@apc/ui-spec/filters'
+import { itemSections } from '@apc/domain/item-sections'
 import {
   EMPTY_ITEM_FILTERS,
   FILTER_LABELS,
@@ -80,6 +81,7 @@ import type { UploadPhoto } from '../../components/ImageUpload'
 import { ImageViewer } from '../../components/ImageViewer'
 import { Menu, MenuItem } from '../../components/Menu'
 import { Pagination } from '../../components/Pagination'
+import { Segmented } from '../../components/Segmented'
 import { Panel } from '../../components/Panel'
 import { Skeleton } from '../../components/Skeleton'
 import { Spinner } from '../../components/Spinner'
@@ -96,6 +98,8 @@ import { savePhotos } from './photos/savePhotos.ts'
 import { useItemLists } from './lists/useItemLists.ts'
 import { useItemPages } from './browse/useItemPages.ts'
 import { useHiddenColumns } from './browse/useHiddenColumns.ts'
+import { useInventoryView } from './browse/useInventoryView.ts'
+import { SectionView } from './browse/SectionView.tsx'
 import { useItems } from './browse/useItems.ts'
 import { useAutoReload } from './browse/useAutoReload.ts'
 import { useLowStockAlerts } from '../notifications/useLowStockAlerts.ts'
@@ -155,6 +159,9 @@ import { samplePhotos } from './tutorial/samplePhotos.ts'
 // status off (see inventoryLinkContext.ts). What another device changes shows by itself: the list and the lists load
 // again when the window comes back to the foreground and every 30 seconds, while nothing is open over the list (see
 // useAutoReload.ts); an item another device deleted says so when it is saved or deleted.
+// "Lista | Por seção" beside the search switches to the stock by section (see SectionView), a choice the device keeps
+// (see useInventoryView): every item the search, the filters and the stock status let through, grouped by location, with
+// no pages; the sections the bar turns off stay off while the tab is open. While a tour runs, the tab shows the list.
 // On a phone (below `card:`) the tab follows the Estoque mockup: no panel around it, and the page scrolls as a whole.
 // Each card shows the item's name, its first code with its part brand or how many brands make it, and where it fits,
 // what it is made of and its price; its quantity has its stock status under it (un., Baixo or Esgotado) in the card's tone. A
@@ -292,13 +299,24 @@ export function InventoryTab() {
   const filterCount = activeFilterCount(filters)
   const sortLabel = ITEM_SORT_OPTIONS[locale].find((option) => option.value === sortValue(sort))?.label
   const phone = usePhone()
+  // The view this device shows, the list or the stock by section, and the sections the bar turned off, kept while the
+  // tab is open. While a tour runs the tab shows the list, which its steps point at.
+  const [view, setView] = useInventoryView()
+  const [sectionsOff, setSectionsOff] = useState<ReadonlySet<string>>(new Set())
   // On a phone, how many pages the list shows, loading the next as it scrolls to its end.
   const [pages, setPages] = useState(1)
   // Every item, for the counter, the filter options and the form; and the items the search and the filters let
   // through: a page of them on the desktop, the pages loaded so far on a phone.
   const state = useItems()
-  const paged = useItems(itemListQuery(filters, status, { search, page, pageSize, sort }), !phone)
-  const scrolled = useItemPages(itemListQuery(filters, status, { search, pageSize: SCROLL_PAGE_SIZE, sort }), pages, phone)
+  // The tours, whose state comes further down, as the view by section needs to know whether one runs.
+  const [tour, setTour] = useState<number[] | null>(null)
+  const [photosTour, setPhotosTour] = useState(false)
+  const [importTour, setImportTour] = useState(false)
+  const [listsTour, setListsTour] = useState(false)
+  const bySection = view === 'sections' && tour === null && !photosTour && !importTour && !listsTour
+  // The view by section groups every item in stock, so the list's pages aren't loaded meanwhile.
+  const paged = useItems(itemListQuery(filters, status, { search, page, pageSize, sort }), !phone && !bySection)
+  const scrolled = useItemPages(itemListQuery(filters, status, { search, pageSize: SCROLL_PAGE_SIZE, sort }), pages, phone && !bySection)
   const listed = phone ? scrolled : paged
   const { user } = useSession()
   // Each time the stock loads, warn about the items newly at or below their minimum.
@@ -344,18 +362,13 @@ export function InventoryTab() {
   const [sorting, setSorting] = useState(false)
   const tutorial = useTutorials()
   const toast = useToast()
-  // The parts of the tour that runs, while it runs, and the items on screen when it, or a save or delete of the user,
-  // last sent a change: until the list loads again, the change is still on its way, and the tour doesn't take it as
-  // left undone.
-  const [tour, setTour] = useState<number[] | null>(null)
-  // Whether the photos tour runs.
-  const [photosTour, setPhotosTour] = useState(false)
-  // Whether the import tour runs, with the rows of the file Importar Peças read and whether the template was taken.
-  const [importTour, setImportTour] = useState(false)
+  // The parts of the tour that runs (see above), the photos, import and lists tours, and the items on screen when it,
+  // or a save or delete of the user, last sent a change: until the list loads again, the change is still on its way,
+  // and the tour doesn't take it as left undone.
+  // The import tour's rows of the file Importar Peças read and whether the template was taken.
   const [importRows, setImportRows] = useState<readonly CsvItemRow[]>([])
   const [templateTaken, setTemplateTaken] = useState(false)
-  // Whether the lists tour runs, with the question Gerenciar listas asks.
-  const [listsTour, setListsTour] = useState(false)
+  // The question Gerenciar listas asks, for the lists tour.
   const [listsAsk, setListsAsk] = useState<{ merging: boolean; removing: string | null }>({ merging: false, removing: null })
   const [sentWith, setSentWith] = useState<Item[]>()
   // The item the delete confirmation asks about, while it is open.
@@ -370,7 +383,9 @@ export function InventoryTab() {
     { item },
     ...(opened.has(item.id) && item.brands.length > 1 ? item.brands.map((brand) => ({ item, brand })) : []),
   ])
-  const failed = state.status === 'error' || listed.status === 'error'
+  const failed = state.status === 'error' || (!bySection && listed.status === 'error')
+  // The stock by section, every item the search, the filters and the stock status let through, in the list's sort.
+  const sections = bySection && state.status === 'ready' ? itemSections(items, { filters, status, search, sort }) : []
   // The list's total as last loaded, so the pagination keeps its pages while the next page loads; none on an error.
   const [loadedTotal, setLoadedTotal] = useState(0)
   if (listed.status === 'ready' && listed.total !== loadedTotal) {
@@ -777,6 +792,19 @@ export function InventoryTab() {
               onValueChange={(value) => narrow(() => setSearch(value))}
             />
           </div>
+          <div className={classes.view()} data-testid={ids.view}>
+            <Segmented
+              label={texts.sections.view}
+              options={[
+                { value: 'list', label: texts.sections.list },
+                { value: 'sections', label: texts.sections.sections },
+              ]}
+              // What shows: the list while a tour runs, whatever the device keeps.
+              value={bySection ? 'sections' : 'list'}
+              onValueChange={(value) => setView(value as typeof view)}
+              fill={phone}
+            />
+          </div>
           {!phone && (
             <div className={classes.buttons()} data-testid={ids.buttons}>
               <Menu label={common.moreActions} variant="secondary" trigger={common.moreActions} data-tour="more-actions">
@@ -826,7 +854,7 @@ export function InventoryTab() {
                 open={filtering}
                 onOpenChange={setFiltering}
               />
-              <ColumnsMenu hidden={hidden} onHiddenChange={setHidden} />
+              {!bySection && <ColumnsMenu hidden={hidden} onHiddenChange={setHidden} />}
             </>
           )}
           <FilterChipGroup
@@ -845,7 +873,7 @@ export function InventoryTab() {
               })
             }
           />
-          {state.status === 'ready' && listed.status === 'ready' && (
+          {!bySection && state.status === 'ready' && listed.status === 'ready' && (
             <p className={classes.count()} data-testid={ids.count}>
               {resultSummary(listed.status === 'ready' ? listed.total : 0, items, locale)}
             </p>
@@ -859,8 +887,27 @@ export function InventoryTab() {
               action={{ label: common.retry, onClick: reload }}
             />
           )}
-          {!failed && listed.status === 'loading' && <LoadingRows />}
-          {!failed && listed.status === 'ready' && (
+          {!failed && bySection && state.status === 'loading' && <LoadingRows />}
+          {!failed && bySection && state.status === 'ready' && (
+            <SectionView
+              sections={sections}
+              off={sectionsOff}
+              onOffChange={setSectionsOff}
+              sort={sort}
+              onSortChange={(next) => narrow(() => setSort(next))}
+              onOpen={({ item, brand }) => openForm(item, true, undefined, undefined, brand.id)}
+              searching={search.trim() !== ''}
+              empty={
+                items.length > 0 ? (
+                  <EmptyState title={texts.empty.notFound.title} message={texts.sections.notFound} action={{ label: texts.empty.clear, onClick: clearAll }} />
+                ) : (
+                  <EmptyState title={texts.empty.none.title} message={texts.empty.none.message} action={{ label: texts.newItem, onClick: () => openForm() }} />
+                )
+              }
+            />
+          )}
+          {!failed && !bySection && listed.status === 'loading' && <LoadingRows />}
+          {!failed && !bySection && listed.status === 'ready' && (
             <DataTable
               fill
               label={texts.items}
@@ -969,12 +1016,12 @@ export function InventoryTab() {
               }
             />
           )}
-          {!failed && listed.status === 'ready' && phone && listed.items.length > 0 && (
+          {!failed && !bySection && listed.status === 'ready' && phone && listed.items.length > 0 && (
             <ListEnd count={listed.items.length} total={listed.total} loading={scrolled.status === 'ready' && scrolled.more} onNear={() => setPages((count) => count + 1)} />
           )}
         </div>
       </div>
-      {!phone && (
+      {!phone && !bySection && (
         <Pagination
           label={texts.pages}
           page={page}
@@ -1086,7 +1133,7 @@ export function InventoryTab() {
         key={`export-${exporter.session}`}
         open={exporter.open}
         query={itemListQuery(filters, status, { search, sort })}
-        count={listed.status === 'ready' ? listed.total : 0}
+        count={bySection ? matchingCount(items, filters, status, search) : listed.status === 'ready' ? listed.total : 0}
         narrowed={narrowed}
         onClose={() => setExporter((current) => ({ ...current, open: false }))}
       />
