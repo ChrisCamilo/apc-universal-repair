@@ -9,7 +9,7 @@ import { recipe, tv } from '../../styles/tv.ts'
 // brand under its item, is indented on its first cell (after the lead column, when there is one), or on the card at
 // phone width; it fades in as it comes and out while it leaves, inert, in the motion's duration, at once with reduced
 // motion. A lead column, such as an item's chevron, is a narrow first column, and on the card a column at its
-// left. A table that fills its column (fill) takes the room left and scrolls inside it, both ways, with the header row
+// left. A table with no thumbnail column leaves the thumbnail's room off its cards. A table that fills its column (fill) takes the room left and scrolls inside it, both ways, with the header row
 // pinned on the panel's fill;
 // with no rows, the empty state is centered in that room. Below the card breakpoint it doesn't scroll on its own: the
 // screen scrolls the cards with what is above them. The scroll box holds the rows' status, written out only for screen
@@ -85,6 +85,9 @@ export const dataTable = recipe(
         actions: { cell: 'max-card:[grid-area:actions] max-card:justify-self-end' },
         lead: { cell: 'pr-0 max-card:[grid-area:lead]' },
       },
+      thumb: {
+        false: { row: "max-card:grid-cols-[minmax(0,1fr)_auto] max-card:[grid-template-areas:'main_end''main_actions']" },
+      },
       lead: {
         true: {
           row: "max-card:grid-cols-[auto_calc(var(--spacing)*11)_minmax(0,1fr)_auto] max-card:[grid-template-areas:'lead_thumb_main_end''lead_thumb_main_actions']",
@@ -93,7 +96,7 @@ export const dataTable = recipe(
     },
     // With a lead column, a nested row is indented after it, so the lead column stays narrow.
     compoundVariants: [{ nested: true, lead: true, class: { row: '[&>td:first-child]:pl-2.5 [&>td:nth-child(2)]:pl-8' } }],
-    defaultVariants: { numeric: false, sorted: false, tint: 'none', openable: false, nested: false, area: 'none', fill: false, lead: false },
+    defaultVariants: { numeric: false, sorted: false, tint: 'none', openable: false, nested: false, area: 'none', fill: false, thumb: true, lead: false },
   }),
   {
     base: '',
