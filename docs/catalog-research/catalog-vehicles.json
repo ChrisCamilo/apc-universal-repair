@@ -262,6 +262,122 @@
           ]
         },
         {
+          "name": "Prisma",
+          "generations": [
+            {
+              "name": "G1",
+              "firstYear": 2007,
+              "lastYear": 2012,
+              "confidence": "média",
+              "notes": "O sedã do Celta, lançado no segundo semestre de 2006 como modelo 2007 (a EN diz começo de 2007); a produção acabou em outubro de 2012. Joy e Maxx até a linha 2011; a reestilização da linha 2012 trocou os nomes por LS (1.0) e LT (1.4). O 1.0 VHC-E chegou em março de 2009. A PT dá 105 cv ao 1.4 no quadro e 89/97 e 95/97 cv no texto; a imprensa confirma 89/97 até 2008 e 95/97 depois. As páginas não dizem até que ano Joy e Maxx foram vendidos: fica 2011, antes dos nomes LS e LT.",
+              "versions": [
+                {
+                  "name": "Joy",
+                  "periods": [
+                    { "year": 2007, "lastYear": 2008, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Econo.Flex 8V: 89 cv gasolina / 97 cv etanol a 6.200 rpm. Câmbio manual de 5 marchas." }
+                    ] },
+                    { "year": 2009, "lastYear": 2011, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC-E Flexpower 8V: 77 cv gasolina / 78 cv etanol, 9,5/9,7 kgfm. O mesmo do Celta, desde março de 2009." },
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Econo.Flex 8V: 95 cv gasolina / 97 cv etanol, 13,2/13,7 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Maxx",
+                  "periods": [
+                    { "year": 2007, "lastYear": 2008, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Econo.Flex 8V: 89 cv gasolina / 97 cv etanol a 6.200 rpm. Câmbio manual de 5 marchas." }
+                    ] },
+                    { "year": 2009, "lastYear": 2011, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC-E Flexpower 8V: 77 cv gasolina / 78 cv etanol, 9,5/9,7 kgfm. O mesmo do Celta, desde março de 2009." },
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Econo.Flex 8V: 95 cv gasolina / 97 cv etanol, 13,2/13,7 kgfm." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "LS",
+                  "periods": [
+                    { "year": 2012, "lastYear": 2012, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 VHC-E Flexpower 8V: 77 cv gasolina / 78 cv etanol, 9,5/9,7 kgfm. O mesmo do Celta, desde março de 2009." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "LT",
+                  "periods": [
+                    { "year": 2012, "lastYear": 2012, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 Econo.Flex 8V: 95 cv gasolina / 97 cv etanol, 13,2/13,7 kgfm." }
+                    ] }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "G2",
+              "firstYear": 2013,
+              "lastYear": 2021,
+              "confidence": "média",
+              "notes": "O sedã do Onix, lançado em fevereiro de 2013 (o quadro do Onix na EN diz 2012). Reestilização na linha 2017 (julho de 2016): LT e LTZ só com o 1.4, e o 1.0 só no Prisma Joy, que manteve a frente antiga. Em 2019 o Onix Plus tomou o lugar do Prisma e o Prisma Joy virou Joy Plus, vendido até 2021 sem o nome Prisma; ele fica aqui porque é o mesmo carro. O automático de 6 marchas chegou ao 1.4 no 2º semestre de 2013 (imprensa); a PT diz desde 2018. A Advantage aparece nas linhas 2015 (1.0), 2016 (1.4) e 2019; não achei a de 2017 e 2018. A versão LS da Vrum no lançamento não aparece em outra fonte e ficou de fora.",
+              "versions": [
+                {
+                  "name": "LT",
+                  "periods": [
+                    { "year": 2013, "lastYear": 2016, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 SPE/4 8V: 78 cv gasolina / 80 cv etanol, 9,8 kgfm com etanol. Câmbio manual de 5 marchas." },
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 SPE/4 8V: 98 cv gasolina / 106 cv etanol a 6.000 rpm, 12,9/13,9 kgfm a 4.800 rpm. Manual de 5 marchas ou automático de 6 (GF6), desde o 2º semestre de 2013." }
+                    ] },
+                    { "year": 2017, "lastYear": 2019, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 SPE/4 8V: 98 cv gasolina / 106 cv etanol, 12,9/13,9 kgfm. Manual ou automático de 6 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "LTZ",
+                  "periods": [
+                    { "year": 2013, "lastYear": 2016, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 SPE/4 8V: 98 cv gasolina / 106 cv etanol a 6.000 rpm, 12,9/13,9 kgfm a 4.800 rpm. Manual de 5 marchas ou automático de 6 (GF6), desde o 2º semestre de 2013." }
+                    ] },
+                    { "year": 2017, "lastYear": 2019, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 SPE/4 8V: 98 cv gasolina / 106 cv etanol, 12,9/13,9 kgfm. Manual ou automático de 6 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Advantage",
+                  "periods": [
+                    { "year": 2015, "lastYear": 2015, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 SPE/4 8V: 78 cv gasolina / 80 cv etanol. Série especial sobre o LT 1.0, câmbio manual de 5 marchas." }
+                    ] },
+                    { "year": 2016, "lastYear": 2016, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 SPE/4 8V: 98 cv gasolina / 106 cv etanol. Série especial com câmbio automático de 6 marchas." }
+                    ] },
+                    { "year": 2019, "lastYear": 2019, "engines": [
+                      { "displacementDl": 14, "cylinders": 4, "drive": "FRONT", "summary": "1.4 SPE/4 8V: 98 cv gasolina / 106 cv etanol, 12,9/13,9 kgfm. Manual ou automático de 6 marchas." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Joy",
+                  "periods": [
+                    { "year": 2017, "lastYear": 2019, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 SPE/4 8V: 80 cv com etanol, o mesmo 1.0 de antes; a Chevrolet não deu os números com gasolina no lançamento. Frente de antes da reestilização." }
+                    ] }
+                  ]
+                },
+                {
+                  "name": "Joy Plus",
+                  "periods": [
+                    { "year": 2020, "lastYear": 2021, "engines": [
+                      { "displacementDl": 10, "cylinders": 4, "drive": "FRONT", "summary": "1.0 SPE/4 8V flex, o mesmo do Prisma Joy. Vendido com o nome Joy Plus, sem Prisma." }
+                    ] }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
           "name": "Agile",
           "generations": [
             {
