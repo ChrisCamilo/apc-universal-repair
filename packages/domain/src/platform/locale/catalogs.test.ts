@@ -120,4 +120,8 @@ test("Shared: the screens speak English", () => {
   assert.equal(CATALOG_SCREEN_TEXTS["en-US"].deleteText("2 generations"), "It takes 2 generations with it. The inventory's parts stay. This can't be undone.");
   assert.deepEqual([0, 1, 4].map((count) => INVENTORY_SCREEN_TEXTS["en-US"].lists.uses(count)), ["no items", "1 item", "4 items"]);
   assert.deepEqual([INVENTORY_SCREEN_TEXTS["en-US"].import.submit(1), INVENTORY_SCREEN_TEXTS["en-US"].import.submit(5)], ["Import 1 item", "Import 5 items"]);
+  const { cards } = INVENTORY_SCREEN_TEXTS["en-US"].sections;
+  assert.deepEqual([cards.totals(1, 1, 1, 1), cards.totals(2, 5, 12, 3)], ["1 card · 1 item · 1 piece · about 1 sheet", "2 cards · 5 items · 12 pieces · about 3 sheets"]);
+  assert.deepEqual([cards.sheet(1, 3), cards.continued("Box 2"), cards.printSection("Box 2")], ["Sheet 1 of 3", "Box 2 · continued", "Print the card of Box 2"]);
+  assert.deepEqual([1, 2].map(cards.leftOut), ["1 section gets no card: none of its parts are in stock.", "2 sections get no card: none of their parts are in stock."]);
 });

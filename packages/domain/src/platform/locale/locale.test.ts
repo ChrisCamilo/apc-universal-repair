@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { formatPrice } from "../../inventory/items.ts";
-import { catalog, compareNames, DEFAULT_LOCALE, formatDateTime, formatNumber, isLocale, LOCALE_NAMES, LOCALES } from "./locale.ts";
+import { catalog, compareNames, DEFAULT_LOCALE, formatDate, formatDateTime, formatNumber, isLocale, LOCALE_NAMES, LOCALES } from "./locale.ts";
 
 // Checks the apps speak Portuguese and English, start in Portuguese, and offer each language by its own name.
 test("Shared: the apps speak Portuguese and English, Portuguese first", () => {
@@ -45,6 +45,7 @@ test("Shared: numbers, prices and dates are written in each language's way", () 
   const moment = new Date(2026, 10, 25, 13, 5);
   assert.match(formatDateTime(moment, "pt-BR"), /^25 de nov\. de 2026,? 13:05$/);
   assert.match(formatDateTime(moment, "en-US"), /^Nov 25, 2026,? 1:05\sPM$/);
+  assert.deepEqual([formatDate(moment, "pt-BR"), formatDate(moment, "en-US")], ["25 de nov. de 2026", "Nov 25, 2026"]);
 });
 
 // Sorts names with accents, cases and spaces and checks they come in pt-BR order, as localeCompare with "pt-BR" puts
