@@ -138,6 +138,11 @@ export const playIcon: IconShape[] = [
   { kind: "path", d: "M6.7 5.5l3.9 2.5-3.9 2.5z" },
 ];
 export const plusIcon: IconShape[] = [{ kind: "path", d: "M8 3.5v9M3.5 8h9" }];
+// A printer, its paper going in and coming out: the sections' cards.
+export const printerIcon: IconShape[] = [
+  { kind: "path", d: "M4.7 5.8V2.2h6.6v3.6M4.7 11.2H2.3V5.8h11.4v5.4h-2.4" },
+  { kind: "rect", x: 4.7, y: 9.2, width: 6.6, height: 4.6 },
+];
 // A QR code: three corner squares, each with its dot, and a few squares in the fourth corner, such as the phone's
 // Conectar a outro servidor, which reads the computer's code.
 export const qrIcon: IconShape[] = [
@@ -188,6 +193,7 @@ export const ICONS = {
   pencil: pencilIcon,
   play: playIcon,
   plus: plusIcon,
+  printer: printerIcon,
   qr: qrIcon,
   search: searchIcon,
   sort: sortIcon,
