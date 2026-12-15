@@ -8,7 +8,7 @@ import { PHONE_TEXTS } from '../../src/app/phoneTexts';
 import { button, field } from './common';
 
 // The Inventory tab (src/features/inventory/InventoryTab.tsx), its cards, and the item's form and details
-// (src/features/inventory/item/ItemFormDialog.tsx).
+// (src/features/inventory/item/ItemFormDialog.tsx); and the view by section (src/features/inventory/browse/SectionView.tsx).
 
 /** A stock status, as a card and the quick filters show it. */
 type Status = keyof (typeof STOCK_STATUS_SHORT)[Locale];
@@ -32,6 +32,26 @@ export function inventory(locale: Locale = DEFAULT_LOCALE) {
     status: (name: string, status: Status) =>
       element(by.id('inventory.inventory-tab.quantity.tag').and(by.text(STOCK_STATUS_SHORT[locale][status].toLocaleUpperCase(locale))).withAncestor(card(name))),
     statusFilter: (status: Status, count: number) => element(by.label(`${STOCK_STATUS_SHORT[locale][status]} · ${count}`)),
+  };
+}
+
+/** A part of the view by section, as its − and + name it. */
+type Part = { name: string; code: string };
+
+/**
+ * Finds the Inventory's view by section.
+ * @param locale The language the screen is in.
+ * @returns "Por seção", the search, a section's row, the open section's ←, and a part's − and +.
+ */
+export function inventorySections(locale: Locale = DEFAULT_LOCALE) {
+  const texts = INVENTORY_SCREEN_TEXTS[locale];
+  return {
+    sections: element(by.label(texts.sections.sections)),
+    search: element(by.label(texts.search)),
+    row: (name: string) => element(by.id('inventory.section-view.list.row').withDescendant(by.text(name.toLocaleUpperCase(locale)))),
+    back: element(by.label(texts.sections.back)),
+    decrease: ({ name, code }: Part) => element(by.label(texts.sections.decrease(`${name} ${code}`))),
+    increase: ({ name, code }: Part) => element(by.label(texts.sections.increase(`${name} ${code}`))),
   };
 }
 
