@@ -23,7 +23,7 @@ flowchart LR
     e2e -. "page.route stand-ins<br/>stubs/: items.ts · users.ts · session.ts" .-> e2e
     demo -- "serve-pages.mjs :4174" --> site[("site/demo<br/>demo build, API in the browser")]
     electron -- "_electron.launch" --> app["dist/main.js + web build"]
-    app --> stub["stubApi.ts<br/>(smoke, window, notifications)"]
+    app --> stub["stubApi.ts<br/>(smoke, window, notifications, print)"]
     app --> bundled["server/ it ships<br/>(bundled.spec.ts)"]
     detox -- "Detox · Android emulator" --> apk["release APK<br/>(-Papc.e2e=true)"]
     apk -- "HTTPS, paired · 10.0.2.2" --> realapi["the API, one per spec file<br/>seeded SQLite (support/server.ts)"]
@@ -116,6 +116,7 @@ apps/desktop/
     ├── smoke.spec.ts           # sign in, restart, bridge without Node, installer's database choice
     ├── window.spec.ts          # the 1360×689 notebook window
     ├── notifications.spec.ts   # Windows notifications
+    ├── print.spec.ts           # the sections' cards saved as a PDF
     └── bundled.spec.ts         # the server the app ships: SQLite key, import, ports, tray, PostgreSQL
 
 apps/mobile/
@@ -177,7 +178,7 @@ test("Desktop: …", { tag: [TEST_TAGS.setup] }, async ({ launchApp }) => {
 - **It returns** the running app, its `userData` and the address of the server it uses.
 - **Each launch gets its own `userData`** under the system's temporary folder (`apc-desktop-*`), so a test never touches the installed app's data. It also deletes `ELECTRON_RUN_AS_NODE` from the app's environment (with it set, Electron runs as plain Node) and makes every window report reduced motion.
 - **Once the test ends, passed or failed,** every app it opened that is still running is closed, with the server it ships, and the `userData` folders it made are removed. So a failed assertion leaves no Electron, port or file for the next test on the one worker, and a test needs no `try/finally` and no last `app.close()`. It still closes an app itself to open the same `userData` again, or to check what quitting does.
-- **Stand-in API** (the default, `smoke`, `window`, `notifications`): the worker-scoped `stubApi` fixture, started once for the spec's tests, whose address the app gets in `APC_API_URL`. It answers health (at the app's own version, so the app doesn't warn about a server at another one), the test users' login, the tutorial, logout, `/items` and empty item lists, only for requests that carry a test user's token and are addressed to `127.0.0.1`/`localhost`. `test.use({ stubStock: { items: ITEMS } })` gives `GET /items` its items.
+- **Stand-in API** (the default, `smoke`, `window`, `notifications`, `print`): the worker-scoped `stubApi` fixture, started once for the spec's tests, whose address the app gets in `APC_API_URL`. It answers health (at the app's own version, so the app doesn't warn about a server at another one), the test users' login, the tutorial, logout, `/items` and empty item lists, only for requests that carry a test user's token and are addressed to `127.0.0.1`/`localhost`. `test.use({ stubStock: { items: ITEMS } })` gives `GET /items` its items.
 - **The server the app ships** (`bundled`): `test.use({ server: "bundled" })`. No `APC_API_URL`, a free port in `APC_SERVER_PORT`, and the app's own SQLite in its `userData`. A fresh install shows its recovery key first, which `keepRecoveryKey()` keeps.
 - **`logIn(page, user)`** types a user into the login and waits for the Inventory.
 - **Elements come from the web E2E's locators** (`apps/web/e2e/locators/`), as an Electron window is a Playwright `Page`: `dashboard()`, `userMenu()`, `inventory()` and the rest, and `setup.ts` for what only the desktop shows, such as the Servidor dialog, the recovery key, the update notice and a device waiting for approval.
@@ -299,6 +300,8 @@ What each E2E test checks, by area and by screen or flow, so a test that would r
 | By section | the sections in order with their counts, a code search, the view kept on the device | `inventory-sections.feature` | both | `@smoke` |
 |  | the section bar turns a section off | `inventory-sections.feature` | desktop | `@smoke` |
 |  | − and + save a part's quantity, kept after a reload; a part brought to 0 shows out of stock | `inventory-sections.feature` | both | `@smoke` |
+|  | the sections printed as cards: only those chosen, one from its own button, a long one going on to the next A4 sheet | `inventory-sections-print.feature` | both | `@smoke` |
+|  | the cards saved as a PDF of A4 pages, with no print dialog | `desktop/print` | Electron |  |
 |  | the compiled app's layout in a notebook's window | `desktop/window` | Electron | `@layout` |
 |  | the demo opens logged in, with its notice | `demo` | both | `@demo` `@layout` |
 | Toolbar | the buttons at the panel's right edge | `inventory-toolbar` | desktop | `@layout` |
@@ -346,6 +349,7 @@ What each E2E test checks, by area and by screen or flow, so a test that would r
 | Accessibility | the list, with stock alerts: axe finds no serious violation | `inventory-list` | both | `@a11y` |
 |  | the item form: axe finds no serious violation | `inventory-form` | both | `@a11y` |
 |  | the item details: axe finds no serious violation | `inventory-details` | both | `@a11y` |
+|  | the print dialog: axe finds no serious violation | `inventory-print` | both | `@a11y` |
 
 #### Catalog (`@catalog`)
 
@@ -779,6 +783,7 @@ apps/desktop/
     ├── smoke.spec.ts           # login, reinício, ponte sem Node, banco escolhido no instalador
     ├── window.spec.ts          # a janela de 1360×689 do notebook
     ├── notifications.spec.ts   # notificações do Windows
+    ├── print.spec.ts           # os cartões das seções salvos como PDF
     └── bundled.spec.ts         # o servidor que o app traz: chave do SQLite, importação, portas, bandeja, PostgreSQL
 
 apps/mobile/
@@ -840,7 +845,7 @@ test("Desktop: …", { tag: [TEST_TAGS.setup] }, async ({ launchApp }) => {
 - **Ela devolve** o app rodando, o `userData` dele e o endereço do servidor que ele usa.
 - **Cada abertura ganha seu próprio `userData`** na pasta temporária do sistema (`apc-desktop-*`), então um teste nunca mexe nos dados do app instalado. Ela também apaga `ELECTRON_RUN_AS_NODE` do ambiente do app (com ela definida, o Electron roda como Node puro) e faz toda janela informar movimento reduzido.
 - **Quando o teste termina, passando ou falhando,** todo app que ele abriu e ainda está rodando é fechado, com o servidor que traz, e as pastas `userData` que ele criou são apagadas. Assim uma asserção que falha não deixa Electron, porta nem arquivo para o próximo teste no único worker, e um teste não precisa de `try/finally` nem de um último `app.close()`. Ele ainda fecha um app por conta própria para abrir o mesmo `userData` de novo, ou para conferir o que sair do app faz.
-- **API substituta** (o padrão; `smoke`, `window`, `notifications`): a fixture `stubApi`, com escopo de worker, iniciada uma vez para os testes da spec; o app recebe o endereço dela em `APC_API_URL`. Responde health (na versão do próprio app, para ele não avisar de um servidor em outra), o login dos usuários de teste, o tutorial, o logout, `/items` e listas de itens vazias, só para requisições que levam o token de um usuário de teste e são endereçadas a `127.0.0.1`/`localhost`. O `test.use({ stubStock: { items: ITEMS } })` dá os itens do `GET /items`.
+- **API substituta** (o padrão; `smoke`, `window`, `notifications`, `print`): a fixture `stubApi`, com escopo de worker, iniciada uma vez para os testes da spec; o app recebe o endereço dela em `APC_API_URL`. Responde health (na versão do próprio app, para ele não avisar de um servidor em outra), o login dos usuários de teste, o tutorial, o logout, `/items` e listas de itens vazias, só para requisições que levam o token de um usuário de teste e são endereçadas a `127.0.0.1`/`localhost`. O `test.use({ stubStock: { items: ITEMS } })` dá os itens do `GET /items`.
 - **O servidor que o app traz** (`bundled`): `test.use({ server: "bundled" })`. Sem `APC_API_URL`, uma porta livre em `APC_SERVER_PORT` e o SQLite do próprio app no `userData` dele. Uma instalação nova mostra primeiro a chave de recuperação, que o `keepRecoveryKey()` guarda.
 - **`logIn(page, user)`** digita um usuário no login e espera o Estoque.
 - **Os elementos vêm dos locators do E2E da web** (`apps/web/e2e/locators/`), já que uma janela do Electron é uma `Page` do Playwright: `dashboard()`, `userMenu()`, `inventory()` e os demais, e o `setup.ts` para o que só o desktop mostra, como o diálogo Servidor, a chave de recuperação, o aviso de atualização e um dispositivo esperando aprovação.
@@ -961,6 +966,8 @@ O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste q
 | Por seção | as seções em ordem com as contagens, a busca por código, a visão guardada no aparelho | `inventory-sections.feature` | ambos | `@smoke` |
 |  | a barra de seções desliga uma seção | `inventory-sections.feature` | desktop | `@smoke` |
 |  | − e + salvam a quantidade de uma peça, mantida depois de recarregar; uma peça levada a 0 aparece esgotada | `inventory-sections.feature` | ambos | `@smoke` |
+|  | as seções impressas como cartões: só as escolhidas, uma pelo botão dela, uma longa seguindo na próxima folha A4 | `inventory-sections-print.feature` | ambos | `@smoke` |
+|  | os cartões salvos como um PDF de páginas A4, sem diálogo de impressão | `desktop/print` | Electron |  |
 |  | o layout do app compilado na janela de um notebook | `desktop/window` | Electron | `@layout` |
 |  | a demo abre logada, com o aviso | `demo` | ambos | `@demo` `@layout` |
 | Barra de ferramentas | os botões na borda direita do painel | `inventory-toolbar` | desktop | `@layout` |
@@ -1008,6 +1015,7 @@ O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste q
 | Acessibilidade | a lista, com os alertas de estoque: o axe não acha violação séria | `inventory-list` | ambos | `@a11y` |
 |  | o formulário do item: o axe não acha violação séria | `inventory-form` | ambos | `@a11y` |
 |  | os detalhes do item: o axe não acha violação séria | `inventory-details` | ambos | `@a11y` |
+|  | o diálogo de impressão: o axe não acha violação séria | `inventory-print` | ambos | `@a11y` |
 
 #### Catálogo (`@catalog`)
 
