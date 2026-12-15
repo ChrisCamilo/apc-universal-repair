@@ -10,6 +10,7 @@ import {
   pencilIcon,
   playIcon,
   plusIcon,
+  printerIcon,
   sortIcon,
   trashIcon,
 } from '@apc/tokens/icons'
@@ -91,6 +92,7 @@ import { usePhone } from '../../components/usePhone.ts'
 import { ColumnsMenu } from './browse/ColumnsMenu.tsx'
 import { DeleteItemDialog } from './item/DeleteItemDialog.tsx'
 import { ExportItemsDialog } from './transfer/ExportItemsDialog.tsx'
+import { PrintCardsDialog } from './transfer/PrintCardsDialog.tsx'
 import { ImportItemsDialog } from './transfer/ImportItemsDialog.tsx'
 import { ItemFormDialog } from './item/ItemFormDialog.tsx'
 import { ManageListsDialog } from './lists/ManageListsDialog.tsx'
@@ -142,11 +144,13 @@ import { samplePhotos } from './tutorial/samplePhotos.ts'
 // with a chevron at its left, in the accent: a click anywhere on it (or Enter on it) opens a row for each brand under
 // it, with the brand's own values, its photos and no tint, since the stock status is the item's, and closes them
 // again. A click on a brand's row opens the item's details scrolled to that brand, and one on an item of one brand
-// opens its details. The toolbar's "Mais ações" menu holds "Gerenciar listas", "Importar Peças" and "Exportar Peças".
+// opens its details. The toolbar's "Mais ações" menu holds "Gerenciar listas", "Importar Peças", "Exportar
+// Peças" and "Imprimir cartões".
 // "Gerenciar listas" renames,
 // merges and deletes the categories, brands and models the form picks from; the list loads again after each change,
 // the filters following a name renamed or merged, and a name in use leads to its items. "Importar Peças" adds and updates many items at once from a spreadsheet, and the list
-// and the lists load again; "Exportar Peças" saves every item of the list as it is, on every page, in the same format.
+// and the lists load again; "Exportar Peças" saves every item of the list as it is, on every page, in the same format;
+// "Imprimir cartões" prints the sections of the stock as cards on A4 (see transfer/PrintCardsDialog).
 // The details' Duplicar opens a new item's form filled in as a copy of it, with copies
 // of its photos or without them, its codes left blank and its stock at 0. Each row's thumbnail shows the item's cover and opens its photos in the
 // ImageViewer (a brand's row, that brand's photos), where each photo removed, changed or added is saved at once and
@@ -338,6 +342,8 @@ export function InventoryTab() {
   const [importer, setImporter] = useState<{ open: boolean; session: number; file?: { name: string; text: string } }>({ open: false, session: 0 })
   // Whether "Exportar Peças" is open; each opening starts without the photo paths.
   const [exporter, setExporter] = useState({ open: false, session: 0 })
+  // The print dialog, and the sections it opens with chosen, every one when null.
+  const [printer, setPrinter] = useState<{ open: boolean; session: number; chosen: ReadonlySet<string> | null }>({ open: false, session: 0, chosen: null })
   // The item form: closed, open on a new item, an item to edit or an item's details (maybe scrolled to a brand),
   // maybe with values and photos filled in. Each opening starts a new form.
   const [form, setForm] = useState<{
@@ -394,7 +400,8 @@ export function InventoryTab() {
   })
   // The stock by section, every item the search, the filters and the stock status let through, in the list's sort, with
   // the taps of − and + not yet saved.
-  const sections = bySection && state.status === 'ready' ? itemSections(steppedStock(items, steps), { filters, status, search, sort }) : []
+  const stock = steppedStock(items, steps)
+  const sections = bySection && state.status === 'ready' ? itemSections(stock, { filters, status, search, sort }) : []
   // The list's total as last loaded, so the pagination keeps its pages while the next page loads; none on an error.
   const [loadedTotal, setLoadedTotal] = useState(0)
   if (listed.status === 'ready' && listed.total !== loadedTotal) {
@@ -433,6 +440,7 @@ export function InventoryTab() {
       moreOpen ||
       importer.open ||
       exporter.open ||
+      printer.open ||
       filtering ||
       sorting ||
       removing !== undefined ||
@@ -469,6 +477,10 @@ export function InventoryTab() {
 
   /** Opens "Exportar Peças", without the photo paths. */
   const openExporter = () => setExporter((current) => ({ open: true, session: current.session + 1 }))
+  /** Opens the print dialog with some sections chosen, or every one. */
+  const openPrinter = (chosen: ReadonlySet<string> | null) => setPrinter((current) => ({ open: true, session: current.session + 1, chosen }))
+  // From the view by section, those on in its section bar, which a phone doesn't have; from the list, every one.
+  const printShown = () => openPrinter(bySection ? new Set(sections.map(({ key }) => key).filter((key) => phone || !sectionsOff.has(key))) : null)
 
   /** Opens an item into its brands' rows, or closes it. */
   const toggleBrands = (id: string) =>
@@ -826,6 +838,9 @@ export function InventoryTab() {
                 <MenuItem icon={exportIcon} onSelect={openExporter}>
                   {texts.exportItems}
                 </MenuItem>
+                <MenuItem icon={printerIcon} onSelect={printShown}>
+                  {texts.sections.cards.print}
+                </MenuItem>
               </Menu>
               <Button data-tour="new-item" onClick={() => openForm()}>
                 {texts.newItem}
@@ -906,6 +921,7 @@ export function InventoryTab() {
               onSortChange={(next) => narrow(() => setSort(next))}
               onOpen={({ item, brand }) => openForm(item, true, undefined, undefined, brand.id)}
               onStep={({ item, brand }, delta) => step(item, brand, delta)}
+              onPrint={({ key }) => openPrinter(new Set([key]))}
               searching={search.trim() !== ''}
               empty={
                 items.length > 0 ? (
@@ -1087,6 +1103,7 @@ export function InventoryTab() {
               { icon: listIcon, label: texts.lists.title, onSelect: () => setManaging(true) },
               { icon: importIcon, label: texts.importItems, onSelect: openImporter },
               { icon: exportIcon, label: texts.exportItems, onSelect: openExporter },
+              { icon: printerIcon, label: texts.sections.cards.print, onSelect: printShown },
               { icon: playIcon, label: texts.tutorial, onSelect: () => tutorial.start('inventory-add', true) },
             ]}
           />
@@ -1146,6 +1163,13 @@ export function InventoryTab() {
         count={bySection ? matchingCount(items, filters, status, search) : listed.status === 'ready' ? listed.total : 0}
         narrowed={narrowed}
         onClose={() => setExporter((current) => ({ ...current, open: false }))}
+      />
+      <PrintCardsDialog
+        key={`print-${printer.session}`}
+        open={printer.open}
+        stock={stock}
+        initial={printer.chosen}
+        onClose={() => setPrinter((current) => ({ ...current, open: false }))}
       />
       <ManageListsDialog
         open={managing}

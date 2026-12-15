@@ -5,9 +5,10 @@ import { recipe, tv } from '../../../styles/tv.ts'
 // The look of the Inventory by section. On the desktop: the section bar, its chips each with the section's swatch and
 // count, "Todas" and "Nenhuma" and the summary in mono; under it the blocks, two columns from `desktop:` (1280px) up
 // and one below, which scroll while the bar stays. A block has a bar of the section's color along its top, the swatch,
-// the name as a heading and the counts, then the table of its parts, each quantity between its − and + (32px on the
-// desktop, 44px on a phone), at its right. On a phone the page scrolls as a whole: the sections are 64px rows, and an
-// open section has its header with the back arrow. The section's color is a runtime value, which sectionBox sets on a block as --section-color for its bar to read; small text never
+// the name as a heading, the counts and the print button, then the table of its parts, each quantity between its − and
+// + (32px on the desktop, 44px on a phone), at its right. On a phone the page scrolls as a whole: the sections are 64px
+// rows, and an open section has its header with the back arrow and its print button fixed at the bottom. The section's
+// color is a runtime value, which sectionBox sets on a block as --section-color for its bar to read; small text never
 // sits on it (see SectionSwatch.styles.ts).
 
 /** The Inventory by section: the bar, the blocks, a phone's rows and an open section's header. */
@@ -40,6 +41,8 @@ export const sectionView = recipe(
       rowText: 'grid min-w-0 flex-1 gap-0.5',
       rowName: `truncate text-sm ${DISPLAY_LABEL}`,
       top: 'flex items-center gap-3',
+      // A phone's open section's footer, fixed beside the round "+" (see InventoryTab.styles.ts).
+      print: 'fixed right-22 bottom-[calc(var(--spacing)*24+env(safe-area-inset-bottom))] left-4 z-30 px-3 whitespace-nowrap',
     },
   }),
   {
@@ -65,6 +68,7 @@ export const sectionView = recipe(
     rowText: 'list.row.text',
     rowName: 'list.row.text.name',
     top: 'top',
+    print: 'print',
   },
 )
 

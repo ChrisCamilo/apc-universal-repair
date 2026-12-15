@@ -4,7 +4,7 @@ import { SECTION_POSITIONS, sectionName, sectionRowTint, type ItemSection, type 
 import { INVENTORY_SCREEN_TEXTS } from '@apc/domain/inventory-texts'
 import type { Sort } from '@apc/domain/list-query'
 import type { Locale } from '@apc/domain/locale'
-import { minusIcon, plusIcon } from '@apc/tokens/icons'
+import { minusIcon, plusIcon, printerIcon } from '@apc/tokens/icons'
 import { useLocale } from '../../../app/useLocale.ts'
 import { BackButton } from '../../../components/BackButton'
 import { Button } from '../../../components/Button'
@@ -26,7 +26,8 @@ import { StockQuantity } from './StockQuantity.tsx'
 // and the quantity is read out as it changes. A row is tinted by its own quantity, and opens the item's details on
 // that brand; the headers sort every block, as the list's do. On a phone (below
 // `card:`) the sections are a list of rows, each opening the section as a screen of its own, with the back arrow; a
-// search shows the parts found as cards, each with its section's swatch and name.
+// search shows the parts found as cards, each with its section's swatch and name. A block's header, and an open section's
+// footer on a phone, print the section's card (see transfer/PrintCardsDialog).
 
 type SectionViewProps = {
   /** The sections on screen, from itemSections, in section order. */
@@ -40,6 +41,8 @@ type SectionViewProps = {
   onOpen: (row: SectionRow) => void
   /** Takes a piece out of a row (-1) or puts one in (1). */
   onStep: (row: SectionRow, delta: number) => void
+  /** Opens the print dialog with only a section chosen. */
+  onPrint: (section: ItemSection) => void
   /** Whether a search is typed, which a phone shows as the parts found, not the sections. */
   searching: boolean
   /** Shown when no section has a row: the stock is empty, or the search and the filters leave nothing. */
@@ -69,7 +72,7 @@ function sectionCounts(section: ItemSection, locale: Locale): string {
     : texts.counts(section.rows.length, section.pieces)
 }
 
-export function SectionView({ sections, off, onOffChange, sort, onSortChange, onOpen, onStep, searching, empty }: SectionViewProps) {
+export function SectionView({ sections, off, onOffChange, sort, onSortChange, onOpen, onStep, onPrint, searching, empty }: SectionViewProps) {
   const { locale } = useLocale()
   const texts = INVENTORY_SCREEN_TEXTS[locale].sections
   const phone = usePhone()
@@ -106,6 +109,9 @@ export function SectionView({ sections, off, onOffChange, sort, onSortChange, on
             {sectionCounts(open, locale)}
           </p>
           <SectionTable label={texts.table(sectionName(open, locale))} rows={open.rows} {...table} />
+          <Button variant="secondary" size="sm" icon={printerIcon} className={classes.print()} onClick={() => onPrint(open)}>
+            {texts.cards.printOne}
+          </Button>
         </section>
       )
     }
@@ -198,6 +204,7 @@ export function SectionView({ sections, off, onOffChange, sort, onSortChange, on
               <p className={classes.counts()} data-testid={ids.counts}>
                 {sectionCounts(section, locale)}
               </p>
+              <RowAction icon={printerIcon} label={texts.cards.printSection(sectionName(section, locale))} onClick={() => onPrint(section)} />
             </div>
             <SectionTable label={texts.table(sectionName(section, locale))} rows={section.rows} {...table} />
           </section>

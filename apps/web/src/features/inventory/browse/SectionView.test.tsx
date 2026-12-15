@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { EMPTY_ITEM_FILTERS } from '@apc/domain/item-filters'
-import { itemSections, steppedStock, type SectionRow } from '@apc/domain/item-sections'
+import { itemSections, steppedStock, type ItemSection, type SectionRow } from '@apc/domain/item-sections'
 import type { ItemBrand } from '@apc/domain/items'
 import type { Locale } from '@apc/domain/locale'
 import { testItem } from '@apc/domain/test-items'
@@ -198,6 +198,21 @@ test('Web: a phone’s − and + are 44px', async () => {
   }
 })
 
+// Each section's header prints that section alone; on a phone, the footer of the section open does, 44px tall and on
+// one line.
+test('Web: a section has its own print button', async () => {
+  const printed = vi.fn<(section: ItemSection) => void>()
+  const screen = await render(<Sample onPrint={printed} />)
+  await screen.getByRole('region', { name: 'Seção 10' }).getByRole('button', { name: 'Imprimir o cartão de Seção 10' }).click()
+  expect(printed.mock.lastCall?.[0].name).toBe('Seção 10')
+  await page.viewport(MIN_MOBILE_WIDTH, MIN_MOBILE_HEIGHT)
+  await screen.getByRole('button', { name: /^Seção 02(?!,)/ }).click()
+  const footer = screen.getByRole('button', { name: 'Imprimir o cartão desta seção' })
+  expect(footer.element().getBoundingClientRect().height).toBe(44)
+  await footer.click()
+  expect(printed.mock.lastCall?.[0].name).toBe('Seção 02')
+})
+
 // The view in English: the bar, the counts and "No location".
 test('Web: the view by section reads in English', async () => {
   const screen = await render(<Sample locale="en-US" />)
@@ -207,14 +222,24 @@ test('Web: the view by section reads in English', async () => {
 })
 
 /** The view on the test stock, with the bar's choices and the steps of − and + kept as the tab keeps them. */
-function Sample({ search = '', onOpen = () => {}, locale = 'pt-BR' }: { search?: string; onOpen?: (row: SectionRow) => void; locale?: Locale }) {
+function Sample({
+  search = '',
+  onOpen = () => {},
+  onPrint = () => {},
+  locale = 'pt-BR',
+}: {
+  search?: string
+  onOpen?: (row: SectionRow) => void
+  onPrint?: (section: ItemSection) => void
+  locale?: Locale
+}) {
   const [off, setOff] = useState<ReadonlySet<string>>(new Set())
   const [steps, setSteps] = useState<ReadonlyMap<string, number>>(new Map())
   const step = ({ brand }: SectionRow, delta: number) => setSteps((current) => new Map(current).set(brand.id, (current.get(brand.id) ?? 0) + delta))
   const sections = itemSections(steppedStock(STOCK, steps), { filters: EMPTY_ITEM_FILTERS, status: null, search, sort: null })
   return (
     <LocaleContext.Provider value={{ locale, setLocale: () => {} }}>
-      <SectionView sections={sections} off={off} onOffChange={setOff} sort={null} onSortChange={() => {}} onOpen={onOpen} onStep={step} searching={search !== ''} empty={null} />
+      <SectionView sections={sections} off={off} onOffChange={setOff} sort={null} onSortChange={() => {}} onOpen={onOpen} onStep={step} onPrint={onPrint} searching={search !== ''} empty={null} />
     </LocaleContext.Provider>
   )
 }
