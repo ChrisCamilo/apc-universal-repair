@@ -10,6 +10,8 @@ import { softHairline, withAlpha } from '../../app/theme';
 
 /** The width of a tinted row's stripe, in px (the web's spacing × 0.75). */
 export const STRIPE_WIDTH = scales.space.s1 * 0.75;
+/** A row's action dims to this opacity while disabled, as on the web (disabled:opacity-40). */
+export const ACTION_DISABLED_OPACITY = 0.4;
 /** A row thumbnail's width and height, in px (size-11 on the web). */
 export const THUMB_SIZE = scales.space.s1 * 11;
 
@@ -70,7 +72,7 @@ export const useStyles = createStyles(
 
 /**
  * A row's icon action, as big as a finger needs, its icon in the accent or the danger color: the panel fill while
- * pressed.
+ * pressed, dimmed while disabled.
  */
 export const useRowActionStyles = createStyles('common.row-action', { action: '' }, (theme) => ({
   action: {
@@ -81,6 +83,7 @@ export const useRowActionStyles = createStyles('common.row-action', { action: ''
     borderRadius: theme.radiusTile,
     backgroundColor: 'transparent',
   },
+  actionDisabled: { opacity: ACTION_DISABLED_OPACITY },
   actionPressed: { backgroundColor: theme.colors.panel },
 }));
 
