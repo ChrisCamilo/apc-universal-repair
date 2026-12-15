@@ -13,6 +13,7 @@ import {
   sectionLabel,
   sectionNumber,
   sectionRowTint,
+  sectionTint,
   steppedStock,
 } from "./itemSections.ts";
 import type { ItemBrand } from "./items.ts";
@@ -151,6 +152,13 @@ test("Shared: a section's color comes from its number", () => {
   assert.equal(sectionColor("Mezanino"), sectionColor("MEZANINO"));
   assert.equal(hue("Mezanino"), Math.round(((fnv1a("mezanino") % 1000) * 137.508) % 360 * 10) / 10);
   assert.equal(sectionColor(null), NO_LOCATION_COLOR);
+});
+
+// The printed card's tint has the swatch's hue, light enough for dark text; no location is a light gray.
+test("Shared: a section's tint is a light shade of its color", () => {
+  assert.equal(sectionTint("Seção 06"), "hsl(105 58% 93%)");
+  assert.equal(sectionTint("Mezanino"), sectionColor("mezanino").replace("38%", "93%"));
+  assert.equal(sectionTint(null), "hsl(0 0% 93%)");
 });
 
 // FNV-1a's published value for "a", so the hash is the standard one any app can repeat.

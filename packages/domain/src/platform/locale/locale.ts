@@ -37,6 +37,16 @@ export function catalog<Messages>(portuguese: Messages, english: NoInfer<Message
 }
 
 /**
+ * Writes a day in a language's way, as formatDateTime writes it with the time.
+ * @param date The day.
+ * @param locale The language.
+ * @returns E.g. "25 de nov. de 2026", or "Nov 25, 2026".
+ */
+export function formatDate(date: Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(date);
+}
+
+/**
  * Writes a date and time in a language's way.
  * @param date The moment.
  * @param locale The language.

@@ -4,9 +4,9 @@ import { contextBridge, ipcRenderer } from "electron";
 // asks for a Windows notification, and hears when one was clicked so it opens the bell's menu; it hears when a new
 // version is ready, and asks to restart into it; it reads and changes the settings of the server the app runs, and
 // hears when that server isn't on, with why, and asks to try again; it has the main process sign the API's nonces
-// with the app's device key; and it tells the language the page keeps, which the main process writes in. The window is
-// sandboxed, so this preload can only load Electron's renderer modules; the channels are written here as in notify.ts,
-// update.ts, serverSettings.ts, deviceKey.ts and texts.ts.
+// with the app's device key; it saves the page as a PDF; and it tells the language the page keeps, which the main
+// process writes in. The window is sandboxed, so this preload can only load Electron's renderer modules; the channels
+// are written here as in notify.ts, update.ts, serverSettings.ts, deviceKey.ts, pdf.ts and texts.ts.
 
 /** The language the main process gives the window as an argument (see texts.ts): the page starts in it. */
 const startLocale = process.argv.find((arg) => arg.startsWith("--apc-locale="))?.slice("--apc-locale=".length);
@@ -74,6 +74,12 @@ contextBridge.exposeInMainWorld("apcDesktop", {
   },
   /** Asks to close the app now and install the new version, which opens once it is in. */
   restartToUpdate: () => ipcRenderer.send("apc:restart-to-update"),
+  /**
+   * Saves the page as a PDF where the user picks, with no print dialog (see pdf.ts).
+   * @param name The file's name, e.g. "cartoes-estoque-2026-12-15.pdf".
+   * @returns "saved", "canceled" or "failed".
+   */
+  savePdf: (name: string) => ipcRenderer.invoke("apc:save-pdf", name),
   /**
    * Tells the language the page keeps, which the main process writes its dialogs, tray and pages in (see texts.ts).
    * @param locale The language, e.g. "en-US".

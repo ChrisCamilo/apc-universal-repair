@@ -138,6 +138,36 @@ export function sectionView(page: Page, locale: Locale = DEFAULT_LOCALE) {
     quantity: (part: string) =>
       page.getByTestId("inventory.section-view.blocks.block.steps").filter({ has: page.getByRole("button", { name: texts.increase(part) }) }).getByTestId("inventory.section-view.blocks.block.steps.amount"),
     row: (part: string) => page.getByTestId("common.data-table.table.row").filter({ has: page.getByRole("button", { name: texts.increase(part) }) }),
+    // A section's own print button: on its header, or in the footer of the section a phone has open.
+    print: (name: string) => page.getByRole("button", { name: texts.cards.printSection(name), exact: true }),
+    printOpen: page.getByRole("button", { name: texts.cards.printOne }),
+  };
+}
+
+/**
+ * The sections printed as cards: the "Imprimir cartões" dialog, a phone's sheet, and the print page, which is out of
+ * sight on screen: its sheets, its cards, and, within a card or the page, the sections' names, the codes and the blank
+ * rows.
+ * @param page The test's page.
+ * @returns The dialog's and the print page's elements.
+ */
+export function printCards(page: Page, locale: Locale = DEFAULT_LOCALE) {
+  const texts = INVENTORY_SCREEN_TEXTS[locale].sections;
+  const { root } = dialog(page, texts.cards.print);
+  return {
+    open: otherAction(page, texts.cards.print, locale),
+    root,
+    // The sections chosen, and one by its name: "Seção 06, 5 itens".
+    chosen: root.getByRole("checkbox", { checked: true }),
+    section: (name: string) => root.getByRole("checkbox", { name: new RegExp(`^${name}, \\d+ ite`) }),
+    none: root.getByRole("button", { name: texts.none }),
+    submit: root.getByRole("button", { name: texts.cards.submit }),
+    saved: page.getByText(texts.cards.saved),
+    sheets: page.getByTestId("inventory.section-sheets.sheet"),
+    cards: page.getByTestId("inventory.section-sheets.sheet.cards.card"),
+    names: (within: Page | Locator) => within.getByTestId("inventory.section-sheets.sheet.cards.card.header.name"),
+    codes: (within: Page | Locator) => within.getByTestId("inventory.section-sheets.sheet.cards.card.table.cell").and(page.locator(":nth-child(4)")),
+    blanks: (within: Page | Locator) => within.locator("tr").filter({ has: page.getByTestId("inventory.section-sheets.sheet.cards.card.table.blank") }),
   };
 }
 

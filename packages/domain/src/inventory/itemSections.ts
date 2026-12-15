@@ -1,5 +1,6 @@
 import { compareNames, type Locale } from "../platform/locale/locale.ts";
 import type { FilterValues, Sort } from "../platform/query/listQuery.ts";
+import { INVENTORY_SCREEN_TEXTS } from "./inventoryTexts.ts";
 import { EMPTY_ITEM_FILTERS, listItems } from "./itemFilters.ts";
 import { matchesSearch, optionKey, STOCK_STATUS_LABELS, type Item, type ItemBrand, type ItemSortKey, type ItemStatus } from "./items.ts";
 
@@ -28,6 +29,8 @@ export const NO_LOCATION_COLOR = "#6B7280";
 export const NO_LOCATION_KEY = "";
 /** The key of a location typed as the section with no location's name, which joins that section. */
 export const NO_LOCATION_NAME = "sem local";
+/** The tint of the section with no location on its printed card: a light neutral gray. */
+export const NO_LOCATION_TINT = "hsl(0 0% 93%)";
 /** The swatch and the bar's lightness, in percent: white text, large and bold, reads on it. */
 export const SECTION_LIGHTNESS = 38;
 /** How a section's row writes its item's position: D, T, D/T for both, a dash when it doesn't apply. */
@@ -36,6 +39,8 @@ export const SECTION_POSITIONS: Record<Item["position"], string> = { "N/A": "—
 export const SECTION_SATURATION = 58;
 /** The color of a swatch's number, white in every style and mode: large and bold, it reads at 3:1 on every hue. */
 export const SECTION_TEXT_COLOR = "#FFFFFF";
+/** The printed card's tint's lightness, in percent: dark text reads on it, at the swatch's hue and saturation. */
+export const SECTION_TINT_LIGHTNESS = 93;
 
 /** One of the Inventory's views. */
 export type InventoryView = (typeof INVENTORY_VIEWS)[number];
@@ -178,12 +183,17 @@ export function itemSections(
  * @returns A CSS color, e.g. "hsl(105.1 58% 38%)" for "Seção 06".
  */
 export function sectionColor(name: string | null): string {
-  if (name === null) {
-    return NO_LOCATION_COLOR;
-  }
+  return name === null ? NO_LOCATION_COLOR : `hsl(${sectionHue(name)} ${SECTION_SATURATION}% ${SECTION_LIGHTNESS}%)`;
+}
+
+/**
+ * Works out a section's hue: its number turned by the golden angle, or its key's hash, modulo 1000, with no number.
+ * @param name The section's name.
+ * @returns The hue in degrees, to one decimal.
+ */
+function sectionHue(name: string): number {
   const number = sectionNumber(name) ?? fnv1a(optionKey(name)) % 1000;
-  const hue = Math.round(((number * GOLDEN_ANGLE) % 360) * 10) / 10;
-  return `hsl(${hue} ${SECTION_SATURATION}% ${SECTION_LIGHTNESS}%)`;
+  return Math.round(((number * GOLDEN_ANGLE) % 360) * 10) / 10;
 }
 
 /**
@@ -211,6 +221,16 @@ export function sectionLabel(name: string | null): string {
 }
 
 /**
+ * Writes a section's name: the location as first spelled, or "Sem local" in the language.
+ * @param section The section.
+ * @param locale The language.
+ * @returns E.g. "Seção 06".
+ */
+export function sectionName(section: Pick<ItemSection, "name">, locale: Locale): string {
+  return section.name ?? INVENTORY_SCREEN_TEXTS[locale].sections.noLocation;
+}
+
+/**
  * Reads a section's number: the first run of the digits 0 to 9 in its name, without its leading zeros.
  * @param name The section's name.
  * @returns E.g. 6 for "Seção 06", 26 for "Seção 26 (A CONFERIR)", 3 for "Box 3 - Nível 2"; null for "Mezanino".
@@ -218,6 +238,29 @@ export function sectionLabel(name: string | null): string {
 export function sectionNumber(name: string): number | null {
   const digits = /[0-9]+/.exec(name);
   return digits ? Number(digits[0]) : null;
+}
+
+/**
+ * Tells how a section's row is tinted, by its own quantity: danger when it has none, warn when it has some but its
+ * item's total is at or below the item's minimum, as the list tints an item.
+ * @param row The row.
+ * @param locale The language of the status read out with it.
+ * @returns The tone and the status's name, or undefined when the stock is fine.
+ */
+export function sectionRowTint(row: SectionRow, locale: Locale): { tone: "warn" | "danger"; label: string } | undefined {
+  if (row.brand.quantity === 0) {
+    return { tone: "danger", label: STOCK_STATUS_LABELS[locale].out };
+  }
+  return row.item.quantity <= row.item.minQuantity ? { tone: "warn", label: STOCK_STATUS_LABELS[locale].low } : undefined;
+}
+
+/**
+ * Gives the light tint of a section's color, behind its name on its printed card.
+ * @param name The section's name, or null for the brands with no location.
+ * @returns A CSS color, e.g. "hsl(105 58% 93%)" for "Seção 06".
+ */
+export function sectionTint(name: string | null): string {
+  return name === null ? NO_LOCATION_TINT : `hsl(${sectionHue(name)} ${SECTION_SATURATION}% ${SECTION_TINT_LIGHTNESS}%)`;
 }
 
 /**
@@ -238,18 +281,4 @@ export function steppedStock(stock: readonly Item[], steps: ReadonlyMap<string, 
     const brands = item.brands.map((brand) => ({ ...brand, quantity: brand.quantity + (steps.get(brand.id) ?? 0) }));
     return { ...item, brands, quantity: brands.reduce((sum, brand) => sum + brand.quantity, 0) };
   });
-}
-
-/**
- * Tells how a section's row is tinted, by its own quantity: danger when it has none, warn when it has some but its
- * item's total is at or below the item's minimum, as the list tints an item.
- * @param row The row.
- * @param locale The language of the status read out with it.
- * @returns The tone and the status's name, or undefined when the stock is fine.
- */
-export function sectionRowTint(row: SectionRow, locale: Locale): { tone: "warn" | "danger"; label: string } | undefined {
-  if (row.brand.quantity === 0) {
-    return { tone: "danger", label: STOCK_STATUS_LABELS[locale].out };
-  }
-  return row.item.quantity <= row.item.minQuantity ? { tone: "warn", label: STOCK_STATUS_LABELS[locale].low } : undefined;
 }

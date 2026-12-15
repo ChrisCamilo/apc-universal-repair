@@ -4,7 +4,8 @@ import type { Pairing } from '@apc/domain/pairing'
 
 // What the desktop app's preload hands the page (see apps/desktop/src/preload.cts): asking for a Windows notification
 // and hearing when one was clicked, hearing when a new version is ready and asking to restart into it, telling the
-// language chosen, which the app's own dialogs, tray and pages follow (see apps/desktop/src/texts.ts), and the settings
+// language chosen, which the app's own dialogs, tray and pages follow (see apps/desktop/src/texts.ts), saving the page
+// as a PDF (see apps/desktop/src/window/pdf.ts), and the settings
 // of the server the app runs (see apps/desktop/src/server/serverSettings.ts), and why that server isn't on, when it
 // isn't. In a browser there is none, and the web app shows nothing extra.
 
@@ -101,6 +102,11 @@ export type DesktopBridge = {
   onUpdateReady: (listener: (version: string) => void) => () => void
   /** Closes the app and installs the new version, which opens once it is in. */
   restartToUpdate: () => void
+  /**
+   * Saves the page as a PDF where the user picks, with no print dialog, and tells how it ended; without it, the page
+   * opens the browser's print dialog.
+   */
+  savePdf?: (name: string) => Promise<'canceled' | 'failed' | 'saved'>
   /** The server the app runs and its settings; without it, the user menu offers no Servidor dialog. */
   server?: ServerBridge
   /** Tells the language chosen, which the app's own dialogs, tray and pages then follow. */

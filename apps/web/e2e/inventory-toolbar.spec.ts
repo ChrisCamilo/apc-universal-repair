@@ -30,16 +30,17 @@ test("Web: the toolbar buttons sit at the panel's right edge", { tag: [TEST_TAGS
 });
 
 // On the desktop, checks the toolbar holds only the search, "Mais ações" and "Novo item", and the menu lists Gerenciar
-// listas, Importar Peças and Exportar Peças in that order: by mouse, the first opens its dialog, and by keyboard,
-// End and Enter open the last, the export, after Escape closes the menu back onto its trigger.
+// listas, Importar Peças, Exportar Peças and Imprimir cartões in that order: by mouse, the first opens its dialog, and
+// by keyboard, End goes to the last and ↑ and Enter open the one before it, the export, after Escape closes the menu
+// back onto its trigger.
 test("Web: the toolbar's Mais ações menu holds the lists and the parts' files", { tag: [TEST_TAGS.inventory, TEST_TAGS.desktopOnly] }, async ({ page }) => {
   await openInventory(page);
   const inv = inventory(page);
   await expect(inv.toolbar.getByRole("button")).toHaveText(["Mais ações", "Novo item"]);
 
-  await test.step("the menu lists the three actions and opens Gerenciar listas", async () => {
+  await test.step("the menu lists the four actions and opens Gerenciar listas", async () => {
     await inv.more.click();
-    await expect(inv.moreMenu.getByRole("menuitem")).toHaveText(["Gerenciar listas", "Importar Peças", "Exportar Peças"]);
+    await expect(inv.moreMenu.getByRole("menuitem")).toHaveText(["Gerenciar listas", "Importar Peças", "Exportar Peças", "Imprimir cartões"]);
     await expect(inv.moreMenu.getByRole("menuitem", { name: "Gerenciar listas" })).toBeFocused();
     await inv.moreMenu.getByRole("menuitem", { name: "Gerenciar listas" }).click();
     await expect(inv.moreMenu).toBeHidden();
@@ -55,6 +56,8 @@ test("Web: the toolbar's Mais ações menu holds the lists and the parts' files"
     await expect(inv.more).toBeFocused();
     await page.keyboard.press("Enter");
     await page.keyboard.press("End");
+    await expect(inv.moreMenu.getByRole("menuitem", { name: "Imprimir cartões" })).toBeFocused();
+    await page.keyboard.press("ArrowUp");
     await expect(inv.moreMenu.getByRole("menuitem", { name: "Exportar Peças" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(dialog(page, "Exportar Peças").root).toBeVisible();
@@ -86,18 +89,18 @@ test("Web: on a phone the Inventory scrolls as a whole under a round + for a new
   await expect(itemForm(page, "Novo item").root).toBeVisible();
 });
 
-// On a phone, checks the toolbar has no Gerenciar listas, Importar Peças or Exportar Peças, and the header's "⋯" opens
-// them, with Tutorial do estoque, in a "Mais ações" sheet, a 56px row each; Escape closes it, and the tutorial's row
-// closes it and starts the tutorial over the tab. (Each action's own test opens it from the sheet.)
+// On a phone, checks the toolbar has no Gerenciar listas, Importar Peças, Exportar Peças or Imprimir cartões, and the
+// header's "⋯" opens them, with Tutorial do estoque, in a "Mais ações" sheet, a 56px row each; Escape closes it, and the
+// tutorial's row closes it and starts the tutorial over the tab. (Each action's own test opens it from the sheet.)
 test("Web: on a phone the other actions open from the header's ⋯", { tag: [TEST_TAGS.inventory, TEST_TAGS.mobileOnly] }, async ({ page }) => {
   await openInventory(page);
   const inv = inventory(page);
-  for (const name of ["Gerenciar listas", "Importar Peças", "Exportar Peças"]) {
+  for (const name of ["Gerenciar listas", "Importar Peças", "Exportar Peças", "Imprimir cartões"]) {
     await expect(page.getByRole("button", { name, exact: true })).toHaveCount(0);
   }
   await inv.more.click();
   const actions = inv.moreSheet.getByRole("button");
-  await expect(actions).toHaveText(["Gerenciar listas", "Importar Peças", "Exportar Peças", "Tutorial do estoque"]);
+  await expect(actions).toHaveText(["Gerenciar listas", "Importar Peças", "Exportar Peças", "Imprimir cartões", "Tutorial do estoque"]);
   for (const height of await actions.evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height))) {
     expect(height).toBe(56);
   }

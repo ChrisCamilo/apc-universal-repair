@@ -12,6 +12,7 @@ import { windowsIdentity } from "./system/identity.js";
 import { keepAppLog } from "./logs.js";
 import { NOTIFY_CHANNEL, OPEN_NOTIFICATIONS_CHANNEL, parseNotifyRequest } from "./system/notify.js";
 import { configuredPort } from "./server/ports.js";
+import { isPdfName, SAVE_PDF_CHANNEL, savePdf } from "./window/pdf.js";
 import { APP_ORIGIN, registerAppScheme, serveApp } from "./window/protocol.js";
 import { readHealth } from "./server/server.js";
 import {
@@ -443,6 +444,13 @@ void app.whenReady().then(async () => {
       throw new Error("Not a nonce.");
     }
     return signNonce(ownDeviceKey(event), nonce);
+  });
+  // The Inventory's cards, saved as a PDF from the app's own page (see pdf.ts).
+  ipcMain.handle(SAVE_PDF_CHANNEL, (event, name: unknown) => {
+    if (!(event.senderFrame?.url ?? "").startsWith(appUrl) || !isPdfName(name)) {
+      throw new Error("Only the app's page saves a PDF, under a plain name.");
+    }
+    return savePdf(event.sender, name);
   });
   if (!devUrl) {
     const webRoot = app.isPackaged
