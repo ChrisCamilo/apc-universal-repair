@@ -1,6 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
 import { MAX_QUANTITY, NOT_APPLICABLE } from '@apc/domain/items'
-import { SECTION_POSITIONS, sectionRowTint, type ItemSection, type SectionRow } from '@apc/domain/item-sections'
+import { SECTION_POSITIONS, sectionName, sectionRowTint, type ItemSection, type SectionRow } from '@apc/domain/item-sections'
 import { INVENTORY_SCREEN_TEXTS } from '@apc/domain/inventory-texts'
 import type { Sort } from '@apc/domain/list-query'
 import type { Locale } from '@apc/domain/locale'
@@ -12,8 +12,9 @@ import { DataTable, RowAction, TableTitle } from '../../../components/DataTable'
 import { EmptyState } from '../../../components/EmptyState'
 import { FilterChip } from '../../../components/FilterChip'
 import { usePhone } from '../../../components/usePhone.ts'
+import { SectionSwatch } from './SectionSwatch.tsx'
+import { sectionBox, sectionView } from './SectionView.styles.ts'
 import { StockQuantity } from './StockQuantity.tsx'
-import { sectionBox, sectionView, swatchBox } from './SectionView.styles.ts'
 
 // The Inventory by section (docs/specs/inventory-by-section.md), which the tab shows in place of its list. On the
 // desktop, the section bar has a chip for each section on screen, pressed while it shows, with its swatch, its name
@@ -53,16 +54,6 @@ type SectionTableProps = {
   onStep: (row: SectionRow, delta: number) => void
   /** The section of each row, for its swatch on a phone's card; left out inside a section. */
   sectionOf?: (row: SectionRow) => ItemSection
-}
-
-/**
- * Writes a section's name: the location as first spelled, or "Sem local".
- * @param section The section.
- * @param locale The language.
- * @returns E.g. "Seção 06".
- */
-function sectionName(section: ItemSection, locale: Locale): string {
-  return section.name ?? INVENTORY_SCREEN_TEXTS[locale].sections.noLocation
 }
 
 /**
@@ -106,7 +97,7 @@ export function SectionView({ sections, off, onOffChange, sort, onSortChange, on
         <section aria-labelledby={`${id}-open`} className={classes.base()} data-testid={ids.base}>
           <div className={classes.top()} data-testid={ids.top}>
             <BackButton label={texts.back} onClick={() => setOpenKey(null)} />
-            <Swatch section={open} />
+            <SectionSwatch section={open} />
             <h2 id={`${id}-open`} className={classes.heading()} data-testid={ids.heading}>
               {sectionName(open, locale)}
             </h2>
@@ -123,7 +114,7 @@ export function SectionView({ sections, off, onOffChange, sort, onSortChange, on
         {sections.map((section) => (
           <li key={section.key}>
             <button type="button" className={classes.row()} data-testid={ids.row} onClick={() => setOpenKey(section.key)}>
-              <Swatch section={section} />
+              <SectionSwatch section={section} />
               <span className={classes.rowText()} data-testid={ids.rowText}>
                 <span className={classes.rowName()} data-testid={ids.rowName}>
                   {sectionName(section, locale)}
@@ -164,7 +155,7 @@ export function SectionView({ sections, off, onOffChange, sort, onSortChange, on
               onOffChange(next)
             }}
           >
-            <Swatch section={section} compact />
+            <SectionSwatch section={section} compact />
             {(section.number === null || numbers.get(section.number)! > 1) && (
               <span className={classes.chipName()} data-testid={ids.chipName}>
                 {sectionName(section, locale)}
@@ -200,7 +191,7 @@ export function SectionView({ sections, off, onOffChange, sort, onSortChange, on
             style={sectionBox(section.color)}
           >
             <div className={classes.header()} data-testid={ids.header}>
-              <Swatch section={section} />
+              <SectionSwatch section={section} />
               <h3 id={`${id}-${index}`} className={classes.heading()} data-testid={ids.heading}>
                 {sectionName(section, locale)}
               </h3>
@@ -216,16 +207,6 @@ export function SectionView({ sections, off, onOffChange, sort, onSortChange, on
   )
 }
 
-/** A section's swatch: its number as written, its first letter, or a dash, in white on its color; smaller on a chip. */
-function Swatch({ section, compact = false }: { section: ItemSection; compact?: boolean }) {
-  const { classes, ids } = sectionView({ compact })
-  return (
-    <span aria-hidden="true" className={classes.swatch()} data-testid={ids.swatch} style={swatchBox(section.color)}>
-      {section.label}
-    </span>
-  )
-}
-
 /** A section's parts as a table, one row per brand; on a phone, as cards. */
 function SectionTable({ label, rows, sort, onSortChange, onOpen, onStep, sectionOf }: SectionTableProps) {
   const { locale } = useLocale()
@@ -236,7 +217,7 @@ function SectionTable({ label, rows, sort, onSortChange, onOpen, onStep, section
     <DataTable
       label={label}
       columns={[
-        ...(sectionOf ? [{ key: 'section', header: texts.bar, headerHidden: true, card: 'thumb' as const, cell: (row: SectionRow) => <Swatch section={sectionOf(row)} /> }] : []),
+        ...(sectionOf ? [{ key: 'section', header: texts.bar, headerHidden: true, card: 'thumb' as const, cell: (row: SectionRow) => <SectionSwatch section={sectionOf(row)} /> }] : []),
         {
           key: 'name',
           header: texts.columns.name,

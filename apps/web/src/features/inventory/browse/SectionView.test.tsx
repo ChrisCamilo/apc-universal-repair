@@ -128,7 +128,7 @@ for (const style of STYLES) {
       root.dataset.mode = mode
       const screen = await render(<Sample />)
       const block = screen.getByRole('region', { name: 'Seção 10' }).element()
-      const swatch = block.querySelector('[data-testid="inventory.section-view.swatch"]')!
+      const swatch = block.querySelector('[data-testid="inventory.section-swatch"]')!
       const look = getComputedStyle(swatch)
       expect(look.color).toBe('rgb(255, 255, 255)')
       expect(Number(look.fontWeight)).toBeGreaterThanOrEqual(700)
