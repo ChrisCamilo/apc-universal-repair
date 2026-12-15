@@ -344,6 +344,7 @@ What each E2E test checks, by area and by screen or flow, so a test that would r
 | Phone app | the server's items, their stock alerts and counter | `mobile/inventory-list` | Android | `@smoke` |
 |  | a stock status chip leaves only its items | `mobile/inventory-list` | Android |  |
 |  | adding an item through the form, then editing its stock: the card and the server get both | `mobile/inventory-form` | Android | `@smoke` |
+|  | by section: a section opened, − and + reaching the server, one waiting while it is off, Android's back, a code search | `mobile/inventory-sections` | Android |  |
 |  | with the server off, a stock change and a new item wait on the phone, and reach the server once it is back | `mobile/sync-offline` | Android |  |
 |  | a minimum stock changed on the computer and on the phone: the conflict is shown, the phone's kept, and the server ends with it | `mobile/sync-offline` | Android |  |
 | Accessibility | the list, with stock alerts: axe finds no serious violation | `inventory-list` | both | `@a11y` |
@@ -1010,6 +1011,7 @@ O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste q
 | App do celular | os itens do servidor, os alertas de estoque e o contador | `mobile/inventory-list` | Android | `@smoke` |
 |  | um chip de situação do estoque deixa só os itens dela | `mobile/inventory-list` | Android |  |
 |  | cadastrar um item pelo formulário e depois editar o estoque: o card e o servidor recebem os dois | `mobile/inventory-form` | Android | `@smoke` |
+|  | por seção: uma seção aberta, − e + chegando ao servidor, um esperando enquanto ele está desligado, o voltar do Android, a busca por código | `mobile/inventory-sections` | Android |  |
 |  | com o servidor desligado, uma mudança de estoque e um item novo esperam no celular, e chegam ao servidor quando ele volta | `mobile/sync-offline` | Android |  |
 |  | uma quantidade mínima mudada no computador e no celular: o conflito aparece, a do celular é mantida, e o servidor fica com ela | `mobile/sync-offline` | Android |  |
 | Acessibilidade | a lista, com os alertas de estoque: o axe não acha violação séria | `inventory-list` | ambos | `@a11y` |
