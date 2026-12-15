@@ -15,29 +15,38 @@ type CardTitleProps = {
   code: string;
   /** Where it fits, where it is and its price. */
   details: string;
+  /** Writes the name and the details whole, on as many lines as they take, where the card has to show every value. */
+  wrap?: boolean;
 };
 
-/** A card's title: the item's name, its code and its details, each on one line. */
-export function CardTitle({ name, code, details }: CardTitleProps) {
+/** A card's title: the item's name, its code and its details, each on one line unless they wrap. */
+export function CardTitle({ name, code, details, wrap = false }: CardTitleProps) {
   const { styles, ids } = useStyles();
   return (
     <>
-      <RNText numberOfLines={1} style={styles.name} testID={ids.name}>
+      <RNText numberOfLines={wrap ? undefined : 1} style={styles.name} testID={ids.name}>
         {name}
       </RNText>
       <NumericReadout tone="muted">{code}</NumericReadout>
-      <Text size="sm" tone="muted" lines={1}>
+      <Text size="sm" tone="muted" lines={wrap ? undefined : 1}>
         {details}
       </Text>
     </>
   );
 }
 
-/** A card's quantity, with its stock status under it in its tone. */
-export function StockQuantity({ quantity, minQuantity }: { quantity: number; minQuantity: number }) {
+type StockQuantityProps = {
+  quantity: number;
+  minQuantity: number;
+  /** Whether it takes the stock status's tone; a brand's quantity doesn't, as the status is the item's. */
+  tinted?: boolean;
+};
+
+/** A card's quantity, with its stock status under it in its tone, or only "un." when it isn't tinted. */
+export function StockQuantity({ quantity, minQuantity, tinted = true }: StockQuantityProps) {
   const { locale } = useLocale();
   const { styles, ids } = useStyles();
-  const status = stockStatus(quantity, minQuantity);
+  const status = tinted ? stockStatus(quantity, minQuantity) : null;
   const tone = status === 'out' ? styles.quantityOut : status === 'low' ? styles.quantityLow : undefined;
   return (
     <View style={styles.quantity} testID={ids.quantity}>
