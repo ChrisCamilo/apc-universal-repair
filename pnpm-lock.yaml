@@ -353,8 +353,8 @@ importers:
         specifier: 21.1.2
         version: 21.1.2
       '@react-native-community/cli-platform-ios':
-        specifier: 20.2.0
-        version: 20.2.0
+        specifier: 21.1.2
+        version: 21.1.2
       '@react-native/babel-preset':
         specifier: 0.89.0
         version: 0.89.0(@babel/core@7.29.7(supports-color@8.1.1))(supports-color@8.1.1)
@@ -2627,6 +2627,9 @@ packages:
   '@react-native-community/cli-config-apple@20.2.0':
     resolution: {integrity: sha512-oohr6BV2riWJ5PYjayi1u52bG3H95MwKPkJCZo9pnOlYTjifZQVkMxZ8VTuk392efh0bijVTYfxH8iJPi97SIQ==}
 
+  '@react-native-community/cli-config-apple@21.1.2':
+    resolution: {integrity: sha512-YeW8FFMr+SKa6XemTmf6MEPZw24/x7F5xsXUc83awo7BwoFbIHbo34LwbcH5ovmBRPUEMDj2oU9hggI6jdQe6g==}
+
   '@react-native-community/cli-config@20.2.0':
     resolution: {integrity: sha512-GF5FxgDfOSLPi/bSiE/xvOGELwzV2GLQnDED+7ArbPi01W1Vu+hD/m+J+bwX34Pocpo767eXAVxc2h9WFUTUfQ==}
 
@@ -2642,8 +2645,14 @@ packages:
   '@react-native-community/cli-platform-apple@20.2.0':
     resolution: {integrity: sha512-jkEPLAd8C/ZRu39a3nhxwSXe0iisUiJC808GExnrnTcViLtg3sad2ciQ/HjjvbdsPCS9sT+Jr7xh3MzBsPojsQ==}
 
+  '@react-native-community/cli-platform-apple@21.1.2':
+    resolution: {integrity: sha512-htjXw4F1w7AkfqTNG73UVqLMkuT9pAGTeO4lGoGTyDHUZvPYb2qp+KDIrG4RO/ocbH8tndqBBwa4sMjPxV4aUA==}
+
   '@react-native-community/cli-platform-ios@20.2.0':
     resolution: {integrity: sha512-bCKlBt2HoD7WTl/HX60+4HFhR1lKY64Y9MPWu7yWQwOCEqYRMi6MkRxLimiONj9M2/lNf0z9BPHDzdDe5HM2ag==}
+
+  '@react-native-community/cli-platform-ios@21.1.2':
+    resolution: {integrity: sha512-oOOzJyzD67/Mfa4d8DBZ/rdDn5f92SCX8AMa4Lo9VuEAZ5VKKg9ds5gSIxtvB7uuFJ9KyyTW5YefCHU4Rgf/Gw==}
 
   '@react-native-community/cli-server-api@20.2.0':
     resolution: {integrity: sha512-AI1fsl+6LNuOoDcdWsnF3s9ozqminGCUlbFcrgdZIJWyOuFBeQclNydI22VO3vWaO4dHQkfVa3Zo10AncWQvwA==}
@@ -9877,6 +9886,13 @@ snapshots:
       fast-glob: 3.3.3
       picocolors: 1.1.1
 
+  '@react-native-community/cli-config-apple@21.1.2':
+    dependencies:
+      '@react-native-community/cli-tools': 21.1.2
+      execa: 5.1.1
+      fast-glob: 3.3.3
+      picocolors: 1.1.1
+
   '@react-native-community/cli-config@20.2.0(typescript@6.0.3)':
     dependencies:
       '@react-native-community/cli-tools': 20.2.0
@@ -9932,9 +9948,21 @@ snapshots:
       fast-xml-parser: 5.11.1
       picocolors: 1.1.1
 
+  '@react-native-community/cli-platform-apple@21.1.2':
+    dependencies:
+      '@react-native-community/cli-config-apple': 21.1.2
+      '@react-native-community/cli-tools': 21.1.2
+      execa: 5.1.1
+      fast-xml-parser: 5.11.1
+      picocolors: 1.1.1
+
   '@react-native-community/cli-platform-ios@20.2.0':
     dependencies:
       '@react-native-community/cli-platform-apple': 20.2.0
+
+  '@react-native-community/cli-platform-ios@21.1.2':
+    dependencies:
+      '@react-native-community/cli-platform-apple': 21.1.2
 
   '@react-native-community/cli-server-api@20.2.0(supports-color@8.1.1)':
     dependencies:
