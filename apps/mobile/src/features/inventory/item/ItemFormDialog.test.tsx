@@ -33,6 +33,17 @@ const FILTER = item({
   vehicleModel: 'Gol',
   color: 'Preto',
 });
+// A belt of two brands with fields to check: its name, held by the first, the first's code and location, and the
+// second's color.
+const BELT = testItem({
+  id: '00000000-0000-4000-8000-000000000005',
+  name: 'Correia',
+  category: 'Motor',
+  brands: [
+    { id: '00000000-0000-4000-8000-0000000000b1', partBrand: 'Bosch', code: 'CT-488', color: 'N/A', location: 'Seção 10', quantity: 7, unitPriceCents: 100, photos: [], check: ['name', 'code', 'location'] },
+    { id: '00000000-0000-4000-8000-0000000000b2', partBrand: 'NGK', code: '94488', color: 'PRETO', location: 'C-1', quantity: 1, unitPriceCents: 100, photos: [], check: ['color'] },
+  ],
+});
 // A photo the API saved, as items carry it.
 const SAVED_PHOTO = { id: '00000000-0000-4000-8000-0000000000aa', url: '/photos/aa.jpg', thumbUrl: '/photos/aa-thumb.webp' };
 // A phone's screen with no notch, so the toast has its insets.
@@ -159,6 +170,7 @@ async function mount(
     onDuplicate,
     scrollToBrand,
     onDeleted,
+    onConfirmed,
     items = ITEMS,
   }: {
     onSaved?: () => void;
@@ -170,6 +182,7 @@ async function mount(
     onDuplicate?: (item: Item, withPhotos: boolean) => void;
     scrollToBrand?: string;
     onDeleted?: (item: Item) => void;
+    onConfirmed?: (item: Item) => void;
     /** Every item in stock; ITEMS when left out. */
     items?: Item[];
   } = {},
@@ -200,6 +213,7 @@ async function mount(
         initialPhotos={initialPhotos}
         onDuplicate={onDuplicate}
         onDeleted={onDeleted}
+        onConfirmed={onConfirmed}
       />
     );
   }
@@ -1022,4 +1036,52 @@ test('Mobile: a new item\'s form follows the Novo item mockup', async () => {
       expect(save.findAll((n) => n.type === Text && n.props.children === 'Salvar item')).not.toHaveLength(0);
     }
   }
+});
+
+// Opens the details of an item with fields to check and checks each has a row with its name, "Conferir" and a 44px
+// "Conferido", the item's own under its name and a brand's in its card, whose values to check are in danger; confirming
+// one queues an edit that only takes its mark off, says so and hands the item over without it.
+test('Mobile: "Conferido" in the details confirms a field to check', async () => {
+  const onConfirmed = jest.fn();
+  await themeStorage.setMany({ [THEME_STORAGE_KEYS.style]: 'eighties', [THEME_STORAGE_KEYS.mode]: 'night' });
+  const { danger, textMuted } = themes.eighties.night.colors;
+  const tree = await mount(BELT, { details: true, onConfirmed });
+  const drawn = (within: ReactTestRenderer.ReactTestInstance, id: string) =>
+    within.findAll((n) => n.props.testID === `inventory.item-details.${id}` && typeof n.type === 'string');
+  const names = (within: ReactTestRenderer.ReactTestInstance) => drawn(within, 'checks.check.name').map((n) => n.props.children);
+  expect([names(tree.root), names(section(tree, 'Bosch')), names(section(tree, 'NGK'))]).toEqual([['Nome', 'Código', 'Local', 'Cor'], ['Código', 'Local'], ['Cor']]);
+  expect(drawn(tree.root, 'checks.check').map((row) => StyleSheet.flatten(row.props.style).minHeight)).toEqual([44, 44, 44, 44]);
+  const colorOf = (brand: string, id: string) => StyleSheet.flatten(drawn(section(tree, brand), id)[0].props.style).color;
+  expect([colorOf('Bosch', 'brands.brand.code'), colorOf('NGK', 'brands.brand.code'), colorOf('NGK', 'brands.brand.place')]).toEqual([danger, textMuted, danger]);
+
+  await press(tree, 'Conferido: Código');
+  const [edit] = await queued();
+  expect(await queued()).toHaveLength(1);
+  expect(edit).toMatchObject({ type: 'updateItem', itemId: BELT.id, changes: { brands: [{ code: 'CT-488', check: ['name', 'location'] }, { check: ['color'] }] } });
+  expect(shows(tree, 'Código: conferido.')).toBe(true);
+  expect(onConfirmed).toHaveBeenCalledWith({ ...BELT, brands: [{ ...BELT.brands[0], check: ['name', 'location'] }, BELT.brands[1]] });
+});
+
+// Opens the form of an item with fields to check, each marked in its field, its brands' fields one a line so a value
+// fits beside its mark, then types over a code and the name, and checks their marks go at once, the lines stay, and
+// what is queued leaves them out and keeps the ones left alone.
+test('Mobile: changing a field to check in the form confirms it', async () => {
+  const tree = await mount(BELT);
+  const hints = (name: string) =>
+    section(tree, name)
+      .findAllByType(TextInput)
+      .filter((input) => input.props.accessibilityHint === 'Conferir')
+      .map((input) => input.props.accessibilityLabel);
+  const pairs = () =>
+    section(tree, 'Marca 1')
+      .findAll((n) => n.props.testID === 'inventory.item-form-dialog.fields.brands.brand.pair' && typeof n.type === 'string')
+      .map((n) => StyleSheet.flatten(n.props.style).flexDirection);
+  expect([field(tree, 'Nome').props.accessibilityHint, hints('Marca 1'), hints('Marca 2')]).toEqual(['Conferir', ['Código da peça', 'Local'], ['Cor']]);
+  expect(pairs()).toEqual(['column', 'column']);
+  await typeIn(section(tree, 'Marca 1'), 'Código da peça', 'CT-489');
+  await type(tree, 'Nome', 'Correia dentada');
+  expect([field(tree, 'Nome').props.accessibilityHint, hints('Marca 1'), hints('Marca 2')]).toEqual([undefined, ['Local'], ['Cor']]);
+  expect(pairs()).toEqual(['column', 'column']);
+  await press(tree, 'Salvar alterações');
+  expect((await sentItem()).brands?.map((brand) => brand.check)).toEqual([['location'], ['color']]);
 });
