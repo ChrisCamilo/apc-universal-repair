@@ -2,7 +2,7 @@
  * @format
  */
 
-import React from 'react';
+import React, { type ComponentProps } from 'react';
 import { AppState, Image, Modal, NativeModules, PermissionsAndroid, Platform, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ReactTestRenderer from 'react-test-renderer';
@@ -126,9 +126,11 @@ function answerItems(stock: Item[]) {
 /**
  * Answers the items requests from a list of items and renders the Inventory tab once they load.
  * @param stock The items in stock; the test items by default.
+ * @param locale The language.
+ * @param onMore Takes what the header's "⋯" opens, as the tab hands it.
  * @returns The rendered tree.
  */
-async function mount(stock: Item[] = ITEMS, locale: Locale = 'pt-BR') {
+async function mount(stock: Item[] = ITEMS, locale: Locale = 'pt-BR', onMore: ComponentProps<typeof MoreActionsContext.Provider>['value'] = () => {}) {
   answerItems(stock);
   await themeStorage.setMany({ [THEME_STORAGE_KEYS.style]: 'eighties', [THEME_STORAGE_KEYS.mode]: 'night' });
   let tree: ReactTestRenderer.ReactTestRenderer | undefined;
@@ -139,7 +141,9 @@ async function mount(stock: Item[] = ITEMS, locale: Locale = 'pt-BR') {
           <Preferences>
             <LocaleContext.Provider value={{ locale, setLocale: () => {} }}>
               <ToastProvider>
-                <InventoryCopyProvider><InventoryTab /></InventoryCopyProvider>
+                <MoreActionsContext.Provider value={onMore}>
+                  <InventoryCopyProvider><InventoryTab /></InventoryCopyProvider>
+                </MoreActionsContext.Provider>
               </ToastProvider>
             </LocaleContext.Provider>
           </Preferences>
@@ -676,8 +680,8 @@ test('Mobile: the tab scrolls as a whole, with no pagination', async () => {
   expect(texts(empty)).not.toContain('Fim da lista');
 });
 
-// Checks the tab has no Gerenciar listas, Importar Peças or Exportar Peças of its own, and hands the header a "⋯" that opens
-// them, with Tutorial do estoque, in the "Mais ações" sheet; Exportar Peças closes the sheet and opens its dialog. The
+// Checks the tab has no Gerenciar listas, Importar Peças, Exportar Peças or Imprimir cartões of its own, and hands the header
+// a "⋯" that opens them, with Tutorial do estoque, in the "Mais ações" sheet; Exportar Peças closes the sheet and opens its dialog. The
 // "⋯" goes when the tab does.
 test('Mobile: the other actions open from the "⋯" the tab hands the header', async () => {
   const handMore = jest.fn();
@@ -702,7 +706,7 @@ test('Mobile: the other actions open from the "⋯" the tab hands the header', a
   expect(texts(tree!)).not.toContain('Gerenciar listas');
   const open = handMore.mock.calls.at(-1)[0];
   await ReactTestRenderer.act(async () => open());
-  expect(texts(tree!)).toEqual(expect.arrayContaining(['Mais ações', 'Gerenciar listas', 'Importar Peças', 'Exportar Peças', 'Tutorial do estoque']));
+  expect(texts(tree!)).toEqual(expect.arrayContaining(['Mais ações', 'Gerenciar listas', 'Importar Peças', 'Exportar Peças', 'Imprimir cartões', 'Tutorial do estoque']));
   const exporter = tree!.root.findAll(
     (n) => typeof n.props.onPress === 'function' && n.findAll((c) => c.type === Text && c.props.children === 'Exportar Peças').length > 0,
   )[0];
@@ -943,6 +947,36 @@ test('Mobile: a section opens at its top and the sections come back where they w
   await resized();
   await resized();
   expect(scrollTo.mock.calls).toEqual([[{ y: 0, animated: false }], [{ y: 420, animated: false }]]);
+});
+
+// An open section has a button that prints its card, tall enough for a finger, which opens "Imprimir cartões" with only
+// that section chosen, the others of the stock listed under whatever the search and the chips hide; the sections and a
+// search have no button. From "Mais ações", every section shown is chosen.
+test('Mobile: a section prints its own card, and Mais ações every one', async () => {
+  let more = () => {};
+  const tree = await mount(ITEMS, 'pt-BR', (open) => {
+    more = open ?? more;
+  });
+  const print = () => tree.root.findAll((n) => n.props.testID === 'inventory.inventory-tab.print' && typeof n.type === 'string');
+  const chosen = () =>
+    tree.root
+      .findAll((n) => n.props.accessibilityRole === 'checkbox' && typeof n.props.onPress === 'function')
+      .map((box) => [box.props.accessibilityLabel, box.props.accessibilityState.checked]);
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Por seção').props.onPress());
+  expect(print()).toHaveLength(0);
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'B-10').props.onPress());
+  expect(print()).toHaveLength(1);
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Imprimir o cartão desta seção').props.onPress());
+  expect(chosen()).toEqual([
+    ['B-10, 1 item', true],
+    ['Sem local, 2 itens', false],
+  ]);
+  await ReactTestRenderer.act(async () => tree.root.findByType(TextInput).props.onChangeText('bp1020'));
+  expect(print()).toHaveLength(0);
+  await ReactTestRenderer.act(async () => tree.root.findByType(TextInput).props.onChangeText(''));
+  await ReactTestRenderer.act(async () => more());
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Imprimir cartões').props.onPress());
+  expect(chosen().map(([, checked]) => checked)).toEqual([true, true]);
 });
 
 // Opens a section and taps + three times and − once while the server takes its time, and checks each tap shows at once,

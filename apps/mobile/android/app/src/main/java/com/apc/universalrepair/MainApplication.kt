@@ -15,7 +15,7 @@ class MainApplication : Application(), ReactApplication {
       packageList =
         PackageList(this).packages.apply {
           // The app's own modules: pinning the paired server's certificate (see ServerPin), the device key, the
-          // inventory's copy and its photos, and the notifications in the shade.
+          // inventory's copy and its photos, the PDFs to share, and the notifications in the shade.
           add(ServerPinPackage())
         },
     )

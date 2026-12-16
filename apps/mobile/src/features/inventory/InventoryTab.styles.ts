@@ -40,6 +40,7 @@ export const useStyles = createStyles(
     quantityTag: 'quantity.tag',
     fab: 'new-item',
     fabButton: 'new-item.button',
+    print: 'print',
     loading: 'loading',
     loadingRow: 'loading.row',
     loadingLines: 'loading.row.lines',
@@ -80,6 +81,16 @@ export const useStyles = createStyles(
     // A card's name, in semibold, as on the web.
     name: { fontFamily: fontFamily(scales.bodyFont, 600), fontSize: scales.fontSize.base, color: theme.colors.text },
     panel: { flex: 1 },
+    // An open section's print button, fixed from the cards' left edge to beside the "+", level with its middle, on the
+    // canvas so no card shows through it.
+    print: {
+      position: 'absolute',
+      left: 0,
+      right: FAB_SIZE + scales.space.s4 * 2,
+      bottom: scales.space.s4 + (FAB_SIZE - scales.touch.buttonSm) / 2,
+      borderRadius: scales.radiusPill,
+      backgroundColor: theme.colors.canvas,
+    },
     quantity: { alignItems: 'flex-end', gap: scales.space.s1 / 2 },
     quantityLow: { color: theme.colors.warn },
     quantityOut: { color: theme.colors.danger },

@@ -79,6 +79,18 @@ require('react-native').NativeModules.InventoryCopy = {
 // to show.
 require('react-native').NativeModules.SystemNotifications = { show: jest.fn(async () => {}), nameChannel: jest.fn(async () => {}) };
 
+// PDFs are written and shared by the native side (PdfFileModule.kt); tests see the pages it is asked to draw. Every
+// character is half as wide as the text is tall, and a text takes as many lines as it needs at its width.
+require('react-native').NativeModules.PdfFile = {
+  measure: jest.fn(async (texts) =>
+    texts.map(({ text, size, width }) => {
+      const whole = (text.length * size) / 2;
+      return { lines: Math.max(1, Math.ceil(whole / width)), width: Math.min(whole, width) };
+    }),
+  ),
+  share: jest.fn(async () => {}),
+};
+
 // The photos the phone keeps are files the native side downloads (PhotoCacheModule.kt); tests keep each one's address,
 // "file:///photos/<kind>/<id>", in memory, as if downloaded at once, and every test starts with none. A photo picked
 // is held at "file:///held/<id>" until released.

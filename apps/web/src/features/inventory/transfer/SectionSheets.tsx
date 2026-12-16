@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { NOT_APPLICABLE } from '@apc/domain/items'
 import { INVENTORY_SCREEN_TEXTS } from '@apc/domain/inventory-texts'
-import { SECTION_POSITIONS, sectionName, type SectionRow } from '@apc/domain/item-sections'
+import { sectionName } from '@apc/domain/item-sections'
 import { formatDate } from '@apc/domain/locale'
-import { BLANK_ROWS, cardSheets, cardsSpan, type CardPart, type SectionCard } from '@apc/domain/section-cards'
+import { BLANK_ROWS, CARD_COLUMNS, cardCell, cardSheets, cardsSpan, type CardPart, type SectionCard } from '@apc/domain/section-cards'
 import { useLocale } from '../../../app/useLocale.ts'
 import { SectionSwatch } from '../browse/SectionSwatch.tsx'
 import { paperBox, PRINT_CSS, sectionSheets, tintBox } from './SectionSheets.styles.ts'
@@ -14,9 +13,6 @@ import { paperBox, PRINT_CSS, sectionSheets, tintBox } from './SectionSheets.sty
 // is rendered beside the app, on the document's body, out of sight on screen and the only thing on paper. First it
 // draws every card whole on one sheet, with every part a card can have, and measures them, since a long name wraps and
 // makes its row taller; then it draws the sheets and says they are ready to print.
-
-/** The columns, in order. */
-const COLUMNS = ['name', 'position', 'partBrand', 'code', 'color', 'description', 'quantity'] as const
 
 type CardProps = {
   card: SectionCard
@@ -34,31 +30,6 @@ type SectionSheetsProps = {
   onReady: () => void
 }
 type SheetProps = { cards: SectionCard[]; day: Date; number: number; total: number; children: ReactNode }
-
-/**
- * Writes what a row's cell holds, as the screen does; a position or a color that doesn't apply leaves it empty.
- * @param row The row.
- * @param column The column.
- * @returns The cell's text.
- */
-function cellText({ item, brand }: SectionRow, column: (typeof COLUMNS)[number]): string {
-  switch (column) {
-    case 'name':
-      return item.name
-    case 'position':
-      return item.position === NOT_APPLICABLE ? '' : SECTION_POSITIONS[item.position]
-    case 'partBrand':
-      return brand.partBrand
-    case 'code':
-      return brand.code
-    case 'color':
-      return brand.color === NOT_APPLICABLE ? '' : brand.color
-    case 'description':
-      return item.description ?? ''
-    case 'quantity':
-      return String(brand.quantity)
-  }
-}
 
 /**
  * Measures an element, fractions of a pixel included.
@@ -193,7 +164,7 @@ function Card({ card, part, whole = false }: CardProps) {
       <table className={classes.table()} data-testid={ids.table}>
         <thead>
           <tr>
-            {COLUMNS.map((column) => (
+            {CARD_COLUMNS.map((column) => (
               <th key={column} scope="col" className={sectionSheets({ width: column, numeric: column === 'quantity' }).classes.column()} data-testid={ids.column}>
                 {headers[column]}
               </th>
@@ -203,9 +174,9 @@ function Card({ card, part, whole = false }: CardProps) {
         <tbody>
           {card.rows.slice(part.from, part.to).map((row) => (
             <tr key={row.brand.id}>
-              {COLUMNS.map((column) => (
+              {CARD_COLUMNS.map((column) => (
                 <td key={column} className={sectionSheets({ numeric: column === 'quantity', code: column === 'code' }).classes.cell()} data-testid={ids.cell}>
-                  {cellText(row, column)}
+                  {cardCell(row, column)}
                 </td>
               ))}
             </tr>
@@ -213,7 +184,7 @@ function Card({ card, part, whole = false }: CardProps) {
           {(whole || !part.continues) &&
             Array.from({ length: BLANK_ROWS }, (_, index) => (
               <tr key={index}>
-                {COLUMNS.map((column) => (
+                {CARD_COLUMNS.map((column) => (
                   <td key={column} className={classes.blank()} data-testid={ids.blank} />
                 ))}
               </tr>

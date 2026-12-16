@@ -1,8 +1,8 @@
 import { compareNames, type Locale } from "../platform/locale/locale.ts";
 import { EMPTY_ITEM_FILTERS } from "./itemFilters.ts";
 import { INVENTORY_SCREEN_TEXTS } from "./inventoryTexts.ts";
-import { itemSections, sectionName, sectionTint, type ItemSection, type SectionRow } from "./itemSections.ts";
-import type { Item } from "./items.ts";
+import { itemSections, SECTION_POSITIONS, sectionName, sectionTint, type ItemSection, type SectionRow } from "./itemSections.ts";
+import { NOT_APPLICABLE, type Item } from "./items.ts";
 
 // The sections printed as colored cards on A4 (docs/specs/inventory-by-section.md, "Cards, in detail"), as the web,
 // the desktop and the phone share them. A card holds a whole section, whatever the screen's search and filters, its
@@ -14,9 +14,13 @@ import type { Item } from "./items.ts";
 
 /** How many rows are left blank at the end of each card, to write in by hand. */
 export const BLANK_ROWS = 2;
+/** The columns of a card's table, in order. */
+export const CARD_COLUMNS = ["name", "position", "partBrand", "code", "color", "description", "quantity"] as const;
 /** The usual heights on the print page, in px at 96 dpi, with no name long enough to wrap. */
 export const USUAL_CARD_HEIGHTS = { sheet: 975, header: 48, tableHeader: 25, row: 25, blanks: 64, continues: 25, gap: 16 };
 
+/** A column of a card's table. */
+export type CardColumn = (typeof CARD_COLUMNS)[number];
 /** One part of a card on a sheet. */
 export type CardPart = {
   /** The card, by its place among the cards. */
@@ -41,6 +45,31 @@ export type SectionCard = Pick<ItemSection, "key" | "name" | "label" | "color"> 
 };
 /** The heights every card shares: the room a sheet has for cards, and each part of a card but its header and rows. */
 export type SheetHeights = { sheet: number; tableHeader: number; blanks: number; continues: number; gap: number };
+
+/**
+ * Writes what a row's cell holds on a card, as the screen does; a position or a color that doesn't apply leaves it empty.
+ * @param row The row.
+ * @param column The column.
+ * @returns The cell's text.
+ */
+export function cardCell({ item, brand }: SectionRow, column: CardColumn): string {
+  switch (column) {
+    case "name":
+      return item.name;
+    case "position":
+      return item.position === NOT_APPLICABLE ? "" : SECTION_POSITIONS[item.position];
+    case "partBrand":
+      return brand.partBrand;
+    case "code":
+      return brand.code;
+    case "color":
+      return brand.color === NOT_APPLICABLE ? "" : brand.color;
+    case "description":
+      return item.description ?? "";
+    case "quantity":
+      return String(brand.quantity);
+  }
+}
 
 /**
  * Lays the cards out on sheets, in order, splitting between rows a card that doesn't fit.

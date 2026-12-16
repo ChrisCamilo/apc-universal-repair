@@ -286,7 +286,7 @@ None of these is part of this spec. Each would be a task of its own, if it is ev
 - **The year stays in the description for now.** It belongs to the generation of the vehicle the part fits, which the Catalog holds. Tying them is later work.
 - **The fields read with doubt** get a task of their own, with a column in the CSV. Until then the import leaves a note in the description.
 - **The CSV export doesn't change.** The .xlsx export is a task of its own, with its library audited.
-- **The cards are printed from a web page,** saved as a PDF by the browser on the web, by Electron on the desktop, and by an audited library on the phone.
+- **The cards are printed from a web page,** saved as a PDF by the browser on the web and by Electron on the desktop. The phone app, which has no web page, draws the same sheets with Android's own PDF writer (`PdfDocument`) and the fonts it carries, so no library is added.
 - **On the desktop, "Imprimir cartões" sits in the "Mais ações" menu,** with a print button on each section. The toolbar keeps only the search, "Mais ações" and "Novo item".
 - **The cards and the spreadsheet ignore the search and the filters.** Paper is for checking whole shelves.
 
@@ -597,7 +597,7 @@ Nada disto faz parte desta spec. Cada item seria uma task própria, se um dia fo
 - **O ano fica na descrição por enquanto.** Ele é da geração do veículo em que a peça serve, que o Catálogo guarda. Ligar os dois é trabalho para depois.
 - **Os campos lidos com dúvida** têm uma task própria, com uma coluna no CSV. Até lá, a importação deixa uma nota na descrição.
 - **A exportação em CSV não muda.** A exportação em .xlsx é uma task própria, com a biblioteca auditada.
-- **Os cartões são impressos a partir de uma página web,** salva em PDF pelo navegador no web, pelo Electron no desktop e por uma biblioteca auditada no celular.
+- **Os cartões são impressos a partir de uma página web,** salva em PDF pelo navegador no web e pelo Electron no desktop. O app do celular, que não tem página web, desenha as mesmas folhas com o próprio gerador de PDF do Android (`PdfDocument`) e as fontes que ele traz, então nenhuma biblioteca é adicionada.
 - **No desktop, "Imprimir cartões" fica no menu "Mais ações",** com um botão de imprimir em cada seção. A barra fica só com a busca, "Mais ações" e "Novo item".
 - **Os cartões e a planilha não contam a busca nem os filtros.** O papel serve para conferir prateleiras inteiras.
 
