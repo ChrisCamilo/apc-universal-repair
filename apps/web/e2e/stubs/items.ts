@@ -13,6 +13,7 @@ import {
   type ItemSortKey,
   type ItemVehicle,
 } from "@apc/domain/items";
+import { confirmedItem, itemChecks } from "@apc/domain/item-checks";
 import { splitVehicleModel } from "@apc/domain/item-filters";
 import {
   findEntry,
@@ -38,7 +39,7 @@ import { apiUrl } from "../support/api.ts";
 // included, and refuses one in use. A part brand is a name of each brand of an item. A name an item uses that its list
 // lacks, as an item a test creates or edits brings, is added before the list is answered, as the API adds the names an
 // item saved uses. A step of − and + adds to a brand's quantity in the stock, and the item's with it, refused with 409
-// past 0 or MAX_QUANTITY as the API refuses it. savedItem answers a create or edit as the API would.
+// past 0 or MAX_QUANTITY as the API refuses it, and a field confirmed is no longer to check. savedItem answers a create or edit as the API would.
 
 /**
  * Adds to the item lists the names the items use that they lack, as the API adds the names of an item it saves.
@@ -100,7 +101,7 @@ export async function serveItems(page: Page, stock: Item[], onQuery?: (query: UR
             )) &&
           (generations.length === 0 || item.vehicles.some((vehicle) => generations.includes(generationText(vehicle)))) &&
           (versions.length === 0 || item.vehicles.some((vehicle) => vehicle.version && versions.includes(vehicle.version))) &&
-          (!status || stockStatus(item.quantity, item.minQuantity) === status),
+          (!status || (status === "check" ? itemChecks(item).length > 0 : stockStatus(item.quantity, item.minQuantity) === status)),
       );
       const sort = query.get("sort") as ItemSortKey | null;
       const sorted = sort
@@ -222,28 +223,47 @@ export async function serveItems(page: Page, stock: Item[], onQuery?: (query: UR
       return route.fulfill({ json: stock[index] });
     },
   );
+
+  await page.route(
+    apiUrl("/items/[^/]+/brands/[^/]+/confirm"),
+    (route) => {
+      const [, itemId, brandId] = new URL(route.request().url()).pathname.match(/\/items\/([^/]+)\/brands\/([^/]+)\//)!;
+      const index = stock.findIndex((item) => item.id === itemId);
+      if (!stock[index]?.brands.some((each) => each.id === brandId)) {
+        return route.fulfill({ status: 404, json: { statusCode: 404, error: "Not Found", message: "Brand not found on this item.", reason: "brandNotFound" } });
+      }
+      // The item is replaced, leaving the test's own item objects as they were.
+      stock[index] = confirmedItem(stock[index], brandId, route.request().postDataJSON().field);
+      return route.fulfill({ json: stock[index] });
+    },
+  );
 }
 
 /**
  * Answers a create or an edit as the API would: the item with the fields sent, its brands as sent (a kept one with its
- * photos, a new one with an id), its original codes, material and description as sent, or kept, its codes in uppercase
- * and its quantity the brands' sum.
+ * photos, and its fields to check unless sent; a new one with an id), its original codes, material and description as
+ * sent, or kept, its codes in uppercase and its quantity the brands' sum.
  * @param sent The body sent.
  * @param held The item before an edit; none for a new one.
  * @returns The item saved.
  */
 export function savedItem(sent: Partial<ItemCreate>, held?: Item): Item {
   const brands = sent.brands
-    ? sent.brands.map((brand) => ({
-        id: brand.id ?? crypto.randomUUID(),
-        partBrand: brand.partBrand,
-        code: brand.code.trim().toUpperCase(),
-        color: brand.color || NOT_APPLICABLE,
-        location: brand.location || null,
-        quantity: brand.quantity ?? 0,
-        unitPriceCents: brand.unitPriceCents,
-        photos: held?.brands.find((each) => each.id === brand.id)?.photos ?? [],
-      }))
+    ? sent.brands.map((brand) => {
+        const kept = held?.brands.find((each) => each.id === brand.id);
+        const check = brand.check ?? kept?.check;
+        return {
+          id: brand.id ?? crypto.randomUUID(),
+          partBrand: brand.partBrand,
+          code: brand.code.trim().toUpperCase(),
+          color: brand.color || NOT_APPLICABLE,
+          location: brand.location || null,
+          quantity: brand.quantity ?? 0,
+          unitPriceCents: brand.unitPriceCents,
+          photos: kept?.photos ?? [],
+          ...(check?.length && { check }),
+        };
+      })
     : held!.brands;
   const now = new Date().toISOString();
   return {
