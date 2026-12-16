@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { BackHandler, Text as RNText, TextInput, View } from 'react-native';
+import { BackHandler, Keyboard, Text as RNText, TextInput, View, type HostInstance } from 'react-native';
 import { useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
 import { CodeScanner, type Barcode, type TargetBarcodeFormat } from 'react-native-vision-camera-barcode-scanner';
 import { waitForDevice, type AuthService, type SessionUser } from '@apc/domain/auth';
@@ -23,15 +23,15 @@ import { PHONE_TEXTS } from '../../app/phoneTexts';
 // phone with no server yet, and from the login or the user menu to pair again, as after the computer's address
 // changes. The camera reads the QR code of the desktop app's Servidor dialog. "Digitar manualmente", under it, puts the
 // camera away for the address and the code shown beside the QR code, the code with or without its spaces, and "Ler QR
-// Code" brings the camera back. Either way the phone asks the server's /health, trusting only the certificate with
-// that fingerprint (see ServerPin.kt), and keeps the server once it answers; when it doesn't, the server in use before
-// stays, and the screen says what to check. A code that isn't the APC's says so. The camera asks for its permission at
-// a tap; once refused for good, the screen says to allow it in Android's settings, and a phone without a camera opens
-// on the fields alone. On Android 17 and later the phone also needs the access to the local network to reach the
-// server (see localNetwork.ts): until it has it, the screen says why it will be asked, and asks right before reaching
-// the server; refused, it says the server can't be reached without it, and refused for good, it opens Android's
-// settings to allow it. The ← beside the title, or Android's back button, leaves the server as it was, when one is
-// paired.
+// Code" brings the camera back; the last field brings "Conectar" into sight with it, above the keyboard. Either way the
+// phone asks the server's /health, trusting only the certificate with that fingerprint (see ServerPin.kt), and keeps the
+// server once it answers; when it doesn't, the server in use before stays, and the screen says what to check. A code
+// that isn't the APC's says so. The camera asks for its permission at a tap; once refused for good, the screen says to
+// allow it in Android's settings, and a phone without a camera opens on the fields alone. On Android 17 and later the
+// phone also needs the access to the local network to reach the server (see localNetwork.ts): until it has it, the
+// screen says why it will be asked, and asks right before reaching the server; refused, it says the server can't be
+// reached without it, and refused for good, it opens Android's settings to allow it. The ← beside the title, or
+// Android's back button, leaves the server as it was, when one is paired.
 // Given the AuthService, as while the phone's password login is set aside (PASSWORD_LOGIN), pairing is also the login:
 // the QR code carries an entry code for the account open on the computer, typed in as a third field otherwise, and
 // once the server answers the phone logs in with it (POST /sessions/pairing), keeping the server only then. A phone
@@ -116,6 +116,7 @@ export function ConnectScreen({ onConnected, onCancel, auth, notice }: ConnectSc
   const refusedLink = useRef<string>(undefined);
   const codeInput = useRef<ComponentRef<typeof TextInput>>(null);
   const entryInput = useRef<ComponentRef<typeof TextInput>>(null);
+  const actions = useRef<HostInstance>(null);
   const { styles, ids } = useStyles();
 
   // Say why the local network will be asked for, when the phone doesn't have it yet.
@@ -248,8 +249,9 @@ export function ConnectScreen({ onConnected, onCancel, auth, notice }: ConnectSc
     }
   };
 
-  /** Connects to the address and codes typed in, or says which one isn't right. */
+  /** Puts the keyboard away and connects to the address and codes typed in, or says which one isn't right. */
   const submit = () => {
+    Keyboard.dismiss();
     const url = readServerAddress(address);
     const fingerprint = readFingerprint(code);
     const entryCode = auth ? readEntryCode(entry) : undefined;
@@ -344,6 +346,7 @@ export function ConnectScreen({ onConnected, onCancel, auth, notice }: ConnectSc
               setErrors((shown) => ({ ...shown, code: undefined }));
             }}
             error={errors.code}
+            revealWith={auth ? undefined : actions}
             returnKeyType={auth ? 'next' : 'go'}
             onSubmitEditing={auth ? () => entryInput.current?.focus() : submit}
           />
@@ -358,6 +361,7 @@ export function ConnectScreen({ onConnected, onCancel, auth, notice }: ConnectSc
                 setErrors((shown) => ({ ...shown, entry: undefined }));
               }}
               error={errors.entry}
+              revealWith={actions}
               returnKeyType="go"
               onSubmitEditing={submit}
             />
@@ -375,7 +379,7 @@ export function ConnectScreen({ onConnected, onCancel, auth, notice }: ConnectSc
           </Text>
         </View>
       )}
-      <View style={styles.actions} testID={ids.actions}>
+      <View ref={actions} style={styles.actions} testID={ids.actions}>
         {networkBlocked && (
           <Button align="stretch" onPress={openAppSettings}>
             {localNetwork.settings}
