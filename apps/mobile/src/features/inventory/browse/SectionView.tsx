@@ -1,6 +1,7 @@
 import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import { BackHandler, Pressable, Text, View } from 'react-native';
 import { INVENTORY_SCREEN_TEXTS } from '@apc/domain/inventory-texts';
+import { rowChecks, titleCheck } from '@apc/domain/item-checks';
 import { MAX_QUANTITY, NOT_APPLICABLE } from '@apc/domain/items';
 import { SECTION_POSITIONS, sectionName, sectionRowTint, type ItemSection, type SectionRow } from '@apc/domain/item-sections';
 import type { Locale } from '@apc/domain/locale';
@@ -21,7 +22,7 @@ import { useStyles } from './SectionView.styles';
 // opens the item's details on that brand, while one on or around the − and + doesn't. A search shows the parts found as
 // cards, each with its section's swatch and name, in place of the sections. Only the first cards are drawn, up to a
 // limit the tab raises as the list scrolls near its end, so a long section opens as fast as a short one; the counts are
-// of every part.
+// of every part. A card's value still to check is in the danger color, and a line under its details says which are.
 
 type SectionViewProps = {
   /** The sections on screen, from itemSections, in section order. */
@@ -66,7 +67,7 @@ function cardColumns(
     key: 'name',
     header: texts.columns.name,
     card: 'main' as const,
-    cell: (row: SectionRow) => <CardTitle wrap name={row.item.name} code={row.brand.code} details={cardDetails(row, locale, sectionOf?.(row))} />,
+    cell: (row: SectionRow) => <CardTitle wrap name={row.item.name} code={row.brand.code} details={cardDetails(row, locale, sectionOf?.(row))} check={titleCheck(rowChecks(row), 'name', locale)} />,
   };
   const quantity = {
     key: 'quantity',
@@ -220,7 +221,7 @@ function Steps({ row, onStep }: { row: SectionRow; onStep: (delta: number) => vo
     <View onStartShouldSetResponder={() => true} style={styles.steps} testID={ids.steps}>
       <RowAction icon={minusIcon} label={texts.decrease(part)} disabled={brand.quantity <= 0} onPress={() => onStep(-1)} />
       <View accessibilityLiveRegion="polite" style={styles.amount} testID={ids.amount}>
-        <StockQuantity quantity={brand.quantity} minQuantity={item.minQuantity} tinted={false} />
+        <StockQuantity quantity={brand.quantity} minQuantity={item.minQuantity} tinted={false} check={brand.check?.includes('quantity')} />
       </View>
       <RowAction icon={plusIcon} label={texts.increase(part)} disabled={brand.quantity >= MAX_QUANTITY} onPress={() => onStep(1)} />
     </View>
