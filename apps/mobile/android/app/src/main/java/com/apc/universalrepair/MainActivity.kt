@@ -14,7 +14,7 @@ class MainActivity : ReactActivity() {
 
   /**
    * Returns the instance of the [ReactActivityDelegate]: the [DefaultReactActivityDelegate], which renders with the New
-   * Architecture, the only one React Native 0.89 has.
+   * Architecture, the only one React Native 0.88 has.
    */
   override fun createReactActivityDelegate(): ReactActivityDelegate =
       DefaultReactActivityDelegate(this, mainComponentName)
