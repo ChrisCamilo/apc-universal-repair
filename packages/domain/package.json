@@ -193,6 +193,7 @@
     "typecheck": "tsc -p tsconfig.test.json"
   },
   "dependencies": {
+    "fflate": "^0.8.3",
     "zod": "^4.6.2"
   },
   "devDependencies": {
