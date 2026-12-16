@@ -152,7 +152,7 @@ Each layer's tests, tools and where they run are in [Test strategy](#test-strate
 
 ### Getting Started
 
-**Requirements:** Node.js 22.11 or newer and pnpm 12 (`corepack enable` picks the right version). The database is a SQLite file by default, with nothing to install; PostgreSQL works too, set in `DATABASE_URL` ([database docs](docs/database.md#sqlite)).
+**Requirements:** Node.js 22.13 or newer and pnpm 12 (`corepack enable` picks the right version). The database is a SQLite file by default, with nothing to install; PostgreSQL works too, set in `DATABASE_URL` ([database docs](docs/database.md#sqlite)).
 
 ```bash
 pnpm install
@@ -327,7 +327,7 @@ Os testes de cada camada, as ferramentas e onde rodam estão em [Estratégia de 
 
 ### Como Rodar
 
-**Requisitos:** Node.js 22.11 ou mais novo e pnpm 12 (`corepack enable` escolhe a versão certa). O banco é um arquivo SQLite por padrão, sem nada para instalar; o PostgreSQL também funciona, indicado no `DATABASE_URL` ([documentação do banco](docs/database.md#sqlite-1)).
+**Requisitos:** Node.js 22.13 ou mais novo e pnpm 12 (`corepack enable` escolhe a versão certa). O banco é um arquivo SQLite por padrão, sem nada para instalar; o PostgreSQL também funciona, indicado no `DATABASE_URL` ([documentação do banco](docs/database.md#sqlite-1)).
 
 ```bash
 pnpm install
