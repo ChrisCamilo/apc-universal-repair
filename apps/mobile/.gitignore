@@ -66,6 +66,8 @@ yarn-error.log
 
 # testing
 /coverage
+# The phone E2E's: Detox's, and the steps' screenshots (scripts/test-e2e.ts)
+/artifacts
 
 # Yarn
 .yarn/*
