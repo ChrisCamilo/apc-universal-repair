@@ -1,7 +1,7 @@
 [
     {
         "module": "androidx.activity:activity",
-        "version": "1.8.1",
+        "version": "1.10.1",
         "licenses": [
             {
                 "name": "The Apache Software License, Version 2.0",
@@ -11,7 +11,7 @@
     },
     {
         "module": "androidx.activity:activity-ktx",
-        "version": "1.8.1",
+        "version": "1.10.1",
         "licenses": [
             {
                 "name": "The Apache Software License, Version 2.0",
@@ -121,7 +121,7 @@
     },
     {
         "module": "androidx.camera.featurecombinationquery:featurecombinationquery",
-        "version": "1.7.0-alpha03",
+        "version": "1.7.0-rc02",
         "licenses": [
             {
                 "name": "The Apache Software License, Version 2.0",
@@ -141,7 +141,7 @@
     },
     {
         "module": "androidx.camera:camera-camera2",
-        "version": "1.7.0-alpha03",
+        "version": "1.7.0-rc02",
         "licenses": [
             {
                 "name": "The Apache Software License, Version 2.0",
@@ -151,7 +151,7 @@
     },
     {
         "module": "androidx.camera:camera-camera2-pipe",
-        "version": "1.7.0-alpha03",
+        "version": "1.7.0-rc02",
         "licenses": [
             {
                 "name": "The Apache Software License, Version 2.0",
@@ -161,7 +161,7 @@
     },
     {
         "module": "androidx.camera:camera-common",
-        "version": "1.7.0-alpha03",
+        "version": "1.7.0-rc02",
         "licenses": [
             {
                 "name": "The Apache Software License, Version 2.0",
@@ -171,7 +171,7 @@
     },
     {
         "module": "androidx.camera:camera-core",
-        "version": "1.7.0-alpha03",
+        "version": "1.7.0-rc02",
         "licenses": [
             {
                 "name": "The Apache Software License, Version 2.0",
@@ -185,7 +185,7 @@
     },
     {
         "module": "androidx.camera:camera-extensions",
-        "version": "1.7.0-alpha03",
+        "version": "1.7.0-rc02",
         "licenses": [
             {
                 "name": "The Apache Software License, Version 2.0",
@@ -195,7 +195,7 @@
     },
     {
         "module": "androidx.camera:camera-lifecycle",
-        "version": "1.7.0-alpha03",
+        "version": "1.7.0-rc02",
         "licenses": [
             {
                 "name": "The Apache Software License, Version 2.0",
@@ -205,7 +205,7 @@
     },
     {
         "module": "androidx.camera:camera-video",
-        "version": "1.7.0-alpha03",
+        "version": "1.7.0-rc02",
         "licenses": [
             {
                 "name": "The Apache Software License, Version 2.0",
@@ -215,7 +215,7 @@
     },
     {
         "module": "androidx.camera:camera-view",
-        "version": "1.7.0-alpha03",
+        "version": "1.7.0-rc02",
         "licenses": [
             {
                 "name": "The Apache Software License, Version 2.0",
@@ -306,6 +306,16 @@
     {
         "module": "androidx.core:core-ktx",
         "version": "1.13.1",
+        "licenses": [
+            {
+                "name": "The Apache Software License, Version 2.0",
+                "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+            }
+        ]
+    },
+    {
+        "module": "androidx.core:core-viewtree",
+        "version": "1.0.0",
         "licenses": [
             {
                 "name": "The Apache Software License, Version 2.0",
@@ -715,7 +725,7 @@
     },
     {
         "module": "androidx.profileinstaller:profileinstaller",
-        "version": "1.3.1",
+        "version": "1.4.0",
         "licenses": [
             {
                 "name": "The Apache Software License, Version 2.0",
@@ -1035,7 +1045,7 @@
     },
     {
         "module": "com.facebook.fbjni:fbjni",
-        "version": "0.7.0",
+        "version": "0.8.1",
         "licenses": [
             {
                 "name": "APACHE-2",
@@ -1045,7 +1055,7 @@
     },
     {
         "module": "com.facebook.fresco:drawee",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1055,7 +1065,7 @@
     },
     {
         "module": "com.facebook.fresco:fbcore",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1065,7 +1075,7 @@
     },
     {
         "module": "com.facebook.fresco:fresco",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1075,7 +1085,7 @@
     },
     {
         "module": "com.facebook.fresco:imagepipeline",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1085,7 +1095,7 @@
     },
     {
         "module": "com.facebook.fresco:imagepipeline-base",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1095,7 +1105,7 @@
     },
     {
         "module": "com.facebook.fresco:imagepipeline-native",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1105,7 +1115,7 @@
     },
     {
         "module": "com.facebook.fresco:imagepipeline-okhttp3",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1115,7 +1125,7 @@
     },
     {
         "module": "com.facebook.fresco:memory-type-ashmem",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1125,7 +1135,7 @@
     },
     {
         "module": "com.facebook.fresco:memory-type-java",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1135,7 +1145,7 @@
     },
     {
         "module": "com.facebook.fresco:memory-type-native",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1145,7 +1155,7 @@
     },
     {
         "module": "com.facebook.fresco:middleware",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1155,7 +1165,7 @@
     },
     {
         "module": "com.facebook.fresco:nativeimagefilters",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1165,7 +1175,7 @@
     },
     {
         "module": "com.facebook.fresco:nativeimagetranscoder",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1175,7 +1185,7 @@
     },
     {
         "module": "com.facebook.fresco:soloader",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1185,7 +1195,7 @@
     },
     {
         "module": "com.facebook.fresco:ui-common",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1195,7 +1205,7 @@
     },
     {
         "module": "com.facebook.fresco:ui-core",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1205,7 +1215,7 @@
     },
     {
         "module": "com.facebook.fresco:urimod",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1215,7 +1225,7 @@
     },
     {
         "module": "com.facebook.fresco:vito-source",
-        "version": "3.7.0",
+        "version": "3.9.0",
         "licenses": [
             {
                 "name": "MIT",
@@ -1225,7 +1235,7 @@
     },
     {
         "module": "com.facebook.hermes:hermes-android",
-        "version": "260318099.0.5",
+        "version": "260318099.0.9",
         "licenses": [
             {
                 "name": "MIT License",
@@ -1245,7 +1255,7 @@
     },
     {
         "module": "com.facebook.react:react-android",
-        "version": "0.88.1",
+        "version": "0.89.0",
         "licenses": [
             {
                 "name": "MIT License",
@@ -1675,20 +1685,20 @@
     },
     {
         "module": "org.jetbrains.kotlin:kotlin-stdlib",
-        "version": "2.2.10",
+        "version": "2.3.21",
         "licenses": [
             {
-                "name": "The Apache License, Version 2.0",
+                "name": "Apache-2.0",
                 "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
             }
         ]
     },
     {
         "module": "org.jetbrains.kotlin:kotlin-stdlib-common",
-        "version": "2.2.10",
+        "version": "2.3.21",
         "licenses": [
             {
-                "name": "The Apache License, Version 2.0",
+                "name": "Apache-2.0",
                 "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
             }
         ]
