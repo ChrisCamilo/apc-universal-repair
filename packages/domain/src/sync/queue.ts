@@ -256,7 +256,7 @@ function vehiclesOf(rows: SyncRows, vehicles: readonly ItemVehicleCreate[], next
  * @param rows The rows.
  * @param brand The brand as sent.
  * @param place Its id, its item, its place among the item's brands and when it was saved.
- * @param held The brand's row before, when it is kept: its quantity, when none is sent, and its date.
+ * @param held The brand's row before, when it is kept: its quantity and its fields to check, when none are sent, and its date.
  * @param next Gives the id of a part brand added.
  * @returns The row.
  */
@@ -277,6 +277,7 @@ function brandRow(
     location: textOrNull(brand.location),
     quantity: brand.quantity ?? held?.quantity ?? 0,
     unitPriceCents: brand.unitPriceCents,
+    ...((brand.check ?? held?.check) && { check: brand.check ?? held?.check }),
     createdAt: held?.createdAt ?? place.at,
     updatedAt: place.at,
   };

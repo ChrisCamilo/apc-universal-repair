@@ -7,6 +7,7 @@ import {
   formatPrice,
   generationLabel,
   generationText,
+  ITEM_CHECK_FIELDS,
   ITEM_DESCRIPTION_MAX,
   MAX_PRICE_CENTS,
   MAX_QUANTITY,
@@ -20,6 +21,7 @@ import {
   VEHICLE_VERSION_MAX,
   vehicleKey,
   vehicleLabel,
+  type CheckField,
   type Item,
   type ItemBrand,
   type ItemCreate,
@@ -235,10 +237,10 @@ export const PHOTO_SOURCES_LIMIT = 8;
 export const PRICE_PLACEHOLDER = "R$ 0,00";
 
 /** A field of a brand's section. */
-export type BrandField = Exclude<keyof ItemBrandForm, "id">;
+export type BrandField = Exclude<keyof ItemBrandForm, "id" | "check">;
 /** A field of the form, the item's, a brand's or a vehicle's, as the tutorial and the details name them. */
 export type FormField = ItemField | BrandField | VehicleField;
-/** A brand's section as typed: on an edit, with the id of the brand it is. */
+/** A brand's section as typed: on an edit, with the id of the brand it is, and its fields to check, if it has any. */
 export type ItemBrandForm = {
   id?: string;
   partBrand: string;
@@ -247,6 +249,7 @@ export type ItemBrandForm = {
   price: string;
   color: string;
   location: string;
+  check?: CheckField[];
 };
 /** The message of each field of a brand's section that can't be saved; a field without one is fine. */
 export type ItemBrandFormErrors = Partial<Record<"partBrand" | "code" | "quantity" | "price", string>>;
@@ -434,7 +437,7 @@ export function distinct(values: readonly string[]): string[] {
 
 /**
  * Fills in a new item's form as a copy of an item: every field and brand in its order, but no codes, since each one is
- * unique in stock, and every quantity at 0, so the stock isn't counted twice.
+ * unique in stock, and every quantity at 0, so the stock isn't counted twice. What is copied and still to check stays so.
  * @param item The item to copy.
  * @returns The form of the copy, its brands new ones.
  */
@@ -443,8 +446,52 @@ export function duplicateForm(item: Item): ItemForm {
   return {
     ...form,
     originalCodes: [],
-    brands: form.brands.map(({ partBrand, price, color, location }) => ({ partBrand, code: "", quantity: "0", price, color, location })),
+    brands: form.brands.map(({ partBrand, price, color, location, check }) => ({
+      partBrand,
+      code: "",
+      quantity: "0",
+      price,
+      color,
+      location,
+      ...(check && { check: check.filter((field) => field !== "code" && field !== "quantity") }),
+    })),
   };
+}
+
+/**
+ * Takes a change of the form as typed: a field to check whose value changed counts as confirmed, the item's own ones
+ * (ITEM_CHECK_FIELDS) on every brand of it.
+ * @param before The form before the change; each brand the change leaves alone is the same object.
+ * @param after The form after it.
+ * @returns The form, without the marks of the fields that changed.
+ */
+export function editedForm(before: ItemForm, after: ItemForm): ItemForm {
+  const own = ITEM_CHECK_FIELDS.filter((field) => formText(before, field) !== formText(after, field));
+  const brands = after.brands.map((brand, index) => {
+    const held = before.brands.includes(brand) ? brand : before.brands[index];
+    const check = brand.check?.filter((field) => !own.includes(field) && (isItemCheck(field) || brand[field] === held?.[field]));
+    return check && check.length < brand.check!.length ? { ...brand, check } : brand;
+  });
+  return brands.some((brand, index) => brand !== after.brands[index]) ? { ...after, brands } : after;
+}
+
+/**
+ * Reads a field to check of the item's own from the form.
+ * @param form The form as typed.
+ * @param field The field.
+ * @returns Its text, empty for none.
+ */
+function formText(form: ItemForm, field: CheckField): string {
+  return field === "name" ? form.name : (form.description ?? "");
+}
+
+/**
+ * Tells whether a field to check is the item's own, not a brand's.
+ * @param field The field.
+ * @returns True for the name and the description.
+ */
+function isItemCheck(field: CheckField): field is "name" | "description" {
+  return ITEM_CHECK_FIELDS.includes(field);
 }
 
 /**
@@ -508,14 +555,16 @@ export function itemDetailTexts(item: Item, locale: Locale): Record<ItemField, s
 }
 
 /**
- * Lists an item's optional notes for its details, the description first: only those it has.
+ * Lists an item's optional notes for its details, the description first: only those it has, and a description still to
+ * check even when there is none, so it can be confirmed.
  * @param item The item.
  * @param locale The language of the labels.
  * @returns Each note's field, label and text, e.g. [{ field: "material", label: "Material", text: "Alumínio" }].
  */
-export function itemNoteTexts(item: Pick<Item, "material" | "description">, locale: Locale): { field: NoteField; label: string; text: string }[] {
+export function itemNoteTexts(item: Pick<Item, "material" | "description" | "brands">, locale: Locale): { field: NoteField; label: string; text: string }[] {
   return (["description", "material"] as const).flatMap((field) => {
-    const text = item[field];
+    const checked = field === "description" && item.brands.some((brand) => brand.check?.includes(field));
+    const text = item[field] ?? (checked ? ITEM_FORM_TEXTS[locale].notGiven : null);
     return text ? [{ field, label: ITEM_NOTE_LABELS[locale][field], text }] : [];
   });
 }
@@ -561,6 +610,7 @@ export function itemFormBody(form: ItemForm, colors: readonly string[]): ItemCre
       unitPriceCents: parsePrice(brand.price) ?? 0,
       color: colorInput(brand.color, colors) || NOT_APPLICABLE,
       location: brand.location.trim() ? capitalizeFirst(brand.location) : "",
+      ...(brand.check && { check: brand.check }),
     })),
   };
 }
@@ -664,6 +714,7 @@ export function itemFormOf(item: Item): ItemForm {
       price: priceText(brand.unitPriceCents),
       color: brand.color === NOT_APPLICABLE ? "" : brand.color,
       location: brand.location ?? "",
+      ...(brand.check && { check: brand.check }),
     })),
   };
 }

@@ -20,6 +20,13 @@ import { ITEM_PHOTO_LIMIT } from "./photos.ts";
 // show in its details, the material also in its row and its phone card, and the description under its photo in the
 // photo viewer.
 
+/**
+ * The fields a brand of an item can have to check: copied from somewhere and not looked at on the shelf yet. The name and
+ * the description are the item's, so they count for every brand of it (see ITEM_CHECK_FIELDS).
+ */
+export const CHECK_FIELDS = ["name", "partBrand", "code", "color", "quantity", "location", "description"] as const;
+/** The fields to check that belong to the item, not to one of its brands. */
+export const ITEM_CHECK_FIELDS: readonly CheckField[] = ["name", "description"];
 /** The columns the inventory list sorts by, as the list query's `sort` names them. */
 export const ITEM_SORT_KEYS = ["name", "category", "partBrand", "vehicle", "position", "side", "color", "material", "location", "price", "quantity"] as const;
 /** The value each column sorts by: the vehicle by its first vehicle's brand (then its model), the price in cents. */
@@ -40,8 +47,11 @@ const ITEM_SORT_VALUES: Record<ItemSortKey, (item: SortableItem) => string | num
 export const ITEM_DESCRIPTION_MAX = 30;
 /** What ends the generation of a vehicle still made, as "19/atual". */
 export const GENERATION_ONGOING = "atual";
-/** The status filter values: low stock (at or under the minimum, not zero) and out of stock (zero). */
-export const ITEM_STATUSES = ["low", "out"] as const;
+/**
+ * The status filter values: low stock (at or under the minimum, not zero), out of stock (zero), and the items with any
+ * field to check.
+ */
+export const ITEM_STATUSES = ["low", "out", "check"] as const;
 /** The most a unit price can be, in cents: R$ 1.000.000,00. */
 export const MAX_PRICE_CENTS = 100_000_000;
 /** The most an item's quantity, or its minimum, can be: far above any stock, and well within the database's column. */
@@ -73,11 +83,14 @@ export const VEHICLE_YEARS = { min: 1900, max: 2100 } as const;
 const vehicleYear = z.int().min(VEHICLE_YEARS.min).max(VEHICLE_YEARS.max);
 /** What each stock status is called on screen and read out. */
 export const STOCK_STATUS_LABELS = catalog<Record<(typeof ITEM_STATUSES)[number], string>>(
-  { low: "Estoque baixo", out: "Esgotado" },
-  { low: "Low stock", out: "Out of stock" },
+  { low: "Estoque baixo", out: "Esgotado", check: "A conferir" },
+  { low: "Low stock", out: "Out of stock", check: "To check" },
 );
 /** The stock statuses in short, as a phone's card and quick filters show them: "Baixo · 5". */
-export const STOCK_STATUS_SHORT = catalog<Record<(typeof ITEM_STATUSES)[number], string>>({ low: "Baixo", out: "Esgotado" }, { low: "Low", out: "Out" });
+export const STOCK_STATUS_SHORT = catalog<Record<(typeof ITEM_STATUSES)[number], string>>(
+  { low: "Baixo", out: "Esgotado", check: "A conferir" },
+  { low: "Low", out: "Out", check: "To check" },
+);
 /** What a phone's card shows under the quantity of an item in stock. */
 export const QUANTITY_UNIT = catalog("un.", "pcs");
 /** What the item cards and the result counter say. */
@@ -92,6 +105,8 @@ export const ITEM_MESSAGES = catalog(
     summary: (shown, total, low, out) => `${shown} of ${total} ${total === 1 ? "item" : "items"} · ${low} low · ${out} out of stock`,
   },
 );
+// The fields of a brand to check, each once and in CHECK_FIELDS' order, however they are sent.
+const checkSchema = z.array(z.enum(CHECK_FIELDS)).transform((fields) => CHECK_FIELDS.filter((field) => fields.includes(field)));
 /** A brand of an item as it is sent: on an edit, with the id of the brand it keeps; without one, a new brand. */
 export const itemBrandCreateSchema = z.object({
   id: z.uuid().optional(),
@@ -101,6 +116,8 @@ export const itemBrandCreateSchema = z.object({
   location: optionalText,
   quantity: z.int().min(0).max(MAX_QUANTITY).optional(),
   unitPriceCents: z.int().positive("Must be greater than zero.").max(MAX_PRICE_CENTS),
+  /** The fields to check; left out, a kept brand keeps the ones it has and a new one has none. */
+  check: checkSchema.optional(),
 });
 // An item's brands: at least one, each part brand and each part code once, as the search compares codes.
 const brandsSchema = z
@@ -247,7 +264,14 @@ export const itemBrandSchema = z.object({
   unitPriceCents: z.int().positive(),
   /** Photos in order, the first one the cover. */
   photos: z.array(itemPhotoSchema).max(ITEM_PHOTO_LIMIT),
+  /** The fields to check, until someone confirms them; left out for none. */
+  check: z.array(z.enum(CHECK_FIELDS)).optional(),
 });
+/**
+ * The field POST /items/:id/brands/:brandId/confirm takes off a brand's fields to check; the item's own ones
+ * (ITEM_CHECK_FIELDS) are taken off every brand of it.
+ */
+export const confirmFieldSchema = z.object({ field: z.enum(CHECK_FIELDS) });
 export const itemBrandIdParamsSchema = z.object({ id: z.uuid(), brandId: z.uuid() });
 /**
  * A change of a brand's quantity by a number of pieces, in (positive) or out (negative), as − and + send it to
@@ -308,6 +332,8 @@ export const itemUpdateSchema = itemFieldsSchema.partial().superRefine(checkCode
 /** The "doesn't apply" value of position, side and color, the default when nothing is chosen. */
 export const NOT_APPLICABLE = "N/A";
 
+/** A field a brand of an item can have to check. */
+export type CheckField = (typeof CHECK_FIELDS)[number];
 export type Item = z.infer<typeof itemSchema>;
 export type ItemBrand = z.infer<typeof itemBrandSchema>;
 export type ItemBrandCreate = z.infer<typeof itemBrandCreateSchema>;
@@ -321,6 +347,8 @@ export type ItemStatus = (typeof ITEM_STATUSES)[number];
 export type ItemUpdate = z.infer<typeof itemUpdateSchema>;
 export type ItemVehicle = z.infer<typeof itemVehicleSchema>;
 export type ItemVehicleCreate = z.infer<typeof itemVehicleCreateSchema>;
+/** How an item stands against its minimum. */
+export type StockStatus = Exclude<ItemStatus, "check">;
 /**
  * What sorting an item looks at (see sortableOf): its first vehicle, its material, its brands read as one value each,
  * the first brand's code, part brand, color and location and the lowest price; position and side as any text, as the
@@ -620,8 +648,8 @@ export function priceRange(item: { brands: readonly Pick<ItemBrand, "unitPriceCe
  * @param items Every item in stock.
  * @returns How many are low and how many are out.
  */
-export function stockCounts(items: readonly Pick<Item, "quantity" | "minQuantity">[]): Record<ItemStatus, number> {
-  const count = (status: ItemStatus) => items.filter((item) => stockStatus(item.quantity, item.minQuantity) === status).length;
+export function stockCounts(items: readonly Pick<Item, "quantity" | "minQuantity">[]): Record<StockStatus, number> {
+  const count = (status: StockStatus) => items.filter((item) => stockStatus(item.quantity, item.minQuantity) === status).length;
   return { low: count("low"), out: count("out") };
 }
 
@@ -726,7 +754,7 @@ export function sortItems<Sortable extends SortableItem>(items: readonly Sortabl
  * @param minQuantity Units at or under which stock is low.
  * @returns "out" at zero, "low" at or under the minimum, or null when stock is fine.
  */
-export function stockStatus(quantity: number, minQuantity: number): ItemStatus | null {
+export function stockStatus(quantity: number, minQuantity: number): StockStatus | null {
   if (quantity === 0) {
     return "out";
   }

@@ -170,6 +170,7 @@ export function copyItems(copy: SyncCopy): Item[] {
           quantity: brand.quantity,
           unitPriceCents: brand.unitPriceCents,
           photos: (photos.get(brand.id) ?? []).map((photo) => ({ id: photo.id, url: photo.url, thumbUrl: photo.thumbUrl })),
+          ...(brand.check?.length && { check: brand.check }),
         })),
         createdAt: item.createdAt,
         updatedAt: item.updatedAt,

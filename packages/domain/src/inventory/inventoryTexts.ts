@@ -17,6 +17,15 @@ export const INVENTORY_SCREEN_TEXTS = catalog(
       text: (name: string, codes: string) => `${name} (${codes}) sai do estoque. Essa ação não pode ser desfeita.`,
       title: "Excluir item?",
     },
+    /** The fields to check until someone confirms them, on the list, the details and the form. */
+    checks: {
+      confirm: "Conferido",
+      confirmed: (field: string) => `${field}: conferido.`,
+      confirmField: (field: string) => `Conferido: ${field}`,
+      failed: (field: string) => `Não deu para confirmar ${field.toLocaleLowerCase("pt-BR")}. Tente de novo.`,
+      fields: (names: string) => `Conferir: ${names}`,
+      mark: "Conferir",
+    },
     details: {
       brands: (count: number) => `Marcas · ${count}`,
       inStock: "Em estoque",
@@ -220,6 +229,14 @@ export const INVENTORY_SCREEN_TEXTS = catalog(
       done: (name) => `Item “${name}” deleted.`,
       text: (name, codes) => `${name} (${codes}) leaves the inventory. This can't be undone.`,
       title: "Delete item?",
+    },
+    checks: {
+      confirm: "Checked",
+      confirmed: (field) => `${field}: checked.`,
+      confirmField: (field) => `Checked: ${field}`,
+      failed: (field) => `Couldn't confirm the ${field.toLocaleLowerCase("en-US")}. Try again.`,
+      fields: (names) => `To check: ${names}`,
+      mark: "To check",
     },
     details: {
       brands: (count) => `Brands · ${count}`,

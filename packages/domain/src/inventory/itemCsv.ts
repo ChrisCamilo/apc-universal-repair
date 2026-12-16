@@ -5,6 +5,7 @@ import { findEntry, listName, type ItemLists, type ListEntry } from "./lists.ts"
 import { addCodes, ITEM_FORM_MESSAGES, parsePrice, priceInput } from "./itemForm.ts";
 import {
   capitalizeFirst,
+  CHECK_FIELDS,
   codeKey,
   colorText,
   generationText,
@@ -22,6 +23,7 @@ import {
   UNIVERSAL_BRAND,
   VEHICLE_VERSION_MAX,
   vehicleKey,
+  type CheckField,
   type Item,
   type ItemCreate,
   type ItemVehicle,
@@ -39,7 +41,8 @@ import {
 // ("Chevrolet / Monza / 1985-1990 / 1.6 GLX"), or the brand alone for any model; a file with the "vehicle_brand" and "vehicle_model"
 // columns of before still reads, as the item's one vehicle. The "original_codes" column holds the vehicle maker's
 // codes, separated by "|". The "material" and "description" columns hold the part's material and its short
-// description, up to 30 characters, both optional. Text follows the writing rule, codes and colors are uppercase, and a category, brand or model
+// description, up to 30 characters, both optional. The "check" column names the fields of the row still to check, by
+// their own columns ("code | color"), separated by "|"; without the column the items keep the ones they have. Text follows the writing rule, codes and colors are uppercase, and a category, brand or model
 // already in the lists takes its spelling there; the names not in the lists yet are listed, to be created by the
 // import. The valid items go to the API in one request, checked with the item schema, and come back as how many items
 // were created and updated; an item with a row in error is left out whole. The export writes the items of the list as
@@ -64,15 +67,28 @@ export const CSV_COLUMNS = [
   "side",
   "material",
   "description",
+  "check",
 ] as const;
 /** The template to download: the header, an item of one brand and an item of two. */
 export const CSV_TEMPLATE = [
   CSV_COLUMNS.join(","),
-  '1,W 712/95,,Filtro de óleo,Motor,Mann,Volkswagen / Gol | Volkswagen / Voyage,8,2,A-2,"39,90",,,,Papel,Com anel de vedação',
-  '2,BP-1020,52098472 | 52098473,Pastilha de freio,Freios,Cobreq,Chevrolet,4,1,B-10,"89,90",,D,Ambos,,',
-  '2,PD/1020,52098472 | 52098473,Pastilha de freio,Freios,Fras-le,Chevrolet,2,1,B-10,"94,90",,D,Ambos,,',
+  '1,W 712/95,,Filtro de óleo,Motor,Mann,Volkswagen / Gol | Volkswagen / Voyage,8,2,A-2,"39,90",,,,Papel,Com anel de vedação,',
+  '2,BP-1020,52098472 | 52098473,Pastilha de freio,Freios,Cobreq,Chevrolet,4,1,B-10,"89,90",,D,Ambos,,,quantity | location',
+  '2,PD/1020,52098472 | 52098473,Pastilha de freio,Freios,Fras-le,Chevrolet,2,1,B-10,"94,90",,D,Ambos,,,',
   "",
 ].join("\r\n");
+/** The column that names each field to check. */
+const CHECK_COLUMNS = {
+  name: "name",
+  partBrand: "part_brand",
+  code: "code",
+  color: "color",
+  quantity: "quantity",
+  location: "location",
+  description: "description",
+} satisfies Record<CheckField, CsvColumn>;
+/** What separates the fields to check in the check column, as the export writes them. */
+export const CSV_CHECK_SEPARATOR = " | ";
 /** What separates an item's original codes in the original_codes column, as the export writes them. */
 export const CSV_CODE_SEPARATOR = " | ";
 /** What separates a vehicle's brand from its model in the vehicles column. */
@@ -107,6 +123,7 @@ export const CSV_MESSAGES = catalog(
     descriptionTooLong: `Descrição deve ter no máximo ${ITEM_DESCRIPTION_MAX} caracteres.`,
     position: "Posição deve ser D, T ou Ambos, ou ficar vazia.",
     side: "Lado deve ser LD, LE ou Ambos, ou ficar vazio.",
+    check: (typed: string) => `A conferir: “${typed}” não é um campo. Use ${Object.values(CHECK_COLUMNS).join(", ")}.`,
     generation: (typed: string, message: string) => `Geração “${typed}”: ${message.toLowerCase()}`,
     version: (version: string, message: string) => `Versão “${version}”: ${message.toLowerCase()}`,
     vehicleRepeated: (vehicle: string) => `Veículo repetido: ${vehicle}.`,
@@ -135,6 +152,7 @@ export const CSV_MESSAGES = catalog(
     descriptionTooLong: `Description must have ${ITEM_DESCRIPTION_MAX} characters at most.`,
     position: "Position must be D, T or Ambos, or stay empty.",
     side: "Side must be LD, LE or Ambos, or stay empty.",
+    check: (typed) => `To check: “${typed}” is not a field. Use ${Object.values(CHECK_COLUMNS).join(", ")}.`,
     generation: (typed, message) => `Generation “${typed}”: ${message.charAt(0).toLowerCase()}${message.slice(1)}`,
     version: (version, message) => `Version “${version}”: ${message.charAt(0).toLowerCase()}${message.slice(1)}`,
     vehicleRepeated: (vehicle) => `Repeated vehicle: ${vehicle}.`,
@@ -249,12 +267,33 @@ export function csvExportName(day: Date): string {
 }
 
 /**
+ * Reads the check column of a row: the columns of the fields to check, separated by "|", ignoring case.
+ * @param text The column's value.
+ * @param errors The row's errors, added to for a name that isn't one of them.
+ * @param locale The language of the errors.
+ * @returns The fields to check, in their order.
+ */
+function csvChecks(text: string, errors: string[], locale: Locale): CheckField[] {
+  const named = text
+    .split("|")
+    .map((name) => name.trim())
+    .filter(Boolean);
+  const fields = named.map((name) => CHECK_FIELDS.find((field) => CHECK_COLUMNS[field] === name.toLowerCase()));
+  const unknown = named.find((_, index) => !fields[index]);
+  if (unknown) {
+    errors.push(CSV_MESSAGES[locale].check(unknown));
+  }
+  return CHECK_FIELDS.filter((field) => fields.includes(field));
+}
+
+/**
  * Builds the item of a row and checks it.
  * @param value Reads a column of the row, trimmed; empty when the file has no such column.
+ * @param checked Whether the file has the check column.
  * @param lists The lists the API keeps.
  * @returns The item as it would be saved, and why it can't be, if it can't.
  */
-function csvItem(value: (column: CsvColumn) => string, lists: ItemLists, locale: Locale): { item: ItemCreate; errors: string[] } {
+function csvItem(value: (column: CsvColumn) => string, checked: boolean, lists: ItemLists, locale: Locale): { item: ItemCreate; errors: string[] } {
   const messages = CSV_MESSAGES[locale];
   const formMessages = ITEM_FORM_MESSAGES[locale];
   const errors: string[] = [];
@@ -320,6 +359,7 @@ function csvItem(value: (column: CsvColumn) => string, lists: ItemLists, locale:
         location: value("location") && capitalizeFirst(value("location")),
         unitPriceCents: price ?? 0,
         color: value("color") ? colorText(value("color").trim()) : NOT_APPLICABLE,
+        ...(checked && { check: csvChecks(value("check"), errors, locale) }),
       },
     ],
   };
@@ -547,6 +587,7 @@ export function itemsCsv(items: readonly Item[], { photos }: { photos: boolean }
         side: item.side,
         material: item.material ?? "",
         description: item.description ?? "",
+        check: (brand.check ?? []).map((field) => CHECK_COLUMNS[field]).join(CSV_CHECK_SEPARATOR),
       };
       const row = CSV_COLUMNS.map((column) => cells[column]);
       return photos ? [...row, brand.photos.map((photo) => photo.url).join(CSV_PHOTO_SEPARATOR)] : row;
@@ -682,7 +723,7 @@ export function readItemsCsv(text: string, lists: ItemLists, locale: Locale): Cs
     /** Reads a column, the vehicles of a file of before from its brand and model columns. */
     const value = (column: CsvColumn) =>
       column === "vehicles" && legacy ? [cell("vehicle_brand"), cell("vehicle_model")].filter(Boolean).join(CSV_MODEL_SEPARATOR) : cell(column);
-    const { item, errors } = csvItem(value, lists, locale);
+    const { item, errors } = csvItem(value, columns.includes("check"), lists, locale);
     const group = value("item");
     /** Notes a code, or says it repeats, as the search compares codes (see codeKey): "CB4500" is "CB-4500". */
     const see = (code: string, originalOf?: string) => {

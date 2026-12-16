@@ -128,6 +128,9 @@ test("Shared: a section's rows follow the list's sort and stock status", () => {
   assert.deepEqual(layout(itemSections(stock, choices({ sort: { key: "name", dir: "asc" } }))), ["Seção 01: 2 1"]);
   assert.deepEqual(layout(itemSections(stock, choices({ sort: { key: "name", dir: "desc" } }))), ["Seção 01: 1 2"]);
   assert.deepEqual(layout(itemSections(stock, choices({ status: "out" }))), ["Seção 01: 1"]);
+  // Of an item with a brand to check and one without, only the first.
+  const belt = testItem({ name: "Correia", brands: [{ ...brand("3", "Seção 01"), check: ["code"] }, brand("4", "Seção 02")] });
+  assert.deepEqual(layout(itemSections([...stock, belt], choices({ status: "check" }))), ["Seção 01: 3"]);
 });
 
 // The number is the first run of digits; the swatch keeps its zeros, or shows the first letter, or a dash.

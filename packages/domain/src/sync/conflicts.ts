@@ -1,5 +1,6 @@
 import {
   capitalizeFirst,
+  CHECK_FIELDS,
   colorText,
   formatPrice,
   generationLabel,
@@ -11,6 +12,7 @@ import {
   type POSITIONS,
   type SIDES,
   vehicleLabel,
+  type CheckField,
   type Item,
   type ItemBrand,
   type ItemBrandCreate,
@@ -119,7 +121,7 @@ const EMPTY_VALUES: Partial<Record<SyncItemField, unknown>> = {
 };
 
 /** An item's values the conflicts look at, as the item routes send them. */
-export type ItemValues = Pick<Item, SyncItemField> & { brands: readonly Pick<ItemBrand, "id" | SyncBrandField>[] };
+export type ItemValues = Pick<Item, SyncItemField> & { brands: readonly Pick<ItemBrand, "id" | "check" | SyncBrandField>[] };
 /** Which side of a conflict to keep: the computer's, or the phone's. */
 export type ConflictSide = "theirs" | "mine";
 /** A conflict as the phone lists it, with what each choice keeps. */
@@ -209,13 +211,13 @@ function brandChanged(now: Pick<ItemBrand, SyncBrandField>, saw: Partial<Pick<It
 }
 
 /**
- * Writes a brand as an edit sends it, without its quantity, which it keeps.
+ * Writes a brand as an edit sends it, with its fields to check and without its quantity, which it keeps.
  * @param brand The brand, as the item routes send it.
  * @returns The brand as sent.
  */
-function brandBody(brand: Pick<ItemBrand, "id" | SyncBrandField>): ItemBrandCreate {
-  const { id, partBrand, code, color, location, unitPriceCents } = brand;
-  return { id, partBrand, code, color, location: location ?? "", unitPriceCents };
+function brandBody(brand: Pick<ItemBrand, "id" | "check" | SyncBrandField>): ItemBrandCreate {
+  const { id, partBrand, code, color, location, unitPriceCents, check } = brand;
+  return { id, partBrand, code, color, location: location ?? "", unitPriceCents, ...(check && { check }) };
 }
 
 /**
@@ -295,7 +297,7 @@ function mergeBrands(
       }
       continue;
     }
-    const kept: Record<string, unknown> = { ...brand };
+    const kept: Record<string, unknown> = { ...brand, ...(brand.check && { check: mergeChecks(now.check, brand.check, saw.check) }) };
     for (const field of SYNC_BRAND_FIELDS) {
       if (saw[field] === undefined) {
         continue;
@@ -326,6 +328,18 @@ function mergeBrands(
 }
 
 /**
+ * Merges a brand's fields to check: those the server holds, without the ones the phone confirmed and with the ones it
+ * marked, so a field confirmed on either side stays confirmed.
+ * @param now The server's.
+ * @param sent The phone's.
+ * @param saw What the phone saw.
+ * @returns The fields to check.
+ */
+function mergeChecks(now: readonly CheckField[] = [], sent: readonly CheckField[], saw: readonly CheckField[] = []): CheckField[] {
+  return CHECK_FIELDS.filter((field) => (sent.includes(field) === saw.includes(field) ? now.includes(field) : sent.includes(field)));
+}
+
+/**
  * Tells whether a phone's delete conflicts with the item as the server holds it: changed since the phone saw it, in a
  * field or a brand, its quantities aside. A delete without what the phone saw is taken as it is.
  * @param current The item as the server holds it.
@@ -351,7 +365,7 @@ export function deleteConflicts(current: ItemValues, seen: ItemSeen | undefined)
  * @returns Each brand's fields, by id.
  */
 function seenBrands(item: Item): NonNullable<ItemSeen["brands"]> {
-  return Object.fromEntries(item.brands.map((brand) => [brand.id, Object.fromEntries(SYNC_BRAND_FIELDS.map((field) => [field, brand[field]]))]));
+  return Object.fromEntries(item.brands.map((brand) => [brand.id, { ...Object.fromEntries(SYNC_BRAND_FIELDS.map((field) => [field, brand[field]])), ...(brand.check && { check: brand.check }) }]));
 }
 
 /**
@@ -365,7 +379,7 @@ export function seenOf(item: Item): ItemSeen {
 
 /**
  * Turns a saved form into an edit of the item as the phone shows it: only the fields it changes, with what the phone
- * saw of each, and the brands when the set changes (one added, removed, reordered or with a field changed), with what
+ * saw of each, and the brands when the set changes (one added, removed, reordered, or with a field or a mark to check changed), with what
  * the phone saw of each brand.
  * @param body The item as the form sends it, its kept brands without their quantity.
  * @param shown The item as the phone shows it.
@@ -385,7 +399,12 @@ export function editOf(body: ItemCreate, shown: Item): { changes: ItemUpdate; se
     body.brands.length !== shown.brands.length ||
     body.brands.some((brand, index) => {
       const before = brand.id === undefined ? undefined : held.get(brand.id);
-      return !before || shown.brands[index].id !== brand.id || SYNC_BRAND_FIELDS.some((field) => brandKey(field, brand[field]) !== brandKey(field, before[field]));
+      return (
+        !before ||
+        shown.brands[index].id !== brand.id ||
+        SYNC_BRAND_FIELDS.some((field) => brandKey(field, brand[field]) !== brandKey(field, before[field])) ||
+        (brand.check !== undefined && brand.check.join() !== (before.check ?? []).join())
+      );
     });
   if (brandsChanged) {
     changes.brands = body.brands;

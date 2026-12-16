@@ -8,6 +8,7 @@ import {
   type ListEntryChange,
   type VehicleModel,
 } from "./lists.ts";
+import { itemChecks } from "./itemChecks.ts";
 import { distinct, POSITION_CHOICES, SIDE_CHOICES } from "./itemForm.ts";
 import {
   generationLabel,
@@ -20,6 +21,7 @@ import {
   SIDE_NAMES,
   sortableOf,
   sortItems,
+  stockStatus,
   type Item,
   type ItemListQuery,
   type ItemListResponse,
@@ -373,7 +375,8 @@ export function itemListQuery(
  * Tells whether an item matches a list query, as the API's GET /items chooses its items (itemWhere in apps/api): the
  * search by name or any code (matchesSearch); each filter by any of its values, with "Ambos" fitting a specific
  * position or side; a vehicle brand, model, generation or version when any of the item's vehicles has it; a part brand, color or location
- * when any of its brands has it; and the status, out at zero or low from one up to the item's minimum.
+ * when any of its brands has it; and the status, out at zero, low from one up to the item's minimum, or to check when
+ * any of its brands has a field to check.
  * @param item The item.
  * @param query The list query, as itemListQuerySchema reads it.
  * @returns True when the item is one GET /items sends for the query.
@@ -384,7 +387,7 @@ export function itemMatchesQuery(item: Item, query: ItemListQuery): boolean {
     chosen.length === 0 || values.some((value) => value !== null && chosen.includes(value));
   const models = query.vehicleModel.flatMap((value) => splitVehicleModel(value) ?? []);
   const status =
-    query.status === "out" ? item.quantity === 0 : query.status === "low" ? item.quantity > 0 && item.quantity <= item.minQuantity : true;
+    !query.status || (query.status === "check" ? itemChecks(item).length > 0 : stockStatus(item.quantity, item.minQuantity) === query.status);
   return (
     (!query.q || matchesSearch(item, query.q)) &&
     any(query.category, [item.category]) &&

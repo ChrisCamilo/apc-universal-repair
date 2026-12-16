@@ -1,8 +1,9 @@
 import { compareNames, type Locale } from "../platform/locale/locale.ts";
 import { EMPTY_ITEM_FILTERS } from "./itemFilters.ts";
+import { rowChecks } from "./itemChecks.ts";
 import { INVENTORY_SCREEN_TEXTS } from "./inventoryTexts.ts";
 import { itemSections, SECTION_POSITIONS, sectionName, sectionTint, type ItemSection, type SectionRow } from "./itemSections.ts";
-import { NOT_APPLICABLE, type Item } from "./items.ts";
+import { NOT_APPLICABLE, type CheckField, type Item } from "./items.ts";
 
 // The sections printed as colored cards on A4 (docs/specs/inventory-by-section.md, "Cards, in detail"), as the web,
 // the desktop and the phone share them. A card holds a whole section, whatever the screen's search and filters, its
@@ -47,12 +48,24 @@ export type SectionCard = Pick<ItemSection, "key" | "name" | "label" | "color"> 
 export type SheetHeights = { sheet: number; tableHeader: number; blanks: number; continues: number; gap: number };
 
 /**
- * Writes what a row's cell holds on a card, as the screen does; a position or a color that doesn't apply leaves it empty.
+ * Writes what a row's cell holds on a card, as the screen does; a position or a color that doesn't apply leaves it
+ * empty, and a field to check has a "?" after it, alone when it is empty, so it reads in black and white.
  * @param row The row.
  * @param column The column.
- * @returns The cell's text.
+ * @returns The cell's text, e.g. "VKRP0168" or "VKRP0168 ?".
  */
-export function cardCell({ item, brand }: SectionRow, column: CardColumn): string {
+export function cardCell(row: SectionRow, column: CardColumn): string {
+  const value = cellValue(row, column);
+  return rowChecks(row).includes(column as CheckField) ? `${value} ?`.trim() : value;
+}
+
+/**
+ * Writes the value of a row's cell.
+ * @param row The row.
+ * @param column The column.
+ * @returns The value; empty when it doesn't apply.
+ */
+function cellValue({ item, brand }: SectionRow, column: CardColumn): string {
   switch (column) {
     case "name":
       return item.name;

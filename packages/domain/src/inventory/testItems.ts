@@ -33,7 +33,7 @@ function nextId(): string {
  * @returns A complete item.
  */
 export function testItem(fields: FlatItem = {}): Item {
-  const { brandId, brands, partBrand, code, color, location, unitPriceCents, photos, vehicleBrand, vehicleModel, firstYear, lastYear, version, vehicles, ...own } =
+  const { brandId, brands, partBrand, code, color, location, unitPriceCents, photos, check, vehicleBrand, vehicleModel, firstYear, lastYear, version, vehicles, ...own } =
     fields;
   const id = own.id ?? nextId();
   const made: ItemBrand[] = brands ?? [
@@ -46,6 +46,7 @@ export function testItem(fields: FlatItem = {}): Item {
       quantity: own.quantity ?? 1,
       unitPriceCents: unitPriceCents ?? 3990,
       photos: photos ?? [],
+      ...(check && { check }),
     },
   ];
   return {
