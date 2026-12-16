@@ -122,6 +122,7 @@ apps/desktop/
 apps/mobile/
 ├── .detoxrc.js                 # the app (the release APK and its test APK), the emulator, the Jest runner
 ├── android/app/src/androidTest/…/DetoxTest.kt   # the test APK's entry, which Detox runs the app from
+├── scripts/test-e2e.ts         # `test:e2e`: runs Detox, then closes the emulator it booted
 └── e2e/
     ├── jest.config.js          # Detox's Jest runner: one file at a time, 4 minutes per test
     ├── tsconfig.json           # typechecks e2e/ apart from the app (`pnpm typecheck`)
@@ -129,6 +130,7 @@ apps/mobile/
     │   ├── server.ts           # useTestServer(): the real API for a spec file, on HTTPS, with a seeded SQLite
     │   ├── computer.ts         # the server's computer: pairingInvite(), markTutorialSeen(), serverItems()…
     │   ├── device.ts           # launchFreshApp(): reduced motion and a fresh install; unsynced() for toasts
+    │   ├── step.ts             # step(): names a part of a test, and saves its screenshot when asked
     │   └── tags.ts             # tagged(): the TEST_TAGS at the end of a test's title
     ├── locators/               # the elements the specs find, one file per style-id scope:
     │   ├── common.ts           # button(), field(), toast(), tour()
@@ -201,8 +203,15 @@ Detox drives the phone app's release build on an Android emulator, through Jest 
 - **A fresh install for each login:** `launchFreshApp()` (`e2e/support/device.ts`) sets the emulator's animation scales to 0, which React Native reads as reduced motion, hides Android's "isn't responding" dialogs, which a newly booted emulator shows over the app, and opens the app as a new install. `logIn(server)` (`e2e/locators/auth.ts`) then pairs it by typing in the codes, as a phone without a camera does, for a user who has seen the tutorial: the Dashboard on the Inventory, as most tests start. The pairing spec starts from the connect screen instead.
 - **Elements through `e2e/locators/<scope>.ts`,** as the web E2E's: by the label Android reads out (`by.label`), then the text (`by.text`), then the style id (`by.id`) for what has neither, with no assertions. Android has a button's, a tab's, a header's and a toast's text in capitals, as their style shows it, so `button()` and `toast()` take the texts as the catalogs write them and match them in capitals. The texts come from the catalogs (`PHONE_TEXTS`, `INVENTORY_SCREEN_TEXTS`…), in the language the locator is given, Portuguese by default.
 - **A toast** shows on a timer, which Detox would wait out before looking: the step that shows it and the check run inside `unsynced()`, which turns Detox's wait off for them.
-- **Writing one:** the rules of [Writing a test](#writing-a-test) hold, with `Mobile:` as the prefix, the tags at the end of the title through `tagged()` ([Tags](#tags)), a spec per screen or flow named `<area>-<screen-or-flow>.e2e.ts`, and one test in English per screen. Jest runs the files one at a time (`maxWorkers: 1`), as there is one emulator.
-- **The emulator** is one of the tests' own, `APC_E2E` or the one `DETOX_AVD` names, which Detox boots when it isn't running. Detox uninstalls the app from it before each login, with its data, so it never runs on an emulator where the app holds real data ([Running the tests](#running-the-tests)).
+- **Steps:** a test is split into `step(title, run)` (`e2e/support/step.ts`), titled in English after what each checks, as the web's `test.step`. A failure starts with the step it broke in. With `--screenshots`, each step also saves the screen it ended on ([Running the tests](#running-the-tests)).
+- **Writing one:** the rules of [Writing a test](#writing-a-test) hold, with `Mobile:` as the prefix, the tags at the end of the title through `tagged()` ([Tags](#tags)), a spec per screen or flow named `<area>-<screen-or-flow>.e2e.ts`, and one test in English per screen. Jest runs the files one at a time (`maxWorkers: 1`), as there is one emulator. Besides them:
+  - **No fixed waits:** Detox already waits for the app to settle. For what takes longer, such as a sync, use `waitFor(…).withTimeout()` or `serverItemOnceSynced()`.
+  - **Check what reached the server,** not only the screen: the phone shows a change before it is sent, so a card alone doesn't prove it was saved.
+  - **Scroll to an element before tapping it,** with `waitFor(…).toBeVisible().whileElement(…).scroll()`: what fits on one emulator's screen is below the fold on a 360×780 one. Scroll to what a step checks too: `toHaveText()` and `toExist()` pass on an element off the screen, which the user doesn't see and the screenshot doesn't show; `toBeVisible()` doesn't.
+  - **Mind the keyboard,** which covers what is under it: a tap on a covered button lands on a key or on a suggestion, which changes the text typed. Close it first with `tapReturnKey()`. When a user couldn't reach the button either, the app is wrong, not the test.
+  - **Create the data through the API** (`e2e/support/computer.ts`) or take it from the seed, and go through the screens only for what the test checks.
+  - **Each file starts from a fresh install,** with its own server, and counts on nothing another file left.
+- **The emulator** is one of the tests' own, `APC_E2E` or the one `DETOX_AVD` names, which Detox boots when it isn't running. `test:e2e` (`apps/mobile/scripts/test-e2e.ts`) closes the one it booted, and leaves one that was already open. Detox uninstalls the app from it before each login, with its data, so it never runs on an emulator where the app holds real data ([Running the tests](#running-the-tests)).
 
 ### Tags
 
@@ -565,7 +574,7 @@ sdkmanager "system-images;android-37.0;google_apis;x86_64"
 avdmanager create avd --name APC_E2E --package "system-images;android-37.0;google_apis;x86_64" --device pixel_7
 ```
 
-Detox boots `APC_E2E`, or the AVD `DETOX_AVD` names. It uninstalls the app from it, with its data, before each login: never give it an emulator where the app holds real data. Build the APKs, the first time and after each change to the app, then run the suite; Detox boots the emulator when it isn't running, and shuts down the one it booted when it ends. The tests start their own API on free ports, so nothing has to run first, and they never reach a server on port 3333.
+Detox boots `APC_E2E`, or the AVD `DETOX_AVD` names. It uninstalls the app from it, with its data, before each login: never give it an emulator where the app holds real data. Build the APKs, the first time and after each change to the app, then run the suite; Detox boots the emulator when it isn't running. When the run ends, whether the tests pass, fail or are interrupted, `test:e2e` closes the emulator it booted, and leaves one that was already open. It warns when the APK is older than the app's code. The tests start their own API on free ports, so nothing has to run first, and they never reach a server on port 3333.
 
 ```bash
 pnpm --filter @apc/mobile build:e2e
@@ -573,6 +582,12 @@ pnpm --filter @apc/mobile build:e2e
 
 ```bash
 pnpm --filter @apc/mobile test:e2e
+```
+
+The options after it are Detox's and Jest's: a file (`e2e/catalog.e2e.ts`), or the tests whose title has a text (`-t "a brand"`). `--screenshots` is the script's own: each step saves the screen it ended on in `apps/mobile/artifacts/steps/<test>/<number> <step>.png`, a failed one with `(failed)` in its name. The folder holds the last run only.
+
+```bash
+pnpm --filter @apc/mobile test:e2e --screenshots
 ```
 
 ### Screenshot tests
@@ -647,7 +662,7 @@ writes references of that system (`-win32.png`, `-darwin.png`) on its first run 
 
   To keep one of a test that passes, pass `--trace on`.
 - **Desktop:** Playwright's screenshot captures the app's windows, but its `trace.zip` holds only the test's steps. So `launchApp` records each app the test opened by the same `trace` option, in `trace-1.zip`, `trace-2.zip`…, attached to the test. An app's trace is saved as it closes, through the test's `app.close()` or once the test ends; an app that quits some other way has none.
-- **Phone:** Detox prints each test and its failure in the terminal. With `--record-logs failing --take-screenshots failing --record-videos failing --artifacts-location <folder>` it keeps the app's log, a screenshot and a recording of each failed test in that folder, as CI does: the *Android* workflow's `e2e` job, which runs when the workflow is run by hand and before every release, a failure stopping the release (pull requests skip it), uploads them in the `android-e2e-artifacts` artifact when a test fails, kept 7 days. On Windows Detox can't save them, as it names their folders with ✓ and ✗, which `adb pull` can't write there.
+- **Phone:** Detox prints each test and its failure in the terminal. With `--record-logs failing --take-screenshots failing --record-videos failing --artifacts-location <folder>` it keeps the app's log, a screenshot and a recording of each failed test in that folder, as CI does: the *Android* workflow's `e2e` job, which runs when the workflow is run by hand and before every release, a failure stopping the release (pull requests skip it), uploads them in the `android-e2e-artifacts` artifact when a test fails, kept 7 days. On Windows Detox can't save them, as it names their folders with ✓ and ✗, which `adb pull` can't write there: run with `--screenshots` instead, which saves each step's screen on any system ([Running the tests](#running-the-tests)).
 - **On CI** the `github` reporter puts each failure on the pull request's lines, and the HTML report is uploaded when the job fails, kept 7 days:
 
   | Workflow | Suite | Artifact |
@@ -792,6 +807,7 @@ apps/desktop/
 apps/mobile/
 ├── .detoxrc.js                 # o app (o APK de release e o APK de teste), o emulador, o runner do Jest
 ├── android/app/src/androidTest/…/DetoxTest.kt   # a entrada do APK de teste, de onde o Detox roda o app
+├── scripts/test-e2e.ts         # `test:e2e`: roda o Detox e depois fecha o emulador que ele ligou
 └── e2e/
     ├── jest.config.js          # o runner do Jest do Detox: um arquivo por vez, 4 minutos por teste
     ├── tsconfig.json           # checa os tipos do e2e/ à parte do app (`pnpm typecheck`)
@@ -799,6 +815,7 @@ apps/mobile/
     │   ├── server.ts           # useTestServer(): a API de verdade para uma spec, em HTTPS, com um SQLite semeado
     │   ├── computer.ts         # o computador do servidor: pairingInvite(), markTutorialSeen(), serverItems()…
     │   ├── device.ts           # launchFreshApp(): movimento reduzido e uma instalação nova; unsynced() para toasts
+    │   ├── step.ts             # step(): dá nome a uma parte do teste, e salva o screenshot dela quando pedido
     │   └── tags.ts             # tagged(): as TEST_TAGS no fim do título de um teste
     ├── locators/               # os elementos que as specs encontram, um arquivo por escopo de style id:
     │   ├── common.ts           # button(), field(), toast(), tour()
@@ -871,8 +888,15 @@ O Detox move o build de release do app do celular num emulador Android, pelo Jes
 - **Uma instalação nova a cada login:** o `launchFreshApp()` (`e2e/support/device.ts`) põe as escalas de animação do emulador em 0, que o React Native lê como movimento reduzido, esconde os diálogos "não está respondendo" do Android, que um emulador recém-ligado mostra por cima do app, e abre o app como uma instalação nova. O `logIn(server)` (`e2e/locators/auth.ts`) então o pareia digitando os códigos, como um celular sem câmera faz, para um usuário que já viu o tutorial: o Dashboard no Estoque, como a maioria dos testes começa. A spec do pareamento começa da tela de conexão.
 - **Elementos pelo `e2e/locators/<escopo>.ts`,** como os do E2E da web: pelo rótulo que o Android lê (`by.label`), depois pelo texto (`by.text`), depois pelo style id (`by.id`) para o que não tem nenhum dos dois, sem asserções. O Android guarda o texto de um botão, de uma aba, de um cabeçalho e de um toast em maiúsculas, como o estilo deles mostra, então o `button()` e o `toast()` recebem os textos como os catálogos os escrevem e os procuram em maiúsculas. Os textos vêm dos catálogos (`PHONE_TEXTS`, `INVENTORY_SCREEN_TEXTS`…), no idioma que o locator recebe, português por padrão.
 - **Um toast** aparece por um tempo marcado num timer, que o Detox esperaria acabar antes de olhar: o passo que o mostra e a conferência rodam dentro do `unsynced()`, que desliga a espera do Detox para eles.
-- **Escrevendo um:** valem as regras de [Escrevendo um teste](#escrevendo-um-teste), com `Mobile:` como prefixo, as tags no fim do título pelo `tagged()` ([Tags](#tags)), uma spec por tela ou fluxo chamada `<área>-<tela-ou-fluxo>.e2e.ts` e um teste em inglês por tela. O Jest roda os arquivos um por vez (`maxWorkers: 1`), já que há um emulador.
-- **O emulador** é um só dos testes, o `APC_E2E` ou o que o `DETOX_AVD` nomeia, que o Detox liga quando ele não está rodando. O Detox desinstala o app dele antes de cada login, com os dados, então ele nunca roda num emulador em que o app guarda dados de verdade ([Rodando os testes](#rodando-os-testes)).
+- **Passos:** um teste é dividido em `step(título, parte)` (`e2e/support/step.ts`), com títulos em inglês que dizem o que cada um confere, como o `test.step` da web. Uma falha começa pelo passo em que quebrou. Com `--screenshots`, cada passo também salva a tela em que terminou ([Rodando os testes](#rodando-os-testes)).
+- **Escrevendo um:** valem as regras de [Escrevendo um teste](#escrevendo-um-teste), com `Mobile:` como prefixo, as tags no fim do título pelo `tagged()` ([Tags](#tags)), uma spec por tela ou fluxo chamada `<área>-<tela-ou-fluxo>.e2e.ts` e um teste em inglês por tela. O Jest roda os arquivos um por vez (`maxWorkers: 1`), já que há um emulador. Além delas:
+  - **Nenhuma espera fixa:** o Detox já espera o app se acalmar. Para o que demora mais, como uma sincronização, use o `waitFor(…).withTimeout()` ou o `serverItemOnceSynced()`.
+  - **Confira o que chegou ao servidor,** não só a tela: o celular mostra uma mudança antes de mandá-la, então o cartão sozinho não prova que ela foi salva.
+  - **Role até um elemento antes de tocar nele,** com `waitFor(…).toBeVisible().whileElement(…).scroll()`: o que cabe na tela de um emulador fica abaixo da dobra num de 360×780. Role também até o que um passo confere: o `toHaveText()` e o `toExist()` passam com um elemento fora da tela, que o usuário não vê e o screenshot não mostra; o `toBeVisible()` não.
+  - **Cuidado com o teclado,** que cobre o que está embaixo dele: um toque num botão coberto cai numa tecla ou numa sugestão, que muda o texto digitado. Feche-o antes com `tapReturnKey()`. Quando um usuário também não alcançaria o botão, o errado é o app, não o teste.
+  - **Crie os dados pela API** (`e2e/support/computer.ts`) ou use os do seed, e passe pelas telas só para o que o teste confere.
+  - **Cada arquivo começa de uma instalação nova,** com um servidor próprio, e não conta com nada que outro arquivo deixou.
+- **O emulador** é um só dos testes, o `APC_E2E` ou o que o `DETOX_AVD` nomeia, que o Detox liga quando ele não está rodando. O `test:e2e` (`apps/mobile/scripts/test-e2e.ts`) fecha o que ele ligou, e deixa um que já estava aberto. O Detox desinstala o app dele antes de cada login, com os dados, então ele nunca roda num emulador em que o app guarda dados de verdade ([Rodando os testes](#rodando-os-testes)).
 
 ### Tags
 
@@ -1234,7 +1258,7 @@ sdkmanager "system-images;android-37.0;google_apis;x86_64"
 avdmanager create avd --name APC_E2E --package "system-images;android-37.0;google_apis;x86_64" --device pixel_7
 ```
 
-O Detox liga o `APC_E2E`, ou o AVD que o `DETOX_AVD` nomeia. Ele desinstala o app dele, com os dados, antes de cada login: nunca lhe dê um emulador em que o app guarda dados de verdade. Gere os APKs, na primeira vez e depois de cada mudança no app, e rode a suíte; o Detox liga o emulador quando ele não está rodando, e desliga o que ligou quando termina. Os testes sobem a própria API em portas livres, então nada precisa rodar antes, e eles nunca alcançam um servidor na porta 3333.
+O Detox liga o `APC_E2E`, ou o AVD que o `DETOX_AVD` nomeia. Ele desinstala o app dele, com os dados, antes de cada login: nunca lhe dê um emulador em que o app guarda dados de verdade. Gere os APKs, na primeira vez e depois de cada mudança no app, e rode a suíte; o Detox liga o emulador quando ele não está rodando. Quando a execução termina, com os testes passando, falhando ou interrompidos, o `test:e2e` fecha o emulador que ela ligou, e deixa um que já estava aberto. Ele avisa quando o APK é mais antigo que o código do app. Os testes sobem a própria API em portas livres, então nada precisa rodar antes, e eles nunca alcançam um servidor na porta 3333.
 
 ```bash
 pnpm --filter @apc/mobile build:e2e
@@ -1242,6 +1266,12 @@ pnpm --filter @apc/mobile build:e2e
 
 ```bash
 pnpm --filter @apc/mobile test:e2e
+```
+
+As opções depois dele são do Detox e do Jest: um arquivo (`e2e/catalog.e2e.ts`), ou os testes com um texto no título (`-t "a brand"`). `--screenshots` é do próprio script: cada passo salva a tela em que terminou em `apps/mobile/artifacts/steps/<teste>/<número> <passo>.png`, e o que falhou leva `(failed)` no nome. A pasta guarda só a última execução.
+
+```bash
+pnpm --filter @apc/mobile test:e2e --screenshots
 ```
 
 ### Testes de screenshot
@@ -1316,7 +1346,7 @@ grava referências daquele sistema (`-win32.png`, `-darwin.png`) na primeira exe
 
   Para guardar o de um teste que passa, passe `--trace on`.
 - **Desktop:** o screenshot do Playwright captura as janelas do app, mas o `trace.zip` dele só tem os passos do teste. Então o `launchApp` grava cada app que o teste abriu, pela mesma opção `trace`, em `trace-1.zip`, `trace-2.zip`…, anexados ao teste. O trace de um app é salvo quando ele fecha, pelo `app.close()` do teste ou quando o teste termina; um app que sai de outro jeito fica sem.
-- **Celular:** o Detox mostra cada teste e a falha dele no terminal. Com `--record-logs failing --take-screenshots failing --record-videos failing --artifacts-location <pasta>` ele guarda o log do app, um screenshot e uma gravação de cada teste que falhou nessa pasta, como o CI faz: o job `e2e` do workflow *Android*, que roda quando o workflow é rodado à mão e antes de cada release, e uma falha para a release (os pull requests o pulam), os envia no artefato `android-e2e-artifacts` quando um teste falha, guardado por 7 dias. No Windows o Detox não consegue salvá-los, porque nomeia as pastas deles com ✓ e ✗, que o `adb pull` não consegue gravar lá.
+- **Celular:** o Detox mostra cada teste e a falha dele no terminal. Com `--record-logs failing --take-screenshots failing --record-videos failing --artifacts-location <pasta>` ele guarda o log do app, um screenshot e uma gravação de cada teste que falhou nessa pasta, como o CI faz: o job `e2e` do workflow *Android*, que roda quando o workflow é rodado à mão e antes de cada release, e uma falha para a release (os pull requests o pulam), os envia no artefato `android-e2e-artifacts` quando um teste falha, guardado por 7 dias. No Windows o Detox não consegue salvá-los, porque nomeia as pastas deles com ✓ e ✗, que o `adb pull` não consegue gravar lá: rode com `--screenshots`, que salva a tela de cada passo em qualquer sistema ([Rodando os testes](#rodando-os-testes)).
 - **No CI** o reporter `github` marca cada falha nas linhas do pull request, e o relatório HTML é enviado quando o job falha, guardado por 7 dias:
 
   | Workflow | Suíte | Artefato |
