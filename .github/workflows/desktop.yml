@@ -27,7 +27,8 @@ on:
 
 jobs:
   smoke:
-    if: github.event_name == 'pull_request'
+    # Skipped when Dependabot started the run: see "Dependabot's pull requests" in AGENTS.md.
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
     runs-on: windows-latest
     permissions:
       contents: read
@@ -64,7 +65,8 @@ jobs:
   # An update from the latest release to this build, on the pull requests that change what an update depends on: the
   # installer, the migrations, the desktop's config and database setup, or this test. The others skip its steps.
   update:
-    if: github.event_name == 'pull_request'
+    # Skipped when Dependabot started the run: see "Dependabot's pull requests" in AGENTS.md.
+    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
     runs-on: windows-latest
     permissions:
       contents: read
