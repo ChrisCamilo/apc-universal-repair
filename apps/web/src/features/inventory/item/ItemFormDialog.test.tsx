@@ -1208,6 +1208,23 @@ test('Web: changing a field to check in the form confirms it', async () => {
   expect((sent(fetch).body as ItemCreate).brands.map((brand) => brand.check)).toEqual([['location'], ['color']])
 })
 
+// At the smallest phone, opens the form of an item with a long location to check and checks its brand's fields are one a
+// line, the location whole beside its "Conferir", and stay so once it is typed over and the mark goes.
+test('Web: on a phone a value to check fits beside its mark in the form', async () => {
+  await page.viewport(MIN_MOBILE_WIDTH, MIN_MOBILE_HEIGHT)
+  const [first, second] = BELT.brands
+  const screen = await render(<Sample item={{ ...BELT, brands: [{ ...first, location: 'Seção 10' }, second] }} />)
+  const location = screen.getByRole('group', { name: 'Marca 1' }).getByRole('textbox', { name: 'Local' })
+  const color = screen.getByRole('group', { name: 'Marca 1' }).getByRole('textbox', { name: 'Cor' })
+  await expect.element(location).toHaveAccessibleDescription('Conferir')
+  const input = location.element() as HTMLInputElement
+  expect(input.scrollWidth).toBeLessThanOrEqual(input.clientWidth)
+  expect(input.getBoundingClientRect().top).toBeGreaterThan(color.element().getBoundingClientRect().bottom)
+  await location.fill('Seção 12')
+  await expect.element(location).not.toHaveAccessibleDescription()
+  expect(input.getBoundingClientRect().top).toBeGreaterThan(color.element().getBoundingClientRect().bottom)
+})
+
 // At the smallest phone, opens the details and checks the item's own field to check has its row under the name and each
 // brand's has its own in its card, every "Conferido" 44px tall and inside the screen, and that confirming one takes its
 // row out.

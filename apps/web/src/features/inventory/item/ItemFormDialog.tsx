@@ -797,7 +797,7 @@ export function ItemFormDialog({
                 // The tutorial points at the first brand's code and quantity.
                 const tour = (field: string) => (index === 0 ? field : undefined)
                 return (
-                  <div key={brand.id ?? `new-${index}`} role="group" aria-label={names.section} className={classes.brand()} data-testid={ids.brand}>
+                  <div key={brand.id ?? `new-${index}`} role="group" aria-label={names.section} className={classes.brand({ checked: brand.check !== undefined })} data-testid={ids.brand}>
                     <div className={classes.brandHead()} data-testid={ids.brandHead}>
                       <Heading level={4}>{names.section}</Heading>
                       {form.brands.length > 1 && (
