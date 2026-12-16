@@ -28,4 +28,4 @@ Make the edits with the Edit tool and check the file keeps CRLF (`file README.md
 
 ## 3. Commit and open the PR
 
-Branch `docs/readme-update-progress` (or a date suffix). Commits by section, each with both languages, e.g. `docs: List … in the README features`, `docs: Update the README status to the epics' state`. Use the `apc-pr` skill for staging and the PR.
+Called from a release (the apc-release skill), commit on the release's branch, whose PR carries the change. Otherwise, branch `docs/readme-update-progress` (or a date suffix). Commits by section, each with both languages, e.g. `docs: List … in the README features`, `docs: Update the README status to the epics' state`. Use the `apc-pr` skill for staging and the PR.

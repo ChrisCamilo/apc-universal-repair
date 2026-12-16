@@ -50,4 +50,4 @@ Make the edits with the Edit tool; both files are CRLF (`file README.md docs/sit
 
 ## 4. Commit and open the PR
 
-Branch `docs/qa-numbers-<date>`. One commit per file: `docs: Update the README's test numbers from CI's latest runs`, `docs: Show CI's latest test numbers and coverage on the QA page`. Use the apc-pr skill for the PR.
+Called from a release (the apc-release skill), commit on the release's branch, whose PR carries the change. Otherwise, branch `docs/qa-numbers-<date>`. One commit per file: `docs: Update the README's test numbers from CI's latest runs`, `docs: Show CI's latest test numbers and coverage on the QA page`. Use the apc-pr skill for the PR.
