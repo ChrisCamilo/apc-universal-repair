@@ -1,6 +1,6 @@
 ---
 name: apc-release
-description: Prepare a new version of APC Universal Repair (desktop app, API and phone app) - bump the versions, write the bilingual release notes and open the release PR - and, when the user asks to generate and publish it ("gerar e publicar uma nova release"), also fix whatever fails, merge the PRs once their CI passes and run the Desktop workflow that creates the GitHub release. Use when the user asks to release, cut, bump, generate or publish a version of APC.
+description: Prepare a new version of APC Universal Repair (desktop app, API and phone app) - bump the versions, write the bilingual release notes, update the README's progress and the QA numbers and open the release PR - and, when the user asks to generate and publish it ("gerar e publicar uma nova release"), also fix whatever fails, merge the PRs once their CI passes and run the Desktop workflow that creates the GitHub release. Use when the user asks to release, cut, bump, generate or publish a version of APC.
 ---
 
 # Releasing APC
@@ -9,8 +9,8 @@ description: Prepare a new version of APC Universal Repair (desktop app, API and
 
 How far to go depends on what the user asked:
 
-- **Prepare** ("faça a release 0.9.3", "prepare a version"): steps 1 to 7. Merging and publishing stay the user's: never merge, run the Desktop workflow or create a GitHub release yourself.
-- **Generate and publish** ("gerar e publicar uma nova release"): steps 1 to 6, then "Publishing" below. That request authorizes the whole flow: the PRs it opens are merged once their CI passes, and the Desktop workflow is run. Anything outside it still asks first: an installer test on the user's Windows (apc-installer), deleting a release or a tag, a version the user didn't ask for.
+- **Prepare** ("faça a release 0.9.3", "prepare a version"): steps 1 to 8. Merging and publishing stay the user's: never merge, run the Desktop workflow or create a GitHub release yourself.
+- **Generate and publish** ("gerar e publicar uma nova release"): steps 1 to 7, then "Publishing" below. That request authorizes the whole flow: the PRs it opens are merged once their CI passes, and the Desktop workflow is run. Anything outside it still asks first: an installer test on the user's Windows (apc-installer), deleting a release or a tag, a version the user didn't ask for.
 
 ## Preparing
 
@@ -23,8 +23,9 @@ How far to go depends on what the user asked:
    - `**Android:** the installed app says when this version is out and opens its APK, \`apc-universal-repair-<x.y.z>.apk\`. To install from scratch, open that file on the phone.` The release carries the APK only when the upload key is in the secrets (the last release's files show it); leave this line out otherwise.
    - `### What's new` / `### Novidades` and `### Fixes` / `### Correções`, each bullet a bold one-line summary with its issue number, then what the user sees, in plain words.
    Commit: `docs: Add the release notes of <x.y.z>`.
-6. **Push and open the PR,** titled `Release <x.y.z>`, ending with the Claude Code attribution line, and check it as the apc-pr skill does. Its body has an `## Exploratory sessions` section: one `### <charter>` for each area step 3 found changed, taken from the charters on the QA page (`CHARTERS` in `docs/site/qa.html`: installed desktop, phone and pairing, offline and sync, real CSV, catalog tree, visual pass, keyboard and screen reader), with its mission and timebox and the notes left for the session. The sessions run on the installed app and real phones, so they are the user's: never fill in notes for a session nobody ran.
-7. **Tell the user the next steps:** the sessions the PR lists, their notes pasted under each charter (the QA page's *Copy as Markdown*); then the merge and *Actions → Desktop → Run workflow* on `main`, which builds, smoke-tests, runs the phone E2E on an emulator and creates the release `v<x.y.z>`; then the device checks below.
+6. **Update the README's progress and the QA numbers** on this branch, with the apc-readme-progress skill, then the apc-qa-numbers one. Their commits go in the release PR, and what is already up to date gets no commit. Skip this step in a patch release for an `S1`, so it doesn't hold the fix up.
+7. **Push and open the PR,** titled `Release <x.y.z>`, ending with the Claude Code attribution line, and check it as the apc-pr skill does. Its body has an `## Exploratory sessions` section: one `### <charter>` for each area step 3 found changed, taken from the charters on the QA page (`CHARTERS` in `docs/site/qa.html`: installed desktop, phone and pairing, offline and sync, real CSV, catalog tree, visual pass, keyboard and screen reader), with its mission and timebox and the notes left for the session. The sessions run on the installed app and real phones, so they are the user's: never fill in notes for a session nobody ran.
+8. **Tell the user the next steps:** the sessions the PR lists, their notes pasted under each charter (the QA page's *Copy as Markdown*); then the merge and *Actions → Desktop → Run workflow* on `main`, which builds, smoke-tests, runs the phone E2E on an emulator and creates the release `v<x.y.z>`; then the device checks below.
 
 Keep each file's line endings (most are CRLF) and check `git diff` before committing.
 

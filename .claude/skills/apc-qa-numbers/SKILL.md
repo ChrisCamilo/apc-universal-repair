@@ -21,11 +21,11 @@ CI and Pages from main's latest green run; Desktop from the latest pull request 
 ## 2. Read the numbers from the logs
 
 ```bash
-gh run view <run-id> --log | sed -E 's/\x1b\[[0-9;]*m//g' > <scratchpad>/ci.log
+gh run view <run-id> --log | sed -E 's/(\x1b|\^\[)\[[0-9;]*m//g' > <scratchpad>/ci.log
 grep -nE "group\]@apc|ℹ (tests|skipped) |Tests  [0-9]+ passed|Tests: |^.*Z +[0-9]+ (passed|skipped|flaky)" <scratchpad>/ci.log
 ```
 
-The log is colored: strip the escapes before searching. Turbo replays a cached package's log, so every package's totals are there even when it didn't change.
+The log is colored: strip the escapes before searching, which some versions of `gh` write out as the text `^[`. Turbo replays a cached package's log, so every package's totals are there even when it didn't change.
 
 | Layer | Where in the log | Line |
 |---|---|---|
@@ -50,4 +50,4 @@ Make the edits with the Edit tool; both files are CRLF (`file README.md docs/sit
 
 ## 4. Commit and open the PR
 
-Branch `docs/qa-numbers-<date>`. One commit per file: `docs: Update the README's test numbers from CI's latest runs`, `docs: Show CI's latest test numbers and coverage on the QA page`. Use the apc-pr skill for the PR.
+Called from a release (the apc-release skill), commit on the release's branch, whose PR carries the change. Otherwise, branch `docs/qa-numbers-<date>`. One commit per file: `docs: Update the README's test numbers from CI's latest runs`, `docs: Show CI's latest test numbers and coverage on the QA page`. Use the apc-pr skill for the PR.
