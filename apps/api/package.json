@@ -48,7 +48,7 @@
     "@fastify/swagger": "^9.9.6",
     "@fastify/swagger-ui": "^6.1.5",
     "@types/better-sqlite3": "^9.6.0",
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
     "prisma": "^7.10.1",
     "selfsigned": "^5.5.0",
