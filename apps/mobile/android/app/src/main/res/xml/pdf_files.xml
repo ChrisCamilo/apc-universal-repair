@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- The only folder the share sheet's apps read from: the PDF being shared (see PdfFileModule.kt). -->
-<paths>
-    <cache-path name="pdf" path="pdf/" />
-</paths>
