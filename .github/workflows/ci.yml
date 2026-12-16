@@ -139,7 +139,8 @@ jobs:
     name: migrations (${{ matrix.database.name }})
     services:
       postgres:
-        image: postgres:18
+        # Docker's official image, from its copy on Amazon: Docker Hub limits how often GitHub's machines download.
+        image: public.ecr.aws/docker/library/postgres:18
         env:
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: apc_universal_repair
