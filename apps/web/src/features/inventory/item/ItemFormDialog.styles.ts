@@ -11,7 +11,8 @@ import { recipe, tv } from '../../../styles/tv.ts'
 // line's trash sits in a cell as tall as a field's frame, centered on it. A phone's details share the bottom between
 // Duplicar and Editar, and a phone's form, as in the Novo item mockup, has its fields in one column 16px apart, each
 // brand a raised card in two columns, its heading, photos, part brand and code across both, "Adicionar marca" across
-// the width, and "Salvar item" across the bottom.
+// the width, and "Salvar item" across the bottom. A brand opened with a field to check has every field across both,
+// so a value and its "Conferir" fit in it, and they stay so as the marks go.
 
 /** The item form: its fields grid, the labeled choices, the brands' sections and their photos' cells. */
 export const itemFormDialog = recipe(
@@ -56,8 +57,11 @@ export const itemFormDialog = recipe(
           add: 'flex',
         },
       },
+      // A brand with a field to check.
+      checked: { true: {}, false: {} },
     },
-    defaultVariants: { phone: false },
+    compoundVariants: [{ phone: true, checked: true, class: { brand: '*:col-span-2' } }],
+    defaultVariants: { phone: false, checked: false },
   }),
   {
     base: '',

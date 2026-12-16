@@ -3,6 +3,7 @@ import { cubeIcon, ICON_SIZES, type IconShape } from '@apc/tokens/icons'
 import { shownRows, type ShownRow } from '@apc/ui-spec/table'
 import { nextSort, sortFromValue, sortOptions, sortValue, type Sort } from '@apc/domain/list-query'
 import { dataTable, rowAction, tableThumbnail, tableTitle } from './DataTable.styles.ts'
+import { CheckValue } from '../CheckMark/CheckMark.tsx'
 import { Icon } from '../Icon/Icon.tsx'
 import { Select } from '../Select/Select.tsx'
 import { Label } from '../Typography/Typography.tsx'
@@ -89,6 +90,8 @@ type TableTitleProps = {
   code: string
   /** What the columns left off a phone card say, shown only on the card, e.g. "Freios · Cobreq · A-2". */
   details?: string
+  /** What of the row is still to check: the line that names it, and whether its title and its code are part of it. */
+  check?: { note: string; title?: boolean; code?: boolean }
 }
 type TableThumbnailProps = {
   /** Photo URL; without one the thumbnail shows a placeholder icon. */
@@ -314,19 +317,24 @@ export function TableThumbnail({ src, label, onOpen }: TableThumbnailProps) {
   )
 }
 
-export function TableTitle({ title, code, details }: TableTitleProps) {
+export function TableTitle({ title, code, details, check }: TableTitleProps) {
   const { classes, ids } = tableTitle()
   return (
     <span className={classes.base()} data-testid={ids.base}>
       <b className={classes.title()} data-testid={ids.title}>
-        {title}
+        <CheckValue check={Boolean(check?.title)}>{title}</CheckValue>
       </b>
       <code className={classes.code()} data-testid={ids.code}>
-        {code}
+        <CheckValue check={Boolean(check?.code)}>{code}</CheckValue>
       </code>
       {details && (
         <span className={classes.details()} data-testid={ids.details}>
           {details}
+        </span>
+      )}
+      {check && (
+        <span className={classes.check()} data-testid={ids.check}>
+          {check.note}
         </span>
       )}
     </span>

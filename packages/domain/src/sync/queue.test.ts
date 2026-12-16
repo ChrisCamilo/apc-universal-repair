@@ -4,7 +4,8 @@ import { itemFormBody, itemFormOf } from "../inventory/itemForm.ts";
 import type { Item } from "../inventory/items.ts";
 import { testItem } from "../inventory/testItems.ts";
 import { applyChanges, copyItems, copyLists, emptyCopy, type SyncCopy } from "./copy.ts";
-import { conflictNotice, conflictsNotice, itemOperations, refusedNotice, sentOperation, waitingNotice, withQueue, type QueuedOperation } from "./queue.ts";
+import { mergeEdit } from "./conflicts.ts";
+import { confirmOperation, conflictNotice, conflictsNotice, itemOperations, refusedNotice, sentOperation, waitingNotice, withQueue, type QueuedOperation } from "./queue.ts";
 import { syncPageOf } from "./testSync.ts";
 
 // The changes a phone keeps to send, applied over its copy of the server's rows as the server would apply them: a new
@@ -115,6 +116,27 @@ test("Shared: an edit sends its stock change as a move, and shows over the copy"
     ],
   );
   assert.equal(item.brands[0].photos.length, 1);
+});
+
+// Confirms two fields to check one after the other, as the phone shows the item after each, and checks each is an edit of
+// the brands alone that leaves every other value as it was, the copy loses both marks, and a
+// field the computer changed meanwhile keeps its value, with no conflict.
+test("Shared: a field confirmed on the phone takes only its mark off", () => {
+  const [brand] = HELD.brands;
+  const marked: Item = { ...HELD, brands: [{ ...brand, color: "PRETO FOSCO", check: ["name", "code", "location"] }] };
+  const first = confirmOperation(marked, brand.id, "code", { id: ids()(), at: AT });
+  const [shown] = copyItems(withQueue(copyOf([marked]), [first]));
+  const [before] = copyItems(copyOf([marked]));
+  assert.deepEqual(shown, { ...before, updatedAt: shown.updatedAt, brands: [{ ...before.brands[0], check: ["name", "location"] }] });
+  const second = confirmOperation(shown, brand.id, "name", { id: "20000000-0000-4000-8000-000000000001", at: AT });
+  assert.deepEqual(copyItems(withQueue(copyOf([marked]), [first, second]))[0].brands[0].check, ["location"]);
+
+  assert.ok(first.type === "updateItem");
+  assert.deepEqual([Object.keys(first.changes), first.label], [["brands"], "Pastilha de freio"]);
+  const changed: Item = { ...marked, brands: [{ ...marked.brands[0], unitPriceCents: 12000, check: ["code", "location"] }] };
+  const merged = mergeEdit(changed, first.changes, first.seen);
+  assert.deepEqual(merged.conflicts, []);
+  assert.deepEqual([merged.changes.brands?.[0].unitPriceCents, merged.changes.brands?.[0].check], [12000, ["location"]]);
 });
 
 // Takes out more than a brand has, deletes another item, and moves the stock of an item that isn't there, and checks the

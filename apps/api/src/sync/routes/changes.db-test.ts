@@ -145,9 +145,9 @@ function assertInOrder(changes: SyncChange[]) {
   }
 }
 
-// Creates an item with new list names and a photo, edits it, then deletes it, reading the feed from the cursor before
-// each step: the creation sends the new entries before the item, the edit sends the item as it became, and the
-// deletion sends the item, its brand and its photo with no row, each after the cursor and in order.
+// Creates an item with new list names and a photo, edits it, marks its brand's fields to check, then deletes it,
+// reading the feed from the cursor before each step: the creation sends the new entries before the item, the edit sends
+// the item as it became, the marks come with the brand, and the deletion sends the item, its brand and its photo with no row, each after the cursor and in order.
 test("API: an item's creation, edit and deletion reach the feed after the cursor, in order", async () => {
   const start = await cursorNow();
   const item = await createItem("FD-1");
@@ -164,6 +164,8 @@ test("API: an item's creation, edit and deletion reach the feed after the cursor
   assert.ok(sentPhoto?.row?.url.startsWith(`/photos/${RUN}.webp?`), JSON.stringify(sentPhoto));
   assert.ok(kinds.includes(`itemBrand ${brand.id}`), kinds.join("\n"));
 
+  assert.equal(lastOf(created.changes, "itemBrand", brand.id)?.row?.check, undefined);
+
   const edited = await call("PATCH", `/items/${item.id}`, { name: `Farol novo ${RUN}`, originalCodes: [`OEM-${RUN}`] });
   assert.equal(edited.statusCode, 200, edited.body);
   const afterEdit = await allAfter(created.cursor);
@@ -171,8 +173,13 @@ test("API: an item's creation, edit and deletion reach the feed after the cursor
   assert.deepEqual([editedItem?.id, editedItem?.row?.name, editedItem?.row?.originalCodes], [item.id, `Farol novo ${RUN}`, [`OEM-${RUN}`]]);
   assert.equal(afterEdit.changes.filter((change) => change.kind === "item").length, 1);
 
+  const marked = { id: brand.id, partBrand: brand.partBrand, code: brand.code, unitPriceCents: brand.unitPriceCents, check: ["code", "color"] };
+  assert.equal((await call("PATCH", `/items/${item.id}`, { brands: [marked] })).statusCode, 200);
+  const afterMark = await allAfter(afterEdit.cursor);
+  assert.deepEqual(lastOf(afterMark.changes, "itemBrand", brand.id)?.row?.check, ["code", "color"]);
+
   assert.equal((await call("DELETE", `/items/${item.id}`)).statusCode, 204);
-  const deleted = await allAfter(afterEdit.cursor);
+  const deleted = await allAfter(afterMark.cursor);
   assertInOrder(deleted.changes);
   assert.deepEqual(named(deleted.changes).sort(), [`item ${item.id} deleted`, `itemBrand ${brand.id} deleted`, `itemPhoto ${photo.id} deleted`].sort());
   // From the first cursor the item is still created, edited and deleted in that order, its last change its deletion.

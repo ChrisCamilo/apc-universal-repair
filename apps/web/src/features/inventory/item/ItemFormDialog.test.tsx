@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Catalog } from '@apc/domain/catalog'
 import { TEST_CATALOG } from '@apc/domain/test-catalog'
 import { codeTakenMessage, duplicateForm, ITEM_FORM_MESSAGES, ITEM_UNCHANGED_MESSAGE, type ItemForm } from '@apc/domain/item-form'
+import { confirmedItem } from '@apc/domain/item-checks'
 import type { Item, ItemBrand, ItemCreate } from '@apc/domain/items'
 import { withEntry, type ItemLists } from '@apc/domain/lists'
 import { copiedPhotos } from '@apc/domain/photos'
@@ -27,6 +28,15 @@ const FILTER = item({ code: 'W 712/95', name: 'Filtro de óleo', vehicleBrand: '
 const PADS = item({ code: 'FRA-1000', name: 'Pastilha de freio', vehicleBrand: 'Chevrolet', vehicleModel: 'Opala 4.1' })
 // A part that fits one generation and version of a model.
 const DISC = item({ code: 'M-1', name: 'Disco', vehicleBrand: 'Volkswagen', vehicleModel: 'Gol', firstYear: 2008, lastYear: 2012, version: '1.0 G5' })
+// A belt of two brands: its name and the first one's code and location to check, and the second one's color.
+const BELT = testItem({
+  name: 'Correia',
+  category: 'Motor',
+  brands: [
+    { id: '00000000-0000-4000-8000-0000000000b1', partBrand: 'Bosch', code: 'CT-488', color: 'N/A', location: 'A-2', quantity: 7, unitPriceCents: 100, photos: [], check: ['name', 'code', 'location'] },
+    { id: '00000000-0000-4000-8000-0000000000b2', partBrand: 'NGK', code: '94488', color: 'PRETO', location: 'C-1', quantity: 1, unitPriceCents: 100, photos: [], check: ['color'] },
+  ],
+})
 const ITEMS = [FILTER, PADS, item({ code: 'J-1', name: 'Junta', vehicleBrand: 'Volkswagen', vehicleModel: 'Santana' })]
 // The lists the form picks from: what the items use, plus the category and brands of a new spark plug.
 const LISTS = itemListsOf([...ITEMS, item({ code: 'B7', name: 'Vela', category: 'Ignição', partBrand: 'NGK', vehicleBrand: 'Fiat' })])
@@ -1135,6 +1145,110 @@ test("Web: a duplicated item opens without codes or stock and saves copies of th
   expect([...(photosInit!.body as FormData).entries()]).toEqual([['copy', SAVED_PHOTO.id]])
 })
 
+// Opens the details of an item with fields to check, confirms the first brand's code, and checks the API is asked for
+// that brand and field, a toast says so, the code loses its mark and its button while the others keep theirs, and the
+// edit opened after it saves the other marks and not the code's; a field with nothing to check has neither.
+test('Web: a field to check is confirmed in the details', async () => {
+  const fetch = answerSave(200, confirmedItem(BELT, BELT.brands[0].id, 'code'))
+  const screen = await render(<Sample item={BELT} details />)
+  const first = screen.getByRole('group', { name: 'Marca 1' })
+  const code = first.getByRole('group', { name: 'Código da peça' })
+  await expect.element(code).toHaveAccessibleDescription('Conferir')
+  await expect.element(first.getByRole('group', { name: 'Cor' }).getByText('Conferir')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: /^Conferido/ }).elements().map((button) => button.getAttribute('aria-label'))).toEqual([
+    'Conferido: Nome',
+    'Conferido: Código',
+    'Conferido: Local',
+    'Conferido: Cor',
+  ])
+  await first.getByRole('button', { name: 'Conferido: Código' }).click()
+  await expect.element(screen.getByText('Código: conferido.')).toBeVisible()
+  expect(sent(fetch)).toEqual({ url: `/api/items/${BELT.id}/brands/${BELT.brands[0].id}/confirm`, method: 'POST', body: { field: 'code' } })
+  await expect.element(code.getByText('Conferir')).not.toBeInTheDocument()
+  await expect.element(first.getByRole('button', { name: 'Conferido: Código' })).not.toBeInTheDocument()
+  await expect.element(first.getByRole('button', { name: 'Conferido: Local' })).toBeVisible()
+
+  fetch.mockClear()
+  await screen.getByRole('button', { name: 'Editar' }).click()
+  await screen.getByLabelText('Quantidade mínima').fill('2')
+  await screen.getByRole('button', { name: 'Salvar alterações' }).click()
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
+  expect((sent(fetch).body as ItemCreate).brands.map((brand) => brand.check)).toEqual([['name', 'location'], ['color']])
+})
+
+// Confirms a field the API can't and checks a toast says so and the mark stays; then one of an item another device
+// deleted, which says so and hands it over.
+test('Web: a field that could not be confirmed stays to check', async () => {
+  const onGone = vi.fn()
+  answerSave(500, {})
+  const screen = await render(<Sample item={BELT} details onGone={onGone} />)
+  await screen.getByRole('button', { name: 'Conferido: Nome' }).click()
+  await expect.element(screen.getByText('Não deu para confirmar nome. Tente de novo.')).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Conferido: Nome' })).toBeEnabled()
+  answerSave(404, { statusCode: 404, error: 'Not Found', message: 'Item not found.', reason: 'itemNotFound' })
+  await screen.getByRole('button', { name: 'Conferido: Nome' }).click()
+  await vi.waitFor(() => expect(onGone).toHaveBeenCalledWith(BELT))
+})
+
+// Opens the form of an item with fields to check and types over a brand's code and the item's name, and checks each
+// loses its mark at once, what is saved leaves them out, and the fields left alone are still to check.
+test('Web: changing a field to check in the form confirms it', async () => {
+  const fetch = answerSave(200)
+  const screen = await render(<Sample item={BELT} />)
+  const first = screen.getByRole('group', { name: 'Marca 1' })
+  const code = first.getByRole('textbox', { name: 'Código da peça' })
+  await expect.element(code).toHaveAccessibleDescription('Conferir')
+  await expect.element(screen.getByRole('textbox', { name: 'Nome' })).toHaveAccessibleDescription('Conferir')
+  await code.fill('CT-489')
+  await expect.element(code).not.toHaveAccessibleDescription()
+  await screen.getByRole('textbox', { name: 'Nome' }).fill('Correia dentada')
+  await expect.element(first.getByRole('textbox', { name: 'Local' })).toHaveAccessibleDescription('Conferir')
+  await screen.getByRole('button', { name: 'Salvar alterações' }).click()
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
+  expect((sent(fetch).body as ItemCreate).brands.map((brand) => brand.check)).toEqual([['location'], ['color']])
+})
+
+// At the smallest phone, opens the form of an item with a long location to check and checks its brand's fields are one a
+// line, the location whole beside its "Conferir", and stay so once it is typed over and the mark goes.
+test('Web: on a phone a value to check fits beside its mark in the form', async () => {
+  await page.viewport(MIN_MOBILE_WIDTH, MIN_MOBILE_HEIGHT)
+  const [first, second] = BELT.brands
+  const screen = await render(<Sample item={{ ...BELT, brands: [{ ...first, location: 'Seção 10' }, second] }} />)
+  const location = screen.getByRole('group', { name: 'Marca 1' }).getByRole('textbox', { name: 'Local' })
+  const color = screen.getByRole('group', { name: 'Marca 1' }).getByRole('textbox', { name: 'Cor' })
+  await expect.element(location).toHaveAccessibleDescription('Conferir')
+  const input = location.element() as HTMLInputElement
+  expect(input.scrollWidth).toBeLessThanOrEqual(input.clientWidth)
+  expect(input.getBoundingClientRect().top).toBeGreaterThan(color.element().getBoundingClientRect().bottom)
+  await location.fill('Seção 12')
+  await expect.element(location).not.toHaveAccessibleDescription()
+  expect(input.getBoundingClientRect().top).toBeGreaterThan(color.element().getBoundingClientRect().bottom)
+})
+
+// At the smallest phone, opens the details and checks the item's own field to check has its row under the name and each
+// brand's has its own in its card, every "Conferido" 44px tall and inside the screen, and that confirming one takes its
+// row out.
+test('Web: on a phone each field to check has a row to confirm it', async () => {
+  await page.viewport(MIN_MOBILE_WIDTH, MIN_MOBILE_HEIGHT)
+  answerSave(200, confirmedItem(BELT, BELT.brands[1].id, 'color'))
+  const screen = await render(<Sample item={BELT} details />)
+  const card = screen.getByRole('group', { name: 'NGK' })
+  for (const [place, names] of [
+    [screen.getByRole('group', { name: 'Bosch' }), ['Conferido: Código', 'Conferido: Local']],
+    [card, ['Conferido: Cor']],
+  ] as const) {
+    expect(place.getByRole('button').elements().map((button) => button.getAttribute('aria-label'))).toEqual(names)
+  }
+  for (const button of screen.getByRole('button', { name: /^Conferido/ }).elements()) {
+    const box = button.getBoundingClientRect()
+    expect(box.height).toBeGreaterThanOrEqual(44)
+    expect(box.right).toBeLessThanOrEqual(MIN_MOBILE_WIDTH)
+  }
+  await card.getByRole('button', { name: 'Conferido: Cor' }).click()
+  await expect.element(card.getByRole('button', { name: 'Conferido: Cor' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('button', { name: 'Conferido: Nome' })).toBeVisible()
+})
+
 // Opens a new item's form in English, and checks its title, hints and buttons read in English, and that saving it
 // blank says what is missing in English.
 test('Web: the item form reads in English', async () => {
@@ -1182,6 +1296,8 @@ function Sample({
   onCreateEntry?: CreateListEntry
 }) {
   const [open, setOpen] = useState(true)
+  // The item, as the last field confirmed left it.
+  const [held, setHeld] = useState(editing)
   const [lists, setLists] = useState<ItemLists>(LISTS)
 
   /** Creates a name in a list as the API would, adding it to the list unless onCreateEntry says it failed. */
@@ -1198,7 +1314,7 @@ function Sample({
     <ToastProvider>
       <ItemFormDialog
         open={open}
-        item={editing}
+        item={held}
         details={details}
         scrollToBrand={scrollToBrand}
         items={items}
@@ -1207,6 +1323,7 @@ function Sample({
         onCreateEntry={create}
         onClose={() => setOpen(false)}
         onSaved={onSaved}
+        onConfirmed={setHeld}
         onGone={onGone}
         initialForm={initialForm}
         initialPhotos={initialPhotos}

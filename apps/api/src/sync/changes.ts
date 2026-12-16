@@ -4,7 +4,7 @@ import type { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../db/client.js";
 import { databaseProvider, databaseUrl } from "../db/provider.js";
 import type { ActiveSession } from "../auth/sessions.js";
-import { labelOf, POSITION_VALUES, SIDE_VALUES, VEHICLE_ORDER } from "../inventory/items.js";
+import { checksOf, labelOf, POSITION_VALUES, SIDE_VALUES, VEHICLE_ORDER } from "../inventory/items.js";
 import { photoOf } from "../inventory/photos.js";
 
 // Reads the change feed (see @apc/domain/sync) from the versions and tombstones the database's triggers keep (see
@@ -75,6 +75,7 @@ const ITEM_BRAND = {
   location: true,
   quantity: true,
   unitPriceCents: true,
+  checkFields: true,
   createdAt: true,
   updatedAt: true,
   syncVersion: true,
@@ -123,8 +124,9 @@ const READERS: Record<SyncKind, Reader> = {
       updatedAt: updatedAt.toISOString(),
     })),
   itemBrand: async (tx, after) =>
-    changesOf("itemBrand", await tx.itemBrand.findMany({ ...after, select: ITEM_BRAND }), ({ createdAt, updatedAt, ...row }) => ({
+    changesOf("itemBrand", await tx.itemBrand.findMany({ ...after, select: ITEM_BRAND }), ({ checkFields, createdAt, updatedAt, ...row }) => ({
       ...row,
+      ...(checkFields && { check: checksOf(checkFields) }),
       createdAt: createdAt.toISOString(),
       updatedAt: updatedAt.toISOString(),
     })),

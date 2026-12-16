@@ -26,12 +26,14 @@ export const combobox = recipe(
     variants: {
       disabled: { true: { base: 'opacity-50' } },
       error: { true: { frame: FIELD.frameError }, false: { frame: FIELD.frameIdle } },
+      // A value to check.
+      check: { true: { input: 'text-danger' } },
       open: { true: { chevron: '-rotate-90' } },
       create: { true: { option: 'font-semibold text-accent!' } },
       // A hairline sets the create row apart from the options above it.
       below: { true: { option: 'border-t border-hairline-soft' } },
     },
-    defaultVariants: { disabled: false, error: false, open: false, create: false, below: false },
+    defaultVariants: { disabled: false, error: false, check: false, open: false, create: false, below: false },
   }),
   {
     base: '',

@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import type { ZodTypeProvider } from "@fastify/type-provider-zod";
 import {
+  confirmFieldSchema,
   itemCreateSchema,
   itemBrandIdParamsSchema,
   itemIdParamsSchema,
@@ -15,7 +16,7 @@ import { itemImportResultSchema, itemImportSchema } from "@apc/domain/item-csv";
 import { prisma } from "../../db/client.js";
 import { conflict, refuse } from "../../http/replies.js";
 import { importItems, ImportConflict } from "../import.js";
-import { createItem, deleteItem, stepQuantity, updateItem } from "../itemChanges.js";
+import { confirmField, createItem, deleteItem, stepQuantity, updateItem } from "../itemChanges.js";
 import { ITEM_INCLUDE, itemWhere, SORT_SELECT, toItem, toSortable } from "../items.js";
 import { removePhotoFiles } from "../photos.js";
 
@@ -26,7 +27,8 @@ import { removePhotoFiles } from "../photos.js";
 // the rules a phone's batch of operations follows too (see itemChanges.ts), each in one transaction, the photo files a
 // change leaves behind removed once it is in. POST /items/import saves the items of a CSV file at once (see
 // importItems). POST /items/:id/brands/:brandId/quantity adds the − and + of the view by section to a brand's quantity
-// (see stepQuantity), and answers the item.
+// (see stepQuantity), and POST /items/:id/brands/:brandId/confirm takes a field off its fields to check (see
+// confirmField); both answer the item.
 
 export function registerItemRoutes(app: FastifyInstance) {
   const routes = app.withTypeProvider<ZodTypeProvider>();
@@ -102,6 +104,16 @@ export function registerItemRoutes(app: FastifyInstance) {
     async (request, reply) => {
       const { id, brandId } = request.params;
       const change = await prisma.$transaction((tx) => stepQuantity(tx, id, brandId, request.body.delta));
+      return change.ok ? toItem(change.value, request.session) : refuse(reply, change.rejection);
+    },
+  );
+
+  routes.post(
+    "/items/:id/brands/:brandId/confirm",
+    { schema: { params: itemBrandIdParamsSchema, body: confirmFieldSchema, response: { 200: itemSchema } } },
+    async (request, reply) => {
+      const { id, brandId } = request.params;
+      const change = await prisma.$transaction((tx) => confirmField(tx, id, brandId, request.body.field));
       return change.ok ? toItem(change.value, request.session) : refuse(reply, change.rejection);
     },
   );

@@ -15,10 +15,8 @@ import {
 import {
   itemCardCode,
   itemCardDetails,
-  ITEM_STATUSES,
   resultSummary,
   STOCK_STATUS_SHORT,
-  stockCounts,
   stockTint,
   type Item,
   type ItemBrand,
@@ -34,6 +32,7 @@ import {
   itemListQuery,
   matchingCount,
 } from '@apc/domain/item-filters';
+import { itemChecks, statusFilters, titleCheck } from '@apc/domain/item-checks';
 import { INVENTORY_VIEW_KEY, INVENTORY_VIEWS, itemSections, type InventoryView, type SectionRow } from '@apc/domain/item-sections';
 import { duplicateForm, EMPTY_ITEM_FORM, itemFormBody, itemFormOptions, type ItemForm } from '@apc/domain/item-form';
 import { inventoryTutorialParts, isTestItem, TUTORIAL_CODE, TUTORIAL_ITEM } from '@apc/domain/inventory-tutorial';
@@ -161,18 +160,19 @@ export const AUTO_SYNC_MS = 30_000;
 // The column after the item's name: its quantity, at the card's end.
 const COLUMNS = perLocale((locale): ComponentProps<typeof DataTable<InventoryRow>>['columns'] => {
   return [
-    { key: 'quantity', header: INVENTORY_SCREEN_TEXTS[locale].quantityShort, numeric: true, card: 'end', cell: (row) => <StockQuantity {...row.item} /> },
+    { key: 'quantity', header: INVENTORY_SCREEN_TEXTS[locale].quantityShort, numeric: true, card: 'end', cell: (row) => <StockQuantity {...row.item} check={itemChecks(row.item).includes('quantity')} /> },
   ];
 });
 /**
  * Names the stock status chips, outside the menu (one at a time, none for every item), in short, each with how many
- * items it finds.
+ * items it finds; "A conferir" only while there is something to check (see statusFilters).
  * @param items Every item in stock.
+ * @param chosen The chip on, or null.
+ * @param locale The language.
  * @returns The chips' options, e.g. "Baixo · 5" and "Esgotado · 4".
  */
-function statusOptions(items: readonly Item[], locale: Locale) {
-  const counts = stockCounts(items);
-  return ITEM_STATUSES.map((value) => ({ value, label: `${STOCK_STATUS_SHORT[locale][value]} · ${counts[value]}` }));
+function statusOptions(items: readonly Item[], chosen: ItemStatus | null, locale: Locale) {
+  return statusFilters(items, chosen).map(({ value, count }) => ({ value, label: `${STOCK_STATUS_SHORT[locale][value]} · ${count}` }));
 }
 
 /** A card of the list: an item. */
@@ -754,7 +754,7 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
           <FilterChipGroup
             tour="status"
             label={texts.status}
-            options={statusOptions(items, locale)}
+            options={statusOptions(items, status, locale)}
             value={status}
             onValueChange={(value) => narrow(() => setStatus(value as ItemStatus | null))}
           />
@@ -931,6 +931,10 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
         initialPhotos={form.photos}
         onDuplicate={duplicate}
         onFormChange={followForm}
+        onConfirmed={(item) => {
+          setForm((current) => ({ ...current, item }));
+          reload();
+        }}
         onRemovingChange={setRemovingShown}
         onClose={() => setForm((current) => ({ ...current, open: false }))}
         onSaved={() => {
@@ -1213,8 +1217,8 @@ function LoadingRows() {
   );
 }
 
-/** An item's name on its card, with its code and details in the language chosen. */
+/** An item's name on its card, with its code, its details and what of it is still to check, in the language chosen. */
 function ItemTitle({ item }: { item: Item }) {
   const { locale } = useLocale();
-  return <CardTitle name={item.name} code={itemCardCode(item, locale)} details={itemCardDetails(item, locale)} />;
+  return <CardTitle name={item.name} code={itemCardCode(item, locale)} details={itemCardDetails(item, locale)} check={titleCheck(itemChecks(item), 'name', locale)} />;
 }

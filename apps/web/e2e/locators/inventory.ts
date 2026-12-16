@@ -79,6 +79,8 @@ export function inventory(page: Page, locale: Locale = DEFAULT_LOCALE) {
     // On a phone the chips name their counts in short: "Baixo · 5", "Esgotado · 4".
     lowStock: page.getByRole("button", { name: /^(Estoque baixo|Baixo · \d+)$/ }),
     outOfStock: page.getByRole("button", { name: /^Esgotado( · \d+)?$/ }),
+    // Shows only while an item has a field to check.
+    toCheck: page.getByRole("button", { name: /^A conferir( · \d+)?$/ }),
     // A phone's card: the stock status under its quantity ("un.", "Baixo", "Esgotado").
     status: (row: Locator) => row.getByTestId("inventory.inventory-tab.quantity.tag"),
     // The toolbar's "Mais ações" menu's, or on a phone the "⋯" sheet's, which opens first.
@@ -294,6 +296,22 @@ export function itemDetails(page: Page) {
     remove: root.getByRole("button", { name: "Excluir item" }),
     // A phone's ←, in place of the × and Fechar.
     back: root.getByRole("button", { name: "Voltar ao estoque" }),
+  };
+}
+
+/**
+ * The fields of an item still to check: the line under its name in the list that names them, and in its details each
+ * one's "Conferir" mark and its "Conferido".
+ * @param page The test's page.
+ * @returns The line, by the item's name; the marks; and a "Conferido", by the field's name.
+ */
+export function itemChecks(page: Page, locale: Locale = DEFAULT_LOCALE) {
+  const texts = INVENTORY_SCREEN_TEXTS[locale].checks;
+  const { root } = itemDetails(page);
+  return {
+    note: (name: string) => dataTable(page).rows.filter({ hasText: name }).getByTestId("common.table-title.check"),
+    marks: root.getByTestId("common.check-mark"),
+    confirm: (field: string) => root.getByRole("button", { name: texts.confirmField(field) }),
   };
 }
 

@@ -3,6 +3,7 @@ import { Pressable, Text as NativeText, TextInput, View, type HostInstance, type
 import { FIELD_KINDS, type FieldKind } from '@apc/ui-spec/field';
 import { closeIcon, eyeIcon, searchIcon, type IconShape } from '@apc/tokens/icons';
 import { useRevealField } from '../FieldScrollView/FieldScrollView';
+import { CheckMark } from '../CheckMark';
 import { Icon } from '../Icon/Icon';
 import { FIELD_LINE_HEIGHT, TRAILING_HIT_SLOP, useSearchStyles, useStyles } from './TextField.styles';
 import { useTheme } from '../../app/theme';
@@ -36,6 +37,8 @@ type TextFieldProps = {
   helper?: string;
   /** Error shown under the field in the danger color; marks the field invalid. */
   error?: string;
+  /** Marks the value as to check, e.g. "Conferir": it shows in the danger color, with the mark at the field's end. */
+  mark?: string;
   placeholder?: string;
   disabled?: boolean;
   /** Label of the keyboard's return key, e.g. "next" to move on to the next field or "go" to send a form. */
@@ -57,6 +60,7 @@ export function TextField({
   icon,
   helper,
   error,
+  mark,
   placeholder,
   disabled = false,
   returnKeyType,
@@ -102,7 +106,7 @@ export function TextField({
             autoCapitalize={spec.autoCapitalize}
             autoCorrect={kind === 'text'}
             accessibilityLabel={label}
-            accessibilityHint={error ?? helper}
+            accessibilityHint={[mark, error ?? helper].filter(Boolean).join('. ') || undefined}
             onFocus={() => {
               setFocused(true);
               revealField(root.current);
@@ -113,9 +117,10 @@ export function TextField({
             }}
             multiline={!!lines}
             numberOfLines={lines}
-            style={[styles.fieldInput, !!lines && [styles.fieldInputMultiline, { minHeight: lines * FIELD_LINE_HEIGHT }]]}
+            style={[styles.fieldInput, !!mark && styles.fieldInputCheck, !!lines && [styles.fieldInputMultiline, { minHeight: lines * FIELD_LINE_HEIGHT }]]}
             testID={ids.fieldInput}
           />
+          {mark && <CheckMark>{mark}</CheckMark>}
           {isPassword && (
             <Pressable
               accessibilityRole="button"

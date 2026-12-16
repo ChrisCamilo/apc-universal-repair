@@ -19,11 +19,13 @@ import {
   type CatalogValues,
 } from '@apc/domain/catalog'
 import { IMPORT_CONFLICTS, itemImportSchema } from '@apc/domain/item-csv'
+import { confirmedItem } from '@apc/domain/item-checks'
 import { listItems } from '@apc/domain/item-filters'
 import {
   capitalizeFirst,
   codeKey,
   colorText,
+  confirmFieldSchema,
   itemBrandIdParamsSchema,
   itemCreateSchema,
   itemIdParamsSchema,
@@ -201,10 +203,11 @@ function badRequest(error: Issues): Response {
  * N/A when empty.
  * @param db The demo's data.
  * @param input The brand as sent.
- * @param photos The photos it keeps, on an edit.
+ * @param held The brand before, on an edit, whose photos it keeps, and its fields to check when none are sent.
  * @returns The brand.
  */
-function brandOf(db: Db, input: ItemBrandCreate, photos: ItemPhoto[] = []): StoredItem['brands'][number] {
+function brandOf(db: Db, input: ItemBrandCreate, held?: StoredItem['brands'][number]): StoredItem['brands'][number] {
+  const check = input.check ?? held?.check
   return {
     id: input.id ?? crypto.randomUUID(),
     partBrandId: listed(db.partBrands, input.partBrand).id,
@@ -213,7 +216,8 @@ function brandOf(db: Db, input: ItemBrandCreate, photos: ItemPhoto[] = []): Stor
     location: textOrNull(input.location),
     quantity: input.quantity ?? 0,
     unitPriceCents: input.unitPriceCents,
-    photos,
+    photos: held?.photos ?? [],
+    ...(check?.length && { check }),
   }
 }
 
@@ -623,7 +627,7 @@ function importItems(db: Db, inputs: readonly ItemCreate[]): { created: number; 
         throw new ImportConflict(IMPORT_CONFLICTS.crossed(input.name, code))
       }
       const same = before.find((brand) => codeKey(brand.code) === codeKey(code))
-      const brand = brandOf(db, { ...sent, id: same?.id }, same?.photos)
+      const brand = brandOf(db, { ...sent, id: same?.id }, same)
       if (same) {
         item.brands[item.brands.indexOf(same)] = brand
       } else if (before.some((held) => held.partBrandId === brand.partBrandId)) {
@@ -754,6 +758,29 @@ function itemRoutes(db: Db): Route[] {
           return json(409, { statusCode: 409, error: 'Conflict', message, reason: 'quantityOutOfRange' })
         }
         brand.quantity = quantity
+        return json(200, toItem(db, item))
+      },
+    },
+    {
+      method: 'POST',
+      path: '/items/:id/brands/:brandId/confirm',
+      answer: ({ params, body }) => {
+        const ids = read(itemBrandIdParamsSchema, params)
+        const sent = read(confirmFieldSchema, body)
+        if (!ids.ok) {
+          return ids.answer
+        }
+        if (!sent.ok) {
+          return sent.answer
+        }
+        const item = db.items.find((each) => each.id === ids.value.id)
+        if (!item) {
+          return itemNotFound()
+        }
+        if (!item.brands.some((each) => each.id === ids.value.brandId)) {
+          return json(404, { statusCode: 404, error: 'Not Found', message: 'Brand not found on this item.', reason: 'brandNotFound' })
+        }
+        item.brands = confirmedItem(item, ids.value.brandId, sent.value.field).brands
         return json(200, toItem(db, item))
       },
     },
@@ -1502,7 +1529,7 @@ function updateItem(
   if (lists.brands) {
     const kept = new Set(lists.brands.flatMap((brand) => (brand.id ? [brand.id] : [])))
     forget(db, item.brands.filter((brand) => !kept.has(brand.id)).flatMap((brand) => brand.photos))
-    item.brands = lists.brands.map((brand) => brandOf(db, brand, item.brands.find((held) => held.id === brand.id)?.photos))
+    item.brands = lists.brands.map((brand) => brandOf(db, brand, item.brands.find((held) => held.id === brand.id)))
   }
   item.updatedAt = new Date().toISOString()
 }

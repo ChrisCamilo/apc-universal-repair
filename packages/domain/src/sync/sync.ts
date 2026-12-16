@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { engineDriveSchema } from "../catalog/catalog.ts";
-import { itemBrandSchema, itemCreateSchema, itemPhotoSchema, itemSchema, itemUpdateSchema, MAX_QUANTITY, POSITIONS, SIDES } from "../inventory/items.ts";
+import { CHECK_FIELDS, itemBrandSchema, itemCreateSchema, itemPhotoSchema, itemSchema, itemUpdateSchema, MAX_QUANTITY, POSITIONS, SIDES } from "../inventory/items.ts";
 import { REFUSAL_REASONS } from "../platform/api/refusals.ts";
 
 // The server's change feed, which a phone's copy of the inventory follows (GET /sync/changes): every row of the
@@ -98,6 +98,8 @@ export const SYNC_ROWS = {
     location: z.string().nullable(),
     quantity: z.int(),
     unitPriceCents: z.int(),
+    /** The fields to check; left out for none. */
+    check: z.array(z.enum(CHECK_FIELDS)).optional(),
     createdAt: z.iso.datetime(),
     updatedAt: z.iso.datetime(),
   }),
@@ -139,7 +141,10 @@ export const syncChangesSchema = z.object({ changes: z.array(syncChangeSchema), 
 
 /** An item's own fields an edit compares one by one; its vehicles and its original codes are each one, replaced whole. */
 export const SYNC_ITEM_FIELDS = ["name", "category", "vehicles", "position", "side", "minQuantity", "originalCodes", "material", "description"] as const;
-/** A brand's fields an edit compares one by one; its quantity moves, which never conflict. */
+/**
+ * A brand's fields an edit compares one by one; its quantity moves and its fields to check are merged, which never
+ * conflict.
+ */
 export const SYNC_BRAND_FIELDS = ["partBrand", "code", "color", "location", "unitPriceCents"] as const;
 /**
  * What the phone saw of an item, as the item routes send it: the fields an edit changes, or every field for a delete,
@@ -153,7 +158,9 @@ export const itemSeenSchema = itemSchema
     brands: z
       .record(
         z.uuid(),
-        itemBrandSchema.pick(Object.fromEntries(SYNC_BRAND_FIELDS.map((field) => [field, true])) as Record<(typeof SYNC_BRAND_FIELDS)[number], true>).partial(),
+        itemBrandSchema.pick(Object.fromEntries(SYNC_BRAND_FIELDS.map((field) => [field, true])) as Record<(typeof SYNC_BRAND_FIELDS)[number], true>)
+          .extend({ check: itemBrandSchema.shape.check })
+          .partial(),
       )
       .optional(),
   });

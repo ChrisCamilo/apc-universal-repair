@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { EMPTY_ITEM_FILTERS } from '@apc/domain/item-filters'
 import { itemSections, steppedStock, type ItemSection, type SectionRow } from '@apc/domain/item-sections'
-import type { ItemBrand } from '@apc/domain/items'
+import type { Item, ItemBrand } from '@apc/domain/items'
 import type { Locale } from '@apc/domain/locale'
 import { testItem } from '@apc/domain/test-items'
 import { MIN_DESKTOP_HEIGHT, MIN_DESKTOP_WIDTH, MIN_MOBILE_HEIGHT, MIN_MOBILE_WIDTH } from '@apc/ui-spec/screens'
@@ -213,6 +213,20 @@ test('Web: a section has its own print button', async () => {
   expect(printed.mock.lastCall?.[0].name).toBe('Seção 02')
 })
 
+// A row with fields to check names them under its name, with their values in danger and not its other ones, on the
+// desktop's table and on a phone's card; a row with none has no such line.
+test('Web: a row says which of its fields are to check', async () => {
+  const screen = await render(<Sample stock={[{ ...STOCK[0], brands: [{ ...STOCK[0].brands[0], check: ['code', 'quantity'] }] }, STOCK[1]]} />)
+  const danger = (element: Element) => element.matches('[data-testid="common.check-mark.value"]')
+  await expect.element(screen.getByText('Conferir: código, quantidade')).toBeVisible()
+  expect(screen.getByText(/^Conferir:/).elements()).toHaveLength(1)
+  expect(['W 712/95', '8', 'Filtro de óleo'].map((text) => danger(screen.getByText(text, { exact: true }).last().element()))).toEqual([true, true, false])
+  await page.viewport(MIN_MOBILE_WIDTH, MIN_MOBILE_HEIGHT)
+  await screen.getByRole('button', { name: /^Seção 10(?!,)/ }).click()
+  await expect.element(screen.getByText('Conferir: código, quantidade')).toBeVisible()
+  expect(danger(screen.getByText('W 712/95').first().element())).toBe(true)
+})
+
 // The view in English: the bar, the counts and "No location".
 test('Web: the view by section reads in English', async () => {
   const screen = await render(<Sample locale="en-US" />)
@@ -221,22 +235,24 @@ test('Web: the view by section reads in English', async () => {
   await expect.element(screen.getByRole('button', { name: 'None' })).toBeVisible()
 })
 
-/** The view on the test stock, with the bar's choices and the steps of − and + kept as the tab keeps them. */
+/** The view on the test stock, or another, with the bar's choices and the steps of − and + kept as the tab keeps them. */
 function Sample({
   search = '',
   onOpen = () => {},
   onPrint = () => {},
   locale = 'pt-BR',
+  stock = STOCK,
 }: {
   search?: string
   onOpen?: (row: SectionRow) => void
   onPrint?: (section: ItemSection) => void
   locale?: Locale
+  stock?: Item[]
 }) {
   const [off, setOff] = useState<ReadonlySet<string>>(new Set())
   const [steps, setSteps] = useState<ReadonlyMap<string, number>>(new Map())
   const step = ({ brand }: SectionRow, delta: number) => setSteps((current) => new Map(current).set(brand.id, (current.get(brand.id) ?? 0) + delta))
-  const sections = itemSections(steppedStock(STOCK, steps), { filters: EMPTY_ITEM_FILTERS, status: null, search, sort: null })
+  const sections = itemSections(steppedStock(stock, steps), { filters: EMPTY_ITEM_FILTERS, status: null, search, sort: null })
   return (
     <LocaleContext.Provider value={{ locale, setLocale: () => {} }}>
       <SectionView sections={sections} off={off} onOffChange={setOff} sort={null} onSortChange={() => {}} onOpen={onOpen} onStep={step} onPrint={onPrint} searching={search !== ''} empty={null} />

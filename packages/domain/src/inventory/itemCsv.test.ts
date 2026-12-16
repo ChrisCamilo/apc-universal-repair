@@ -55,6 +55,7 @@ const STOCK: Item[] = [
     unitPriceCents: 123456,
     material: "Cerâmica",
     description: "Com sensor de desgaste",
+    check: ["code", "quantity"],
     photos: [
       { id: "00000000-0000-4000-8000-0000000000a1", url: "/photos/a1.jpg", thumbUrl: "/photos/a1-thumb.webp" },
       { id: "00000000-0000-4000-8000-0000000000a2", url: "/photos/a2.png", thumbUrl: "/photos/a2-thumb.webp" },
@@ -121,6 +122,7 @@ function createOf(item: Item): ItemCreate {
       location: brand.location ?? "",
       unitPriceCents: brand.unitPriceCents,
       color: brand.color,
+      check: brand.check ?? [],
     })),
   };
 }
@@ -487,17 +489,17 @@ test("Shared: the export writes the import's columns, a row per brand, with phot
   assert.equal(lines[0], CSV_COLUMNS.join(","));
   assert.equal(
     lines[1],
-    '1,BP-1020,,"Pastilha de freio ""cerâmica"", dianteira",Freios,Cobreq,Volkswagen / Gol,4,1,B-10,"1.234,56",PRETO,D,Ambos,Cerâmica,Com sensor de desgaste',
+    '1,BP-1020,,"Pastilha de freio ""cerâmica"", dianteira",Freios,Cobreq,Volkswagen / Gol,4,1,B-10,"1.234,56",PRETO,D,Ambos,Cerâmica,Com sensor de desgaste,code | quantity',
   );
-  assert.equal(lines[2], '2,BKR6E,,Vela de ignição,Motor,NGK,Volkswagen,0,0,,"24,90",N/A,N/A,N/A,,');
-  assert.equal(lines[3], '3,C 2433,1J0 129 620 | 1J0129620A,Filtro de ar,Motor,Mann,Volkswagen / Gol | Volkswagen / Voyage,3,3,A-4,"49,90",N/A,N/A,N/A,,');
-  assert.equal(lines[4], '3,ARL 4433,1J0 129 620 | 1J0129620A,Filtro de ar,Motor,Tecfil,Volkswagen / Gol | Volkswagen / Voyage,5,3,A-5,"32,90",N/A,N/A,N/A,,');
+  assert.equal(lines[2], '2,BKR6E,,Vela de ignição,Motor,NGK,Volkswagen,0,0,,"24,90",N/A,N/A,N/A,,,');
+  assert.equal(lines[3], '3,C 2433,1J0 129 620 | 1J0129620A,Filtro de ar,Motor,Mann,Volkswagen / Gol | Volkswagen / Voyage,3,3,A-4,"49,90",N/A,N/A,N/A,,,');
+  assert.equal(lines[4], '3,ARL 4433,1J0 129 620 | 1J0129620A,Filtro de ar,Motor,Tecfil,Volkswagen / Gol | Volkswagen / Voyage,5,3,A-5,"32,90",N/A,N/A,N/A,,,');
   assert.equal(lines[5], "");
   const withPhotos = itemsCsv(STOCK, { photos: true }).slice(1).split("\r\n");
   assert.equal(withPhotos[0], `${CSV_COLUMNS.join(",")},${CSV_PHOTOS_COLUMN}`);
   assert.ok(withPhotos[1].endsWith(",/photos/a1.jpg | /photos/a2.png"));
-  assert.ok(withPhotos[2].endsWith(",N/A,,,"));
-  assert.ok(withPhotos[3].endsWith(",N/A,,,"));
+  assert.ok(withPhotos[2].endsWith(",N/A,,,,"));
+  assert.ok(withPhotos[3].endsWith(",N/A,,,,"));
   assert.ok(withPhotos[4].endsWith(",/photos/b3.webp"));
 });
 
@@ -537,4 +539,18 @@ test("Shared: the export is worded for its file, dialog and toast", () => {
   assert.equal(exportScope(1, true, "pt-BR"), "1 item, com a busca e os filtros atuais.");
   assert.equal(exportedSummary(1, "pt-BR"), "1 item exportado.");
   assert.equal(exportedSummary(12, "pt-BR"), "12 itens exportados.");
+});
+
+// Reads the check column: names in any case and order, spaces around them, empty, and one that isn't a field; then a
+// file without the column, whose items say nothing of what is to check, so an import keeps what they have.
+test("Shared: the check column names a row's fields to check, and may be left out", () => {
+  const header = "code,name,category,part_brand,vehicles,unit_price";
+  const line = (code: string) => `${code},Junta,Motor,Sabó,Volkswagen,10`;
+  const read = rows([`${header},check`, `${line("J-1")},Location | CODE|part_brand`, `${line("J-2")},`, `${line("J-3")},code | preço`].join("\n"));
+  assert.deepEqual(
+    read.map((row) => row.item.brands[0].check),
+    [["partBrand", "code", "location"], [], ["code"]],
+  );
+  assert.deepEqual(read.map((row) => row.errors), [[], [], ["A conferir: “preço” não é um campo. Use name, part_brand, code, color, quantity, location, description."]]);
+  assert.equal("check" in rows([header, line("J-1")].join("\n"))[0].item.brands[0], false);
 });

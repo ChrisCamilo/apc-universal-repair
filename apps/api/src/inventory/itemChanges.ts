@@ -1,7 +1,7 @@
-import { codeKey, MAX_QUANTITY, optionKey, type ItemBrandCreate, type ItemCreate, type ItemUpdate } from "@apc/domain/items";
+import { codeKey, ITEM_CHECK_FIELDS, MAX_QUANTITY, optionKey, type CheckField, type ItemBrandCreate, type ItemCreate, type ItemUpdate } from "@apc/domain/items";
 import type { Prisma } from "../generated/prisma/client.js";
 import { badRequest, conflict, notFound, refused, type Rejection } from "../http/replies.js";
-import { brandData, createData, ITEM_INCLUDE, originalCodesData, syncQuantity, updateData, vehiclesData, type ListIds } from "./items.js";
+import { brandData, checksOf, createData, ITEM_INCLUDE, originalCodesData, syncQuantity, updateData, vehiclesData, type ListIds } from "./items.js";
 import { listIds } from "./listIds.js";
 
 // The changes to an item, as the item routes and a phone's batch of operations (POST /sync/operations) make them, with
@@ -14,10 +14,11 @@ import { listIds } from "./listIds.js";
 // A phone's edit may add a brand with the id it gave it, refused with 409 when a brand already has it. The item's
 // quantity is its brands' sum. A stock move adds to a brand's quantity, which stops at 0, as a phone's moves made
 // away from the server do. A step (the − and + of the view by section) adds to it in the database itself, so steps
-// sent at once all count, and is refused with 409 when it would take the quantity below 0 or past MAX_QUANTITY. Each
-// change runs on the client it is given, in a transaction the caller opens, and answers the item
-// as saved, or why it was refused, as the route answers it; the photo files a change leaves behind are removed by the
-// caller once the transaction is in.
+// sent at once all count, and is refused with 409 when it would take the quantity below 0 or past MAX_QUANTITY. Confirming a
+// field to check takes its mark off the brand, or off every brand for the item's name and description. Each change
+// runs on the client it is given, in a transaction the caller opens, and answers the item as saved, or why it was
+// refused, as the route answers it; the photo files a change leaves behind are removed by the caller once the
+// transaction is in.
 
 /** What a change gave: the item as saved, with the photo files it left behind, or why it was refused. */
 export type ItemChange<Value> = { ok: true; value: Value; files: string[] } | { ok: false; rejection: Rejection };
@@ -253,6 +254,34 @@ export async function stepQuantity(tx: Prisma.TransactionClient, itemId: string,
   }
   const row = await tx.item.update({ where: { id: itemId }, data: { quantity: { increment: delta } }, include: ITEM_INCLUDE });
   return { ok: true, value: row, files: [] };
+}
+
+/**
+ * Confirms a field to check: takes it off the brand's list, or off every brand's when it is the item's own
+ * (ITEM_CHECK_FIELDS). A field already confirmed stays so. The item is written first, so two fields confirmed at once
+ * wait for each other and both stay confirmed.
+ * @param tx Database client, in a transaction.
+ * @param itemId The item.
+ * @param brandId The brand of it.
+ * @param field The field confirmed.
+ * @returns The item as saved, or why it was refused: the item or the brand not found.
+ */
+export async function confirmField(tx: Prisma.TransactionClient, itemId: string, brandId: string, field: CheckField): Promise<ItemChange<ItemRow>> {
+  const { count } = await tx.item.updateMany({ where: { id: itemId }, data: { updatedAt: new Date() } });
+  if (count === 0) {
+    return refused(ITEM_NOT_FOUND);
+  }
+  const brands = await tx.itemBrand.findMany({ where: { itemId }, select: { id: true, checkFields: true } });
+  if (!brands.some((brand) => brand.id === brandId)) {
+    return refused(BRAND_NOT_FOUND);
+  }
+  for (const brand of brands.filter((each) => each.id === brandId || ITEM_CHECK_FIELDS.includes(field))) {
+    const held = checksOf(brand.checkFields) ?? [];
+    if (held.includes(field)) {
+      await tx.itemBrand.update({ where: { id: brand.id }, data: { checkFields: held.filter((each) => each !== field).join(",") } });
+    }
+  }
+  return { ok: true, value: await tx.item.findUniqueOrThrow({ where: { id: itemId }, include: ITEM_INCLUDE }), files: [] };
 }
 
 /**

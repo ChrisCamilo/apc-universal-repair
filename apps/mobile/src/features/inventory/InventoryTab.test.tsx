@@ -1053,3 +1053,33 @@ test('Mobile: a + the server refuses is undone and says which part', async () =>
   expect(texts(tree)).toContain('1 item · 2 peças');
   expect(texts(tree)).toContain('O servidor recusou a mudança de estoque de “Pastilha de freio BP-1020”: o item não existe mais no servidor.');
 });
+
+// With an item to check in stock, "A conferir" joins the status chips and lists it alone, its card saying what to check.
+// Away from the server, "Conferido" in its details takes the mark off there and in the list at once, and waits to be
+// sent.
+test('Mobile: the items to check are filtered, and confirmed away from the server too', async () => {
+  const [filter, ...others] = ITEMS;
+  const tree = await mount([{ ...filter, brands: [{ ...filter.brands[0], check: ['code', 'location'] }] }, ...others]);
+  const cards = () => tree.root.findAll((n) => n.props.testID === 'common.data-table.table.row' && typeof n.type === 'string');
+  const pressCard = () => tree.root.findAll((n) => n.props.testID === 'common.data-table.table.row' && typeof n.props.onPress === 'function')[0].props.onPress();
+  const chip = tree.root.findAll((n) => typeof n.type !== 'string' && typeof n.props.onPress === 'function' && n.findAll((c) => c.type === Text && c.props.children === 'A conferir · 1').length > 0);
+  await ReactTestRenderer.act(async () => chip[chip.length - 1].props.onPress());
+  expect(cards()).toHaveLength(1);
+  expect(texts(tree)).toEqual(expect.arrayContaining(['Filtro de óleo', 'Conferir: código, local']));
+
+  (fetch as jest.Mock).mockImplementation(() => Promise.reject(new TypeError('Network request failed')));
+  await ReactTestRenderer.act(async () => pressCard());
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Conferido: Código').props.onPress());
+  expect(tree.root.findAll((n) => n.props.accessibilityLabel === 'Conferido: Código')).toEqual([]);
+  expect(texts(tree)).toContain('Conferir: local');
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Conferido: Local').props.onPress());
+  expect(texts(tree).filter((text) => text.startsWith('Conferir'))).toEqual([]);
+  expect(JSON.parse(await NativeModules.InventoryCopy.read()).queue).toHaveLength(2);
+});
+
+// With nothing to check in stock, the chips are the two they were.
+test('Mobile: "A conferir" shows only while there is something to check', async () => {
+  const tree = await mount();
+  expect(texts(tree)).toEqual(expect.arrayContaining(['Baixo · 1', 'Esgotado · 1']));
+  expect(texts(tree).filter((text) => text.startsWith('A conferir'))).toEqual([]);
+});

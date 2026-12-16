@@ -17,6 +17,8 @@ export const LOADING_LINES = ['40%', '20%'] as const;
 export const LOADING_QUANTITY = scales.space.s1 * 14;
 /** The skeleton's thumbnail, the size of a card's thumbnail. */
 export const LOADING_THUMB = scales.space.s1 * 11;
+/** The line of what is still to check on a card, in px (13px on the web). */
+const CHECK_SIZE = 13;
 /** The round "+", in px (size-14 on the web). */
 export const FAB_SIZE = scales.space.s1 * 14;
 /** A card's quantity, in px (text-xl on the web). */
@@ -35,6 +37,7 @@ export const useStyles = createStyles(
     list: 'list',
     end: 'list.end',
     name: 'name',
+    check: 'name.check',
     quantity: 'quantity',
     quantityValue: 'quantity.value',
     quantityTag: 'quantity.tag',
@@ -46,6 +49,8 @@ export const useStyles = createStyles(
     loadingLines: 'loading.row.lines',
   },
   (theme) => ({
+    // What of a card is still to check, in words, wrapping so every field shows, as on the web.
+    check: { fontFamily: fontFamily(scales.bodyFont, 600), fontSize: CHECK_SIZE, lineHeight: CHECK_SIZE + scales.space.s1, color: theme.colors.danger },
     fab: { position: 'absolute', right: scales.space.s4, bottom: scales.space.s4 },
     fabButton: {
       width: FAB_SIZE,
@@ -80,6 +85,7 @@ export const useStyles = createStyles(
     loadingRow: { flexDirection: 'row', alignItems: 'center', gap: scales.space.s3 },
     // A card's name, in semibold, as on the web.
     name: { fontFamily: fontFamily(scales.bodyFont, 600), fontSize: scales.fontSize.base, color: theme.colors.text },
+    nameCheck: { color: theme.colors.danger },
     panel: { flex: 1 },
     // An open section's print button, fixed from the cards' left edge to beside the "+", level with its middle, on the
     // canvas so no card shows through it.
@@ -92,6 +98,7 @@ export const useStyles = createStyles(
       backgroundColor: theme.colors.canvas,
     },
     quantity: { alignItems: 'flex-end', gap: scales.space.s1 / 2 },
+    quantityCheck: { color: theme.colors.danger },
     quantityLow: { color: theme.colors.warn },
     quantityOut: { color: theme.colors.danger },
     quantityTag: { ...displayLabel(theme, 'xs'), fontSize: TAG_SIZE, letterSpacing: theme.displayTracking * TAG_SIZE, color: theme.colors.textMuted },

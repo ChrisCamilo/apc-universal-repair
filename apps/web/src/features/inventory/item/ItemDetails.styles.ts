@@ -7,7 +7,8 @@ import { recipe, tv } from '../../../styles/tv.ts'
 // and the minimum, each a display label over its number and unit; a list of the details, each label in a muted
 // column of its own, the value muted when there is none; then "Marcas · n" and a card per brand, its name and quantity
 // over its code and price, and where it is under them. The tiles and the cards sit raised on the Dialog's panel. The
-// header's Excluir is a 44px red circle.
+// header's Excluir is a 44px red circle. A value still to check is in danger, and a row for each one, 44px high, has
+// its name, its mark and what confirms it: the item's own under the head, a brand's at the foot of its card.
 
 /**
  * An item's details on a phone: the content, the empty photos' frame, the category and the name, the tiles with their
@@ -39,6 +40,9 @@ export const itemDetails = recipe(
       code: 'font-mono text-[13px] text-text-muted',
       price: 'text-right text-sm text-text',
       place: 'col-span-2 text-[13px] text-text-muted',
+      checks: 'col-span-2 m-0 grid list-none gap-1 p-0',
+      check: 'flex min-h-11 items-center gap-2 font-body text-sm text-text',
+      checkAction: 'ml-auto flex',
       remove: [
         'grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill border-0 bg-danger p-0 text-on-danger outline-none',
         'transition-opacity hover:opacity-90 focus-visible:shadow-ring',
@@ -72,6 +76,9 @@ export const itemDetails = recipe(
     code: 'brands.brand.code',
     price: 'brands.brand.price',
     place: 'brands.brand.place',
+    checks: 'checks',
+    check: 'checks.check',
+    checkAction: 'checks.check.action',
     remove: 'remove',
   },
 )

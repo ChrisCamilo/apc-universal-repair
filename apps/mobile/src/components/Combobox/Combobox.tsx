@@ -4,6 +4,7 @@ import { chevronIcon, ICON_SIZES } from '@apc/tokens/icons';
 import { capitalizeFirst, findOption, matchingOptions } from '@apc/domain/items';
 import { CHEVRON_HIT_SLOP, useStyles } from './Combobox.styles';
 import { useRevealField } from '../FieldScrollView/FieldScrollView';
+import { CheckMark } from '../CheckMark';
 import { Icon } from '../Icon/Icon';
 import { useOverlayMotion } from '../../app/motion';
 import { useTheme } from '../../app/theme';
@@ -42,6 +43,8 @@ type ComboboxProps = {
   helper?: string;
   /** Error shown under the field in the danger color; marks the field invalid. */
   error?: string;
+  /** Marks the value as to check, e.g. "Conferir": it shows in the danger color, with the mark at the field's end. */
+  mark?: string;
   disabled?: boolean;
 };
 type Entry = { kind: 'option' | 'create'; value: string };
@@ -58,6 +61,7 @@ export function Combobox({
   placeholder,
   helper,
   error,
+  mark,
   disabled = false,
 }: ComboboxProps) {
   const { colors } = useTheme();
@@ -108,7 +112,7 @@ export function Combobox({
             autoCorrect={false}
             accessibilityRole="combobox"
             accessibilityLabel={label}
-            accessibilityHint={error ?? helper}
+            accessibilityHint={[mark, error ?? helper].filter(Boolean).join('. ') || undefined}
             accessibilityState={{ expanded: open, disabled }}
             onFocus={() => {
               setFocused(true);
@@ -123,9 +127,10 @@ export function Combobox({
                 onValueChange(written);
               }
             }}
-            style={styles.fieldInput}
+            style={[styles.fieldInput, !!mark && styles.fieldInputCheck]}
             testID={ids.fieldInput}
           />
+          {mark && <CheckMark>{mark}</CheckMark>}
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={toggleLabel}

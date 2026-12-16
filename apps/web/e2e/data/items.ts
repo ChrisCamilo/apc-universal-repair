@@ -17,6 +17,14 @@ export const ITEMS: Item[] = [
   item({ code: "BA-77", name: "Bomba d'água", category: "Arrefecimento", partBrand: "Urba", vehicleBrand: "Fiat", vehicleModel: "Uno", quantity: 0, minQuantity: 1, unitPriceCents: 13240, location: "C-1" }),
   item({ code: "AM-501", name: "Amortecedor", category: "Suspensão", partBrand: "Cofap", vehicleBrand: "Ford", vehicleModel: "Escort", position: "T", side: "LE", color: "PRETO", quantity: 4, minQuantity: 1, unitPriceCents: 24900, location: "A-10" }),
 ];
+// The fields to check's: the test stock, the oil filter with its code and location to check and the water pump with its
+// quantity.
+export const CHECK_ITEMS: Item[] = [
+  { ...ITEMS[0], brands: [{ ...ITEMS[0].brands[0], check: ["code", "location"] }] },
+  ITEMS[1],
+  { ...ITEMS[2], brands: [{ ...ITEMS[2].brands[0], check: ["quantity"] }] },
+  ITEMS[3],
+];
 // The stock by section's: the test stock, a belt of two brands kept in two sections, the second with one piece left,
 // and spark plugs with no location.
 // By section, C-1 (1) comes first, then A-2 (2), A-10 and B-10 (10, by name), then the one with no location.

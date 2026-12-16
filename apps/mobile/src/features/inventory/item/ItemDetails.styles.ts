@@ -9,7 +9,8 @@ import { fontFamily, softAccent, softHairline } from '../../../app/theme';
 // tiles, the stock and the minimum, each a display label over its number and unit; a list of the details, each label
 // in a muted column of its own, the value muted when there is none; then "Marcas · n" and a card per brand, its name
 // and quantity over its code and price, and where it is under them. The tiles and the cards sit raised on the Dialog's
-// panel. The header's Excluir is a 44px red circle.
+// panel. The header's Excluir is a 44px red circle. A value still to check is in the danger color, and each has a row with
+// its name, its "Conferir" and "Conferido", 44px high, under the name or at the foot of its brand's card.
 
 /** The empty photos' frame's height, in px (h-34 on the web). */
 const NO_PHOTOS_HEIGHT = scales.space.s1 * 34;
@@ -53,6 +54,10 @@ export const useStyles = createStyles(
     code: 'brands.brand.code',
     price: 'brands.brand.price',
     place: 'brands.brand.place',
+    checks: 'checks',
+    check: 'checks.check',
+    checkName: 'checks.check.name',
+    checkAction: 'checks.check.action',
     remove: 'remove',
   },
   (theme) => {
@@ -87,6 +92,11 @@ export const useStyles = createStyles(
         paddingHorizontal: scales.space.s2 + scales.space.s1 / 2,
         paddingVertical: scales.space.s1,
       },
+      check: { flexDirection: 'row', alignItems: 'center', gap: scales.space.s2, minHeight: scales.touch.icon },
+      checkAction: { marginLeft: 'auto' },
+      checkName: body(scales.fontSize.sm),
+      checks: { gap: scales.space.s1 },
+      checkValue: { color: colors.danger },
       code: { fontFamily: fontFamily(scales.monoFont), fontSize: SMALL_SIZE, color: colors.textMuted },
       content: { gap: scales.space.s4 },
       description: { ...body(scales.fontSize.base), color: colors.textMuted },

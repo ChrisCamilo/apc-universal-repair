@@ -20,9 +20,11 @@ export const textField = recipe(
     variants: {
       disabled: { true: { base: 'opacity-50' } },
       error: { true: { frame: FIELD.frameError }, false: { frame: FIELD.frameIdle } },
+      // A value to check.
+      check: { true: { input: 'text-danger' } },
       multiline: { true: { frame: 'items-start rounded-tile', input: 'resize-y whitespace-pre-wrap' } },
     },
-    defaultVariants: { disabled: false, error: false, multiline: false },
+    defaultVariants: { disabled: false, error: false, check: false, multiline: false },
   }),
   { base: '', frame: 'frame', icon: 'frame.icon', input: 'frame.input', toggle: 'frame.toggle', error: 'error' },
 )

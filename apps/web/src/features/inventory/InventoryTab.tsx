@@ -27,17 +27,17 @@ import {
   POSITION_NAMES,
   resultSummary,
   SIDE_NAMES,
-  ITEM_STATUSES,
   STOCK_STATUS_LABELS,
   STOCK_STATUS_SHORT,
-  stockCounts,
   stockTint,
+  type CheckField,
   type Item,
   type ItemBrand,
   type ItemSortKey,
   type ItemStatus,
 } from '@apc/domain/items'
 import { activeFilterCount, type FilterValues } from '@apc/ui-spec/filters'
+import { itemChecks, statusFilters, titleCheck } from '@apc/domain/item-checks'
 import { itemSections, steppedStock } from '@apc/domain/item-sections'
 import {
   EMPTY_ITEM_FILTERS,
@@ -72,6 +72,7 @@ import { useLocale, useMessages } from '../../app/useLocale.ts'
 import { useSession } from '../auth/sessionContext.ts'
 import { ActionSheet } from '../../components/ActionSheet'
 import { Button } from '../../components/Button'
+import { CheckValue } from '../../components/CheckMark'
 import { DataTable, RowAction, TableThumbnail, TableTitle } from '../../components/DataTable'
 import { EmptyState, ErrorState } from '../../components/EmptyState'
 import { FilterChipGroup } from '../../components/FilterChip'
@@ -164,6 +165,9 @@ import { samplePhotos } from './tutorial/samplePhotos.ts'
 // status off (see inventoryLinkContext.ts). What another device changes shows by itself: the list and the lists load
 // again when the window comes back to the foreground and every 30 seconds, while nothing is open over the list (see
 // useAutoReload.ts); an item another device deleted says so when it is saved or deleted.
+// A value still to check shows in danger, and a line under the name says which are, until someone confirms it in the
+// details or changes it in the form (see item-checks); the "A conferir" chip lists the items with any, and shows only
+// while there are some.
 // "Lista | Por seção" beside the search switches to the stock by section (see SectionView), a choice the device keeps
 // (see useInventoryView): every item the search, the filters and the stock status let through, grouped by location, with
 // no pages; the sections the bar turns off stay off while the tab is open. While a tour runs, the tab shows the list.
@@ -190,7 +194,7 @@ const COLUMNS = perLocale((locale): ComponentProps<typeof DataTable<InventoryRow
   const texts = INVENTORY_SCREEN_TEXTS[locale]
   return [
     { key: 'category', sortable: true, header: headers.category, cell: (row) => row.item.category },
-    { key: 'partBrand', sortable: true, header: headers.partBrand, cell: (row) => partBrandsLabel(rowItem(row)) },
+    { key: 'partBrand', sortable: true, header: headers.partBrand, cell: (row) => <CheckValue check={isCheck(rowItem(row), 'partBrand')}>{partBrandsLabel(rowItem(row))}</CheckValue> },
     {
       key: 'vehicle',
       header: headers.vehicle,
@@ -250,22 +254,25 @@ const COLUMNS = perLocale((locale): ComponentProps<typeof DataTable<InventoryRow
       numeric: true,
       card: 'end',
       // A brand's row is never tinted, since the stock status is the item's.
-      cell: (row) => <StockQuantity {...rowItem(row)} tinted={!row.brand} />,
+      cell: (row) => <StockQuantity {...rowItem(row)} tinted={!row.brand} check={isCheck(rowItem(row), 'quantity')} />,
     },
   ]
 })
-// The stock status chips, outside the menu: one at a time, none for every item.
-const STATUS_OPTIONS = perLocale((locale) => ITEM_STATUSES.map((value) => ({ value, label: STOCK_STATUS_LABELS[locale][value] })))
 
 /**
- * Names the stock status chips on a phone in short, each with how many items it finds.
+ * Names the stock status chips, outside the menu: one at a time, none for every item; on a phone in short, each with how
+ * many items it finds. "A conferir" is among them only while there is something to check (see statusFilters).
  * @param items Every item in stock.
+ * @param chosen The chip on, or null.
+ * @param phone Whether the screen is a phone's.
  * @param locale The language.
- * @returns The chips' options, e.g. "Baixo · 5" and "Esgotado · 4".
+ * @returns The chips' options, e.g. "Estoque baixo" and "Esgotado", or "Baixo · 5" and "Esgotado · 4".
  */
-function phoneStatusOptions(items: readonly Item[], locale: Locale) {
-  const counts = stockCounts(items)
-  return ITEM_STATUSES.map((value) => ({ value, label: `${STOCK_STATUS_SHORT[locale][value]} · ${counts[value]}` }))
+function statusOptions(items: readonly Item[], chosen: ItemStatus | null, phone: boolean, locale: Locale) {
+  return statusFilters(items, chosen).map(({ value, count }) => ({
+    value,
+    label: phone ? `${STOCK_STATUS_SHORT[locale][value]} · ${count}` : STOCK_STATUS_LABELS[locale][value],
+  }))
 }
 
 /** A row of the list: an item, or one of its brands, under it once the item is opened. */
@@ -278,6 +285,11 @@ type InventoryRow = { item: Item; brand?: ItemBrand }
  */
 function rowItem(row: InventoryRow): Item {
   return row.brand ? { ...row.item, brands: [row.brand], quantity: row.brand.quantity } : row.item
+}
+
+/** Tells whether a field of an item, or of the one brand a brand's row reads as one, is still to check. */
+function isCheck(item: Item, field: CheckField): boolean {
+  return itemChecks(item).includes(field)
 }
 
 export function InventoryTab() {
@@ -884,7 +896,7 @@ export function InventoryTab() {
           <FilterChipGroup
             data-tour="status"
             label={texts.status}
-            options={phone ? phoneStatusOptions(state.status === 'ready' ? state.items : [], locale) : STATUS_OPTIONS[locale]}
+            options={statusOptions(items, status, phone, locale)}
             value={status}
             onValueChange={(value) => narrow(() => setStatus(value as ItemStatus | null))}
           />
@@ -976,12 +988,27 @@ export function InventoryTab() {
                   card: 'main',
                   cell: (row) =>
                     row.brand ? (
-                      <TableTitle title={row.brand.partBrand} code={row.brand.code} details={itemDetails(rowItem(row), locale)} />
+                      <TableTitle
+                        title={row.brand.partBrand}
+                        code={row.brand.code}
+                        details={itemDetails(rowItem(row), locale)}
+                        check={titleCheck(itemChecks(rowItem(row)), 'partBrand', locale)}
+                      />
                     ) : phone ? (
-                      <TableTitle title={row.item.name} code={itemCardCode(row.item, locale)} details={itemCardDetails(row.item, locale)} />
+                      <TableTitle
+                        title={row.item.name}
+                        code={itemCardCode(row.item, locale)}
+                        details={itemCardDetails(row.item, locale)}
+                        check={titleCheck(itemChecks(row.item), 'name', locale)}
+                      />
                     ) : (
                       <span className={classes.title()} data-testid={ids.title}>
-                        <TableTitle title={row.item.name} code={itemCodes(row.item)} details={itemDetails(row.item, locale)} />
+                        <TableTitle
+                          title={row.item.name}
+                          code={itemCodes(row.item)}
+                          details={itemDetails(row.item, locale)}
+                          check={titleCheck(itemChecks(row.item), 'name', locale)}
+                        />
                         {row.item.brands.length > 1 && (
                           <span className={classes.brands()} data-testid={ids.brands}>
                             {texts.brands(row.item.brands.length)}
@@ -1125,6 +1152,10 @@ export function InventoryTab() {
         onDelete={setRemoving}
         onFormChange={followForm}
         onClose={() => setForm((current) => ({ ...current, open: false }))}
+        onConfirmed={(saved) => {
+          setForm((current) => (current.item?.id === saved.id ? { ...current, item: saved } : current))
+          reload()
+        }}
         onGone={() => {
           setForm((current) => ({ ...current, open: false }))
           reload()
@@ -1336,11 +1367,11 @@ function LoadingRows() {
   )
 }
 
-function Coded({ value, name }: { value: string; name: string }) {
+function Coded({ value, name, check = false }: { value: string; name: string; check?: boolean }) {
   const { classes, ids } = inventoryTab({ muted: value === NOT_APPLICABLE })
   return (
     <span title={name} className={classes.coded()} data-testid={ids.coded}>
-      {value}
+      <CheckValue check={check}>{value}</CheckValue>
     </span>
   )
 }
@@ -1361,7 +1392,7 @@ function SideCell({ item }: { item: Item }) {
 function ColorCell({ item }: { item: Item }) {
   const { locale } = useLocale()
   const color = brandsValue(item, 'color', locale)!
-  return <Coded value={color} name={color === NOT_APPLICABLE ? INVENTORY_SCREEN_TEXTS[locale].colorNotApplicable : color} />
+  return <Coded value={color} name={color === NOT_APPLICABLE ? INVENTORY_SCREEN_TEXTS[locale].colorNotApplicable : color} check={isCheck(item, 'color')} />
 }
 
 /** An item's location, or "Várias" in the language chosen when its brands differ. */
@@ -1369,7 +1400,7 @@ function LocationCell({ item }: { item: Item }) {
   const { locale } = useLocale()
   return (
     <span className={CELLS.classes.location()} data-testid={CELLS.ids.location}>
-      {brandsValue(item, 'location', locale)}
+      <CheckValue check={isCheck(item, 'location')}>{brandsValue(item, 'location', locale)}</CheckValue>
     </span>
   )
 }

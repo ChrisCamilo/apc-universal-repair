@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { confirmedItem } from "../inventory/itemChecks.ts";
 import { itemFormBody, itemFormOf } from "../inventory/itemForm.ts";
 import { formatPrice, type Item, type ItemUpdate } from "../inventory/items.ts";
 import { testItem } from "../inventory/testItems.ts";
@@ -312,4 +313,36 @@ test("Shared: the queue keeps over the copy a brand the phone never saw", () => 
     ],
   );
   assert.equal(editOf(itemFormBody(itemFormOf(SAW), []), SAW), null, "a form saved as it was changes nothing");
+});
+
+// Confirms a brand's code on the phone while the computer confirms its color and marks its location, and checks the
+// server keeps all three changes and nothing conflicts; an edit from a phone that knows no marks leaves them alone, and
+// an item renamed since doesn't stop the confirmation.
+test("Shared: fields confirmed on both sides stay confirmed, with no conflict", () => {
+  const shown: Item = { ...SAW, brands: [{ ...SAW.brands[0], check: ["code", "color"] }, SAW.brands[1]] };
+  const body = itemFormBody(itemFormOf(confirmedItem(shown, BRAND_A, "code")), []);
+  const [edit] = itemOperations(body, shown, { newId: ids(), at: AT }).operations;
+  assert.ok(edit.type === "updateItem");
+  assert.deepEqual(Object.keys(edit.changes), ["brands"]);
+  const server: Item = { ...shown, name: "Farol direito", brands: [{ ...SAW.brands[0], check: ["code", "location"] }, { ...SAW.brands[1], check: ["color"] }] };
+  const merged = mergeEdit(server, edit.changes, edit.seen);
+  assert.deepEqual(merged.conflicts, []);
+  assert.deepEqual(merged.changes.brands?.map((brand) => brand.check), [["location"], undefined]);
+
+  const old = editing((form) => {
+    form.brands[0].price = "R$ 209,90";
+  });
+  assert.equal(mergeEdit(server, old.changes, old.seen).changes.brands?.[0].check, undefined);
+  assert.deepEqual(deleteConflicts({ ...SAW, brands: server.brands }, seenOf(SAW)), [], "a mark doesn't stop a delete");
+});
+
+// Confirms a field on the phone away from the server and checks its copy shows the mark gone at once, the brand's
+// quantity and the other marks as they were.
+test("Shared: a confirmation in the queue shows over the copy", () => {
+  const shown: Item = { ...SAW, brands: [{ ...SAW.brands[0], check: ["code", "color"] }, SAW.brands[1]] };
+  const copy = applyChanges(emptyCopy(), syncPageOf([shown], "cursor"));
+  const body = itemFormBody(itemFormOf(confirmedItem(shown, BRAND_A, "code")), []);
+  const { operations } = itemOperations(body, shown, { newId: ids(), at: AT });
+  const [item] = copyItems(withQueue(copy, operations));
+  assert.deepEqual(item.brands.map((brand) => [brand.quantity, brand.check]), [[3, ["color"]], [2, undefined]]);
 });

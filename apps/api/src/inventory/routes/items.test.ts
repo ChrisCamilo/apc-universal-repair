@@ -150,3 +150,16 @@ test("API: a quantity step is a whole number of pieces, never 0", async () => {
   const id = await app.inject({ headers: AUTHORIZED, method: "POST", url: "/items/123/brands/456/quantity", payload: { delta: 1 } });
   assertRefused(id, 400, "invalid");
 });
+
+// Confirms a field that can't be marked to check, no field at all and one of an item whose id isn't one, and checks each
+// is rejected, before reaching the database.
+test("API: only a field that can be to check is confirmed", async () => {
+  const url = "/items/00000000-0000-4000-8000-000000000001/brands/00000000-0000-4000-8000-000000000002/confirm";
+  for (const payload of [{ field: "unitPriceCents" }, {}]) {
+    const confirm = await app.inject({ headers: AUTHORIZED, method: "POST", url, payload });
+    assertRefused(confirm, 400, "invalid");
+    assert.equal(confirm.json().details[0].field, "field");
+  }
+  const id = await app.inject({ headers: AUTHORIZED, method: "POST", url: "/items/123/brands/456/confirm", payload: { field: "code" } });
+  assertRefused(id, 400, "invalid");
+});

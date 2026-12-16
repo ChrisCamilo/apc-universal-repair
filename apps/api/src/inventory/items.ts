@@ -1,10 +1,12 @@
 import {
   capitalizeFirst,
+  CHECK_FIELDS,
   codeKey,
   colorText,
   includeBoth,
   NOT_APPLICABLE,
   searchKey,
+  type CheckField,
   type Item,
   type ItemBrand,
   type ItemBrandCreate,
@@ -87,7 +89,8 @@ export type ListIds = { categoryId: string };
 
 /**
  * Builds the row of a brand of an item: the code uppercase with its search key, the part brand referenced, and the
- * color uppercase (see colorText), N/A when empty.
+ * color uppercase (see colorText), N/A when empty. The fields to check are left out when none are sent, so a brand kept
+ * keeps the ones it has and a new one has none.
  * @param input A brand as sent.
  * @param partBrandId Its part brand's entry, from listIds.
  * @param position Its place among the item's brands, from 0.
@@ -104,6 +107,7 @@ export function brandData(input: ItemBrandCreate, partBrandId: string, position:
     location: textOrNull(input.location),
     quantity: input.quantity ?? 0,
     unitPriceCents: input.unitPriceCents,
+    ...(input.check && { checkFields: input.check.join(",") }),
   };
 }
 
@@ -134,7 +138,7 @@ export function createData(input: ItemCreate, ids: ListIds): Prisma.ItemUnchecke
  * filter matches any of its values (with "Ambos" fitting a specific position or side, a vehicle brand, a vehicle
  * model with its brand, a generation ("1985-1990", "2019-" while still made) or a version, matching an item when any
  * of its vehicles has it, and a part brand, color or location when any of its brands has it), and the status compares
- * the brands' quantity with the item's own minimum.
+ * the brands' quantity with the item's own minimum, or finds the items with a brand that has any field to check.
  * @param query Validated list query.
  * @param minQuantity Reference to the minQuantity column, for comparing two columns of the same row.
  * @returns The where clause for prisma.item.findMany.
@@ -194,8 +198,19 @@ export function itemWhere(query: ItemListQuery, minQuantity: Prisma.FieldRef<"It
     and.push({ quantity: 0 });
   } else if (query.status === "low") {
     and.push({ quantity: { gt: 0 } }, { quantity: { lte: minQuantity } });
+  } else if (query.status === "check") {
+    and.push({ brands: { some: { checkFields: { not: "" } } } });
   }
   return { AND: and };
+}
+
+/**
+ * Reads a brand's fields to check from its column.
+ * @param column The column, e.g. "code,color".
+ * @returns The fields, or undefined for none, as the API and the change feed leave them out.
+ */
+export function checksOf(column: string): CheckField[] | undefined {
+  return column ? CHECK_FIELDS.filter((field) => column.split(",").includes(field)) : undefined;
 }
 
 /**
@@ -305,6 +320,7 @@ export function toItemValues(row: ItemRow): Omit<Item, "brands"> & { brands: Omi
       location: brand.location,
       quantity: brand.quantity,
       unitPriceCents: brand.unitPriceCents,
+      ...(brand.checkFields && { check: checksOf(brand.checkFields) }),
     })),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),

@@ -1,5 +1,6 @@
 import { compareNames, type Locale } from "../platform/locale/locale.ts";
 import type { FilterValues, Sort } from "../platform/query/listQuery.ts";
+import { rowChecks } from "./itemChecks.ts";
 import { INVENTORY_SCREEN_TEXTS } from "./inventoryTexts.ts";
 import { EMPTY_ITEM_FILTERS, listItems } from "./itemFilters.ts";
 import { matchesSearch, optionKey, STOCK_STATUS_LABELS, type Item, type ItemBrand, type ItemSortKey, type ItemStatus } from "./items.ts";
@@ -68,21 +69,24 @@ export type ItemSection = {
 
 /**
  * Tells whether a brand is among the rows the view shows: its item matches the search by name or original codes, or
- * the brand by its own code, and the part brand, color and location filters take it by its own values.
+ * the brand by its own code, the part brand, color and location filters take it by its own values, and with the items to
+ * check chosen it has a field to check.
  * @param item The item, already let through by the list's query.
  * @param brand One of its brands.
  * @param filters The filters chosen.
  * @param search The search typed.
+ * @param status The stock status chosen, if any.
  * @returns True when the brand shows.
  */
-export function brandShows(item: Item, brand: ItemBrand, filters: FilterValues, search: string): boolean {
+export function brandShows(item: Item, brand: ItemBrand, filters: FilterValues, search: string, status: ItemStatus | null = null): boolean {
   /** Whether a filter is off, or chose this value. */
   const takes = (chosen: readonly string[] | undefined, value: string | null) => !chosen?.length || (value !== null && chosen.includes(value));
   return (
     (!search.trim() || matchesSearch({ name: item.name, originalCodes: item.originalCodes, brands: [brand] }, search)) &&
     takes(filters.partBrand, brand.partBrand) &&
     takes(filters.color, brand.color) &&
-    takes(filters.location, brand.location)
+    takes(filters.location, brand.location) &&
+    (status !== "check" || rowChecks({ item, brand }).length > 0)
   );
 }
 
@@ -154,7 +158,7 @@ export function itemSections(
   }
   const grouped = new Map<string, SectionRow[]>();
   for (const item of shown) {
-    for (const brand of item.brands.filter((each) => brandShows(item, each, filters, search))) {
+    for (const brand of item.brands.filter((each) => brandShows(item, each, filters, search, list.status))) {
       const key = sectionKey(brand.location);
       grouped.set(key, [...(grouped.get(key) ?? []), { item, brand }]);
     }

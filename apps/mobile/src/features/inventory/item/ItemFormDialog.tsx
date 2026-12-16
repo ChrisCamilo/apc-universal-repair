@@ -2,12 +2,14 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 import { EMPTY_CATALOG, vehicleSuggestions, type Catalog } from '@apc/domain/catalog';
 import { copyIcon, pencilIcon, plusIcon } from '@apc/tokens/icons';
-import { capitalizeFirst, colorText, MAX_QUANTITY, type Item } from '@apc/domain/items';
+import { checkLabel, confirmedItem, itemChecks } from '@apc/domain/item-checks';
+import { capitalizeFirst, colorText, MAX_QUANTITY, type CheckField, type Item } from '@apc/domain/items';
 import {
   BRAND_FIELD_LABELS,
   codeTakenError,
   colorInput,
   descriptionInput,
+  editedForm,
   EMPTY_BRAND_FORM,
   EMPTY_ITEM_FORM,
   hasFormErrors,
@@ -36,7 +38,7 @@ import {
 } from '@apc/domain/item-form';
 import { ITEM_LIST_TEXTS, type ItemListKind, type ItemLists } from '@apc/domain/lists';
 import { copiedPhotos, ITEM_PHOTO_LIMIT, photoParts, photosChanged } from '@apc/domain/photos';
-import { itemOperations, type QueuedOperation } from '@apc/domain/sync-queue';
+import { confirmOperation, itemOperations, type QueuedOperation } from '@apc/domain/sync-queue';
 import { heldPhotos } from '../../sync/photoCache';
 import { apiUrl } from '../../../app/api';
 import { newId } from '../../../app/ids';
@@ -100,8 +102,8 @@ import type { Locale } from '@apc/domain/locale';
 // code and quantity, and at the buttons. The details follow the Detalhes mockup, as the web does on a phone (see
 // ItemDetails): a ← back to the list in place of the × and Fechar, Duplicar and Editar sharing the bottom, each with its
 // icon, and the red round Excluir at the right, which asks to confirm over the details (see DeleteItemDialog), deletes
-// the item and hands it over.
-
+// the item and hands it over. A field still to check shows in the danger color with "Conferir"; in the details "Conferido"
+// beside it confirms it at once, queued as any change, and in the form changing it does, once saved (see item-checks).
 
 type ItemFormDialogProps = {
   open: boolean;
@@ -126,6 +128,8 @@ type ItemFormDialogProps = {
   initialForm?: ItemForm;
   /** Each brand's photos the form opens with instead of the item's own, e.g. a duplicated item's copies. */
   initialPhotos?: UploadPhoto[][];
+  /** Called with the item without the mark once a field to check is confirmed in its details. */
+  onConfirmed?: (item: Item) => void;
   /** Offers Duplicar in the details, called with the item and whether the copy takes the photos too. */
   onDuplicate?: (item: Item, withPhotos: boolean) => void;
   /** Called with the form as typed and whether it shows the details, on each change, e.g. for the tutorial. */
@@ -159,6 +163,7 @@ export function ItemFormDialog({
   onCreateEntry,
   onClose,
   onSaved,
+  onConfirmed,
   initialForm,
   initialPhotos,
   onDuplicate,
@@ -190,7 +195,13 @@ export function ItemFormDialog({
   const [removing, setRemoving] = useState(false);
   // How many names are being created; saving waits for them.
   const [creating, setCreating] = useState(0);
+  const [confirming, setConfirming] = useState(false);
   const options = itemFormOptions(items, lists);
+
+  /** Changes the form, a field to check that gets another value counting as confirmed. */
+  const edit = (next: (typed: ItemForm) => ItemForm) => setForm((typed) => editedForm(typed, next(typed)));
+  /** The mark of a field still to check among some, or none. */
+  const markOf = (checks: readonly CheckField[] | undefined, field: CheckField) => (checks?.includes(field) ? texts.checks.mark : undefined);
 
   // Tell the owner what the form holds as it changes.
   useEffect(() => {
@@ -218,13 +229,13 @@ export function ItemFormDialog({
 
   /** Takes a field's new value and drops its message. */
   const change = (field: ItemField, value: string) => {
-    setForm((typed) => ({ ...typed, [field]: value }));
+    edit((typed) => ({ ...typed, [field]: value }));
     setErrors((shown) => ({ ...shown, [field]: undefined }));
   };
 
   /** Takes a note's new value, the description cut at its limit, and drops its message. */
   const changeNote = (field: NoteField, value: string) => {
-    setForm((typed) => ({ ...typed, [field]: field === 'description' ? descriptionInput(value).value : value }));
+    edit((typed) => ({ ...typed, [field]: field === 'description' ? descriptionInput(value).value : value }));
     setErrors((shown) => ({ ...shown, description: undefined }));
   };
 
@@ -238,7 +249,7 @@ export function ItemFormDialog({
 
   /** Takes a field of a brand's new value and drops its message. */
   const changeBrand = (index: number, field: BrandField, value: string) => {
-    setForm((typed) => ({ ...typed, brands: typed.brands.map((brand, at) => (at === index ? { ...brand, [field]: value } : brand)) }));
+    edit((typed) => ({ ...typed, brands: typed.brands.map((brand, at) => (at === index ? { ...brand, [field]: value } : brand)) }));
     if (field !== 'color' && field !== 'location') {
       brandError(index, field, undefined);
     }
@@ -310,6 +321,30 @@ export function ItemFormDialog({
       const held = item?.brands.find((each) => each.id === brand.id)?.photos ?? [];
       return photosChanged(photoParts(photos[index], held, apiUrl()), held);
     });
+
+  /**
+   * Confirms a field to check of the item in its details: queues it, takes the mark off the form and hands the item
+   * over; a toast says so, or that it couldn't be, leaving the mark.
+   * @param brandId The brand that holds the mark.
+   * @param field The field.
+   */
+  const confirm = async (brandId: string, field: CheckField) => {
+    if (!item) {
+      return;
+    }
+    setConfirming(true);
+    try {
+      await enqueue([confirmOperation(item, brandId, field, { id: newId(), at: new Date().toISOString() })]);
+    } catch {
+      toast.error(texts.checks.failed(checkLabel(field, locale)));
+      return;
+    } finally {
+      setConfirming(false);
+    }
+    setForm((typed) => confirmedItem(typed, brandId, field));
+    toast.success(texts.checks.confirmed(checkLabel(field, locale)));
+    onConfirmed?.(confirmedItem(item, brandId, field));
+  };
 
   /**
    * Checks the form and queues the item with its brands' photos, or shows what keeps it from being saved; an edit that
@@ -389,7 +424,7 @@ export function ItemFormDialog({
       }
     >
       {viewing && item ? (
-        <ItemDetails item={item} photos={photos} scrollToBrand={scrollToBrand} onPlaceBrand={placeBrand} />
+        <ItemDetails item={item} photos={photos} scrollToBrand={scrollToBrand} onPlaceBrand={placeBrand} onConfirm={confirm} confirming={confirming} />
       ) : (
         <View style={styles.fields} testID={ids.fields}>
           <View ref={tourTarget('form-name')} collapsable={false}>
@@ -400,6 +435,7 @@ export function ItemFormDialog({
               onValueChange={(value) => change('name', value)}
               onBlur={() => change('name', form.name.trim() ? capitalizeFirst(form.name) : form.name)}
               error={errors.name}
+              mark={markOf(itemChecks(form), 'name')}
             />
           </View>
           <Combobox
@@ -420,6 +456,7 @@ export function ItemFormDialog({
             onValueChange={(value) => changeNote('description', value)}
             helper={descriptionInput(form.description ?? '').counter}
             error={errors.description}
+            mark={markOf(itemChecks(form), 'description')}
           />
           <TextField
             label={ITEM_NOTE_LABELS[locale].material}
@@ -478,6 +515,8 @@ export function ItemFormDialog({
             {form.brands.map((brand, index) => {
               const names = brandNames(index, form.brands.length, locale);
               const shown = errors.brands?.[index] ?? {};
+              // A brand opened with a field to check has its fields one a line, so a value fits beside its "Conferir".
+              const stacked = brand.check !== undefined;
               // The tutorial points at the first brand's code and quantity.
               const tour = (target: 'form-code' | 'form-quantity') => (index === 0 ? tourTarget(target) : undefined);
               return (
@@ -523,6 +562,7 @@ export function ItemFormDialog({
                     toggleLabel={texts.combos.partBrand.toggle}
                     emptyLabel={texts.combos.partBrand.empty}
                     error={shown.partBrand}
+                    mark={markOf(brand.check, 'partBrand')}
                   />
                   <View ref={tour('form-code')} collapsable={false}>
                     <TextField
@@ -530,19 +570,21 @@ export function ItemFormDialog({
                       value={brand.code}
                       onValueChange={(value) => changeCode(index, value)}
                       error={shown.code}
+                      mark={markOf(brand.check, 'code')}
                     />
                   </View>
-                  <View style={styles.pair} testID={ids.pair}>
-                    <View ref={tour('form-quantity')} collapsable={false} style={styles.half} testID={ids.half}>
+                  <View style={[styles.pair, stacked && styles.pairStacked]} testID={ids.pair}>
+                    <View ref={tour('form-quantity')} collapsable={false} style={!stacked && styles.half} testID={ids.half}>
                       <TextField
                         label={BRAND_FIELD_LABELS[locale].quantity}
                         kind="number"
                         value={brand.quantity}
                         onValueChange={(value) => changeQuantity(index, value)}
                         error={shown.quantity}
+                        mark={markOf(brand.check, 'quantity')}
                       />
                     </View>
-                    <View style={styles.half} testID={ids.half}>
+                    <View style={!stacked && styles.half} testID={ids.half}>
                       <TextField
                         label={BRAND_FIELD_LABELS[locale].price}
                         kind="number"
@@ -553,20 +595,22 @@ export function ItemFormDialog({
                       />
                     </View>
                   </View>
-                  <View style={styles.pair} testID={ids.pair}>
-                    <View style={styles.half} testID={ids.half}>
+                  <View style={[styles.pair, stacked && styles.pairStacked]} testID={ids.pair}>
+                    <View style={!stacked && styles.half} testID={ids.half}>
                       <TextField
                         label={BRAND_FIELD_LABELS[locale].color}
                         placeholder={texts.form.colorPlaceholder}
+                        mark={markOf(brand.check, 'color')}
                         value={brand.color}
                         onValueChange={(value) => changeBrand(index, 'color', colorText(value))}
                         onBlur={() => changeBrand(index, 'color', colorInput(brand.color, options.colors))}
                       />
                     </View>
-                    <View style={styles.half} testID={ids.half}>
+                    <View style={!stacked && styles.half} testID={ids.half}>
                       <TextField
                         label={BRAND_FIELD_LABELS[locale].location}
                         placeholder={texts.form.locationExample}
+                        mark={markOf(brand.check, 'location')}
                         value={brand.location}
                         onValueChange={(value) => changeBrand(index, 'location', value)}
                         onBlur={() => changeBrand(index, 'location', brand.location.trim() ? capitalizeFirst(brand.location) : brand.location)}

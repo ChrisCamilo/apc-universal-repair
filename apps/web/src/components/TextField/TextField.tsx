@@ -3,6 +3,7 @@ import { FIELD_KINDS, type FieldKind } from '@apc/ui-spec/field'
 import { COMPONENT_TEXTS } from '@apc/domain/app-texts'
 import { useMessages } from '../../app/useLocale.ts'
 import { closeIcon, eyeIcon, searchIcon, type IconShape } from '@apc/tokens/icons'
+import { CheckMark } from '../CheckMark/CheckMark.tsx'
 import { Icon } from '../Icon/Icon.tsx'
 import { searchField, textField } from './TextField.styles.ts'
 import { Label, Text } from '../Typography/Typography.tsx'
@@ -32,6 +33,8 @@ type TextFieldProps = InputProps & {
   helper?: string
   /** Error shown under the field in the danger color; marks the field invalid. */
   error?: string
+  /** Marks the value as to check, e.g. "Conferir": it shows in the danger color, with the mark at the field's end. */
+  mark?: string
   /** How many lines a field of several lines shows, e.g. a summary; without it the field is one line. */
   lines?: number
 }
@@ -45,6 +48,7 @@ export function TextField({
   icon,
   helper,
   error,
+  mark,
   lines,
   id,
   disabled,
@@ -54,16 +58,17 @@ export function TextField({
   const autoId = useId()
   const inputId = id ?? autoId
   const noteId = `${inputId}-note`
+  const markId = `${inputId}-mark`
   const [revealed, setRevealed] = useState(false)
   const spec = FIELD_KINDS[kind]
   const isPassword = spec.type === 'password'
   const note = error ?? helper
-  const { classes, ids } = textField({ disabled: Boolean(disabled), error: Boolean(error), multiline: Boolean(lines) })
+  const { classes, ids } = textField({ disabled: Boolean(disabled), error: Boolean(error), check: Boolean(mark), multiline: Boolean(lines) })
   const described = {
     value,
     disabled,
     'aria-invalid': error ? true : undefined,
-    'aria-describedby': note ? noteId : undefined,
+    'aria-describedby': [mark && markId, note && noteId].filter(Boolean).join(' ') || undefined,
     className: classes.input(),
     'data-testid': ids.input,
   }
@@ -91,6 +96,7 @@ export function TextField({
             {...rest}
           />
         )}
+        {mark && <CheckMark id={markId}>{mark}</CheckMark>}
         {isPassword && (
           <button
             type="button"

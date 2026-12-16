@@ -64,6 +64,10 @@
       "apc-dist": "./dist/inventory/items.js",
       "default": "./src/inventory/items.ts"
     },
+    "./item-checks": {
+      "apc-dist": "./dist/inventory/itemChecks.js",
+      "default": "./src/inventory/itemChecks.ts"
+    },
     "./item-form": {
       "apc-dist": "./dist/inventory/itemForm.js",
       "default": "./src/inventory/itemForm.ts"

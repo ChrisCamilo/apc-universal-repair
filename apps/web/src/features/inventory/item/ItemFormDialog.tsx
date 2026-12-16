@@ -2,7 +2,20 @@ import { useEffect, useRef, useState } from 'react'
 import { apiFetch } from '@apc/domain/auth'
 import { EMPTY_CATALOG, vehicleSuggestions, type Catalog } from '@apc/domain/catalog'
 import { copyIcon, pencilIcon, plusIcon, trashIcon } from '@apc/tokens/icons'
-import { capitalizeFirst, codeKey, colorText, findOption, itemSchema, MAX_QUANTITY, POSITIONS, SIDES, type Item, type ItemBrand } from '@apc/domain/items'
+import { checkHolder, checkLabel, confirmedItem, itemChecks } from '@apc/domain/item-checks'
+import {
+  capitalizeFirst,
+  codeKey,
+  colorText,
+  findOption,
+  itemSchema,
+  MAX_QUANTITY,
+  POSITIONS,
+  SIDES,
+  type CheckField,
+  type Item,
+  type ItemBrand,
+} from '@apc/domain/items'
 import {
   BRAND_FIELD_LABELS,
   brandDetailTexts,
@@ -13,6 +26,7 @@ import {
   descriptionInput,
   EMPTY_BRAND_FORM,
   EMPTY_ITEM_FORM,
+  editedForm,
   EMPTY_VEHICLE_FORM,
   hasFormErrors,
   ITEM_FIELD_LABELS,
@@ -68,6 +82,7 @@ import { Heading, Label, Text } from '../../../components/Typography'
 import { CodeListField } from './CodeListField.tsx'
 import { DuplicateItemDialog } from './DuplicateItemDialog.tsx'
 import { PhotoPickerDialog } from '../photos/PhotoPickerDialog.tsx'
+import { ConfirmButton, type Confirming } from './ConfirmButton.tsx'
 import { ItemDetails, RemoveItemButton } from './ItemDetails.tsx'
 import { itemFormDialog } from './ItemFormDialog.styles.ts'
 import { savePhotos } from '../photos/savePhotos.ts'
@@ -106,7 +121,8 @@ import { refusalReason } from '@apc/domain/refusals'
 // as text in the form's layout, a section for each brand (scrolled to one when opened on it, as a brand's row in the
 // list does), with Fechar and Editar: nothing can be changed or saved
 // until Editar unlocks the fields in place, on the first one, and the buttons turn into Cancelar and Salvar
-// alterações, which save like the edit form. The details may also offer Duplicar, which asks whether the copy takes the
+// alterações, which save like the edit form. A field still to check shows in danger with "Conferir"; in the details
+// "Conferido" beside it confirms it at once, and in the form changing it does, once saved (see item-checks). The details may also offer Duplicar, which asks whether the copy takes the
 // photos too (see DuplicateItemDialog) and hands the answer over. The owner may open it with values and photos filled
 // in, as a duplicated item's are, and follow what is typed, as
 // the Inventory tutorial does, whose tour points at the name and at the first brand's code and quantity; the details
@@ -141,6 +157,8 @@ type ItemFormDialogProps = {
   onClose: () => void
   /** Called with the item as the API saved it. */
   onSaved: (item: Item) => void
+  /** Called with the item as the API answers it once a field to check is confirmed in its details. */
+  onConfirmed?: (item: Item) => void
   /** Called when the item edited is gone, deleted on another device meanwhile; a toast already said so. */
   onGone?: (item: Item) => void
   /** Values the form opens with instead of the item's own, e.g. filled in by the tutorial. */
@@ -178,6 +196,7 @@ export function ItemFormDialog({
   onCreateEntry,
   onClose,
   onSaved,
+  onConfirmed,
   onGone,
   initialForm,
   initialPhotos,
@@ -201,6 +220,8 @@ export function ItemFormDialog({
   )
   const [errors, setErrors] = useState<ItemFormErrors>({})
   const [saving, setSaving] = useState(false)
+  // The field to check being confirmed in the details.
+  const [confirming, setConfirming] = useState<Confirming | null>(null)
   // Whether Duplicar's question is open.
   const [asking, setAsking] = useState(false)
   // The brand whose photos the photo picker adds to, while it is open; each opening starts a new picker.
@@ -212,6 +233,11 @@ export function ItemFormDialog({
   // A phone's details: the Detalhes mockup in place of the fields as text.
   const screen = phone && viewing && item !== undefined
   const { classes, ids } = itemFormDialog({ phone: phone && !viewing })
+
+  /** Changes the form, a field to check that gets another value counting as confirmed. */
+  const edit = (next: (typed: ItemForm) => ItemForm) => setForm((typed) => editedForm(typed, next(typed)))
+  /** The mark of a field still to check among some, or none. */
+  const markOf = (checks: readonly CheckField[] | undefined, field: string) => (checks?.some((check) => check === field) ? texts.checks.mark : undefined)
 
   // Tell the owner what the form holds as it changes.
   useEffect(() => {
@@ -234,13 +260,13 @@ export function ItemFormDialog({
 
   /** Takes a field's new value and drops its message. */
   const change = (field: ItemField, value: string) => {
-    setForm((typed) => ({ ...typed, [field]: value }))
+    edit((typed) => ({ ...typed, [field]: value }))
     setErrors((shown) => ({ ...shown, [field]: undefined }))
   }
 
   /** Takes a note's new value, the description cut at its limit, and drops its message. */
   const changeNote = (field: NoteField, value: string) => {
-    setForm((typed) => ({ ...typed, [field]: field === 'description' ? descriptionInput(value).value : value }))
+    edit((typed) => ({ ...typed, [field]: field === 'description' ? descriptionInput(value).value : value }))
     setErrors((shown) => ({ ...shown, description: undefined }))
   }
 
@@ -254,7 +280,7 @@ export function ItemFormDialog({
 
   /** Takes a field of a brand's new value and drops its message. */
   const changeBrand = (index: number, field: BrandField, value: string) => {
-    setForm((typed) => ({ ...typed, brands: typed.brands.map((brand, at) => (at === index ? { ...brand, [field]: value } : brand)) }))
+    edit((typed) => ({ ...typed, brands: typed.brands.map((brand, at) => (at === index ? { ...brand, [field]: value } : brand)) }))
     if (field !== 'color' && field !== 'location') {
       brandError(index, field, undefined)
     }
@@ -289,7 +315,7 @@ export function ItemFormDialog({
 
   /** Takes a field of a vehicle's line's new value and drops its line's messages. */
   const changeVehicle = (index: number, field: VehicleField, value: string) => {
-    setForm((typed) => ({ ...typed, vehicles: typed.vehicles.map((vehicle, at) => (at === index ? changedVehicle(vehicle, field, value) : vehicle)) }))
+    edit((typed) => ({ ...typed, vehicles: typed.vehicles.map((vehicle, at) => (at === index ? changedVehicle(vehicle, field, value) : vehicle)) }))
     setErrors((shown) => ({ ...shown, vehicles: shown.vehicles?.map((line, at) => (at === index ? {} : line)) }))
   }
 
@@ -303,23 +329,23 @@ export function ItemFormDialog({
   }
 
   /** Adds a blank vehicle's line at the end. */
-  const addVehicle = () => setForm((typed) => ({ ...typed, vehicles: [...typed.vehicles, EMPTY_VEHICLE_FORM] }))
+  const addVehicle = () => edit((typed) => ({ ...typed, vehicles: [...typed.vehicles, EMPTY_VEHICLE_FORM] }))
 
   /** Takes a vehicle's line out of the form, with its messages. */
   const removeVehicle = (index: number) => {
-    setForm((typed) => ({ ...typed, vehicles: typed.vehicles.filter((_, at) => at !== index) }))
+    edit((typed) => ({ ...typed, vehicles: typed.vehicles.filter((_, at) => at !== index) }))
     setErrors((shown) => ({ ...shown, vehicles: shown.vehicles?.filter((_, at) => at !== index) }))
   }
 
   /** Adds a blank brand at the end, with no photos. */
   const addBrand = () => {
-    setForm((typed) => ({ ...typed, brands: [...typed.brands, EMPTY_BRAND_FORM] }))
+    edit((typed) => ({ ...typed, brands: [...typed.brands, EMPTY_BRAND_FORM] }))
     setPhotos((held) => [...held, []])
   }
 
   /** Takes a brand out of the form, with its photos and its messages. */
   const removeBrand = (index: number) => {
-    setForm((typed) => ({ ...typed, brands: typed.brands.filter((_, at) => at !== index) }))
+    edit((typed) => ({ ...typed, brands: typed.brands.filter((_, at) => at !== index) }))
     setPhotos((held) => held.filter((_, at) => at !== index))
     setErrors((shown) => ({ ...shown, brands: shown.brands?.filter((_, at) => at !== index) }))
   }
@@ -342,6 +368,39 @@ export function ItemFormDialog({
     }
     fill(entry.name)
     toast.success(ITEM_LIST_TEXTS[locale][kind].created(entry.name))
+  }
+
+  /**
+   * Confirms a field to check of the item in its details, in the API, the form and the owner's list; a toast says so, or
+   * that it couldn't be, or that the item is gone.
+   * @param brandId The brand that holds the mark.
+   * @param field The field.
+   */
+  const confirm = async (brandId: string, field: CheckField) => {
+    if (!item) {
+      return
+    }
+    setConfirming({ brandId, field })
+    const response = await apiFetch(`/api/items/${item.id}/brands/${brandId}/confirm`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ field }),
+    }).catch(() => null)
+    const gone = response && !response.ok && (await refusalReason(response)) === 'itemNotFound'
+    setConfirming(null)
+    if (gone) {
+      toast.warning(itemGoneMessage(item.name, locale))
+      onGone?.(item)
+      return
+    }
+    if (!response?.ok) {
+      toast.error(texts.checks.failed(checkLabel(field, locale)))
+      return
+    }
+    const saved = itemSchema.parse(await response.json())
+    setForm((typed) => confirmedItem(typed, brandId, field))
+    toast.success(texts.checks.confirmed(checkLabel(field, locale)))
+    onConfirmed?.(saved)
   }
 
   /** Tells whether any brand's photos differ from what the item holds. */
@@ -477,7 +536,7 @@ export function ItemFormDialog({
         }
       >
         {screen && item ? (
-          <ItemDetails item={item} photos={photos} scrollToBrand={scrollToBrand} brandRef={scrolledBrand} />
+          <ItemDetails item={item} photos={photos} scrollToBrand={scrollToBrand} brandRef={scrolledBrand} confirming={confirming} onConfirm={confirm} />
         ) : viewing && item ? (
           <div className={classes.fields()} data-testid={ids.fields}>
             {/* The notes the item has follow its name and category, the description right under the name. */}
@@ -485,7 +544,22 @@ export function ItemFormDialog({
               .map(([field, text]) => ({ field, label: ITEM_FIELD_LABELS[locale][field as ItemField], text }))
               .toSpliced(2, 0, ...itemNoteTexts(item, locale))
               .map(({ field, label, text }) => (
-                <FieldValue key={field} label={label} value={text} />
+                <FieldValue
+                  key={field}
+                  label={label}
+                  value={text}
+                  mark={markOf(itemChecks(item), field)}
+                  action={
+                    markOf(itemChecks(item), field) && (
+                      <ConfirmButton
+                        brandId={checkHolder(item, field as CheckField)}
+                        field={field as CheckField}
+                        confirming={confirming}
+                        onConfirm={confirm}
+                      />
+                    )
+                  }
+                />
               ))}
             <div className={classes.codes()} data-testid={ids.codes}>
               <FieldValue label={VEHICLES_LABEL[locale]} value={vehiclesText(item, locale)} />
@@ -516,7 +590,17 @@ export function ItemFormDialog({
                     />
                   </div>
                   {Object.entries(brandDetailTexts(brand, locale)).map(([field, text]) => (
-                    <FieldValue key={field} label={BRAND_FIELD_LABELS[locale][field as BrandField]} value={text} />
+                    <FieldValue
+                      key={field}
+                      label={BRAND_FIELD_LABELS[locale][field as BrandField]}
+                      value={text}
+                      mark={markOf(brand.check, field)}
+                      action={
+                        markOf(brand.check, field) && (
+                          <ConfirmButton brandId={brand.id} field={field as CheckField} confirming={confirming} onConfirm={confirm} />
+                        )
+                      }
+                    />
                   ))}
                 </div>
               ))}
@@ -533,6 +617,7 @@ export function ItemFormDialog({
               onValueChange={(value) => change('name', value)}
               onBlur={() => change('name', form.name.trim() ? capitalizeFirst(form.name) : form.name)}
               error={errors.name}
+              mark={markOf(itemChecks(form), 'name')}
             />
             <Combobox
               label={ITEM_FIELD_LABELS[locale].category}
@@ -552,6 +637,7 @@ export function ItemFormDialog({
               onValueChange={(value) => changeNote('description', value)}
               helper={descriptionInput(form.description ?? '').counter}
               error={errors.description}
+              mark={markOf(itemChecks(form), 'description')}
             />
             <TextField
               label={ITEM_NOTE_LABELS[locale].material}
@@ -567,7 +653,7 @@ export function ItemFormDialog({
                 suggest={(vehicle) => vehicleSuggestions(catalog, vehicle)}
                 brands={options.vehicleBrands}
                 onVehiclesChange={(vehicles) => {
-                  setForm((typed) => ({ ...typed, vehicles }))
+                  edit((typed) => ({ ...typed, vehicles }))
                   setErrors((shown) => ({ ...shown, vehicles: undefined }))
                 }}
                 onCreate={create}
@@ -690,7 +776,7 @@ export function ItemFormDialog({
               <CodeListField
                 label={ORIGINAL_CODES_LABEL[locale]}
                 codes={form.originalCodes}
-                onCodesChange={(codes) => setForm((typed) => ({ ...typed, originalCodes: codes }))}
+                onCodesChange={(codes) => edit((typed) => ({ ...typed, originalCodes: codes }))}
                 messages={originalCodeMessages(form, items, locale, item?.id)}
                 helper={
                   phone
@@ -711,7 +797,7 @@ export function ItemFormDialog({
                 // The tutorial points at the first brand's code and quantity.
                 const tour = (field: string) => (index === 0 ? field : undefined)
                 return (
-                  <div key={brand.id ?? `new-${index}`} role="group" aria-label={names.section} className={classes.brand()} data-testid={ids.brand}>
+                  <div key={brand.id ?? `new-${index}`} role="group" aria-label={names.section} className={classes.brand({ checked: brand.check !== undefined })} data-testid={ids.brand}>
                     <div className={classes.brandHead()} data-testid={ids.brandHead}>
                       <Heading level={4}>{names.section}</Heading>
                       {form.brands.length > 1 && (
@@ -749,6 +835,7 @@ export function ItemFormDialog({
                         toggleLabel={texts.combos.partBrand.toggle}
                         emptyLabel={texts.combos.partBrand.empty}
                         error={shown.partBrand}
+                        mark={markOf(brand.check, 'partBrand')}
                       />
                     </div>
                     <div className={classes.wide()} data-testid={ids.wide}>
@@ -758,6 +845,7 @@ export function ItemFormDialog({
                         value={brand.code}
                         onValueChange={(value) => changeCode(index, value)}
                         error={shown.code}
+                        mark={markOf(brand.check, 'code')}
                       />
                     </div>
                     <TextField
@@ -767,6 +855,7 @@ export function ItemFormDialog({
                       value={brand.quantity}
                       onValueChange={(value) => changeQuantity(index, value)}
                       error={shown.quantity}
+                      mark={markOf(brand.check, 'quantity')}
                     />
                     <TextField
                       label={BRAND_FIELD_LABELS[locale].price}
@@ -780,6 +869,7 @@ export function ItemFormDialog({
                       label={BRAND_FIELD_LABELS[locale].color}
                       value={brand.color}
                       onValueChange={(value) => changeBrand(index, 'color', colorText(value))}
+                      mark={markOf(brand.check, 'color')}
                       onBlur={() => changeBrand(index, 'color', colorInput(brand.color, options.colors))}
                       placeholder={phone ? texts.form.colorPlaceholder : undefined}
                       helper={phone ? undefined : texts.form.colorHint}
@@ -789,6 +879,7 @@ export function ItemFormDialog({
                       placeholder={phone ? texts.form.locationExample : undefined}
                       value={brand.location}
                       onValueChange={(value) => changeBrand(index, 'location', value)}
+                      mark={markOf(brand.check, 'location')}
                       onBlur={() => changeBrand(index, 'location', brand.location.trim() ? capitalizeFirst(brand.location) : brand.location)}
                     />
                   </div>

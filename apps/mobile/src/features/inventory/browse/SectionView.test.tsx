@@ -163,6 +163,21 @@ test('Mobile: a section opens with its parts as cards', async () => {
   expect(opened).toHaveBeenCalledWith(null);
 });
 
+// A part with fields to check says which under its details, on its own card only, with its code and its quantity in the
+// danger color.
+test('Mobile: a card says what of its part is still to check', async () => {
+  const [filter, bumper] = STOCK;
+  const stock = [{ ...filter, brands: [{ ...filter.brands[0], check: ['code' as const, 'quantity' as const] }] }, bumper];
+  const { tree } = await mount({ stock, openKey: sectionKey('Seção 10') });
+  const [other, marked] = cards(tree);
+  expect(texts(marked)).toEqual(['Filtro de óleo', 'W 712/95', 'Mann', 'Conferir: código, quantidade', '8', 'un.']);
+  expect(texts(other).filter((text) => text.startsWith('Conferir'))).toEqual([]);
+  const { danger } = themes.eighties.night.colors;
+  const colorOf = (text: string) => StyleSheet.flatten(marked.findAll((n) => n.type === Text && String(n.props.children) === text)[0].props.style).color;
+  expect(['W 712/95', 'Conferir: código, quantidade', '8'].map(colorOf)).toEqual([danger, danger, danger]);
+  expect(colorOf('Filtro de óleo')).not.toBe(danger);
+});
+
 // A part's − and + are 44px, named for it, and step it by one, its quantity read out as it changes; the − can't be
 // pressed at 0, nor the + at the most a quantity goes to, and a tap on either, or between them, never reaches the card.
 test('Mobile: − and + step a part by one and stop at the limits', async () => {

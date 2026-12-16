@@ -4,6 +4,7 @@ import { COMPONENT_TEXTS } from '@apc/domain/app-texts'
 import { useMessages } from '../../app/useLocale.ts'
 import { chevronIcon, ICON_SIZES } from '@apc/tokens/icons'
 import { combobox } from './Combobox.styles.ts'
+import { CheckMark } from '../CheckMark/CheckMark.tsx'
 import { Icon } from '../Icon/Icon.tsx'
 import { Label, Text } from '../Typography/Typography.tsx'
 import { usePresence } from '../usePresence.ts'
@@ -38,6 +39,8 @@ type ComboboxProps = {
   helper?: string
   /** Error shown under the field in the danger color; marks the field invalid. */
   error?: string
+  /** Marks the value as to check, e.g. "Conferir": it shows in the danger color, with the mark at the field's end. */
+  mark?: string
   disabled?: boolean
 }
 
@@ -53,12 +56,14 @@ export function Combobox({
   placeholder,
   helper,
   error,
+  mark,
   disabled,
 }: ComboboxProps) {
   const texts = useMessages(COMPONENT_TEXTS).combobox
   const inputId = useId()
   const listId = `${inputId}-list`
   const noteId = `${inputId}-note`
+  const markId = `${inputId}-mark`
   const [open, setOpen] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const [active, setActive] = useState(-1)
@@ -71,7 +76,7 @@ export function Combobox({
     ...(typed && !current && onCreate ? [{ kind: 'create' as const, value: capitalizeFirst(typed) }] : []),
   ]
   const note = error ?? helper
-  const { classes, ids } = combobox({ disabled: Boolean(disabled), error: Boolean(error), open })
+  const { classes, ids } = combobox({ disabled: Boolean(disabled), error: Boolean(error), check: Boolean(mark), open })
   const { present, leaving } = usePresence(open, list)
 
   /** Opens the list on its first entry, the full list when the chevron asks for it, or closes it. */
@@ -134,7 +139,7 @@ export function Combobox({
             aria-controls={listId}
             aria-activedescendant={open && entries[active] ? `${listId}-${active}` : undefined}
             aria-invalid={error ? true : undefined}
-            aria-describedby={note ? noteId : undefined}
+            aria-describedby={[mark && markId, note && noteId].filter(Boolean).join(' ') || undefined}
             placeholder={placeholder}
             value={value}
             disabled={disabled}
@@ -154,6 +159,7 @@ export function Combobox({
             }}
             onKeyDown={onKeyDown}
           />
+          {mark && <CheckMark id={markId}>{mark}</CheckMark>}
           <button
             type="button"
             tabIndex={-1}

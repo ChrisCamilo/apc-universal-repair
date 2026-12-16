@@ -301,6 +301,7 @@ What each E2E test checks, by area and by screen or flow, so a test that would r
 |  | the section bar turns a section off | `inventory-sections.feature` | desktop | `@smoke` |
 |  | − and + save a part's quantity, kept after a reload; a part brought to 0 shows out of stock | `inventory-sections.feature` | both | `@smoke` |
 |  | the sections printed as cards: only those chosen, one from its own button, a long one going on to the next A4 sheet | `inventory-sections-print.feature` | both | `@smoke` |
+| Fields to check | a field shows in danger with "Conferir" until confirmed in the details; "A conferir" lists the items with any | `inventory-check.feature` | both | `@smoke` |
 |  | the cards saved as a PDF of A4 pages, with no print dialog | `desktop/print` | Electron |  |
 |  | the compiled app's layout in a notebook's window | `desktop/window` | Electron | `@layout` |
 |  | the demo opens logged in, with its notice | `demo` | both | `@demo` `@layout` |
@@ -968,6 +969,7 @@ O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste q
 |  | a barra de seções desliga uma seção | `inventory-sections.feature` | desktop | `@smoke` |
 |  | − e + salvam a quantidade de uma peça, mantida depois de recarregar; uma peça levada a 0 aparece esgotada | `inventory-sections.feature` | ambos | `@smoke` |
 |  | as seções impressas como cartões: só as escolhidas, uma pelo botão dela, uma longa seguindo na próxima folha A4 | `inventory-sections-print.feature` | ambos | `@smoke` |
+| Campos a conferir | um campo aparece em vermelho com "Conferir" até ser confirmado nos detalhes; "A conferir" lista os itens que têm algum | `inventory-check.feature` | ambos | `@smoke` |
 |  | os cartões salvos como um PDF de páginas A4, sem diálogo de impressão | `desktop/print` | Electron |  |
 |  | o layout do app compilado na janela de um notebook | `desktop/window` | Electron | `@layout` |
 |  | a demo abre logada, com o aviso | `demo` | ambos | `@demo` `@layout` |

@@ -45,6 +45,10 @@ const CALLS: Record<string, (demo: Demo) => Promise<Response>> = {
     const { id, brands } = await item()
     return call('POST', `/items/${id}/brands/${brands[0].id}/quantity`, { delta: 1 })
   },
+  'POST /items/:id/brands/:brandId/confirm': async ({ call, item }) => {
+    const { id, brands } = await item()
+    return call('POST', `/items/${id}/brands/${brands[0].id}/confirm`, { field: 'code' })
+  },
   'GET /photos/:file': async ({ call, sendPhoto }) => {
     const item = (await (await sendPhoto()).json()) as Item
     return call('GET', `/photos/${item.brands[0].photos[0].id}.png`)

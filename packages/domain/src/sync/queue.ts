@@ -3,6 +3,7 @@ import {
   capitalizeFirst,
   colorText,
   MAX_QUANTITY,
+  type CheckField,
   NOT_APPLICABLE,
   optionKey,
   type Item,
@@ -13,7 +14,7 @@ import {
 import { listName, type ItemListKind } from "../inventory/lists.ts";
 import { catalog, type Locale } from "../platform/locale/locale.ts";
 import type { SyncCopy, SyncRow, SyncRows } from "./copy.ts";
-import { editOf } from "./conflicts.ts";
+import { confirmEdit, editOf } from "./conflicts.ts";
 import type { SyncConflict, SyncOperation, SyncOperationResult } from "./sync.ts";
 
 // The changes a phone makes to the inventory, kept in order to send to the server (see sync.ts), apart from the copy of
@@ -256,7 +257,7 @@ function vehiclesOf(rows: SyncRows, vehicles: readonly ItemVehicleCreate[], next
  * @param rows The rows.
  * @param brand The brand as sent.
  * @param place Its id, its item, its place among the item's brands and when it was saved.
- * @param held The brand's row before, when it is kept: its quantity, when none is sent, and its date.
+ * @param held The brand's row before, when it is kept: its quantity and its fields to check, when none are sent, and its date.
  * @param next Gives the id of a part brand added.
  * @returns The row.
  */
@@ -277,6 +278,7 @@ function brandRow(
     location: textOrNull(brand.location),
     quantity: brand.quantity ?? held?.quantity ?? 0,
     unitPriceCents: brand.unitPriceCents,
+    ...((brand.check ?? held?.check) && { check: brand.check ?? held?.check }),
     createdAt: held?.createdAt ?? place.at,
     updatedAt: place.at,
   };
@@ -452,6 +454,19 @@ function applyOperation(rows: SyncRows, operation: QueuedOperation) {
       return;
     }
   }
+}
+
+/**
+ * Turns a field to check confirmed in an item's details into the edit that takes its mark off, changing nothing else of
+ * the item (see confirmEdit).
+ * @param shown The item, as the Inventory shows it.
+ * @param brandId The brand that holds the mark.
+ * @param field The field confirmed.
+ * @param made The operation's id, and when it was made.
+ * @returns The operation.
+ */
+export function confirmOperation(shown: Item, brandId: string, field: CheckField, made: { id: string; at: string }): QueuedItemOperation {
+  return { ...made, type: "updateItem", itemId: shown.id, ...confirmEdit(shown, brandId, field), label: shown.name };
 }
 
 /**

@@ -129,3 +129,12 @@ test("Shared: the cards' dialog counts what is printed", () => {
   assert.deepEqual([1, 2].map(cards.leftOut), ["1 seção fica sem cartão: nenhuma peça dela tem estoque.", "2 seções ficam sem cartão: nenhuma peça delas tem estoque."]);
   assert.deepEqual([cards.sheet(2, 4), cards.continued("Seção 06")], ["Folha 2 de 4", "Seção 06 · continuação"]);
 });
+
+// A field to check has a "?" after it on the card, alone when the field is empty, and the item's name on each of its
+// brands' rows; the other fields, and a row with nothing to check, are written as before.
+test("Shared: a field to check has a question mark on the card", () => {
+  const item = testItem({ name: "Vela", brands: [{ ...brand("0168", "Seção 06", 2, "NGK"), check: ["name", "code", "color", "quantity"] }, brand("0169", "Seção 06", 1, "Bosch")] });
+  const cells = (index: number) => CARD_COLUMNS.map((column) => cardCell({ item, brand: item.brands[index] }, column));
+  assert.deepEqual(cells(0), ["Vela ?", "", "NGK", "0168 ?", "?", "", "2 ?"]);
+  assert.deepEqual(cells(1), ["Vela ?", "", "Bosch", "0169", "", "", "1"]);
+});
