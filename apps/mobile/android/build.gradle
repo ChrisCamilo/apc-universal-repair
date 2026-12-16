@@ -6,6 +6,8 @@ buildscript {
         targetSdkVersion = 36
         ndkVersion = "28.2.13676358"
         kotlinVersion = "2.3.21"
+        // AsyncStorage picks KSP by the Kotlin version and knows none for 2.3, so it falls back to one too old to build.
+        kspVersion = "2.3.9"
     }
     repositories {
         google()
