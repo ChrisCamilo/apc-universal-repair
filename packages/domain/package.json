@@ -84,6 +84,10 @@
       "apc-dist": "./dist/inventory/sectionCards.js",
       "default": "./src/inventory/sectionCards.ts"
     },
+    "./stock-spreadsheet": {
+      "apc-dist": "./dist/inventory/stockSpreadsheet.js",
+      "default": "./src/inventory/stockSpreadsheet.ts"
+    },
     "./item-csv": {
       "apc-dist": "./dist/inventory/itemCsv.js",
       "default": "./src/inventory/itemCsv.ts"
