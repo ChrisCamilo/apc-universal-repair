@@ -20,6 +20,7 @@ import {
   type ItemUpdate,
   type ItemVehicleCreate,
 } from "../inventory/items.ts";
+import { confirmedItem } from "../inventory/itemChecks.ts";
 import { catalog, type Locale } from "../platform/locale/locale.ts";
 import type { QueuedItemOperation, QueuedOperation } from "./queue.ts";
 import {
@@ -411,6 +412,18 @@ export function editOf(body: ItemCreate, shown: Item): { changes: ItemUpdate; se
     seen.brands = seenBrands(shown);
   }
   return Object.keys(changes).length > 0 ? { changes: changes as ItemUpdate, seen: seen as ItemSeen } : null;
+}
+
+/**
+ * Writes the edit that confirms a field to check of an item as the phone shows it: its brands as they are, without the
+ * mark, and what the phone saw of them, so the server takes the mark off and keeps the rest as it holds it.
+ * @param shown The item as the phone shows it.
+ * @param brandId The brand.
+ * @param field The field confirmed.
+ * @returns The edit.
+ */
+export function confirmEdit(shown: Item, brandId: string, field: CheckField): { changes: ItemUpdate; seen: ItemSeen } {
+  return { changes: { brands: confirmedItem(shown, brandId, field).brands.map(brandBody) }, seen: { brands: seenBrands(shown) } };
 }
 
 /**

@@ -3,6 +3,7 @@ import {
   capitalizeFirst,
   colorText,
   MAX_QUANTITY,
+  type CheckField,
   NOT_APPLICABLE,
   optionKey,
   type Item,
@@ -13,7 +14,7 @@ import {
 import { listName, type ItemListKind } from "../inventory/lists.ts";
 import { catalog, type Locale } from "../platform/locale/locale.ts";
 import type { SyncCopy, SyncRow, SyncRows } from "./copy.ts";
-import { editOf } from "./conflicts.ts";
+import { confirmEdit, editOf } from "./conflicts.ts";
 import type { SyncConflict, SyncOperation, SyncOperationResult } from "./sync.ts";
 
 // The changes a phone makes to the inventory, kept in order to send to the server (see sync.ts), apart from the copy of
@@ -453,6 +454,19 @@ function applyOperation(rows: SyncRows, operation: QueuedOperation) {
       return;
     }
   }
+}
+
+/**
+ * Turns a field to check confirmed in an item's details into the edit that takes its mark off, changing nothing else of
+ * the item (see confirmEdit).
+ * @param shown The item, as the Inventory shows it.
+ * @param brandId The brand that holds the mark.
+ * @param field The field confirmed.
+ * @param made The operation's id, and when it was made.
+ * @returns The operation.
+ */
+export function confirmOperation(shown: Item, brandId: string, field: CheckField, made: { id: string; at: string }): QueuedItemOperation {
+  return { ...made, type: "updateItem", itemId: shown.id, ...confirmEdit(shown, brandId, field), label: shown.name };
 }
 
 /**
