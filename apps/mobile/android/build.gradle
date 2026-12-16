@@ -42,5 +42,8 @@ subprojects {
     plugins.withId("com.android.library") {
         android.externalNativeBuild.cmake.version = "3.31.6"
         android.defaultConfig.externalNativeBuild.cmake.arguments("-Wno-deprecated", "-Wno-dev", *ccache)
+        // Every library compiles against the app's Android API, after its own build.gradle: react-native-image-picker
+        // asks for 35, and React Native 0.89's fbjni needs 36 or later.
+        androidComponents.finalizeDsl { library -> library.compileSdk = rootProject.ext.compileSdkVersion }
     }
 }
