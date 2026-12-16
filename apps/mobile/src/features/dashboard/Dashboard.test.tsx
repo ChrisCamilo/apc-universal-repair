@@ -166,6 +166,7 @@ test('Mobile: the Inventory puts its other actions in a sheet behind the header\
     'Gerenciar listas',
     'Importar Peças',
     'Exportar Peças',
+    'Imprimir cartões',
     'Tutorial do estoque',
   ]);
   await press('Importar Peças');

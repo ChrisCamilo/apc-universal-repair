@@ -9,6 +9,7 @@ import {
   listIcon,
   playIcon,
   plusIcon,
+  printerIcon,
   sortIcon,
 } from '@apc/tokens/icons';
 import {
@@ -67,6 +68,7 @@ import { ConflictsDialog } from '../sync/ConflictsDialog';
 import { DeleteItemDialog } from './item/DeleteItemDialog';
 import { ExportItemsDialog } from './transfer/ExportItemsDialog';
 import { ImportItemsDialog } from './transfer/ImportItemsDialog';
+import { PrintCardsDialog } from './transfer/PrintCardsDialog';
 import { ItemFormDialog } from './item/ItemFormDialog';
 import { ManageListsDialog } from './lists/ManageListsDialog';
 import { enqueue, onRefused } from '../sync/inventoryCopy';
@@ -151,7 +153,8 @@ import { PHONE_TEXTS } from '../../app/phoneTexts';
 // keeps, with the same search, filters, stock status and sort. A tap on a − or + there is queued as a stock move of one
 // piece, as a save's change of quantity is: it shows at once, the taps go to the server in order, each counted once even
 // when an answer is lost, and away from the server they wait with the other changes. While a tour runs, the tab shows
-// the list, which its steps point at.
+// the list, which its steps point at. "Imprimir cartões", in the same bottom sheet, prints the sections of the stock as
+// cards on A4 (see transfer/PrintCardsDialog.tsx), and an open section has its own button, fixed beside the round "+".
 
 /** How often the copy syncs while the tab is on screen, in ms. */
 export const AUTO_SYNC_MS = 30_000;
@@ -289,6 +292,8 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
   const [importer, setImporter] = useState<{ open: boolean; session: number; file?: { name: string; text: string } }>({ open: false, session: 0 });
   // Whether "Exportar Peças" is open; each opening starts without the photo paths.
   const [exporter, setExporter] = useState({ open: false, session: 0 });
+  // Whether "Imprimir cartões" is open, and the sections it opens with chosen, every one when null.
+  const [printer, setPrinter] = useState<{ open: boolean; session: number; chosen: ReadonlySet<string> | null }>({ open: false, session: 0, chosen: null });
   // The item form: closed, open on a new item, an item to edit or an item's details (maybe scrolled to a brand),
   // maybe with values and photos filled in. Each opening starts a new form.
   const [form, setForm] = useState<{
@@ -347,6 +352,8 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
     () => (bySection && copy.items ? itemSections(copy.items, { filters, status, search, sort }) : []),
     [bySection, copy.items, filters, status, search, sort],
   );
+  // The section open as a screen of its own, which a search covers with the parts it finds.
+  const openedSection = search.trim() === '' ? sections.find(({ key }) => key === sectionKey) : undefined;
   // The error and the empty states sit centered in the list's room.
   const centered = failed || (listed.status === 'ready' && (bySection ? sections.length === 0 : shown.length === 0));
 
@@ -409,6 +416,9 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
     enqueue([{ id: newId(), type: 'moveStock', itemId: item.id, brandId: brand.id, delta, at: new Date().toISOString(), label }]).then(reload, () => {});
   };
 
+  /** Opens "Imprimir cartões" with some sections chosen, or every one. */
+  const openPrinter = (chosen: ReadonlySet<string> | null) => setPrinter((current) => ({ open: true, session: current.session + 1, chosen }));
+
   /** Turns off the search, the filters and the stock status, to show every item again. */
   const clearAll = () =>
     narrow(() => {
@@ -430,6 +440,7 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
     moreOpen ||
     importer.open ||
     exporter.open ||
+    printer.open ||
     filtering ||
     sorting ||
     removing !== undefined ||
@@ -851,6 +862,13 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
           )}
         </View>
       </FieldScrollView>
+      {!failed && openedSection && (
+        <View style={styles.print} testID={ids.print}>
+          <Button variant="secondary" size="sm" align="stretch" icon={printerIcon} onPress={() => openPrinter(new Set([openedSection.key]))}>
+            {texts.sections.cards.printOne}
+          </Button>
+        </View>
+      )}
       <View ref={tourTarget('new-item')} collapsable={false} style={styles.fab} testID={ids.fab}>
         <Pressable
           accessibilityRole="button"
@@ -894,6 +912,8 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
           { icon: listIcon, label: texts.lists.title, onSelect: () => setManaging(true), tour: 'lists-action' },
           { icon: importIcon, label: texts.importItems, onSelect: () => setImporter((current) => ({ open: true, session: current.session + 1 })), tour: 'import-action' },
           { icon: exportIcon, label: texts.exportItems, onSelect: () => setExporter((current) => ({ open: true, session: current.session + 1 })) },
+          // By section, with those the view shows, as the web does; from the list, with every one.
+          { icon: printerIcon, label: texts.sections.cards.print, onSelect: () => openPrinter(bySection ? new Set(sections.map(({ key }) => key)) : null) },
           { icon: playIcon, label: texts.tutorial, onSelect: () => tutorial.start('inventory-add', true) },
         ]}
       />
@@ -1132,6 +1152,13 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
         narrowed={narrowed}
         offline={copy.offline}
         onClose={() => setExporter((current) => ({ ...current, open: false }))}
+      />
+      <PrintCardsDialog
+        key={`print-${printer.session}`}
+        open={printer.open}
+        stock={items}
+        initial={printer.chosen}
+        onClose={() => setPrinter((current) => ({ ...current, open: false }))}
       />
       <ConflictsDialog open={settling} conflicts={copy.conflicts} onSettle={copy.settle} onClose={() => setSettling(false)} />
       <DeleteItemDialog
