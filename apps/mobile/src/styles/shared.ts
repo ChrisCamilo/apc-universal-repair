@@ -102,6 +102,7 @@ export function fieldStyles(theme: ActiveTheme) {
       fontSize: scales.fontSize.base,
       color: colors.text,
     } satisfies TextStyle,
+    fieldInputCheck: { color: colors.danger } satisfies TextStyle,
     fieldList: {
       marginTop: scales.space.s1,
       maxHeight: OPTION_HEIGHT * SELECT_VISIBLE_OPTIONS + scales.space.s1 * 2 + scales.hairline * 2,
