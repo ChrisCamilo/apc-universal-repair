@@ -147,6 +147,22 @@ test("API: an edit keeps a brand's stock sent without one, and adds a brand with
   assert.deepEqual(await quantities(other.brandId), { brand: 5, item: 5 });
 });
 
+// Confirms a field on a phone while the computer confirms another and renames the item, and checks both marks go and
+// nothing conflicts.
+test("API: a field confirmed on a phone merges with what the computer confirmed", async () => {
+  const { operation, itemId, brandId } = creation("OP-21");
+  const [sent] = operation.item.brands;
+  await send([{ ...operation, item: { ...operation.item, brands: [{ ...sent, check: ["code", "color", "quantity"] }] } }]);
+  await prisma.item.update({ where: { id: itemId }, data: { name: `Bomba nova ${RUN}` } });
+  await prisma.itemBrand.update({ where: { id: brandId }, data: { checkFields: "code,quantity" } });
+  const saw = { partBrand: sent.partBrand, code: sent.code, color: "N/A", location: null, unitPriceCents: sent.unitPriceCents, check: ["code", "color", "quantity"] };
+  const changes = { brands: [{ ...sent, quantity: undefined, check: ["color", "quantity"] }] };
+  const [result] = await send([{ id: randomUUID(), type: "updateItem", itemId, changes, seen: { brands: { [brandId]: saw } } }]);
+  assert.deepEqual([result.status, result.statusCode], ["applied", 200]);
+  const brand = await prisma.itemBrand.findUniqueOrThrow({ where: { id: brandId }, select: { checkFields: true, item: { select: { name: true } } } });
+  assert.deepEqual([brand.checkFields, brand.item.name], ["quantity", `Bomba nova ${RUN}`]);
+});
+
 // Sends a batch, then the same batch again, one after the other and then twice at once, as a phone does after a
 // dropped connection, and checks each operation was applied once: the stock moved once, and every answer the same.
 test("API: the same batch sent again changes nothing", async () => {

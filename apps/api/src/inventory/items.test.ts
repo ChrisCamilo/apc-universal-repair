@@ -58,6 +58,9 @@ test("API: a brand's row follows the writing rule and gets its defaults", () => 
     quantity: 4,
     unitPriceCents: 1,
   });
+  const marked = brandData({ code: "x", partBrand: "y", unitPriceCents: 1, check: ["code", "color"] }, "y", 0);
+  assert.equal(marked.checkFields, "code,color");
+  assert.equal(brandData({ code: "x", partBrand: "y", unitPriceCents: 1, check: [] }, "y", 0).checkFields, "");
 });
 
 // Edits a few fields and checks only those change, with the same rules, the search key kept in step and the list
@@ -106,6 +109,9 @@ test("API: list filters match the search, any of the values and the status", () 
     ],
   });
   assert.deepEqual(itemWhere(itemListQuerySchema.parse({ status: "out" }), MIN_QUANTITY), { AND: [{ quantity: 0 }] });
+  assert.deepEqual(itemWhere(itemListQuerySchema.parse({ status: "check" }), MIN_QUANTITY), {
+    AND: [{ brands: { some: { checkFields: { not: "" } } } }],
+  });
   assert.deepEqual(itemWhere(itemListQuerySchema.parse({ q: "--" }), MIN_QUANTITY), {
     AND: [{ OR: [{ nameKey: { contains: "--" } }] }],
   });
@@ -165,6 +171,7 @@ test("API: items carry their entries' names and their brands' photos", () => {
     location: "A-2",
     quantity: 2,
     unitPriceCents: 3990,
+    checkFields: id === "b1" ? "name,code" : "",
     photos: photos.map((photo, position) => ({ ...photo, brandId: id, position, syncVersion: 0 })),
     createdAt: date,
     updatedAt: date,
@@ -220,6 +227,9 @@ test("API: items carry their entries' names and their brands' photos", () => {
       ["b2", "Tecfil", "C2433", false],
     ],
   );
+  // A brand with no field to check is answered without the list, as before there was one.
+  assert.deepEqual(item.brands.map((each) => each.check), [["name", "code"], undefined]);
+  assert.equal("check" in item.brands[1], false);
   assert.deepEqual(item.brands[0].photos, [
     { id: "p1", url: signedPhotoPath(TEST_SESSION, "p1.jpg"), thumbUrl: signedPhotoPath(TEST_SESSION, "p1-thumb.webp") },
   ]);

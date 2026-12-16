@@ -216,7 +216,7 @@ test("API: the shared item matcher chooses the items the API's list does", async
       originalCodes: [`OEM 77-${RUN}`],
       vehicles: [{ vehicleBrand: `Gurgel ${RUN}` }, { vehicleBrand: `Lafer ${RUN}`, vehicleModel: `LL ${RUN}`, firstYear: 1974, lastYear: 1990, version: "TI" }],
     }),
-    item([brand("MQ-3", "Cofap", { quantity: 1 }), brand("MQ-4", "Mann", { quantity: 1, color: "Azul" })], {
+    item([brand("MQ-3", "Cofap", { quantity: 1, check: ["location"] }), brand("MQ-4", "Mann", { quantity: 1, color: "Azul" })], {
       name: `Amortecedor ${RUN}`,
       category: `Suspensão ${RUN}`,
       position: "Ambos",
@@ -229,6 +229,7 @@ test("API: the shared item matcher chooses the items the API's list does", async
   const all = (await call("GET", "/items")).json().items as Item[];
   const queries: Record<string, string | string[]>[] = [
     { q: RUN },
+    { status: "check" },
     { q: `mq3${RUN}` },
     { q: `oem77${RUN}` },
     { q: `oleo ${RUN}` },
@@ -528,6 +529,65 @@ test("API: a quantity step adds to the brand and the item's sum, between 0 and a
   assertRefused(await step(other.id, first.id, 1), 404, "brandNotFound");
   assertRefused(await step(randomUUID(), first.id, 1), 404, "itemNotFound");
   assert.equal((await find("st3")).quantity, 1);
+});
+
+// Creates an item with fields to check on its two brands and checks they come back, the filter finds it, and an edit
+// that says nothing of them keeps them, as does one of its stock; that confirming a brand's code takes only that mark,
+// the name's goes from both brands, and confirming again changes nothing; that the brand moves on in the change feed; and
+// that a brand of another item, or an item that isn't there, is refused with 404.
+test("API: a brand's fields to check are kept until each one is confirmed", async () => {
+  const created = (
+    await call("POST", "/items", item([brand("CK-1", "Cobreq", { check: ["code", "name"] }), brand("CK-2", "Bosch", { check: ["name", "color"] })]))
+  ).json() as Item;
+  const other = (await call("POST", "/items", item([brand("CK-3", "Cobreq")]))).json() as Item;
+  const [first, second] = created.brands;
+  const checks = (from: Item) => from.brands.map((each) => each.check);
+  assert.deepEqual(checks(created), [["name", "code"], ["name", "color"]]);
+  assert.deepEqual(checks(other), [undefined]);
+  const filtered = (await call("GET", "/items?status=check")).json().items as Item[];
+  assert.deepEqual(filtered.filter((each) => [created.id, other.id].includes(each.id)).map((each) => each.id), [created.id]);
+
+  const kept = created.brands.map(({ id, partBrand, code, unitPriceCents }) => ({ id, partBrand, code, unitPriceCents }));
+  assert.deepEqual(checks((await call("PATCH", `/items/${created.id}`, { minQuantity: 1, brands: kept })).json()), checks(created));
+
+  const confirm = (itemId: string, brandId: string, field: string) => call("POST", `/items/${itemId}/brands/${brandId}/confirm`, { field });
+  const before = await prisma.itemBrand.findUniqueOrThrow({ where: { id: first.id }, select: { syncVersion: true } });
+  const code = await confirm(created.id, first.id, "code");
+  assert.equal(code.statusCode, 200);
+  assert.deepEqual(checks(code.json()), [["name"], ["name", "color"]]);
+  const after = await prisma.itemBrand.findUniqueOrThrow({ where: { id: first.id }, select: { syncVersion: true } });
+  assert.ok(after.syncVersion > before.syncVersion);
+  assert.deepEqual(checks((await confirm(created.id, second.id, "name")).json()), [undefined, ["color"]]);
+  assert.deepEqual(checks((await confirm(created.id, first.id, "code")).json()), [undefined, ["color"]]);
+
+  assertRefused(await confirm(created.id, other.brands[0].id, "code"), 404, "brandNotFound");
+  assertRefused(await confirm(randomUUID(), first.id, "code"), 404, "itemNotFound");
+  const cleared = kept.map((each) => ({ ...each, check: [] }));
+  assert.deepEqual(checks((await call("PATCH", `/items/${created.id}`, { brands: cleared })).json()), [undefined, undefined]);
+});
+
+// Confirms every field of a brand at once, as quick presses and two devices can, and checks none comes back.
+test("API: fields confirmed at once all stay confirmed", async () => {
+  const fields = ["name", "partBrand", "code", "color", "quantity", "location", "description"];
+  const created = (await call("POST", "/items", item([brand("CK-4", "Cobreq", { check: fields }), brand("CK-5", "Bosch", { check: ["code"] })]))).json() as Item;
+  const answers = await Promise.all(
+    fields.map((field) => call("POST", `/items/${created.id}/brands/${created.brands[0].id}/confirm`, { field })),
+  );
+  assert.deepEqual(answers.map((answer) => answer.statusCode), Array(fields.length).fill(200));
+  assert.deepEqual((await find("ck4")).brands.map((each) => each.check), [undefined, ["code"]]);
+});
+
+// Imports an item with fields to check, then the same code from a file without the column, which keeps them, and from
+// one whose column is empty, which clears them.
+test("API: an import sets the fields to check, and a file without the column keeps them", async () => {
+  const send = async (fields: object) => {
+    const imported = await call("POST", "/items/import", { items: [item([brand("CK-6", "Cobreq", fields)])] });
+    assert.equal(imported.statusCode, 200);
+    return (await find("ck6")).brands[0].check;
+  };
+  assert.deepEqual(await send({ check: ["quantity", "location"] }), ["quantity", "location"]);
+  assert.deepEqual(await send({}), ["quantity", "location"]);
+  assert.equal(await send({ check: [] }), undefined);
 });
 
 // Sends 20 steps of +1 and 5 of −1 on the same brand at once, as fast taps and two devices can, and checks every one
