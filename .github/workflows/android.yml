@@ -76,7 +76,7 @@ jobs:
       # only GitHub's own actions and pnpm's. Gradle doesn't install CMake, so the versions app/build.gradle asks for are
       # installed here.
       - name: Install the NDK and CMake
-        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.1.12297006" "cmake;3.31.6"
+        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;28.2.13676358" "cmake;3.31.6"
 
       # The C++ is most of the build. ccache keeps its objects by their content, the compiler's included (the NDK is
       # installed again on each run), with paths taken from the workspace; the build passes it to CMake with
@@ -233,7 +233,7 @@ jobs:
 
       # As in the android job above.
       - name: Install the NDK and CMake
-        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;27.1.12297006" "cmake;3.31.6"
+        run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "ndk;28.2.13676358" "cmake;3.31.6"
 
       # As in the android job above. Its objects are for arm64-v8a, and this job's for x86_64, so each job keeps its own
       # cache; Gradle's build cache, the same for both, comes from the android job's until this one has saved its own.

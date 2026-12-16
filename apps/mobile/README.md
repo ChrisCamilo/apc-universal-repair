@@ -25,7 +25,7 @@ Run them from the repository root with `pnpm --filter @apc/mobile <script>`.
 
 ### Building a release
 
-1. **The Android SDK:** install Android Studio, set the user variable `ANDROID_HOME` to the SDK (`%LOCALAPPDATA%\Android\Sdk`) and add its `platform-tools` and `emulator` folders to the `PATH`. In the SDK Manager (*SDK Tools*, *Show Package Details*), install NDK `27.1.12297006`, the one React Native asks for, and CMake `3.31.6`, whose ninja handles the monorepo's long paths on Windows. It needs JDK 17 or newer in `JAVA_HOME`.
+1. **The Android SDK:** install Android Studio, set the user variable `ANDROID_HOME` to the SDK (`%LOCALAPPDATA%\Android\Sdk`) and add its `platform-tools` and `emulator` folders to the `PATH`. In the SDK Manager (*SDK Tools*, *Show Package Details*), install NDK `28.2.13676358`, the one React Native asks for, and CMake `3.31.6`, whose ninja handles the monorepo's long paths on Windows. It needs JDK 17 or newer in `JAVA_HOME`.
 2. **The upload key,** made once and kept out of the repository, with a backup: without it, a new version can't update the installed app.
    ```bash
    keytool -genkeypair -v -storetype PKCS12 -keystore apc-upload.keystore -alias apc-upload -keyalg RSA -keysize 2048 -validity 10000
@@ -72,7 +72,7 @@ Rode a partir da raiz do repositório com `pnpm --filter @apc/mobile <script>`.
 
 ### Gerar uma release
 
-1. **O Android SDK:** instale o Android Studio, defina a variável de usuário `ANDROID_HOME` com o SDK (`%LOCALAPPDATA%\Android\Sdk`) e coloque as pastas `platform-tools` e `emulator` dele no `PATH`. No SDK Manager (*SDK Tools*, *Show Package Details*), instale o NDK `27.1.12297006`, o que o React Native pede, e o CMake `3.31.6`, cujo ninja aceita os caminhos longos do monorepo no Windows. Ele precisa de um JDK 17 ou mais novo no `JAVA_HOME`.
+1. **O Android SDK:** instale o Android Studio, defina a variável de usuário `ANDROID_HOME` com o SDK (`%LOCALAPPDATA%\Android\Sdk`) e coloque as pastas `platform-tools` e `emulator` dele no `PATH`. No SDK Manager (*SDK Tools*, *Show Package Details*), instale o NDK `28.2.13676358`, o que o React Native pede, e o CMake `3.31.6`, cujo ninja aceita os caminhos longos do monorepo no Windows. Ele precisa de um JDK 17 ou mais novo no `JAVA_HOME`.
 2. **A chave de upload,** criada uma vez e guardada fora do repositório, com uma cópia de segurança: sem ela, uma versão nova não consegue atualizar o app instalado.
    ```bash
    keytool -genkeypair -v -storetype PKCS12 -keystore apc-upload.keystore -alias apc-upload -keyalg RSA -keysize 2048 -validity 10000
