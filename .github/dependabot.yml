@@ -15,6 +15,8 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 10
+    # An open pull request isn't rebuilt each time main changes: comment `@dependabot rebase` on it to ask for that.
+    rebase-strategy: disabled
     # React Native 0.89 waits for a Detox that runs on it: 20.51.4 calls what 0.89 removed and can't read its texts
     # (wix/Detox issues 4999 and 5000), so the phone E2E fails and no release goes out. Remove these with that update.
     ignore:
@@ -96,6 +98,7 @@ updates:
       day: monday
       time: "06:00"
       timezone: America/Sao_Paulo
+    rebase-strategy: disabled
     commit-message:
       prefix: chore
     groups:
