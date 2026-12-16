@@ -2,6 +2,9 @@ packages:
   - "apps/*"
   - "packages/*"
 allowBuilds:
+  # Jest 30's file watcher: its binaries come prebuilt in its platform packages, and its install script only compiles
+  # it when asked to build from source.
+  '@parcel/watcher': false
   '@prisma/engines': true
   # SQLite's native module, with SQLite3 Multiple Ciphers to encrypt the file: its binaries come prebuilt in the package,
   # and pnpm would otherwise compile it again with node-gyp for its binding.gyp.
