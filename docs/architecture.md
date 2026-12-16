@@ -402,7 +402,7 @@ Um id é `<escopo>.<componente>[.<slot>…]`, ex.: `common.dialog.header.close`,
 | Mobile end-to-end tests | Detox 20 through Jest, on an Android emulator |
 | Design system catalog | Storybook 11 |
 | Desktop app tests | Node test runner, and Playwright's Electron support for the smoke test |
-| Style recipes | tailwind-variants with tailwind-merge (web), `createStyles` over `StyleSheet` (mobile), both giving style ids |
+| Style recipes | tailwind-variants (web), `createStyles` over `StyleSheet` (mobile), both giving style ids |
 | CI | GitHub Actions: lint, typecheck, build, tests and E2E on every pull request |
 
 ---
@@ -460,5 +460,5 @@ Um id é `<escopo>.<componente>[.<slot>…]`, ex.: `common.dialog.header.close`,
 | Testes de ponta a ponta do celular | Detox 20 pelo Jest, num emulador Android |
 | Catálogo do design system | Storybook 11 |
 | Testes do app desktop | Test runner do Node, e o suporte a Electron do Playwright no smoke test |
-| Receitas de estilo | tailwind-variants com tailwind-merge (web), `createStyles` sobre o `StyleSheet` (celular), as duas dando os ids de estilo |
+| Receitas de estilo | tailwind-variants (web), `createStyles` sobre o `StyleSheet` (celular), as duas dando os ids de estilo |
 | CI | GitHub Actions: lint, typecheck, build, testes e E2E em todo pull request |

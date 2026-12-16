@@ -1,4 +1,4 @@
-import { createTV } from 'tailwind-variants'
+import { createTV } from 'tailwind-variants/config'
 import { styleIds, type StyleId } from '@apc/tokens/style-ids'
 
 // The style recipes of the web app: tv() builds a component's classes from its slots and variants, and recipe() adds
@@ -10,7 +10,7 @@ import { styleIds, type StyleId } from '@apc/tokens/style-ids'
 export type Styled<Slots> = { classes: Slots; ids: Record<keyof Slots & string, string> }
 
 /**
- * tv() for this app: tailwind-merge learns the token classes index.css defines (rounded-tile, shadow-ring,
+ * tv() for this app: its class merge learns the token classes index.css defines (rounded-tile, shadow-ring,
  * font-display…), so when a recipe and a caller both set one, the last one wins instead of both staying.
  */
 export const tv = createTV({
