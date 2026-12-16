@@ -15,6 +15,13 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 10
+    # React Native 0.89 waits for a Detox that runs on it: 20.51.4 calls what 0.89 removed and can't read its texts
+    # (wix/Detox issues 4999 and 5000), so the phone E2E fails and no release goes out. Remove these with that update.
+    ignore:
+      - dependency-name: react-native
+        versions: [">=0.89"]
+      - dependency-name: "@react-native/*"
+        versions: [">=0.89"]
     commit-message:
       prefix: chore
     # Packages released together come in one pull request, majors included, so none is bumped without the others.
