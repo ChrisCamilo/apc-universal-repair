@@ -416,6 +416,9 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
     enqueue([{ id: newId(), type: 'moveStock', itemId: item.id, brandId: brand.id, delta, at: new Date().toISOString(), label }]).then(reload, () => {});
   };
 
+  // The sections chosen as the print and the export dialogs open: by section, those the view shows, as the web does; from
+  // the list, every one.
+  const shownSections = bySection ? new Set(sections.map(({ key }) => key)) : null;
   /** Opens "Imprimir cartões" with some sections chosen, or every one. */
   const openPrinter = (chosen: ReadonlySet<string> | null) => setPrinter((current) => ({ open: true, session: current.session + 1, chosen }));
 
@@ -912,8 +915,7 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
           { icon: listIcon, label: texts.lists.title, onSelect: () => setManaging(true), tour: 'lists-action' },
           { icon: importIcon, label: texts.importItems, onSelect: () => setImporter((current) => ({ open: true, session: current.session + 1 })), tour: 'import-action' },
           { icon: exportIcon, label: texts.exportItems, onSelect: () => setExporter((current) => ({ open: true, session: current.session + 1 })) },
-          // By section, with those the view shows, as the web does; from the list, with every one.
-          { icon: printerIcon, label: texts.sections.cards.print, onSelect: () => openPrinter(bySection ? new Set(sections.map(({ key }) => key)) : null) },
+          { icon: printerIcon, label: texts.sections.cards.print, onSelect: () => openPrinter(shownSections) },
           { icon: playIcon, label: texts.tutorial, onSelect: () => tutorial.start('inventory-add', true) },
         ]}
       />
@@ -1154,6 +1156,8 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
         query={itemListQuery(filters, status, { search, sort })}
         count={listed.status === 'ready' ? listed.total : 0}
         narrowed={narrowed}
+        stock={items}
+        initial={shownSections}
         offline={copy.offline}
         onClose={() => setExporter((current) => ({ ...current, open: false }))}
       />

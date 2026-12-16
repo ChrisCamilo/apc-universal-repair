@@ -491,8 +491,9 @@ export function InventoryTab() {
   const openExporter = () => setExporter((current) => ({ open: true, session: current.session + 1 }))
   /** Opens the print dialog with some sections chosen, or every one. */
   const openPrinter = (chosen: ReadonlySet<string> | null) => setPrinter((current) => ({ open: true, session: current.session + 1, chosen }))
-  // From the view by section, those on in its section bar, which a phone doesn't have; from the list, every one.
-  const printShown = () => openPrinter(bySection ? new Set(sections.map(({ key }) => key).filter((key) => phone || !sectionsOff.has(key))) : null)
+  // The sections chosen as the print and the export dialogs open: from the view by section, those on in its section bar,
+  // which a phone doesn't have; from the list, every one.
+  const shownSections = bySection ? new Set(sections.map(({ key }) => key).filter((key) => phone || !sectionsOff.has(key))) : null
 
   /** Opens an item into its brands' rows, or closes it. */
   const toggleBrands = (id: string) =>
@@ -850,7 +851,7 @@ export function InventoryTab() {
                 <MenuItem icon={exportIcon} onSelect={openExporter}>
                   {texts.exportItems}
                 </MenuItem>
-                <MenuItem icon={printerIcon} onSelect={printShown}>
+                <MenuItem icon={printerIcon} onSelect={() => openPrinter(shownSections)}>
                   {texts.sections.cards.print}
                 </MenuItem>
               </Menu>
@@ -1130,7 +1131,7 @@ export function InventoryTab() {
               { icon: listIcon, label: texts.lists.title, onSelect: () => setManaging(true) },
               { icon: importIcon, label: texts.importItems, onSelect: openImporter },
               { icon: exportIcon, label: texts.exportItems, onSelect: openExporter },
-              { icon: printerIcon, label: texts.sections.cards.print, onSelect: printShown },
+              { icon: printerIcon, label: texts.sections.cards.print, onSelect: () => openPrinter(shownSections) },
               { icon: playIcon, label: texts.tutorial, onSelect: () => tutorial.start('inventory-add', true) },
             ]}
           />
@@ -1193,6 +1194,8 @@ export function InventoryTab() {
         query={itemListQuery(filters, status, { search, sort })}
         count={bySection ? matchingCount(items, filters, status, search) : listed.status === 'ready' ? listed.total : 0}
         narrowed={narrowed}
+        stock={stock}
+        initial={shownSections}
         onClose={() => setExporter((current) => ({ ...current, open: false }))}
       />
       <PrintCardsDialog

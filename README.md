@@ -66,7 +66,7 @@ The code is written with [Claude Code](https://claude.com/claude-code), in a pro
 - 🧭 Search by name or code, filters, sorting, pagination and the columns each device shows; low and out-of-stock rows in color
 - 🔢 A part code already in use flagged while it is typed ("CB4500" is "CB-4500"), and *Duplicar* to start a part as a copy of another
 - 🏷️ Categories, part brands and vehicle models created from the form and renamed, merged or deleted in their own lists; the vehicle lists start with Brazil's 30 best-selling brands ([list](docs/vehicle-lists.md))
-- 📄 CSV import and export, and an export ready for Mercado Livre's bulk listing tool
+- 📄 CSV import and export, the stock by section as an Excel spreadsheet, and an export ready for Mercado Livre's bulk listing tool
 - 🔃 The list refreshes by itself when another device changes it
 
 **Catalog**
@@ -241,7 +241,7 @@ O código é escrito com o [Claude Code](https://claude.com/claude-code), num pr
 - 🧭 Busca por nome ou código, filtros, ordenação, paginação e as colunas que cada aparelho mostra; linhas com estoque baixo e esgotado em cor
 - 🔢 Um código de peça já usado apontado enquanto é digitado ("CB4500" é "CB-4500"), e o *Duplicar* para começar uma peça como cópia de outra
 - 🏷️ Categorias, marcas de peça e modelos de veículo criados no formulário e renomeados, juntados ou excluídos nas próprias listas; as listas de veículos começam com as 30 marcas mais vendidas no Brasil ([lista](docs/vehicle-lists.md#-português-brasil))
-- 📄 Importação e exportação por CSV, e uma exportação pronta para a ferramenta de anúncios em massa do Mercado Livre
+- 📄 Importação e exportação por CSV, o estoque por seção numa planilha do Excel, e uma exportação pronta para a ferramenta de anúncios em massa do Mercado Livre
 - 🔃 A lista se atualiza sozinha quando outro aparelho a muda
 
 **Catálogo**

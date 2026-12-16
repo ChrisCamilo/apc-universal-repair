@@ -3,11 +3,13 @@
  */
 
 import React from 'react';
-import { Share, StyleSheet, Text } from 'react-native';
+import { NativeModules, Share, StyleSheet, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ReactTestRenderer from 'react-test-renderer';
+import { strFromU8, unzipSync } from 'fflate';
 import { CSV_COLUMNS, CSV_PHOTOS_COLUMN } from '@apc/domain/item-csv';
 import type { Item } from '@apc/domain/items';
+import { sectionKey } from '@apc/domain/item-sections';
 import { MERCADO_LIVRE_COLUMNS } from '@apc/domain/mercado-livre-csv';
 import { MOBILE_DESIGN_HEIGHT, MOBILE_DESIGN_WIDTH } from '@apc/ui-spec/screens';
 import { MODES, STYLES, THEME_STORAGE_KEYS, themes } from '@apc/tokens/theme';
@@ -38,6 +40,12 @@ const ITEM: Item = testItem({
   createdAt: '2026-10-03T12:00:00.000Z',
   updatedAt: '2026-10-03T12:00:00.000Z',
 });
+// The stock the spreadsheet chooses from: the item, and a part in a section of its own with none left.
+const STOCK: Item[] = [ITEM, testItem({ name: 'Amortecedor', code: 'AM-501', location: 'Seção 10', quantity: 0 })];
+// The native side that shares the spreadsheet, as the setup stands in for it.
+const { SpreadsheetFile } = NativeModules as { SpreadsheetFile: { share: jest.Mock<Promise<void>, [string, string]> } };
+/** Reads base64 as bytes, one per character: the tests' runtime has it, but not React Native's types. */
+declare const atob: (base64: string) => string;
 // Trees the test rendered, unmounted after it so the toast's hide timer doesn't outlive the test.
 const mounted: ReactTestRenderer.ReactTestRenderer[] = [];
 // A phone's screen with no notch, so the toast has its insets.
@@ -65,10 +73,10 @@ function button(tree: ReactTestRenderer.ReactTestRenderer, label: string): React
 
 /**
  * Renders the dialog open inside the theme and toast providers.
- * @param props What the list holds, and what the dialog does on close.
+ * @param props What the list holds, the sections chosen at first, and what the dialog does on close.
  * @returns The rendered tree.
  */
-async function mount(props: { count?: number; narrowed?: boolean; onClose?: () => void; offline?: boolean } = {}) {
+async function mount(props: { count?: number; narrowed?: boolean; initial?: ReadonlySet<string>; onClose?: () => void; offline?: boolean } = {}) {
   let tree: ReactTestRenderer.ReactTestRenderer | undefined;
   await ReactTestRenderer.act(async () => {
     tree = ReactTestRenderer.create(
@@ -80,6 +88,8 @@ async function mount(props: { count?: number; narrowed?: boolean; onClose?: () =
               query="status=low&sort=price&order=desc"
               count={props.count ?? 12}
               narrowed={props.narrowed ?? true}
+              stock={STOCK}
+              initial={props.initial ?? null}
               onClose={props.onClose ?? (() => {})}
               offline={props.offline}
             />
@@ -244,4 +254,50 @@ test('Mobile: the export says which items go, and has nothing to export from an 
   const empty = await mount({ count: 0 });
   expect(shows(empty, 'Nenhum item na lista para exportar.')).toBe(true);
   expect(button(empty, 'Exportar').props.accessibilityState).toMatchObject({ disabled: true });
+});
+
+// With Excel chosen, the CSV's own choices leave and the sections of the whole stock show, counted, whatever the list
+// holds; with none chosen there is nothing to export.
+test('Mobile: the spreadsheet chooses among the sections of the whole stock', async () => {
+  const tree = await mount({ count: 0 });
+  expect(button(tree, 'Exportar').props.disabled).toBe(true);
+  await press(tree, 'Excel (.xlsx)');
+  expect(button(tree, 'Exportar').props.disabled).toBe(false);
+  const shown = () => tree.root.findAll((n) => n.type === Text).map((n) => n.props.children);
+  expect(shown()).toContain('2 seções · 2 itens · 24 peças');
+  expect(shown()).not.toContain('Exportar para o Mercado Livre');
+  await press(tree, 'Incluir as peças sem estoque');
+  expect(shown()).toEqual(expect.arrayContaining(['1 seção · 1 item · 24 peças', '1 seção fica de fora: nenhuma peça dela tem estoque.']));
+  await press(tree, 'Nenhuma');
+  expect(button(tree, 'Exportar').props.disabled).toBe(true);
+});
+
+// Hands the share sheet the spreadsheet of the section chosen, named after the day, with its part and no other, made
+// from the phone's copy, so also away from the server, and then closes.
+test('Mobile: Exportar hands the spreadsheet to the share sheet', async () => {
+  const onClose = jest.fn();
+  const tree = await mount({ initial: new Set([sectionKey('A-3')]), offline: true, onClose });
+  const asked = (fetch as jest.Mock).mock.calls.length;
+  await press(tree, 'Excel (.xlsx)');
+  await press(tree, 'Exportar');
+  expect(SpreadsheetFile.share).toHaveBeenCalledTimes(1);
+  const [name, base64] = SpreadsheetFile.share.mock.calls[0];
+  expect(name).toMatch(/^estoque-\d{4}-\d{2}-\d{2}\.xlsx$/);
+  const stock = strFromU8(unzipSync(Uint8Array.from(atob(base64), (char) => char.charCodeAt(0)))['xl/worksheets/sheet1.xml']);
+  expect(stock).toContain('BKR6E');
+  expect(stock).not.toContain('AM-501');
+  expect((fetch as jest.Mock).mock.calls.length).toBe(asked);
+  expect(onClose).toHaveBeenCalledTimes(1);
+});
+
+// When the file can't be written, a toast says so and the dialog stays open, ready to try again.
+test('Mobile: a spreadsheet that fails says so and keeps the dialog open', async () => {
+  const onClose = jest.fn();
+  const tree = await mount({ onClose });
+  await press(tree, 'Excel (.xlsx)');
+  SpreadsheetFile.share.mockRejectedValueOnce(new Error('no room'));
+  await press(tree, 'Exportar');
+  expect(tree.root.findAll((n) => n.type === Text && n.props.children === 'Não foi possível exportar os itens. Tente de novo.').length).toBeGreaterThan(0);
+  expect(onClose).not.toHaveBeenCalled();
+  expect(button(tree, 'Exportar').props.disabled).toBe(false);
 });

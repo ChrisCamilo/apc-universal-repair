@@ -147,6 +147,24 @@ export function sectionView(page: Page, locale: Locale = DEFAULT_LOCALE) {
 }
 
 /**
+ * The "Exportar Peças" dialog: its formats, and the sections the spreadsheet takes, by their names.
+ * @param page The test's page.
+ * @param locale The language the page is in; Portuguese unless given.
+ * @returns The dialog's elements.
+ */
+export function exportDialog(page: Page, locale: Locale = DEFAULT_LOCALE) {
+  const texts = INVENTORY_SCREEN_TEXTS[locale];
+  const { root } = dialog(page, texts.exportItems);
+  return {
+    root,
+    spreadsheet: root.getByRole("radio", { name: texts.export.formats.spreadsheet }),
+    none: root.getByRole("button", { name: texts.sections.none }),
+    section: (name: string) => root.getByRole("checkbox", { name: new RegExp(`^${name}, \\d+ ite`) }),
+    submit: root.getByRole("button", { name: texts.export.submit }),
+  };
+}
+
+/**
  * The sections printed as cards: the "Imprimir cartões" dialog, a phone's sheet, and the print page, which is out of
  * sight on screen: its sheets, its cards, and, within a card or the page, the sections' names, the codes and the blank
  * rows.

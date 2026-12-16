@@ -1,14 +1,11 @@
 package com.apc.universalrepair
 
-import android.content.ClipData
-import android.content.Intent
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.StaticLayout
 import android.text.TextPaint
-import androidx.core.content.FileProvider
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
@@ -16,10 +13,6 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
-import java.io.File
-
-/** Lets the app the user picks in the share sheet read the PDF shared, and nothing else of the app's. */
-class PdfFileProvider : FileProvider()
 
 /**
  * Writes A4 PDFs and hands them to the share sheet (see src/features/inventory/transfer/pdfFile.ts, as
@@ -63,10 +56,6 @@ class PdfFileModule(private val context: ReactApplicationContext) : ReactContext
   @ReactMethod
   fun share(name: String, pages: ReadableArray, promise: Promise) =
     inBackground(promise) {
-      val folder = File(context.cacheDir, FOLDER)
-      folder.deleteRecursively()
-      folder.mkdirs()
-      val file = File(folder, name)
       val document = PdfDocument()
       try {
         val fonts = Fonts()
@@ -79,19 +68,10 @@ class PdfFileModule(private val context: ReactApplicationContext) : ReactContext
           }
           document.finishPage(page)
         }
-        file.outputStream().use { document.writeTo(it) }
+        shareFile(context, name, "application/pdf") { document.writeTo(it) }
       } finally {
         document.close()
       }
-      val uri = FileProvider.getUriForFile(context, "${context.packageName}.pdf", file)
-      val send =
-        Intent(Intent.ACTION_SEND)
-          .setType("application/pdf")
-          .putExtra(Intent.EXTRA_STREAM, uri)
-          .putExtra(Intent.EXTRA_SUBJECT, name)
-          .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-      send.clipData = ClipData.newRawUri(name, uri)
-      context.startActivity(Intent.createChooser(send, name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
       null
     }
 
@@ -176,8 +156,6 @@ class PdfFileModule(private val context: ReactApplicationContext) : ReactContext
     /** The name JavaScript reaches the module by, as NativeModules.PdfFile. */
     const val NAME = "PdfFile"
 
-    /** The cache's folder the PDF being shared is in (see res/xml/pdf_files.xml). */
-    private const val FOLDER = "pdf"
     /** A4's size in points, 72 to the inch. */
     private const val PAGE_WIDTH = 595
     private const val PAGE_HEIGHT = 842

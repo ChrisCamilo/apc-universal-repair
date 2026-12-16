@@ -137,3 +137,6 @@ global.FormData = jest.requireActual('react-native/Libraries/Network/FormData').
 // reads the screen as it ends up. A plain function, not a mock, so a test that spies on it to turn motion on gets this
 // back when it restores the spy.
 require('react-native').AccessibilityInfo.isReduceMotionEnabled = () => Promise.resolve(true);
+
+// Spreadsheets are shared by the native side (SpreadsheetFileModule.kt); tests see the file it is asked to share.
+require('react-native').NativeModules.SpreadsheetFile = { share: jest.fn(async () => {}) };

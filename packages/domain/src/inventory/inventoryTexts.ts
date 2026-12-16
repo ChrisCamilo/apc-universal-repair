@@ -52,6 +52,8 @@ export const INVENTORY_SCREEN_TEXTS = catalog(
     expand: "Expandir",
     export: {
       failed: "Não foi possível exportar os itens. Tente de novo.",
+      format: "Formato do arquivo",
+      formats: { csv: "CSV", spreadsheet: "Excel (.xlsx)" },
       mercadoLivre: "Exportar para o Mercado Livre",
       mercadoLivreHint:
         "Para copiar na planilha baixada do Anunciador em massa, na sua conta de vendedor. Vai um .zip com os anúncios e as fotos, para o Gestor de fotos. Marcas sem estoque ou abaixo de R$ 8,00 ficam de fora.",
@@ -59,6 +61,16 @@ export const INVENTORY_SCREEN_TEXTS = catalog(
       photosHint: "Para reaproveitar as mesmas fotos depois. Os caminhos vão na coluna “photos”, a capa primeiro.",
       scopeMercadoLivre: "Todas as páginas vão no arquivo, um anúncio por marca, nas palavras do Mercado Livre.",
       scopeTemplate: "Todas as páginas vão no arquivo, no formato do modelo de importação.",
+      spreadsheet: {
+        choose: "Seções para exportar",
+        empty: "Ainda não há peças no estoque para exportar.",
+        exported: (sections: number) => (sections === 1 ? "Planilha exportada com 1 seção." : `Planilha exportada com ${sections} seções.`),
+        leftOut: (count: number) =>
+          count === 1 ? "1 seção fica de fora: nenhuma peça dela tem estoque." : `${count} seções ficam de fora: nenhuma peça delas tem estoque.`,
+        scope: "As seções escolhidas vão inteiras, sem a busca e os filtros da lista, com os totais de cada uma.",
+        totals: (sections: number, count: number, pieces: number) =>
+          `${sections === 1 ? "1 seção" : `${sections} seções`} · ${count === 1 ? "1 item" : `${count} itens`} · ${pieces === 1 ? "1 peça" : `${pieces} peças`}`,
+      },
       submit: "Exportar",
     },
     exportItems: "Exportar Peças",
@@ -264,6 +276,8 @@ export const INVENTORY_SCREEN_TEXTS = catalog(
     expand: "Expand",
     export: {
       failed: "The items couldn't be exported. Try again.",
+      format: "File format",
+      formats: { csv: "CSV", spreadsheet: "Excel (.xlsx)" },
       mercadoLivre: "Export to Mercado Livre",
       mercadoLivreHint:
         "To copy into the spreadsheet downloaded from the bulk lister, in your seller account. A .zip goes with the listings and the photos, for the photo manager. Brands with no stock or under R$ 8.00 are left out.",
@@ -271,6 +285,15 @@ export const INVENTORY_SCREEN_TEXTS = catalog(
       photosHint: "To reuse the same photos later. The paths go in the “photos” column, the cover first.",
       scopeMercadoLivre: "Every page goes in the file, one listing per brand, in Mercado Livre's words.",
       scopeTemplate: "Every page goes in the file, in the import template's format.",
+      spreadsheet: {
+        choose: "Sections to export",
+        empty: "There are no parts in the inventory to export yet.",
+        exported: (sections) => (sections === 1 ? "Spreadsheet exported with 1 section." : `Spreadsheet exported with ${sections} sections.`),
+        leftOut: (count) => (count === 1 ? "1 section is left out: none of its parts are in stock." : `${count} sections are left out: none of their parts are in stock.`),
+        scope: "The sections chosen go in whole, without the list's search and filters, with each one's totals.",
+        totals: (sections, count, pieces) =>
+          `${sections === 1 ? "1 section" : `${sections} sections`} · ${count === 1 ? "1 item" : `${count} items`} · ${pieces === 1 ? "1 piece" : `${pieces} pieces`}`,
+      },
       submit: "Export",
     },
     exportItems: "Export parts",

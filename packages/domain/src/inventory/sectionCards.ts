@@ -55,33 +55,8 @@ export type SheetHeights = { sheet: number; tableHeader: number; blanks: number;
  * @returns The cell's text, e.g. "VKRP0168" or "VKRP0168 ?".
  */
 export function cardCell(row: SectionRow, column: CardColumn): string {
-  const value = cellValue(row, column);
+  const value = rowValue(row, column);
   return rowChecks(row).includes(column as CheckField) ? `${value} ?`.trim() : value;
-}
-
-/**
- * Writes the value of a row's cell.
- * @param row The row.
- * @param column The column.
- * @returns The value; empty when it doesn't apply.
- */
-function cellValue({ item, brand }: SectionRow, column: CardColumn): string {
-  switch (column) {
-    case "name":
-      return item.name;
-    case "position":
-      return item.position === NOT_APPLICABLE ? "" : SECTION_POSITIONS[item.position];
-    case "partBrand":
-      return brand.partBrand;
-    case "code":
-      return brand.code;
-    case "color":
-      return brand.color === NOT_APPLICABLE ? "" : brand.color;
-    case "description":
-      return item.description ?? "";
-    case "quantity":
-      return String(brand.quantity);
-  }
 }
 
 /**
@@ -155,6 +130,31 @@ export function cardsSpan(cards: readonly SectionCard[], locale: Locale): string
 export function estimatedSheets(cards: readonly SectionCard[]): number {
   const { header, row } = USUAL_CARD_HEIGHTS;
   return cardSheets(cards.map(({ rows }) => ({ header, rows: rows.map(() => row) })), USUAL_CARD_HEIGHTS).length;
+}
+
+/**
+ * Writes the value of a row's cell, on a card or in the spreadsheet.
+ * @param row The row.
+ * @param column The column.
+ * @returns The value; empty when it doesn't apply.
+ */
+export function rowValue({ item, brand }: SectionRow, column: CardColumn): string {
+  switch (column) {
+    case "name":
+      return item.name;
+    case "position":
+      return item.position === NOT_APPLICABLE ? "" : SECTION_POSITIONS[item.position];
+    case "partBrand":
+      return brand.partBrand;
+    case "code":
+      return brand.code;
+    case "color":
+      return brand.color === NOT_APPLICABLE ? "" : brand.color;
+    case "description":
+      return item.description ?? "";
+    case "quantity":
+      return String(brand.quantity);
+  }
 }
 
 /**
