@@ -13,15 +13,15 @@ APC Universal Repair is all rights reserved ([LICENSE](../LICENSE), `UNLICENSED`
 - **Permissive** (MIT, ISC, BSD, Apache-2.0, 0BSD, BlueOak, Unlicense, CC0, WTFPL, Python-2.0, CC-BY-4.0, and OFL-1.1 for the fonts): fine in a closed, sold product. They ask to keep their notice, which [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) does, shipped with the installer and the APK. OFL fonts can't be sold on their own, only inside the product.
 - **Weak copyleft** (LGPL, MPL, EPL): only as reviewed below, unchanged and as separate libraries, or in tools that don't ship.
 - **Strong copyleft** (GPL, AGPL, SSPL): none is installed. One in what ships would ask to open the project's code, so CI refuses any new one.
-- **Shipped:** 377 npm packages, the 180 Android libraries of the phone app's release, and Electron with Chromium, which ship their own notices.
+- **Shipped:** 369 npm packages, the 179 Android libraries of the phone app's release, and Electron with Chromium, which ship their own notices.
 
 ### Every installed package, by license
 
-1494 packages, development ones included:
+1488 packages, development ones included:
 
 | License | Packages |
 |---|---|
-| MIT | 1223 |
+| MIT | 1217 |
 | ISC | 89 |
 | Apache-2.0 | 58 |
 | BSD-3-Clause | 43 |
@@ -61,11 +61,11 @@ APC Universal Repair is all rights reserved ([LICENSE](../LICENSE), `UNLICENSED`
 
 ### Android libraries
 
-Every library in the phone app's release, 180 of them, from its Gradle tree: `gradlew :app:writeLicenses` writes them, with the licenses their POMs name, to `apps/mobile/android/licenses.json`, and the Android workflow fails when the file is out of date. THIRD_PARTY_NOTICES.md lists each one.
+Every library in the phone app's release, 179 of them, from its Gradle tree: `gradlew :app:writeLicenses` writes them, with the licenses their POMs name, to `apps/mobile/android/licenses.json`, and the Android workflow fails when the file is out of date. THIRD_PARTY_NOTICES.md lists each one.
 
 | License | Libraries |
 |---|---|
-| Apache-2.0 | 144 |
+| Apache-2.0 | 143 |
 | MIT | 24 |
 | ML Kit Terms of Service | 6 |
 | Android Software Development Kit License | 4 |
@@ -101,15 +101,15 @@ O APC Universal Repair tem todos os direitos reservados ([LICENSE](../LICENSE), 
 - **Permissivas** (MIT, ISC, BSD, Apache-2.0, 0BSD, BlueOak, Unlicense, CC0, WTFPL, Python-2.0, CC-BY-4.0, e a OFL-1.1 das fontes): servem num produto fechado e vendido. Elas pedem que o aviso delas seja mantido, o que o [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) faz, levado com o instalador e o APK. As fontes OFL não podem ser vendidas sozinhas, só dentro do produto.
 - **Copyleft fraco** (LGPL, MPL, EPL): só como revisado abaixo, sem mudanças e como bibliotecas separadas, ou em ferramentas que não vão junto.
 - **Copyleft forte** (GPL, AGPL, SSPL): nenhuma está instalada. Uma no que vai junto pediria para abrir o código do projeto, então o CI recusa qualquer nova.
-- **O que vai junto:** 377 pacotes npm, as 180 bibliotecas Android do release do app do celular, e o Electron com o Chromium, que levam os próprios avisos.
+- **O que vai junto:** 369 pacotes npm, as 179 bibliotecas Android do release do app do celular, e o Electron com o Chromium, que levam os próprios avisos.
 
 ### Todos os pacotes instalados, por licença
 
-1494 pacotes, os de desenvolvimento inclusive:
+1488 pacotes, os de desenvolvimento inclusive:
 
 | Licença | Pacotes |
 |---|---|
-| MIT | 1223 |
+| MIT | 1217 |
 | ISC | 89 |
 | Apache-2.0 | 58 |
 | BSD-3-Clause | 43 |
@@ -149,11 +149,11 @@ O APC Universal Repair tem todos os direitos reservados ([LICENSE](../LICENSE), 
 
 ### Bibliotecas Android
 
-Todas as bibliotecas do release do app do celular, 180 delas, da árvore do Gradle: o `gradlew :app:writeLicenses` as grava, com as licenças que os POMs delas indicam, no `apps/mobile/android/licenses.json`, e o workflow Android falha quando o arquivo está desatualizado. O THIRD_PARTY_NOTICES.md lista cada uma.
+Todas as bibliotecas do release do app do celular, 179 delas, da árvore do Gradle: o `gradlew :app:writeLicenses` as grava, com as licenças que os POMs delas indicam, no `apps/mobile/android/licenses.json`, e o workflow Android falha quando o arquivo está desatualizado. O THIRD_PARTY_NOTICES.md lista cada uma.
 
 | Licença | Bibliotecas |
 |---|---|
-| Apache-2.0 | 144 |
+| Apache-2.0 | 143 |
 | MIT | 24 |
 | ML Kit Terms of Service | 6 |
 | Android Software Development Kit License | 4 |
