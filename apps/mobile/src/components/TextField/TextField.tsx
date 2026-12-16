@@ -1,4 +1,4 @@
-import { useRef, useState, type ComponentRef, type Ref } from 'react';
+import { useRef, useState, type ComponentRef, type Ref, type RefObject } from 'react';
 import { Pressable, Text as NativeText, TextInput, View, type HostInstance, type ReturnKeyTypeOptions } from 'react-native';
 import { FIELD_KINDS, type FieldKind } from '@apc/ui-spec/field';
 import { closeIcon, eyeIcon, searchIcon, type IconShape } from '@apc/tokens/icons';
@@ -45,6 +45,8 @@ type TextFieldProps = {
   returnKeyType?: ReturnKeyTypeOptions;
   /** Called when the keyboard's return key is pressed. */
   onSubmitEditing?: () => void;
+  /** What comes into sight with the field when it gets focus, e.g. the button under it that sends the form. */
+  revealWith?: RefObject<HostInstance | null>;
   /** How many lines a field of several lines shows, e.g. a summary; without it the field is one line. */
   lines?: number;
   /** Called when the field loses focus, e.g. to fix how its text is written. */
@@ -65,6 +67,7 @@ export function TextField({
   disabled = false,
   returnKeyType,
   onSubmitEditing,
+  revealWith,
   lines,
   onBlur,
 }: TextFieldProps) {
@@ -109,7 +112,7 @@ export function TextField({
             accessibilityHint={[mark, error ?? helper].filter(Boolean).join('. ') || undefined}
             onFocus={() => {
               setFocused(true);
-              revealField(root.current);
+              revealField(root.current, revealWith?.current);
             }}
             onBlur={() => {
               setFocused(false);

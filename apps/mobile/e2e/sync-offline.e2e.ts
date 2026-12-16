@@ -20,8 +20,11 @@ const texts = INVENTORY_SCREEN_TEXTS[DEFAULT_LOCALE].form;
 const ADDED: ItemFill = { name: 'Correia de teste', category: 'Motor', vehicleBrand: 'Chevrolet', partBrand: 'NGK', code: 'E2E-200', quantity: '3', price: '1990' };
 /** The seeded item whose stock the phone changes away from the server, from 8. */
 const RESTOCKED = { name: 'Filtro de óleo', code: 'W 712/95' };
-/** The seeded item whose minimum stock both sides change, from 1. */
-const DISPUTED = { name: 'Kit de embreagem', code: 'KE-3000' };
+/**
+ * The seeded item whose minimum stock both sides change, from 2. Its 6 in stock stay above both, so no low stock warning
+ * takes the place of the toast that says it was saved.
+ */
+const DISPUTED = { name: 'Bieleta', code: 'BT-2010' };
 
 /**
  * Says what the header shows while the server can't be reached, with changes waiting.
@@ -111,7 +114,7 @@ describe('Mobile: sync away from the server', () => {
     const title = `“${DISPUTED.name}” · ${CONFLICT_MESSAGES[DEFAULT_LOCALE].itemFields.minQuantity}`;
 
     await openItem(DISPUTED.name);
-    await changeServerItem(server(), DISPUTED.code, { minQuantity: 2 });
+    await changeServerItem(server(), DISPUTED.code, { minQuantity: 3 });
     await pauseServer(server());
     await editField(DISPUTED.name, itemForm().minQuantity, '4');
     await waitFor(dashboard().syncStatus).toHaveText(offlineWith(1)).withTimeout(10000);
@@ -121,7 +124,7 @@ describe('Mobile: sync away from the server', () => {
     await waitFor(list.settleConflicts).toBeVisible().withTimeout(30000);
     await list.settleConflicts.tap();
     await expect(settle.card(title)).toBeVisible();
-    await expect(settle.value('2')).toBeVisible();
+    await expect(settle.value('3')).toBeVisible();
     await expect(settle.value('4')).toBeVisible();
     await settle.keepMine.tap();
     await waitFor(settle.card(title)).not.toExist().withTimeout(10000);

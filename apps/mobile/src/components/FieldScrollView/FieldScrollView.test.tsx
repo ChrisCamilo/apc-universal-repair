@@ -167,3 +167,26 @@ test('Mobile: the view waits for the keyboard and grows past it until it hides',
   await ReactTestRenderer.act(async () => listeners.keyboardDidHide?.());
   expect(contentEnd(tree)).toBe(CONTENT.padding);
 });
+
+// Focuses a field that names the button under it, both under the keyboard, and checks the view scrolls until the button,
+// not only the field, clears the keyboard; when the two don't fit in the room left, the field's top stays in sight.
+test('Mobile: a field brings the view it names into sight with it', async () => {
+  const submit: React.RefObject<HostInstance | null> = { current: null };
+  let button: Rect = [24, 500, 312, 52];
+  jest.spyOn(View.prototype as unknown as HostInstance, 'measureInWindow').mockImplementation(function (this: HostInstance, done) {
+    done(...(this === submit.current ? button : field));
+  });
+  field = [24, 380, 312, 80];
+  const { tree, scrollTo } = await mount(
+    <>
+      <TextField label="Código" value="" onValueChange={() => {}} revealWith={submit} />
+      <View ref={submit} />
+    </>,
+  );
+  await focus(tree, 'Código');
+  expect(scrollTo).toHaveBeenLastCalledWith({ y: 500 + 52 + FIELD_CLEARANCE - KEYBOARD_TOP, animated: true });
+
+  button = [24, 900, 312, 52];
+  await focus(tree, 'Código');
+  expect(scrollTo).toHaveBeenLastCalledWith({ y: 380 - FIELD_CLEARANCE, animated: true });
+});

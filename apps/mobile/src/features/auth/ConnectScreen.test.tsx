@@ -3,7 +3,7 @@
  */
 
 import React from 'react';
-import { BackHandler, Linking, NativeModules, PermissionsAndroid, Platform, StyleSheet, TextInput } from 'react-native';
+import { BackHandler, Keyboard, Linking, NativeModules, PermissionsAndroid, Platform, ScrollView, StyleSheet, TextInput, View, type HostInstance } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import { useCameraDevice, useCameraPermission } from 'react-native-vision-camera';
 import { CodeScanner } from 'react-native-vision-camera-barcode-scanner';
@@ -16,6 +16,7 @@ import { MODES, STYLES, THEME_STORAGE_KEYS, themes, type Mode, type Style } from
 import { apiUrl, applyServer, SERVER_STORAGE_KEY } from '../../app/api';
 import { PHONE_TEXTS } from '../../app/phoneTexts';
 import { ConnectScreen } from './ConnectScreen';
+import { FIELD_CLEARANCE } from '../../components/FieldScrollView';
 import { themeStorage, ThemeProvider } from '../../app/theme';
 import { LocaleContext } from '../../app/locale';
 import type { Locale } from '@apc/domain/locale';
@@ -447,4 +448,40 @@ test('Mobile: Conectar ao servidor reads in English', async () => {
   await press(tree, 'Type it in');
   expect(tree.root.findAll((n) => n.props.label === 'Address' || n.props.accessibilityLabel === 'Address').length).toBeGreaterThan(0);
   expect(tree.root.findAll((n) => n.props.label === 'Code' || n.props.accessibilityLabel === 'Code').length).toBeGreaterThan(0);
+});
+
+// With the keyboard open on the smallest phone, the last field, be it the entry code or, with no login, the code, brings
+// "Conectar" above the keyboard with it, so the tap doesn't land on the keyboard over it; the fields before it don't.
+// Tapping it puts the keyboard away, as the keyboard's own key does, so the whole screen shows what the server says.
+test('Mobile: the last field brings Conectar above the keyboard', async () => {
+  const KEYBOARD_TOP = 529;
+  const dismiss = jest.spyOn(Keyboard, 'dismiss').mockImplementation(() => {});
+  jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true);
+  jest.spyOn(Keyboard, 'metrics').mockReturnValue({ screenX: 0, screenY: KEYBOARD_TOP, width: 360, height: 251 });
+  // Conectar and what is under it end at 590; every field ends above the keyboard.
+  jest.spyOn(View.prototype as unknown as HostInstance, 'measureInWindow').mockImplementation(function (this: { props: { testID?: string } }, done) {
+    const isActions = this.props.testID === 'auth.connect-screen.actions';
+    done(24, isActions ? 480 : 400, 312, isActions ? 110 : 80);
+  });
+  try {
+    for (const [auth, last] of [[AUTH, 'Código de entrada'], [undefined, 'Código']] as const) {
+      const tree = await mount({ auth });
+      await press(tree, 'Digitar manualmente');
+      const scroll = tree.root.findByType(ScrollView).instance;
+      scroll.getNativeScrollRef.mockReturnValue({ measureInWindow: (done: (...rect: number[]) => void) => done(0, 0, 360, 780) });
+      scroll.scrollTo.mockClear();
+      const focus = (label: string) =>
+        ReactTestRenderer.act(async () => tree.root.find((n) => n.type === TextInput && n.props.accessibilityLabel === label).props.onFocus());
+      await focus('Endereço');
+      expect(scroll.scrollTo).not.toHaveBeenCalled();
+      await focus(last);
+      expect(scroll.scrollTo).toHaveBeenLastCalledWith({ y: 590 + FIELD_CLEARANCE - KEYBOARD_TOP, animated: true });
+
+      dismiss.mockClear();
+      await press(tree, 'Conectar');
+      expect(dismiss).toHaveBeenCalledTimes(1);
+    }
+  } finally {
+    jest.restoreAllMocks();
+  }
 });

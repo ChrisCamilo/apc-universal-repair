@@ -5,6 +5,7 @@ import { scales } from '@apc/tokens/theme';
 // A ScrollView that keeps the focused field clear of the keyboard. A field in it calls useRevealField()'s function with
 // its outer view when it gets focus, and the view scrolls until the whole field, its label and its message included,
 // sits FIELD_CLEARANCE above the keyboard and below the view's top; a field taller than the room left shows its top.
+// The last field of a form can name what comes after it, such as the button that sends it, to come into sight with it.
 // When the keyboard covers the view's bottom, as in a dialog, whose window Android doesn't resize for it, the content
 // grows by that much, so the last field can rise above it. It measures again once the keyboard is up and whenever the
 // view or its content changes size, as the screen shrinks for the keyboard. A tap on something that takes it, such as
@@ -14,8 +15,8 @@ import { scales } from '@apc/tokens/theme';
 /** How far above the keyboard, and below the view's top, a focused field stays, in px. */
 export const FIELD_CLEARANCE = scales.space.s4;
 
-/** Scrolls a field's outer view into sight, once the keyboard is up. */
-type RevealField = (field: HostInstance | null) => void;
+/** Scrolls a field's outer view into sight, once the keyboard is up, with a view under it when one is given. */
+type RevealField = (field: HostInstance | null, until?: HostInstance | null) => void;
 
 const RevealFieldContext = createContext<RevealField>(() => {});
 
@@ -36,6 +37,8 @@ export function FieldScrollView({ ref, onScroll, onLayout, onContentSizeChange, 
   const scroll = useRef<ComponentRef<typeof ScrollView> | null>(null);
   const offset = useRef(0);
   const field = useRef<HostInstance | null>(null);
+  // The last view to show with the field: itself, or the one it named.
+  const last = useRef<HostInstance | null>(null);
   // How much of the view the keyboard covers, which the content grows by.
   const [covered, setCovered] = useState(0);
 
@@ -49,20 +52,23 @@ export function FieldScrollView({ ref, onScroll, onLayout, onContentSizeChange, 
     view.measureInWindow((_x, top, _width, height) => {
       const bottom = Math.min(top + height, keyboard.screenY);
       setCovered(Math.max(0, top + height - keyboard.screenY));
-      field.current?.measureInWindow((_fieldX, fieldTop, _fieldWidth, fieldHeight) => {
-        const above = fieldTop - top - FIELD_CLEARANCE;
-        const below = fieldTop + fieldHeight + FIELD_CLEARANCE - bottom;
-        const by = below > 0 ? Math.min(below, above) : Math.min(above, 0);
-        if (by !== 0) {
-          scroll.current?.scrollTo({ y: offset.current + by, animated: true });
-        }
+      field.current?.measureInWindow((_fieldX, fieldTop) => {
+        last.current?.measureInWindow((_lastX, lastTop, _lastWidth, lastHeight) => {
+          const above = fieldTop - top - FIELD_CLEARANCE;
+          const below = lastTop + lastHeight + FIELD_CLEARANCE - bottom;
+          const by = below > 0 ? Math.min(below, above) : Math.min(above, 0);
+          if (by !== 0) {
+            scroll.current?.scrollTo({ y: offset.current + by, animated: true });
+          }
+        });
       });
     });
   }, []);
 
   const reveal = useCallback(
-    (target: HostInstance | null) => {
+    (target: HostInstance | null, until?: HostInstance | null) => {
       field.current = target;
+      last.current = until ?? target;
       fit();
     },
     [fit],
@@ -72,6 +78,7 @@ export function FieldScrollView({ ref, onScroll, onLayout, onContentSizeChange, 
     const shown = Keyboard.addListener('keyboardDidShow', fit);
     const hidden = Keyboard.addListener('keyboardDidHide', () => {
       field.current = null;
+      last.current = null;
       setCovered(0);
     });
     return () => {
