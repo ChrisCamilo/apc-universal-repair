@@ -13,22 +13,22 @@ APC Universal Repair is all rights reserved ([LICENSE](../LICENSE), `UNLICENSED`
 - **Permissive** (MIT, ISC, BSD, Apache-2.0, 0BSD, BlueOak, Unlicense, CC0, WTFPL, Python-2.0, CC-BY-4.0, and OFL-1.1 for the fonts): fine in a closed, sold product. They ask to keep their notice, which [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) does, shipped with the installer and the APK. OFL fonts can't be sold on their own, only inside the product.
 - **Weak copyleft** (LGPL, MPL, EPL): only as reviewed below, unchanged and as separate libraries, or in tools that don't ship.
 - **Strong copyleft** (GPL, AGPL, SSPL): none is installed. One in what ships would ask to open the project's code, so CI refuses any new one.
-- **Shipped:** 362 npm packages, the 179 Android libraries of the phone app's release, and Electron with Chromium, which ship their own notices.
+- **Shipped:** 377 npm packages, the 180 Android libraries of the phone app's release, and Electron with Chromium, which ship their own notices.
 
 ### Every installed package, by license
 
-1435 packages, development ones included:
+1494 packages, development ones included:
 
 | License | Packages |
 |---|---|
-| MIT | 1171 |
-| ISC | 83 |
-| Apache-2.0 | 60 |
-| BSD-3-Clause | 42 |
-| BSD-2-Clause | 29 |
-| BlueOak-1.0.0 | 15 |
-| MPL-2.0 | 7 |
+| MIT | 1223 |
+| ISC | 89 |
+| Apache-2.0 | 58 |
+| BSD-3-Clause | 43 |
+| BSD-2-Clause | 30 |
+| BlueOak-1.0.0 | 18 |
 | OFL-1.1 | 6 |
+| MPL-2.0 | 5 |
 | (MIT OR CC0-1.0) | 4 |
 | 0BSD | 3 |
 | Unlicense | 3 |
@@ -52,22 +52,20 @@ APC Universal Repair is all rights reserved ([LICENSE](../LICENSE), `UNLICENSED`
 | @axe-core/playwright 4.14.1 | MPL-2.0 | no | The accessibility rules the web E2E run on each screen, unchanged and used only by the tests: they don't ship. |
 | axe-core 4.14.1 | MPL-2.0 | no | The accessibility rules the web E2E run on each screen, unchanged and used only by the tests: they don't ship. |
 | exeunt 1.1.0 | MPL-2.0 | no | A helper of bunyan, the logger of Detox's CLI, which runs the phone app's E2E, unchanged and used only by the tests: it doesn't ship. |
-| lightningcss 1.32.0 | MPL-2.0 | no | Tailwind's CSS compiler, used only while building: the CSS it writes is the project's own, and the compiler doesn't ship. |
 | lightningcss 1.33.0 | MPL-2.0 | no | Tailwind's CSS compiler, used only while building: the CSS it writes is the project's own, and the compiler doesn't ship. |
-| lightningcss-win32-x64-msvc 1.32.0 | MPL-2.0 | no | Tailwind's CSS compiler, used only while building: the CSS it writes is the project's own, and the compiler doesn't ship. |
 | lightningcss-win32-x64-msvc 1.33.0 | MPL-2.0 | no | Tailwind's CSS compiler, used only while building: the CSS it writes is the project's own, and the compiler doesn't ship. |
-| @img/sharp-win32-x64 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | yes | sharp's prebuilt binary, with libvips under the LGPL as its own DLLs (libvips-42.dll). They ship unchanged, as separate libraries the user can replace, with their notice and their source at https://github.com/libvips/libvips, which the LGPL allows in a closed product. |
+| @img/sharp-win32-x64 0.35.6 | Apache-2.0 AND LGPL-3.0-or-later | yes | sharp's prebuilt binary, with libvips under the LGPL as its own DLLs (libvips-42.dll). They ship unchanged, as separate libraries the user can replace, with their notice and their source at https://github.com/libvips/libvips, which the LGPL allows in a closed product. |
 | @wix-pilot/detox 1.0.13 | Unknown | no | Detox's adapter for Pilot, its natural-language test writer, which Detox brings along and the phone app's E2E don't use. Its package names no license; its repository (https://github.com/wix-incubator/pilot) is MIT. Used only by the tests: it doesn't ship. |
 | elkjs 0.11.1 | EPL-2.0 | no | The graph layout of Prisma Studio, in the Prisma CLI, a development tool: it doesn't ship. |
 | multi-sort-stream 1.0.4 | bsd | no | A stream helper of Detox's logs, under the BSD license with two clauses, as its LICENSE says, though its package spells it bsd. Used only by the phone app's E2E: it doesn't ship. |
 
 ### Android libraries
 
-Every library in the phone app's release, 179 of them, from its Gradle tree: `gradlew :app:writeLicenses` writes them, with the licenses their POMs name, to `apps/mobile/android/licenses.json`, and the Android workflow fails when the file is out of date. THIRD_PARTY_NOTICES.md lists each one.
+Every library in the phone app's release, 180 of them, from its Gradle tree: `gradlew :app:writeLicenses` writes them, with the licenses their POMs name, to `apps/mobile/android/licenses.json`, and the Android workflow fails when the file is out of date. THIRD_PARTY_NOTICES.md lists each one.
 
 | License | Libraries |
 |---|---|
-| Apache-2.0 | 143 |
+| Apache-2.0 | 144 |
 | MIT | 24 |
 | ML Kit Terms of Service | 6 |
 | Android Software Development Kit License | 4 |
@@ -103,22 +101,22 @@ O APC Universal Repair tem todos os direitos reservados ([LICENSE](../LICENSE), 
 - **Permissivas** (MIT, ISC, BSD, Apache-2.0, 0BSD, BlueOak, Unlicense, CC0, WTFPL, Python-2.0, CC-BY-4.0, e a OFL-1.1 das fontes): servem num produto fechado e vendido. Elas pedem que o aviso delas seja mantido, o que o [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) faz, levado com o instalador e o APK. As fontes OFL não podem ser vendidas sozinhas, só dentro do produto.
 - **Copyleft fraco** (LGPL, MPL, EPL): só como revisado abaixo, sem mudanças e como bibliotecas separadas, ou em ferramentas que não vão junto.
 - **Copyleft forte** (GPL, AGPL, SSPL): nenhuma está instalada. Uma no que vai junto pediria para abrir o código do projeto, então o CI recusa qualquer nova.
-- **O que vai junto:** 362 pacotes npm, as 179 bibliotecas Android do release do app do celular, e o Electron com o Chromium, que levam os próprios avisos.
+- **O que vai junto:** 377 pacotes npm, as 180 bibliotecas Android do release do app do celular, e o Electron com o Chromium, que levam os próprios avisos.
 
 ### Todos os pacotes instalados, por licença
 
-1435 pacotes, os de desenvolvimento inclusive:
+1494 pacotes, os de desenvolvimento inclusive:
 
 | Licença | Pacotes |
 |---|---|
-| MIT | 1171 |
-| ISC | 83 |
-| Apache-2.0 | 60 |
-| BSD-3-Clause | 42 |
-| BSD-2-Clause | 29 |
-| BlueOak-1.0.0 | 15 |
-| MPL-2.0 | 7 |
+| MIT | 1223 |
+| ISC | 89 |
+| Apache-2.0 | 58 |
+| BSD-3-Clause | 43 |
+| BSD-2-Clause | 30 |
+| BlueOak-1.0.0 | 18 |
 | OFL-1.1 | 6 |
+| MPL-2.0 | 5 |
 | (MIT OR CC0-1.0) | 4 |
 | 0BSD | 3 |
 | Unlicense | 3 |
@@ -142,22 +140,20 @@ O APC Universal Repair tem todos os direitos reservados ([LICENSE](../LICENSE), 
 | @axe-core/playwright 4.14.1 | MPL-2.0 | não | As regras de acessibilidade que o E2E da web roda em cada tela, sem mudanças e usadas só pelos testes: elas não vão junto. |
 | axe-core 4.14.1 | MPL-2.0 | não | As regras de acessibilidade que o E2E da web roda em cada tela, sem mudanças e usadas só pelos testes: elas não vão junto. |
 | exeunt 1.1.0 | MPL-2.0 | não | Um auxiliar do bunyan, o logger do CLI do Detox, que roda o E2E do app do celular, sem mudanças e usado só pelos testes: ele não vai junto. |
-| lightningcss 1.32.0 | MPL-2.0 | não | O compilador de CSS do Tailwind, usado só no build: o CSS que ele escreve é do projeto, e o compilador não vai junto. |
 | lightningcss 1.33.0 | MPL-2.0 | não | O compilador de CSS do Tailwind, usado só no build: o CSS que ele escreve é do projeto, e o compilador não vai junto. |
-| lightningcss-win32-x64-msvc 1.32.0 | MPL-2.0 | não | O compilador de CSS do Tailwind, usado só no build: o CSS que ele escreve é do projeto, e o compilador não vai junto. |
 | lightningcss-win32-x64-msvc 1.33.0 | MPL-2.0 | não | O compilador de CSS do Tailwind, usado só no build: o CSS que ele escreve é do projeto, e o compilador não vai junto. |
-| @img/sharp-win32-x64 0.35.5 | Apache-2.0 AND LGPL-3.0-or-later | sim | O binário pronto do sharp, com a libvips sob a LGPL nas próprias DLLs (libvips-42.dll). Elas vão sem mudanças, como bibliotecas separadas que o usuário pode trocar, com o aviso delas e o código-fonte em https://github.com/libvips/libvips, o que a LGPL permite num produto fechado. |
+| @img/sharp-win32-x64 0.35.6 | Apache-2.0 AND LGPL-3.0-or-later | sim | O binário pronto do sharp, com a libvips sob a LGPL nas próprias DLLs (libvips-42.dll). Elas vão sem mudanças, como bibliotecas separadas que o usuário pode trocar, com o aviso delas e o código-fonte em https://github.com/libvips/libvips, o que a LGPL permite num produto fechado. |
 | @wix-pilot/detox 1.0.13 | Unknown | não | O adaptador do Detox para o Pilot, o escritor de testes em linguagem natural dele, que o Detox traz junto e o E2E do app do celular não usa. O pacote não nomeia licença; o repositório dele (https://github.com/wix-incubator/pilot) é MIT. Usado só pelos testes: ele não vai junto. |
 | elkjs 0.11.1 | EPL-2.0 | não | O layout de grafos do Prisma Studio, no CLI do Prisma, uma ferramenta de desenvolvimento: ele não vai junto. |
 | multi-sort-stream 1.0.4 | bsd | não | Um auxiliar de streams dos logs do Detox, sob a licença BSD de duas cláusulas, como o LICENSE dele diz, embora o pacote a escreva bsd. Usado só pelo E2E do app do celular: ele não vai junto. |
 
 ### Bibliotecas Android
 
-Todas as bibliotecas do release do app do celular, 179 delas, da árvore do Gradle: o `gradlew :app:writeLicenses` as grava, com as licenças que os POMs delas indicam, no `apps/mobile/android/licenses.json`, e o workflow Android falha quando o arquivo está desatualizado. O THIRD_PARTY_NOTICES.md lista cada uma.
+Todas as bibliotecas do release do app do celular, 180 delas, da árvore do Gradle: o `gradlew :app:writeLicenses` as grava, com as licenças que os POMs delas indicam, no `apps/mobile/android/licenses.json`, e o workflow Android falha quando o arquivo está desatualizado. O THIRD_PARTY_NOTICES.md lista cada uma.
 
 | Licença | Bibliotecas |
 |---|---|
-| Apache-2.0 | 143 |
+| Apache-2.0 | 144 |
 | MIT | 24 |
 | ML Kit Terms of Service | 6 |
 | Android Software Development Kit License | 4 |
