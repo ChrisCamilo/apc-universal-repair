@@ -269,9 +269,10 @@ jobs:
             android-e2e-
             android-build-
 
-      # Signed with the debug key, as nothing here installs it on a phone.
+      # Signed with the debug key, as nothing here installs it on a phone. The tasks are the app's alone: without `:app:`,
+      # Gradle also builds a test APK for each library, which nothing uses and which can run it out of memory.
       - name: Build the app and its tests for the emulator
-        run: ./gradlew assembleRelease assembleAndroidTest -Papc.e2e=true -Papc.ccache=true -PreactNativeArchitectures=x86_64
+        run: ./gradlew :app:assembleRelease :app:assembleAndroidTest -Papc.e2e=true -Papc.ccache=true -PreactNativeArchitectures=x86_64
 
       - name: Say how much C++ ccache reused
         if: always()

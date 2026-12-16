@@ -13,6 +13,7 @@ import { conflicts } from './locators/sync';
 import { changeServerItem, serverItemOnceSynced } from './support/computer';
 import { unsynced } from './support/device';
 import { pauseServer, resumeServer, useTestServer } from './support/server';
+import { step } from './support/step';
 import { tagged } from './support/tags';
 
 const texts = INVENTORY_SCREEN_TEXTS[DEFAULT_LOCALE].form;
@@ -78,31 +79,40 @@ describe('Mobile: sync away from the server', () => {
   // says they wait, and once the computer is back on and the list is pulled down, the server gets both.
   it(tagged('Mobile: changes made with the server off reach it once it is back', TEST_TAGS.inventory), async () => {
     const list = inventory();
-    await pauseServer(server());
-
-    await openItem(RESTOCKED.name);
-    await editField(RESTOCKED.name, itemForm().quantity, '5');
-    await expect(list.quantity(RESTOCKED.name)).toHaveText('5');
-    await list.newItem.tap();
-    await fillItem(ADDED);
-    await unsynced(async () => {
-      await itemForm().save.tap();
-      await waitFor(toast(texts.created(ADDED.name))).toBeVisible().withTimeout(10000);
+    await step('with the computer off, a new quantity shows on its card', async () => {
+      await pauseServer(server());
+      await openItem(RESTOCKED.name);
+      await editField(RESTOCKED.name, itemForm().quantity, '5');
+      await waitFor(list.quantity(RESTOCKED.name)).toBeVisible().whileElement(list.page).scroll(150, 'down');
+      await expect(list.quantity(RESTOCKED.name)).toHaveText('5');
     });
-    await expect(list.quantity(ADDED.name)).toHaveText('3');
-    await waitFor(dashboard().syncStatus).toHaveText(offlineWith(2)).withTimeout(10000);
-    await expect(list.copy).toExist();
 
-    await resumeServer(server());
-    await pullToSync();
-    await serverItemOnceSynced(server(), RESTOCKED.code, (item) => item.brands[0].quantity === 5);
-    const added = await serverItemOnceSynced(server(), ADDED.code);
-    assert.equal(added.name, ADDED.name);
-    assert.deepEqual(
-      added.brands.map(({ partBrand, quantity, unitPriceCents }) => ({ partBrand, quantity, unitPriceCents })),
-      [{ partBrand: ADDED.partBrand, quantity: 3, unitPriceCents: 1990 }],
-    );
-    await waitFor(dashboard().syncStatus).not.toExist().withTimeout(10000);
+    await step('a new item shows too, and the header says both wait', async () => {
+      await list.newItem.tap();
+      await fillItem(ADDED);
+      await unsynced(async () => {
+        await itemForm().save.tap();
+        await waitFor(toast(texts.created(ADDED.name))).toBeVisible().withTimeout(10000);
+      });
+      await element(list.page).scrollTo('top');
+      await expect(list.quantity(ADDED.name)).toBeVisible();
+      await expect(list.quantity(ADDED.name)).toHaveText('3');
+      await waitFor(dashboard().syncStatus).toHaveText(offlineWith(2)).withTimeout(10000);
+      await expect(list.copy).toExist();
+    });
+
+    await step('the server gets both once it is back, and nothing waits', async () => {
+      await resumeServer(server());
+      await pullToSync();
+      await serverItemOnceSynced(server(), RESTOCKED.code, (item) => item.brands[0].quantity === 5);
+      const added = await serverItemOnceSynced(server(), ADDED.code);
+      assert.equal(added.name, ADDED.name);
+      assert.deepEqual(
+        added.brands.map(({ partBrand, quantity, unitPriceCents }) => ({ partBrand, quantity, unitPriceCents })),
+        [{ partBrand: ADDED.partBrand, quantity: 3, unitPriceCents: 1990 }],
+      );
+      await waitFor(dashboard().syncStatus).not.toExist().withTimeout(10000);
+    });
   });
 
   // The computer raises an item's minimum stock while the phone shows it; with the computer then off, the phone sets
@@ -113,23 +123,29 @@ describe('Mobile: sync away from the server', () => {
     const settle = conflicts();
     const title = `“${DISPUTED.name}” · ${CONFLICT_MESSAGES[DEFAULT_LOCALE].itemFields.minQuantity}`;
 
-    await openItem(DISPUTED.name);
-    await changeServerItem(server(), DISPUTED.code, { minQuantity: 3 });
-    await pauseServer(server());
-    await editField(DISPUTED.name, itemForm().minQuantity, '4');
-    await waitFor(dashboard().syncStatus).toHaveText(offlineWith(1)).withTimeout(10000);
+    await step('the phone changes, with the computer off, what the computer changed', async () => {
+      await openItem(DISPUTED.name);
+      await changeServerItem(server(), DISPUTED.code, { minQuantity: 3 });
+      await pauseServer(server());
+      await editField(DISPUTED.name, itemForm().minQuantity, '4');
+      await waitFor(dashboard().syncStatus).toHaveText(offlineWith(1)).withTimeout(10000);
+    });
 
-    await resumeServer(server());
-    await pullToSync();
-    await waitFor(list.settleConflicts).toBeVisible().withTimeout(30000);
-    await list.settleConflicts.tap();
-    await expect(settle.card(title)).toBeVisible();
-    await expect(settle.value('3')).toBeVisible();
-    await expect(settle.value('4')).toBeVisible();
-    await settle.keepMine.tap();
-    await waitFor(settle.card(title)).not.toExist().withTimeout(10000);
+    await step('once it is back, the conflict shows both values', async () => {
+      await resumeServer(server());
+      await pullToSync();
+      await waitFor(list.settleConflicts).toBeVisible().withTimeout(30000);
+      await list.settleConflicts.tap();
+      await expect(settle.card(title)).toBeVisible();
+      await expect(settle.value('3')).toBeVisible();
+      await expect(settle.value('4')).toBeVisible();
+    });
 
-    await serverItemOnceSynced(server(), DISPUTED.code, (item) => item.minQuantity === 4);
-    await waitFor(dashboard().syncStatus).not.toExist().withTimeout(10000);
+    await step("the phone's value is kept, and the server gets it", async () => {
+      await settle.keepMine.tap();
+      await waitFor(settle.card(title)).not.toExist().withTimeout(10000);
+      await serverItemOnceSynced(server(), DISPUTED.code, (item) => item.minQuantity === 4);
+      await waitFor(dashboard().syncStatus).not.toExist().withTimeout(10000);
+    });
   });
 });

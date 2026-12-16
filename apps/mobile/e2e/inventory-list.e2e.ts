@@ -6,6 +6,7 @@ import { logIn } from './locators/auth';
 import { inventory } from './locators/inventory';
 import { serverItems } from './support/computer';
 import { useTestServer } from './support/server';
+import { step } from './support/step';
 import { tagged } from './support/tags';
 
 /**
@@ -25,10 +26,14 @@ describe('Mobile: Inventory list', () => {
   it(tagged('Mobile: lists the server\'s items with their stock alerts and counter', TEST_TAGS.inventory, TEST_TAGS.smoke), async () => {
     const items = await serverItems(server());
     const list = inventory();
-    await expect(list.text(resultSummary(items.length, items, DEFAULT_LOCALE))).toBeVisible();
+    await step("the counter adds up the server's items", async () => {
+      await expect(list.text(resultSummary(items.length, items, DEFAULT_LOCALE))).toBeVisible();
+    });
     for (const status of ['low', 'out'] as const) {
       const [item] = withStatus(items, status);
-      await waitFor(list.status(item.name, status)).toBeVisible().whileElement(list.page).scroll(300, 'down');
+      await step(`the card of ${item.name} says it is ${status}`, async () => {
+        await waitFor(list.status(item.name, status)).toBeVisible().whileElement(list.page).scroll(300, 'down');
+      });
     }
   });
 
@@ -39,11 +44,16 @@ describe('Mobile: Inventory list', () => {
     const low = withStatus(items, 'low');
     const [out] = withStatus(items, 'out');
     const list = inventory();
-    await waitFor(list.statusFilter('low', low.length)).toBeVisible().whileElement(list.page).scroll(300, 'up');
-    await list.statusFilter('low', low.length).tap();
-    await expect(list.text(resultSummary(low.length, items, DEFAULT_LOCALE))).toBeVisible();
-    await expect(list.item(out.name)).not.toExist();
-    await list.statusFilter('low', low.length).tap();
-    await expect(list.text(resultSummary(items.length, items, DEFAULT_LOCALE))).toBeVisible();
+    await step('the filter leaves only the low items', async () => {
+      await waitFor(list.statusFilter('low', low.length)).toBeVisible().whileElement(list.page).scroll(300, 'up');
+      await list.statusFilter('low', low.length).tap();
+      await expect(list.text(resultSummary(low.length, items, DEFAULT_LOCALE))).toBeVisible();
+      await expect(list.item(out.name)).not.toExist();
+    });
+
+    await step('tapped again, it brings every item back', async () => {
+      await list.statusFilter('low', low.length).tap();
+      await expect(list.text(resultSummary(items.length, items, DEFAULT_LOCALE))).toBeVisible();
+    });
   });
 });

@@ -16,8 +16,8 @@
     "start": "react-native start",
     "test": "jest",
     "test:coverage": "jest --coverage",
-    "test:e2e": "detox test -c android.emu.release",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e"
+    "test:e2e": "node --experimental-strip-types scripts/test-e2e.ts",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p e2e && tsc --noEmit -p scripts"
   },
   "dependencies": {
     "@apc/domain": "workspace:*",

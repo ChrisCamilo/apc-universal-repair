@@ -16,13 +16,19 @@ const SETTINGS: [namespace: string, name: string, value: string][] = [
 ];
 
 /**
+ * Finds the Android SDK's adb.
+ * @returns Its path.
+ */
+export function adbPath(): string {
+  return path.join(process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME || '', 'platform-tools', 'adb');
+}
+
+/**
  * Sets the emulator up and opens the app as a fresh install: no server paired, nothing kept from an earlier file.
  */
 export async function launchFreshApp(): Promise<void> {
-  const sdk = process.env.ANDROID_SDK_ROOT || process.env.ANDROID_HOME || '';
-  const adb = path.join(sdk, 'platform-tools', 'adb');
   for (const [namespace, name, value] of SETTINGS) {
-    execFileSync(adb, ['-s', device.id, 'shell', 'settings', 'put', namespace, name, value]);
+    execFileSync(adbPath(), ['-s', device.id, 'shell', 'settings', 'put', namespace, name, value]);
   }
   await device.launchApp({ newInstance: true, delete: true });
 }

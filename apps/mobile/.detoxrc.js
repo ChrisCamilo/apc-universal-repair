@@ -21,6 +21,9 @@ module.exports = {
       device: { avdName: process.env.DETOX_AVD || 'APC_E2E' },
     },
   },
+  // The specs import Detox's functions; its globals would take the place of Jest's expect, which step() asks for the
+  // test running (e2e/support/step.ts).
+  behavior: { init: { exposeGlobals: false } },
   configurations: {
     'android.emu.release': { device: 'emulator', app: 'android.release' },
   },

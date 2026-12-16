@@ -18,7 +18,7 @@ Run them from the repository root with `pnpm --filter @apc/mobile <script>`.
 | `android` | Runs the app on the phone or emulator `adb` sees |
 | `test` | Runs the Jest tests |
 | `build:e2e` | Builds the release APK and its test APK for an x86_64 emulator, which `test:e2e` installs |
-| `test:e2e` | Runs the Detox end-to-end tests on an Android emulator ([docs/testing.md](../../docs/testing.md#how-the-phone-e2e-run)) |
+| `test:e2e` | Runs the Detox end-to-end tests on an Android emulator, and closes it if it booted it; `--screenshots` saves each step's screen ([docs/testing.md](../../docs/testing.md#how-the-phone-e2e-run)) |
 | `android:apk` | Builds the release APK in `android/app/build/outputs/apk/release/app-release.apk` |
 | `android:aab` | Builds `app-release.aab`, for the Play Store (not published) |
 | `android:install` | Installs the release APK on the phone or emulator `adb` sees |
@@ -65,7 +65,7 @@ Rode a partir da raiz do repositório com `pnpm --filter @apc/mobile <script>`.
 | `android` | Roda o app no celular ou emulador que o `adb` vê |
 | `test` | Roda os testes do Jest |
 | `build:e2e` | Gera o APK de release e o APK de teste para um emulador x86_64, que o `test:e2e` instala |
-| `test:e2e` | Roda os testes de ponta a ponta do Detox num emulador Android ([docs/testing.md](../../docs/testing.md#como-o-e2e-do-celular-roda)) |
+| `test:e2e` | Roda os testes de ponta a ponta do Detox num emulador Android, e o fecha se foi ele que ligou; `--screenshots` salva a tela de cada passo ([docs/testing.md](../../docs/testing.md#como-o-e2e-do-celular-roda)) |
 | `android:apk` | Gera o APK de release em `android/app/build/outputs/apk/release/app-release.apk` |
 | `android:aab` | Gera o `app-release.aab`, para a Play Store (não publicado) |
 | `android:install` | Instala o APK de release no celular ou emulador que o `adb` vê |
