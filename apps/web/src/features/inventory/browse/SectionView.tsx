@@ -1,5 +1,6 @@
 import { useId, useState, type ReactNode } from 'react'
-import { MAX_QUANTITY, NOT_APPLICABLE } from '@apc/domain/items'
+import { MAX_QUANTITY, NOT_APPLICABLE, type CheckField, type ItemBrand } from '@apc/domain/items'
+import { rowChecks, titleCheck } from '@apc/domain/item-checks'
 import { SECTION_POSITIONS, sectionName, sectionRowTint, type ItemSection, type SectionRow } from '@apc/domain/item-sections'
 import { INVENTORY_SCREEN_TEXTS } from '@apc/domain/inventory-texts'
 import type { Sort } from '@apc/domain/list-query'
@@ -8,6 +9,7 @@ import { minusIcon, plusIcon, printerIcon } from '@apc/tokens/icons'
 import { useLocale } from '../../../app/useLocale.ts'
 import { BackButton } from '../../../components/BackButton'
 import { Button } from '../../../components/Button'
+import { CheckValue } from '../../../components/CheckMark'
 import { DataTable, RowAction, TableTitle } from '../../../components/DataTable'
 import { EmptyState } from '../../../components/EmptyState'
 import { FilterChip } from '../../../components/FilterChip'
@@ -24,7 +26,8 @@ import { StockQuantity } from './StockQuantity.tsx'
 // under it, the part brand, the code, the color, the position and the quantity between − and +, which take one piece
 // out or put one in (see useQuantitySteps): − stops at 0 and + at MAX_QUANTITY, a button held down doesn't repeat,
 // and the quantity is read out as it changes. A row is tinted by its own quantity, and opens the item's details on
-// that brand; the headers sort every block, as the list's do. On a phone (below
+// that brand; the headers sort every block, as the list's do. A value still to check shows in danger, and a line under
+// the name says which are (see item-checks). On a phone (below
 // `card:`) the sections are a list of rows, each opening the section as a screen of its own, with the back arrow; a
 // search shows the parts found as cards, each with its section's swatch and name. A block's header, and an open section's
 // footer on a phone, print the section's card (see transfer/PrintCardsDialog).
@@ -70,6 +73,11 @@ function sectionCounts(section: ItemSection, locale: Locale): string {
   return section.rows.length < section.total
     ? texts.partial(section.rows.length, section.total, section.pieces)
     : texts.counts(section.rows.length, section.pieces)
+}
+
+/** Tells whether a field of a brand is still to check. */
+function has(brand: ItemBrand, field: CheckField): boolean {
+  return brand.check?.includes(field) ?? false
 }
 
 export function SectionView({ sections, off, onOffChange, sort, onSortChange, onOpen, onStep, onPrint, searching, empty }: SectionViewProps) {
@@ -230,33 +238,43 @@ function SectionTable({ label, rows, sort, onSortChange, onOpen, onStep, section
           header: texts.columns.name,
           sortable: true,
           card: 'main',
-          cell: ({ item, brand }) =>
-            phone ? (
+          cell: ({ item, brand }) => {
+            const check = titleCheck(rowChecks({ item, brand }), 'name', locale)
+            return phone ? (
               <TableTitle
                 title={item.name}
                 code={brand.code}
+                check={check}
                 details={[sectionOf && sectionName(sectionOf({ item, brand }), locale), item.description, brand.partBrand, brand.color === NOT_APPLICABLE ? null : brand.color, SECTION_POSITIONS[item.position]]
                   .filter((part) => part && part !== '—')
                   .join(' · ')}
               />
             ) : (
               <span className={classes.name()} data-testid={ids.name}>
-                <span>{item.name}</span>
+                <span>
+                  <CheckValue check={Boolean(check?.title)}>{item.name}</CheckValue>
+                </span>
                 {item.description && (
                   <span className={classes.description()} data-testid={ids.description}>
-                    {item.description}
+                    <CheckValue check={rowChecks({ item, brand }).includes('description')}>{item.description}</CheckValue>
+                  </span>
+                )}
+                {check && (
+                  <span className={classes.check()} data-testid={ids.check}>
+                    {check.note}
                   </span>
                 )}
               </span>
-            ),
+            )
+          },
         },
-        { key: 'partBrand', header: texts.columns.partBrand, sortable: true, cell: ({ brand }) => brand.partBrand },
+        { key: 'partBrand', header: texts.columns.partBrand, sortable: true, cell: ({ brand }) => <CheckValue check={has(brand, 'partBrand')}>{brand.partBrand}</CheckValue> },
         {
           key: 'code',
           header: texts.columns.code,
           cell: ({ brand }) => (
             <span className={classes.code()} data-testid={ids.code}>
-              {brand.code}
+              <CheckValue check={has(brand, 'code')}>{brand.code}</CheckValue>
             </span>
           ),
         },
@@ -264,7 +282,7 @@ function SectionTable({ label, rows, sort, onSortChange, onOpen, onStep, section
           key: 'color',
           header: texts.columns.color,
           sortable: true,
-          cell: ({ brand }) => (brand.color === NOT_APPLICABLE ? <Muted /> : brand.color),
+          cell: ({ brand }) => (brand.color === NOT_APPLICABLE ? <Muted check={has(brand, 'color')} /> : <CheckValue check={has(brand, 'color')}>{brand.color}</CheckValue>),
         },
         {
           key: 'position',
@@ -305,19 +323,19 @@ function Steps({ row, onStep }: { row: SectionRow; onStep: (delta: number) => vo
     <span className={classes.steps()} data-testid={ids.steps} onKeyDown={(event) => event.repeat && event.preventDefault()}>
       <RowAction icon={minusIcon} label={texts.decrease(part)} disabled={brand.quantity <= 0} onClick={() => onStep(-1)} />
       <span aria-live="polite" className={classes.amount()} data-testid={ids.amount}>
-        <StockQuantity quantity={brand.quantity} minQuantity={item.minQuantity} tinted={false} />
+        <StockQuantity quantity={brand.quantity} minQuantity={item.minQuantity} tinted={false} check={has(brand, 'quantity')} />
       </span>
       <RowAction icon={plusIcon} label={texts.increase(part)} disabled={brand.quantity >= MAX_QUANTITY} onClick={() => onStep(1)} />
     </span>
   )
 }
 
-/** A value that doesn't apply, as a muted dash. */
-function Muted() {
+/** A value that doesn't apply, as a muted dash, in danger when it is still to check. */
+function Muted({ check = false }: { check?: boolean }) {
   const { classes, ids } = sectionView()
   return (
     <span className={classes.muted()} data-testid={ids.muted}>
-      —
+      <CheckValue check={check}>—</CheckValue>
     </span>
   )
 }
