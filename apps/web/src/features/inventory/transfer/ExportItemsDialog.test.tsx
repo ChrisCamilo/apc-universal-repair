@@ -1,8 +1,9 @@
 import { strFromU8, unzipSync } from 'fflate'
 import { CSV_COLUMNS, CSV_PHOTOS_COLUMN } from '@apc/domain/item-csv'
 import type { Item } from '@apc/domain/items'
+import { sectionKey } from '@apc/domain/item-sections'
 import { MERCADO_LIVRE_COLUMNS } from '@apc/domain/mercado-livre-csv'
-import { MIN_DESKTOP_HEIGHT, MIN_DESKTOP_WIDTH } from '@apc/ui-spec/screens'
+import { MIN_DESKTOP_HEIGHT, MIN_DESKTOP_WIDTH, MIN_MOBILE_HEIGHT, MIN_MOBILE_WIDTH } from '@apc/ui-spec/screens'
 import { MODES, STYLES, themes } from '@apc/tokens/theme'
 import { afterEach, beforeAll, expect, test, vi } from 'vitest'
 import { page } from 'vitest/browser'
@@ -37,6 +38,12 @@ const ITEM: Item = testItem({
 })
 // The bytes the stand-in answers the item's photo with.
 const PHOTO_BYTES = new Uint8Array([255, 216, 255, 224, 1, 2, 3])
+// The stock the spreadsheet chooses from: the item, and parts in two sections, one of them with none left.
+const STOCK: Item[] = [
+  ITEM,
+  testItem({ name: 'Pastilha de freio', code: 'BP-1020', location: 'Seção 02', quantity: 4 }),
+  testItem({ name: 'Amortecedor', code: 'AM-501', location: 'Seção 10', quantity: 0 }),
+]
 const root = document.documentElement
 
 /**
@@ -51,13 +58,21 @@ function rgb(hex: string): string {
 
 /**
  * Renders the dialog open, with a toast to confirm the export.
- * @param props What the list holds, and what the dialog does on close.
+ * @param props What the list and the stock hold, the sections chosen at first, and what the dialog does on close.
  * @returns The rendered screen.
  */
-async function open(props: { count?: number; narrowed?: boolean; onClose?: () => void } = {}) {
+async function open(props: { count?: number; narrowed?: boolean; stock?: Item[]; initial?: ReadonlySet<string>; onClose?: () => void } = {}) {
   return render(
     <ToastProvider>
-      <ExportItemsDialog open query="status=low&sort=price&order=desc" count={props.count ?? 12} narrowed={props.narrowed ?? true} onClose={props.onClose ?? (() => {})} />
+      <ExportItemsDialog
+        open
+        query="status=low&sort=price&order=desc"
+        count={props.count ?? 12}
+        narrowed={props.narrowed ?? true}
+        stock={props.stock ?? STOCK}
+        initial={props.initial ?? null}
+        onClose={props.onClose ?? (() => {})}
+      />
     </ToastProvider>,
   )
 }
@@ -104,8 +119,9 @@ beforeAll(async () => {
   await page.viewport(MIN_DESKTOP_WIDTH, MIN_DESKTOP_HEIGHT)
 })
 
-afterEach(() => {
+afterEach(async () => {
   vi.restoreAllMocks()
+  await page.viewport(MIN_DESKTOP_WIDTH, MIN_DESKTOP_HEIGHT)
 })
 
 for (const style of STYLES) {
@@ -130,7 +146,7 @@ test('Web: Exportar Peças reads in English', async () => {
   const screen = await render(
     <LocaleContext.Provider value={{ locale: 'en-US', setLocale: () => {} }}>
       <ToastProvider>
-        <ExportItemsDialog open query="" count={12} narrowed={false} onClose={() => {}} />
+        <ExportItemsDialog open query="" count={12} narrowed={false} stock={STOCK} initial={null} onClose={() => {}} />
       </ToastProvider>
     </LocaleContext.Provider>,
   )
@@ -139,6 +155,9 @@ test('Web: Exportar Peças reads in English', async () => {
   await expect.element(dialog.getByRole('switch', { name: 'Export to Mercado Livre' })).toBeVisible()
   await expect.element(dialog.getByRole('switch', { name: "Include the photos' paths" })).toBeVisible()
   await expect.element(dialog.getByRole('button', { name: 'Export' })).toBeVisible()
+  await dialog.getByRole('radio', { name: 'Excel (.xlsx)' }).click()
+  await expect.element(dialog.getByRole('group', { name: 'Sections to export' })).toBeVisible()
+  await expect.element(dialog.getByText('3 sections · 3 items · 28 pieces')).toBeVisible()
 })
 
 // Turns the photo paths on and exports, and checks every item of the list is fetched with the list query and no
@@ -225,8 +244,85 @@ test('Web: a Mercado Livre export whose photo fails says so and keeps the dialog
 test('Web: the export says which items go, and has nothing to export from an empty list', async () => {
   const whole = await open({ count: 40, narrowed: false })
   await expect.element(whole.getByText('Todos os 40 itens do estoque.')).toBeVisible()
-  whole.unmount()
+  await whole.unmount()
   const empty = await open({ count: 0 })
   await expect.element(empty.getByText('Nenhum item na lista para exportar.')).toBeVisible()
   await expect.element(empty.getByRole('button', { name: 'Exportar' })).toBeDisabled()
+})
+
+for (const style of STYLES) {
+  for (const mode of MODES) {
+    for (const [size, width, height] of [
+      ['desktop', MIN_DESKTOP_WIDTH, MIN_DESKTOP_HEIGHT],
+      ['phone', MIN_MOBILE_WIDTH, MIN_MOBILE_HEIGHT],
+    ] as const) {
+      // In each style and mode, at both sizes, the CSV is the format chosen at first and the one filled with the accent;
+      // choosing Excel moves the accent to it and shows the sections, framed in the accent once chosen, within the
+      // dialog's width.
+      test(`Web: the spreadsheet's choices follow the ${style}/${mode} theme on a ${size}`, async () => {
+        await page.viewport(width, height)
+        const { colors } = themes[style][mode]
+        root.dataset.style = style
+        root.dataset.mode = mode
+        const screen = await open({ initial: new Set([sectionKey('Seção 02')]) })
+        const look = (name: string) => getComputedStyle(screen.getByRole('radio', { name }).element()).backgroundColor
+        await expect.element(screen.getByRole('radio', { name: 'CSV' })).toBeVisible()
+        expect(look('CSV')).toBe(rgb(colors.accent))
+        await screen.getByRole('radio', { name: 'Excel (.xlsx)' }).click()
+        await vi.waitFor(() => expect(look('Excel (.xlsx)')).toBe(rgb(colors.accent)))
+        const frame = (name: string) => getComputedStyle(screen.getByRole('checkbox', { name }).element()).borderTopColor
+        expect(frame('Seção 02, 1 item')).toBe(rgb(colors.accent))
+        expect(frame('Seção 10, 1 item')).not.toBe(rgb(colors.accent))
+        const body = screen.getByTestId('common.dialog.body').element()
+        expect(body.scrollWidth).toBe(body.clientWidth)
+      })
+    }
+  }
+}
+
+// With Excel chosen, the CSV's own choices leave, and the sections of the whole stock show instead, counted, whatever
+// the list holds; the parts with no stock can be left out, which leaves a section out, and with no section chosen there
+// is nothing to export.
+test('Web: the spreadsheet chooses among the sections of the whole stock', async () => {
+  const screen = await open({ count: 0 })
+  const submit = screen.getByRole('button', { name: 'Exportar' })
+  await expect.element(submit).toBeDisabled()
+  await screen.getByRole('radio', { name: 'Excel (.xlsx)' }).click()
+  await expect.element(submit).toBeEnabled()
+  await expect.element(screen.getByRole('switch', { name: 'Exportar para o Mercado Livre' })).not.toBeInTheDocument()
+  await expect.element(screen.getByRole('switch', { name: 'Incluir o caminho das fotos' })).not.toBeInTheDocument()
+  await expect.element(screen.getByText('3 seções · 3 itens · 28 peças')).toBeVisible()
+  await screen.getByRole('switch', { name: 'Incluir as peças sem estoque' }).click()
+  await expect.element(screen.getByText('2 seções · 2 itens · 28 peças')).toBeVisible()
+  await expect.element(screen.getByText('1 seção fica de fora: nenhuma peça dela tem estoque.')).toBeVisible()
+  await screen.getByRole('button', { name: 'Nenhuma' }).click()
+  await expect.element(submit).toBeDisabled()
+})
+
+// Exports one section as a spreadsheet, and checks the download is an .xlsx named after the day with that section's item
+// and no other, made without asking the API; a toast confirms it and the dialog closes.
+test('Web: Exportar downloads the sections chosen as a spreadsheet', async () => {
+  const fetch = serveItemAndPhoto()
+  const onClose = vi.fn()
+  const screen = await open({ initial: new Set([sectionKey('Seção 02')]), onClose })
+  await screen.getByRole('radio', { name: 'Excel (.xlsx)' }).click()
+  const downloaded = catchDownload()
+  await screen.getByRole('button', { name: 'Exportar' }).click()
+  const { name, bytes } = await downloaded
+  expect(name).toMatch(/^estoque-\d{4}-\d{2}-\d{2}\.xlsx$/)
+  const stock = strFromU8(unzipSync(bytes)['xl/worksheets/sheet1.xml'])
+  expect(stock).toContain('BP-1020')
+  expect(stock).not.toContain('AM-501')
+  expect(stock).not.toContain('BKR6E')
+  expect(fetch.mock.calls.filter(([input]) => String(input).startsWith('/api/'))).toEqual([])
+  await expect.element(screen.getByText('Planilha exportada com 1 seção.')).toBeVisible()
+  expect(onClose).toHaveBeenCalledTimes(1)
+})
+
+// With no part in stock, the spreadsheet has no section to choose, which the dialog says, and nothing to export.
+test('Web: the spreadsheet says when there is nothing in stock', async () => {
+  const screen = await open({ stock: [] })
+  await screen.getByRole('radio', { name: 'Excel (.xlsx)' }).click()
+  await expect.element(screen.getByText('Ainda não há peças no estoque para exportar.')).toBeVisible()
+  await expect.element(screen.getByRole('button', { name: 'Exportar' })).toBeDisabled()
 })
