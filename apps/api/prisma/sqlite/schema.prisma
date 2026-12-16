@@ -232,6 +232,8 @@ model ItemBrand {
   quantity       Int         @default(0)
   /// Unit price in BRL, in cents, so prices add up without rounding errors.
   unitPriceCents Int
+  /// The fields still to check on the shelf, by their names in the API, apart by commas, e.g. "code,color"; empty for none.
+  checkFields    String      @default("")
   /// Photos in order, the first one the cover.
   photos         ItemPhoto[]
   createdAt      DateTime    @default(now())
