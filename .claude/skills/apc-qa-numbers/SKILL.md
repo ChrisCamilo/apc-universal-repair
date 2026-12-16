@@ -21,11 +21,11 @@ CI and Pages from main's latest green run; Desktop from the latest pull request 
 ## 2. Read the numbers from the logs
 
 ```bash
-gh run view <run-id> --log | sed -E 's/\x1b\[[0-9;]*m//g' > <scratchpad>/ci.log
+gh run view <run-id> --log | sed -E 's/(\x1b|\^\[)\[[0-9;]*m//g' > <scratchpad>/ci.log
 grep -nE "group\]@apc|ℹ (tests|skipped) |Tests  [0-9]+ passed|Tests: |^.*Z +[0-9]+ (passed|skipped|flaky)" <scratchpad>/ci.log
 ```
 
-The log is colored: strip the escapes before searching. Turbo replays a cached package's log, so every package's totals are there even when it didn't change.
+The log is colored: strip the escapes before searching, which some versions of `gh` write out as the text `^[`. Turbo replays a cached package's log, so every package's totals are there even when it didn't change.
 
 | Layer | Where in the log | Line |
 |---|---|---|
