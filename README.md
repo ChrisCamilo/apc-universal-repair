@@ -64,14 +64,16 @@ The code is written with [Claude Code](https://claude.com/claude-code), in a pro
 
 - 📦 Parts with category, the vehicles they fit, position, side, minimum stock and original codes, each made by one or more part brands with its own code, color, location, quantity, price (R$) and up to 3 photos
 - 🧭 Search by name or code, filters, sorting, pagination and the columns each device shows; low and out-of-stock rows in color
+- 🗂️ The stock by section: the parts grouped by their location, each section in its own color, with − and + to change a quantity, and colored A4 cards of the sections to print
 - 🔢 A part code already in use flagged while it is typed ("CB4500" is "CB-4500"), and *Duplicar* to start a part as a copy of another
 - 🏷️ Categories, part brands and vehicle models created from the form and renamed, merged or deleted in their own lists; the vehicle lists start with Brazil's 30 best-selling brands ([list](docs/vehicle-lists.md))
+- ❔ Values nobody is sure of marked to check, in the app and in the CSV, until someone confirms them
 - 📄 CSV import and export, the stock by section as an Excel spreadsheet, and an export ready for Mercado Livre's bulk listing tool
 - 🔃 The list refreshes by itself when another device changes it
 
 **Catalog**
 
-- 📚 Vehicles by brand, model, generation, version, years and engine, kept on the server and edited in place on the computer and on the phone, starting with 12 researched models ([research](docs/catalog-research/README.md))
+- 📚 Vehicles by brand, model, generation, version, years and engine, kept on the server and edited in place on the computer and on the phone, starting with 13 researched models ([research](docs/catalog-research/README.md))
 - 🔎 Search by brand, model or the code of a part in stock, and *Só com peças* to show only the models some part fits
 - 🔗 The stock picks a part's generation and version from the Catalog's
 
@@ -239,14 +241,16 @@ O código é escrito com o [Claude Code](https://claude.com/claude-code), num pr
 
 - 📦 Peças com categoria, os veículos em que servem, posição, lado, estoque mínimo e códigos originais, cada uma feita por uma ou mais marcas de peça com o próprio código, cor, local, quantidade, valor (R$) e até 3 fotos
 - 🧭 Busca por nome ou código, filtros, ordenação, paginação e as colunas que cada aparelho mostra; linhas com estoque baixo e esgotado em cor
+- 🗂️ O estoque por seção: as peças agrupadas pelo local, cada seção com a sua cor, com − e + para mudar uma quantidade, e cartões A4 coloridos das seções para imprimir
 - 🔢 Um código de peça já usado apontado enquanto é digitado ("CB4500" é "CB-4500"), e o *Duplicar* para começar uma peça como cópia de outra
 - 🏷️ Categorias, marcas de peça e modelos de veículo criados no formulário e renomeados, juntados ou excluídos nas próprias listas; as listas de veículos começam com as 30 marcas mais vendidas no Brasil ([lista](docs/vehicle-lists.md#-português-brasil))
+- ❔ Valores de que ninguém tem certeza marcados para conferir, no app e no CSV, até alguém confirmar
 - 📄 Importação e exportação por CSV, o estoque por seção numa planilha do Excel, e uma exportação pronta para a ferramenta de anúncios em massa do Mercado Livre
 - 🔃 A lista se atualiza sozinha quando outro aparelho a muda
 
 **Catálogo**
 
-- 📚 Veículos por marca, modelo, geração, versão, anos e motor, guardados no servidor e editados no lugar, no computador e no celular, começando com 12 modelos pesquisados ([pesquisa](docs/catalog-research/README.md))
+- 📚 Veículos por marca, modelo, geração, versão, anos e motor, guardados no servidor e editados no lugar, no computador e no celular, começando com 13 modelos pesquisados ([pesquisa](docs/catalog-research/README.md))
 - 🔎 Busca por marca, modelo ou código de uma peça do estoque, e o *Só com peças* para mostrar só os modelos em que alguma peça serve
 - 🔗 O estoque escolhe a geração e a versão de uma peça entre as do Catálogo
 
