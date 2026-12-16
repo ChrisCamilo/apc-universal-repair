@@ -83,6 +83,7 @@ describe('Mobile: sync away from the server', () => {
       await pauseServer(server());
       await openItem(RESTOCKED.name);
       await editField(RESTOCKED.name, itemForm().quantity, '5');
+      await waitFor(list.quantity(RESTOCKED.name)).toBeVisible().whileElement(list.page).scroll(150, 'down');
       await expect(list.quantity(RESTOCKED.name)).toHaveText('5');
     });
 
@@ -93,6 +94,8 @@ describe('Mobile: sync away from the server', () => {
         await itemForm().save.tap();
         await waitFor(toast(texts.created(ADDED.name))).toBeVisible().withTimeout(10000);
       });
+      await element(list.page).scrollTo('top');
+      await expect(list.quantity(ADDED.name)).toBeVisible();
       await expect(list.quantity(ADDED.name)).toHaveText('3');
       await waitFor(dashboard().syncStatus).toHaveText(offlineWith(2)).withTimeout(10000);
       await expect(list.copy).toExist();
