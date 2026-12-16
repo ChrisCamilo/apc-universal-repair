@@ -154,7 +154,7 @@ export const tableThumbnail = recipe(
   { base: '', image: 'image' },
 )
 
-/** A row's main cell: the name, the code under it and, on a card, what the hidden columns said. */
+/** A row's main cell: the name, the code under it, on a card what the hidden columns said, and what is still to check. */
 export const tableTitle = recipe(
   'common.table-title',
   tv({
@@ -164,7 +164,9 @@ export const tableTitle = recipe(
       title: 'font-semibold max-card:truncate max-card:text-base/5',
       code: 'font-mono text-xs text-text-muted max-card:truncate max-card:text-[13px]/4.5',
       details: 'hidden text-xs text-text-muted max-card:block max-card:truncate max-card:text-[13px]/4.5',
+      // The fields still to check, in words, wrapping so every one shows.
+      check: 'font-body text-xs font-semibold text-danger max-card:text-[13px]/4.5',
     },
   }),
-  { base: '', title: 'title', code: 'code', details: 'details' },
+  { base: '', title: 'title', code: 'code', details: 'details', check: 'check' },
 )
