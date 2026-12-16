@@ -327,35 +327,6 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### @babel/helper-string-parser 7.29.11
-
-MIT
-
-~~~~text
-MIT License
-
-Copyright (c) 2014-present Sebastian McKenzie and other contributors
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-"Software"), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-~~~~
-
 ### @babel/helper-string-parser 7.29.17
 
 MIT
@@ -700,35 +671,6 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
 ### @babel/traverse 7.29.8
-
-MIT
-
-~~~~text
-MIT License
-
-Copyright (c) 2014-present Sebastian McKenzie and other contributors
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-"Software"), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-~~~~
-
-### @babel/types 7.29.11
 
 MIT
 
@@ -3928,7 +3870,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### @react-native/asset-utils 0.89.0
+### @react-native/asset-utils 0.88.1
 
 MIT
 
@@ -3938,7 +3880,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/asset-utils#readme
 ~~~~
 
-### @react-native/codegen 0.89.0
+### @react-native/codegen 0.88.1
 
 MIT
 
@@ -3948,7 +3890,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/react-native-codegen#readme
 ~~~~
 
-### @react-native/community-cli-plugin 0.89.0
+### @react-native/community-cli-plugin 0.88.1
 
 MIT
 
@@ -3958,7 +3900,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/community-cli-plugin#readme
 ~~~~
 
-### @react-native/debugger-frontend 0.89.0
+### @react-native/debugger-frontend 0.88.1
 
 BSD-3-Clause
 
@@ -3968,7 +3910,7 @@ License text: https://spdx.org/licenses/BSD-3-Clause.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/debugger-frontend#readme
 ~~~~
 
-### @react-native/debugger-shell 0.89.0
+### @react-native/debugger-shell 0.88.1
 
 MIT
 
@@ -3978,7 +3920,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/debugger-shell#readme
 ~~~~
 
-### @react-native/dev-middleware 0.89.0
+### @react-native/dev-middleware 0.88.1
 
 MIT
 
@@ -3988,7 +3930,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/dev-middleware#readme
 ~~~~
 
-### @react-native/gradle-plugin 0.89.0
+### @react-native/gradle-plugin 0.88.1
 
 MIT
 
@@ -3998,7 +3940,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/gradle-plugin#readme
 ~~~~
 
-### @react-native/normalize-colors 0.89.0
+### @react-native/normalize-colors 0.88.1
 
 MIT
 
@@ -4008,7 +3950,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/normalize-color#readme
 ~~~~
 
-### @react-native/virtualized-lists 0.89.0
+### @react-native/virtualized-lists 0.88.1
 
 MIT
 
@@ -4074,146 +4016,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-~~~~
-
-### @types/babel__core 7.20.5
-
-MIT
-
-~~~~text
-MIT License
-
-    Copyright (c) Microsoft Corporation.
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE
-~~~~
-
-### @types/babel__generator 7.27.0
-
-MIT
-
-~~~~text
-MIT License
-
-    Copyright (c) Microsoft Corporation.
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE
-~~~~
-
-### @types/babel__template 7.4.4
-
-MIT
-
-~~~~text
-MIT License
-
-    Copyright (c) Microsoft Corporation.
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE
-~~~~
-
-### @types/babel__traverse 7.28.0
-
-MIT
-
-~~~~text
-MIT License
-
-    Copyright (c) Microsoft Corporation.
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE
-~~~~
-
-### @types/connect 3.4.38
-
-MIT
-
-~~~~text
-MIT License
-
-    Copyright (c) Microsoft Corporation.
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE
 ~~~~
 
 ### @types/istanbul-lib-coverage 2.0.6
@@ -4329,62 +4131,6 @@ MIT License
 ~~~~
 
 ### @types/pg 8.23.1
-
-MIT
-
-~~~~text
-MIT License
-
-    Copyright (c) Microsoft Corporation.
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE
-~~~~
-
-### @types/source-map 0.5.2
-
-MIT
-
-~~~~text
-MIT License
-
-    Copyright (c) Microsoft Corporation. All rights reserved.
-
-    Permission is hereby granted, free of charge, to any person obtaining a copy
-    of this software and associated documentation files (the "Software"), to deal
-    in the Software without restriction, including without limitation the rights
-    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-    copies of the Software, and to permit persons to whom the Software is
-    furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included in all
-    copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-    SOFTWARE
-~~~~
-
-### @types/ws 7.4.7
 
 MIT
 
@@ -7672,6 +7418,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
+### flow-estree 0.327.0
+
+MIT
+
+~~~~text
+MIT, by Flow Team. The package has no license file; its package.json names the license.
+License text: https://spdx.org/licenses/MIT.html
+Source: https://flow.org
+~~~~
+
 ### flow-estree 0.336.0
 
 MIT
@@ -7682,7 +7438,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://flow.org
 ~~~~
 
-### flow-estree 0.340.0
+### flow-parser 0.327.0
 
 MIT
 
@@ -7693,16 +7449,6 @@ Source: https://flow.org
 ~~~~
 
 ### flow-parser 0.336.0
-
-MIT
-
-~~~~text
-MIT, by Flow Team. The package has no license file; its package.json names the license.
-License text: https://spdx.org/licenses/MIT.html
-Source: https://flow.org
-~~~~
-
-### flow-parser 0.340.0
 
 MIT
 
@@ -7829,14 +7575,14 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### hermes-compiler 260318099.0.9
+### hermes-compiler 260318099.0.5
 
 MIT
 
 ~~~~text
 MIT. The package has no license file; its package.json names the license.
 License text: https://spdx.org/licenses/MIT.html
-Source: https://github.com/meta/hermes#readme
+Source: https://github.com/facebook/hermes#readme
 ~~~~
 
 ### http-errors 2.0.1
@@ -8580,6 +8326,60 @@ licenses; we recommend you read them, as their terms may differ from the
 terms above.
 ~~~~
 
+### lodash.throttle 4.1.1
+
+MIT
+
+~~~~text
+Copyright jQuery Foundation and other contributors <https://jquery.org/>
+
+Based on Underscore.js, copyright Jeremy Ashkenas,
+DocumentCloud and Investigative Reporters & Editors <http://underscorejs.org/>
+
+This software consists of voluntary contributions made by many
+individuals. For exact contribution history, see the revision history
+available at https://github.com/lodash/lodash
+
+The following license applies to all parts of this software except as
+documented below:
+
+====
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+====
+
+Copyright and related rights for sample code are waived via CC0. Sample
+code is defined as all source code displayed within the prose of the
+documentation.
+
+CC0: http://creativecommons.org/publicdomain/zero/1.0/
+
+====
+
+Files located in the node_modules and vendor directories are externally
+maintained libraries used by this software which have their own
+licenses; we recommend you read them, as their terms may differ from the
+terms above.
+~~~~
+
 ### loose-envify 1.4.0
 
 MIT
@@ -8753,7 +8553,7 @@ For more information, please see
 <http://creativecommons.org/publicdomain/zero/1.0/>
 ~~~~
 
-### memoize-one 6.0.0
+### memoize-one 5.2.1
 
 MIT
 
@@ -8809,7 +8609,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ~~~~
 
-### metro 0.88.2
+### metro 0.87.3
 
 MIT
 
@@ -8819,7 +8619,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/metro#readme
 ~~~~
 
-### metro-babel-transformer 0.88.2
+### metro-babel-transformer 0.87.3
 
 MIT
 
@@ -8829,7 +8629,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/metro#readme
 ~~~~
 
-### metro-cache 0.88.2
+### metro-cache 0.87.3
 
 MIT
 
@@ -8839,7 +8639,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/metro#readme
 ~~~~
 
-### metro-cache-key 0.88.2
+### metro-cache-key 0.87.3
 
 MIT
 
@@ -8849,7 +8649,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/metro#readme
 ~~~~
 
-### metro-config 0.88.2
+### metro-config 0.87.3
 
 MIT
 
@@ -8859,7 +8659,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/metro#readme
 ~~~~
 
-### metro-core 0.88.2
+### metro-core 0.87.3
 
 MIT
 
@@ -8869,7 +8669,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/metro#readme
 ~~~~
 
-### metro-file-map 0.88.2
+### metro-file-map 0.87.3
 
 MIT
 
@@ -8879,7 +8679,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/metro#readme
 ~~~~
 
-### metro-minify-terser 0.88.2
+### metro-minify-terser 0.87.3
 
 MIT
 
@@ -8889,7 +8689,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/metro#readme
 ~~~~
 
-### metro-resolver 0.88.2
+### metro-resolver 0.87.3
 
 MIT
 
@@ -8899,7 +8699,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/metro#readme
 ~~~~
 
-### metro-runtime 0.88.2
+### metro-runtime 0.87.3
 
 MIT
 
@@ -8909,7 +8709,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/metro#readme
 ~~~~
 
-### metro-source-map 0.88.2
+### metro-source-map 0.87.3
 
 MIT
 
@@ -8919,7 +8719,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/metro#readme
 ~~~~
 
-### metro-symbolicate 0.88.2
+### metro-symbolicate 0.87.3
 
 MIT
 
@@ -8929,7 +8729,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/metro#readme
 ~~~~
 
-### metro-transform-plugins 0.88.2
+### metro-transform-plugins 0.87.3
 
 MIT
 
@@ -8939,7 +8739,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/metro#readme
 ~~~~
 
-### metro-transform-worker 0.88.2
+### metro-transform-worker 0.87.3
 
 MIT
 
@@ -9254,7 +9054,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ~~~~
 
-### ob1 0.88.2
+### ob1 0.87.3
 
 MIT
 
@@ -10268,7 +10068,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### react-native 0.89.0
+### react-native 0.88.1
 
 MIT
 
@@ -12567,8 +12367,8 @@ Every library in the phone app's release, from its Gradle tree; each one's licen
 
 | Library | License | License text |
 |---|---|---|
-| androidx.activity:activity 1.10.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| androidx.activity:activity-ktx 1.10.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.activity:activity 1.8.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.activity:activity-ktx 1.8.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.annotation:annotation 1.9.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.annotation:annotation-experimental 1.5.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.annotation:annotation-jvm 1.9.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
@@ -12598,7 +12398,6 @@ Every library in the phone app's release, from its Gradle tree; each one's licen
 | androidx.core:core 1.13.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.core:core-backported-fixes 1.0.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.core:core-ktx 1.13.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| androidx.core:core-viewtree 1.0.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.cursoradapter:cursoradapter 1.0.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.customview:customview 1.0.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.datastore:datastore 1.1.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
@@ -12639,7 +12438,7 @@ Every library in the phone app's release, from its Gradle tree; each one's licen
 | androidx.media3:media3-muxer 1.9.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.media:media 1.0.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.print:print 1.0.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| androidx.profileinstaller:profileinstaller 1.4.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.profileinstaller:profileinstaller 1.3.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.resourceinspection:resourceinspection-annotation 1.0.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.room:room-common 2.8.4 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.room:room-common-jvm 2.8.4 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
@@ -12671,28 +12470,28 @@ Every library in the phone app's release, from its Gradle tree; each one's licen
 | co.touchlab:kermit-android 2.0.4 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | co.touchlab:kermit-core 2.0.4 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | co.touchlab:kermit-core-android 2.0.4 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| com.facebook.fbjni:fbjni 0.8.1 | Apache-2.0 | https://github.com/facebookincubator/fbjni/blob/main/LICENSE |
-| com.facebook.fresco:drawee 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:fbcore 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:fresco 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:imagepipeline 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:imagepipeline-base 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:imagepipeline-native 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:imagepipeline-okhttp3 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:memory-type-ashmem 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:memory-type-java 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:memory-type-native 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:middleware 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:nativeimagefilters 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:nativeimagetranscoder 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:soloader 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:ui-common 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:ui-core 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:urimod 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.fresco:vito-source 3.9.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
-| com.facebook.hermes:hermes-android 260318099.0.9 | MIT | https://github.com/facebook/hermes/blob/HEAD/LICENSE |
+| com.facebook.fbjni:fbjni 0.7.0 | Apache-2.0 | https://github.com/facebookincubator/fbjni/blob/main/LICENSE |
+| com.facebook.fresco:drawee 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:fbcore 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:fresco 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:imagepipeline 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:imagepipeline-base 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:imagepipeline-native 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:imagepipeline-okhttp3 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:memory-type-ashmem 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:memory-type-java 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:memory-type-native 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:middleware 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:nativeimagefilters 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:nativeimagetranscoder 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:soloader 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:ui-common 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:ui-core 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:urimod 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.fresco:vito-source 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
+| com.facebook.hermes:hermes-android 260318099.0.5 | MIT | https://github.com/facebook/hermes/blob/HEAD/LICENSE |
 | com.facebook.infer.annotation:infer-annotation 0.18.0 | MIT | https://github.com/facebook/infer/blob/master/LICENSE |
-| com.facebook.react:react-android 0.89.0 | MIT | https://github.com/facebook/react-native/blob/HEAD/LICENSE |
+| com.facebook.react:react-android 0.88.1 | MIT | https://github.com/facebook/react-native/blob/HEAD/LICENSE |
 | com.facebook.soloader:annotation 0.12.1 | Apache-2.0 | https://github.com/facebook/soloader/blob/main/LICENSE |
 | com.facebook.soloader:nativeloader 0.12.1 | Apache-2.0 | https://github.com/facebook/soloader/blob/main/LICENSE |
 | com.facebook.soloader:soloader 0.12.1 | Apache-2.0 | https://github.com/facebook/soloader/blob/main/LICENSE |
@@ -12735,8 +12534,8 @@ Every library in the phone app's release, from its Gradle tree; each one's licen
 | org.jetbrains.kotlin:kotlin-annotations-jvm 1.3.72 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlin:kotlin-bom 1.8.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlin:kotlin-parcelize-runtime 1.9.22 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| org.jetbrains.kotlin:kotlin-stdlib 2.3.21 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| org.jetbrains.kotlin:kotlin-stdlib-common 2.3.21 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.jetbrains.kotlin:kotlin-stdlib 2.2.20 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.jetbrains.kotlin:kotlin-stdlib-common 2.2.20 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlin:kotlin-stdlib-jdk7 1.8.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlin:kotlin-stdlib-jdk8 1.8.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlinx:atomicfu 0.28.0 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
