@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useEffectEvent, useMemo, useState, type ComponentProps } from 'react';
-import { AppState, Pressable, RefreshControl, Text as RNText, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, type ComponentProps, type ComponentRef } from 'react';
+import { AppState, Pressable, RefreshControl, ScrollView, Text as RNText, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { apiFetch } from '@apc/domain/auth';
 import {
   exportIcon,
@@ -33,6 +33,7 @@ import {
   itemListQuery,
   matchingCount,
 } from '@apc/domain/item-filters';
+import { INVENTORY_VIEW_KEY, INVENTORY_VIEWS, itemSections, type InventoryView, type SectionRow } from '@apc/domain/item-sections';
 import { duplicateForm, EMPTY_ITEM_FORM, itemFormBody, itemFormOptions, type ItemForm } from '@apc/domain/item-form';
 import { inventoryTutorialParts, isTestItem, TUTORIAL_CODE, TUTORIAL_ITEM } from '@apc/domain/inventory-tutorial';
 import { PHOTOS_TUTORIAL } from '@apc/domain/photos-tutorial';
@@ -75,11 +76,14 @@ import { heldPhotos, keepFullPhotos, photoSource, usePhotoCache } from '../sync/
 import { useCopyPages, useInventoryCopy } from '../sync/useInventoryCopy';
 import { useItemLists } from './lists/useItemLists';
 import { useLowStockAlerts } from '../notifications/useLowStockAlerts';
+import { Segmented } from '../../components/Segmented';
 import { Skeleton } from '../../components/Skeleton';
 import { Spinner } from '../../components/Spinner';
+import { useStoredTab } from '../../components/Tabs';
 import { useToast } from '../../components/Toast';
 import { SearchField } from '../../components/TextField';
 import { perLocale, type Locale } from '@apc/domain/locale';
+import { newId } from '../../app/ids';
 import { useLocale, useMessages } from '../../app/locale';
 import { useTheme } from '../../app/theme';
 import { ToolButton } from '../../components/ToolButton';
@@ -87,6 +91,7 @@ import { tourTarget } from '../../components/Tour';
 import { NumericReadout, Text } from '../../components/Typography';
 import { useTutorials } from '../dashboard/tutorialsContext';
 import { CardTitle, StockQuantity } from './browse/ItemCard';
+import { SectionView } from './browse/SectionView';
 import { LOADING_LINES, LOADING_QUANTITY, LOADING_THUMB, useStyles } from './InventoryTab.styles';
 import { InventoryTutorial } from './tutorial/InventoryTutorial';
 import { PhotosTutorial } from './tutorial/PhotosTutorial';
@@ -142,6 +147,11 @@ import { PHONE_TEXTS } from '../../app/phoneTexts';
 // inventoryLinkContext.ts). Gerenciar listas, Importar Peças, Exportar Peças
 // and Tutorial do estoque sit in a bottom sheet the header's "⋯" opens (the Mais ações mockup), as the web does on a
 // phone.
+// "Lista | Por seção" under the search switches to the stock by section (see browse/SectionView.tsx), a choice the phone
+// keeps, with the same search, filters, stock status and sort. A tap on a − or + there is queued as a stock move of one
+// piece, as a save's change of quantity is: it shows at once, the taps go to the server in order, each counted once even
+// when an answer is lost, and away from the server they wait with the other changes. While a tour runs, the tab shows
+// the list, which its steps point at.
 
 /** How often the copy syncs while the tab is on screen, in ms. */
 export const AUTO_SYNC_MS = 30_000;
@@ -238,6 +248,17 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
   const [search, setSearch] = useState('');
   // The column the list is sorted by, or null for the newest first.
   const [sort, setSort] = useState<Sort | null>(null);
+  // The view this phone shows, the list or the stock by section, null until read, and the section open, by key.
+  const [view, setView] = useStoredTab<InventoryView>(INVENTORY_VIEW_KEY, INVENTORY_VIEWS);
+  const [sectionKey, setSectionKey] = useState<string | null>(null);
+  // Where the tab is scrolled to, where its sections were when one opened, and whether they wait to be drawn again to go
+  // back there.
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const offset = useRef(0);
+  const sectionsOffset = useRef(0);
+  const returning = useRef(false);
+  // Whether the user pulled the sections down, which shows the sync; those of − and + stay out of the way.
+  const [pulled, setPulled] = useState(false);
   // How many pages the list shows, loading the next as it scrolls to its end.
   const [pages, setPages] = useState(1);
   const narrowed = search.trim() !== '' || itemListQuery(filters, status) !== '';
@@ -320,8 +341,18 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
   const shown = listed.status === 'ready' ? listed.items : [];
   const rows = shown.map((item): InventoryRow => ({ item }));
   const failed = state.status === 'error' || listed.status === 'error';
+  // The stock by section, every item the search, the filters and the stock status let through, in the list's sort.
+  const bySection = view === 'sections' && tour === null && !photosTour && !importTour && !listsTour;
+  const sections = useMemo(
+    () => (bySection && copy.items ? itemSections(copy.items, { filters, status, search, sort }) : []),
+    [bySection, copy.items, filters, status, search, sort],
+  );
   // The error and the empty states sit centered in the list's room.
-  const centered = failed || (listed.status === 'ready' && shown.length === 0);
+  const centered = failed || (listed.status === 'ready' && (bySection ? sections.length === 0 : shown.length === 0));
+
+  // Whether the notice says changes wait: by section, only away from the server, as each tap waits for the moment it takes
+  // to be sent, and the notice coming and going would move the parts under the finger.
+  const waits = copy.waiting > 0 && (!bySection || copy.offline);
 
   /** Changes the search, the filters, the stock status or the sort, starting the list over. */
   const narrow = (change: () => void) => {
@@ -330,15 +361,52 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
   };
 
   /**
-   * Loads the next items once the list scrolls within a screen of its end, unless they are on their way or all in.
+   * Loads the next items once the list scrolls within a screen of its end, unless they are on their way or all in; by
+   * section, draws the next cards.
    * @param event The scroll.
    */
   const scrolled = ({ nativeEvent }: NativeSyntheticEvent<NativeScrollEvent>) => {
     const { contentOffset, layoutMeasurement, contentSize } = nativeEvent;
+    offset.current = contentOffset.y;
     const near = contentOffset.y + layoutMeasurement.height * 2 >= contentSize.height;
-    if (near && listed.status === 'ready' && !listed.more && listed.items.length < listed.total) {
+    const left = bySection
+      ? pages * SCROLL_PAGE_SIZE < sections.reduce((sum, section) => sum + section.rows.length, 0)
+      : listed.status === 'ready' && !listed.more && listed.items.length < listed.total;
+    if (near && left) {
       setPages((count) => count + 1);
     }
+  };
+
+  /**
+   * Opens a section as a screen of its own, at its top, or goes back to the sections, where they were.
+   * @param key The section's key, or null.
+   */
+  const openSection = useCallback((key: string | null) => {
+    returning.current = key === null;
+    if (key !== null) {
+      sectionsOffset.current = offset.current;
+      scroll.current?.scrollTo({ y: 0, animated: false });
+    }
+    setSectionKey(key);
+    setPages(1);
+  }, []);
+
+  /** Scrolls the sections back to where they were, once they are as tall again. */
+  const sectionsDrawn = () => {
+    if (returning.current) {
+      returning.current = false;
+      scroll.current?.scrollTo({ y: sectionsOffset.current, animated: false });
+    }
+  };
+
+  /**
+   * Queues a tap on a part's − or + as a move of one piece, then syncs.
+   * @param row The part.
+   * @param delta One piece out (-1) or in (1).
+   */
+  const stepRow = ({ item, brand }: SectionRow, delta: number) => {
+    const label = `${item.name} ${brand.code}`;
+    enqueue([{ id: newId(), type: 'moveStock', itemId: item.id, brandId: brand.id, delta, at: new Date().toISOString(), label }]).then(reload, () => {});
   };
 
   /** Turns off the search, the filters and the stock status, to show every item again. */
@@ -621,10 +689,20 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
   return (
     <View style={styles.panel} testID={ids.panel}>
       <FieldScrollView
+        ref={scroll}
         style={styles.scroll}
         contentContainerStyle={styles.tab}
         onScroll={scrolled}
-        refreshControl={<RefreshControl refreshing={copy.syncing && copy.items !== null} onRefresh={reload} />}
+        onContentSizeChange={sectionsDrawn}
+        refreshControl={
+          <RefreshControl
+            refreshing={copy.syncing && copy.items !== null && (!bySection || pulled)}
+            onRefresh={() => {
+              setPulled(true);
+              copy.sync().finally(() => setPulled(false));
+            }}
+          />
+        }
         testID={ids.tab}
       >
         <View ref={tourTarget('search')} collapsable={false}>
@@ -634,6 +712,17 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
             onValueChange={(value) => narrow(() => setSearch(value))}
           />
         </View>
+        <Segmented
+          label={texts.sections.view}
+          options={[
+            { value: 'list', label: texts.sections.list },
+            { value: 'sections', label: texts.sections.sections },
+          ]}
+          // What shows: the list while a tour runs, whatever the phone keeps.
+          value={bySection ? 'sections' : 'list'}
+          onValueChange={(value) => narrow(() => setView(value as InventoryView))}
+          fill
+        />
         <View style={styles.filters} testID={ids.filters}>
           <View ref={tourTarget('filters')} collapsable={false}>
             <ToolButton
@@ -668,12 +757,12 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
             }
           />
         </View>
-        {((copy.offline && copy.syncedAt) || copy.waiting > 0 || copy.conflicts.length > 0) && (
+        {((copy.offline && copy.syncedAt) || waits || copy.conflicts.length > 0) && (
           <View ref={tourTarget('sync')} collapsable={false} accessibilityLiveRegion="polite" style={styles.copy} testID={ids.copy}>
             <Text size="sm">
               {[
                 copy.blocked ? network.missing : copy.offline && copy.syncedAt && copyNotice(copy.syncedAt, locale),
-                copy.waiting > 0 && waitingNotice(copy.waiting, locale),
+                waits && waitingNotice(copy.waiting, locale),
                 copy.conflicts.length > 0 && conflictsNotice(copy.conflicts.length, locale),
               ]
                 .filter(Boolean)
@@ -699,8 +788,26 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
               action={copy.blocked ? { label: network.allow, onPress: copy.allowNetwork } : { label: common.retry, onPress: reload }}
             />
           )}
-          {!failed && listed.status === 'loading' && <LoadingRows />}
-          {!failed && state.status === 'ready' && listed.status === 'ready' && (
+          {!failed && (listed.status === 'loading' || view === null) && <LoadingRows />}
+          {!failed && bySection && state.status === 'ready' && (
+            <SectionView
+              sections={sections}
+              openKey={sectionKey}
+              onOpenKeyChange={openSection}
+              limit={pages * SCROLL_PAGE_SIZE}
+              onOpen={({ item, brand }) => openForm(item, true, undefined, undefined, brand.id)}
+              onStep={stepRow}
+              searching={search.trim() !== ''}
+              empty={
+                items.length > 0 ? (
+                  <EmptyState title={texts.empty.notFound.title} message={texts.sections.notFound} action={{ label: texts.empty.clear, onPress: clearAll }} />
+                ) : (
+                  <EmptyState title={texts.empty.none.title} message={texts.empty.none.message} action={{ label: texts.newItem, onPress: () => openForm() }} />
+                )
+              }
+            />
+          )}
+          {!failed && view !== null && !bySection && state.status === 'ready' && listed.status === 'ready' && (
             <>
               <NumericReadout tone="muted">{resultSummary(listed.status === 'ready' ? listed.total : 0, items, locale)}</NumericReadout>
               <DataTable
@@ -739,7 +846,7 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
               />
             </>
           )}
-          {!failed && listed.status === 'ready' && shown.length > 0 && (
+          {!failed && view !== null && !bySection && listed.status === 'ready' && shown.length > 0 && (
             <ListEnd done={shown.length >= listed.total} loading={listed.more} />
           )}
         </View>

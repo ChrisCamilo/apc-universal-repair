@@ -65,6 +65,8 @@ type RowActionProps = {
   /** Accessible name, e.g. "Editar Pastilha de freio". */
   label: string;
   onPress: () => void;
+  /** Dims it and takes no taps, e.g. a − at 0. */
+  disabled?: boolean;
   /** Danger is red instead of the accent, for actions like delete. */
   tone?: 'default' | 'danger';
 };
@@ -231,15 +233,17 @@ function NestedRow({ leaving, onGone, children }: { leaving: boolean; onGone: ()
   );
 }
 
-export function RowAction({ icon, label, onPress, tone = 'default' }: RowActionProps) {
+export function RowAction({ icon, label, onPress, disabled = false, tone = 'default' }: RowActionProps) {
   const { colors } = useTheme();
   const { styles, ids } = useRowActionStyles();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [styles.action, pressed && styles.actionPressed]}
+      style={({ pressed }) => [styles.action, pressed && styles.actionPressed, disabled && styles.actionDisabled]}
       testID={ids.action}
     >
       <Icon icon={icon} size={ICON_SIZES.label} color={tone === 'danger' ? colors.danger : colors.accent} />

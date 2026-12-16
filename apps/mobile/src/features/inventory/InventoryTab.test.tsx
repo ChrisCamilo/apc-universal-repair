@@ -22,6 +22,7 @@ import { AUTO_SYNC_MS, InventoryTab } from './InventoryTab';
 import { TutorialsContext, useTutorialsChoice } from '../dashboard/tutorialsContext';
 import { MoreActionsContext } from '../dashboard/moreActionsContext';
 import { themeStorage, ThemeProvider } from '../../app/theme';
+import { ToastProvider } from '../../components/Toast';
 import { InventoryCopyProvider } from '../sync/useInventoryCopy';
 import { testItem, type FlatItem } from '@apc/domain/test-items';
 import { syncAnswer } from '@apc/domain/test-sync';
@@ -72,7 +73,8 @@ function item(n: number, fields: FlatItem & Required<Pick<FlatItem, 'code' | 'na
 /**
  * Answers every items request from a list of items, as the API would: narrowed by the search, the categories and the
  * stock status, sorted by a column when asked, one page at a time when a page size is asked, with how many match in all; and the item lists, with
- * what the items use at first; and a phone's operations as applied, a delete taking its item out of the stock. Requests a test answers itself,
+ * what the items use at first; and a phone's operations as applied, a delete taking its item out of the stock and a
+ * stock move adding to its brand. Requests a test answers itself,
  * with mockResolvedValueOnce, come first.
  * @param stock The items in stock, newest first; read on every request.
  */
@@ -84,9 +86,14 @@ function answerItems(stock: Item[]) {
       return syncAnswer(query, stock);
     }
     if (pathname === '/sync/operations') {
-      const { operations } = JSON.parse(String(init?.body)) as { operations: { id: string; type: string; itemId: string }[] };
+      const { operations } = JSON.parse(String(init?.body)) as { operations: { id: string; type: string; itemId: string; brandId: string; delta: number }[] };
       for (const operation of operations.filter((each) => each.type === 'deleteItem')) {
         stock.splice(0, stock.length, ...stock.filter((held) => held.id !== operation.itemId));
+      }
+      for (const { itemId, brandId, delta } of operations.filter((each) => each.type === 'moveStock')) {
+        const at = stock.findIndex((held) => held.id === itemId);
+        const brands = stock[at].brands.map((brand) => (brand.id === brandId ? { ...brand, quantity: brand.quantity + delta } : brand));
+        stock[at] = { ...stock[at], brands, quantity: brands.reduce((sum, brand) => sum + brand.quantity, 0) };
       }
       const results = operations.map((operation) => ({ id: operation.id, status: 'applied', statusCode: 200 }));
       return { ok: true, status: 200, json: () => Promise.resolve({ results }) };
@@ -131,7 +138,9 @@ async function mount(stock: Item[] = ITEMS, locale: Locale = 'pt-BR') {
         <ThemeProvider>
           <Preferences>
             <LocaleContext.Provider value={{ locale, setLocale: () => {} }}>
-              <InventoryCopyProvider><InventoryTab /></InventoryCopyProvider>
+              <ToastProvider>
+                <InventoryCopyProvider><InventoryTab /></InventoryCopyProvider>
+              </ToastProvider>
             </LocaleContext.Provider>
           </Preferences>
         </ThemeProvider>
@@ -822,7 +831,7 @@ test('Mobile: the filter sheet counts what its choice would show before applying
     'Cor, Todas',
     'Local, Todos',
   ]);
-  expect(tree.root.findAll((n) => n.props.accessibilityRole === 'radiogroup' && typeof n.type === 'string').map((n) => n.props.accessibilityLabel)).toEqual(['Posição', 'Lado']);
+  expect(sheet()!.findAll((n) => n.props.accessibilityRole === 'radiogroup' && typeof n.type === 'string').map((n) => n.props.accessibilityLabel)).toEqual(['Posição', 'Lado']);
   expect(texts(tree)).toContain('Ver 3 itens');
 
   await press('Categoria, Todas');
@@ -875,4 +884,138 @@ test('Mobile: the Inventory reads in English', async () => {
   expect(shown.some((text) => /^\d+ of \d+ items? · \d+ low · \d+ out of stock$/.test(text))).toBe(true);
   expect(shown.some((text) => /^Low · \d+$/.test(text))).toBe(true);
   expect(tree.root.findAll((n) => n.props.accessibilityLabel === 'New item').length).toBeGreaterThan(0);
+});
+
+/**
+ * Finds what is pressed by its accessible name or by a text in it.
+ * @param tree Rendered tree.
+ * @param name The name or the text.
+ * @returns The element that takes the press.
+ */
+function pressableNamed(tree: ReactTestRenderer.ReactTestRenderer, name: string): ReactTestRenderer.ReactTestInstance {
+  return tree.root.findAll(
+    (n) =>
+      typeof n.type !== 'string' &&
+      typeof n.props.onPress === 'function' &&
+      (n.props.accessibilityLabel === name || n.findAll((c) => c.type === Text && c.props.children === name).length > 0),
+  )[0];
+}
+
+// The tab starts on the list; "Por seção" shows the stock by section, a chip and a code search narrowing it, with the
+// list's counter and its end gone, and the phone keeps the choice: the tab opened again shows the sections.
+test('Mobile: the view by section is chosen over the filters and kept on the phone', async () => {
+  const tree = await mount();
+  const rows = (within = tree) => within.root.findAll((n) => n.props.testID === 'inventory.section-view.list.row.text.name' && typeof n.type === 'string').map((n) => n.props.children);
+  const checked = (name: string) => tree.root.find((n) => n.props.accessibilityRole === 'radio' && n.props.accessibilityLabel === name && typeof n.type === 'string').props.accessibilityState.checked;
+  expect([checked('Lista'), checked('Por seção')]).toEqual([true, false]);
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Por seção').props.onPress());
+  expect(rows()).toEqual(['B-10', 'Sem local']);
+  expect(texts(tree)).not.toContain('3 de 3 itens · 1 baixo · 1 esgotado');
+  expect(texts(tree)).not.toContain('Fim da lista');
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Baixo · 1').props.onPress());
+  expect(rows()).toEqual(['B-10']);
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Baixo · 1').props.onPress());
+  await ReactTestRenderer.act(async () => tree.root.findByType(TextInput).props.onChangeText('bp1020'));
+  expect(texts(tree)).toContain('B-10 · Cobreq · D');
+  await ReactTestRenderer.act(async () => tree.root.findByType(TextInput).props.onChangeText('parafuso'));
+  expect(texts(tree)).toContain('Nenhuma peça com essa busca ou esses filtros.');
+
+  const again = await mount();
+  expect(rows(again)).toEqual(['B-10', 'Sem local']);
+});
+
+// Scrolls the sections down, opens one and goes back, and checks the section opens at its top and the sections come back
+// where they were once they are drawn again, and only then: the content growing later leaves the scroll alone.
+test('Mobile: a section opens at its top and the sections come back where they were', async () => {
+  const tree = await mount();
+  const scroll = () => tree.root.find((n) => n.props.testID === 'inventory.inventory-tab.scroll' && n.type === ScrollView);
+  const scrollTo = scroll().instance.scrollTo as jest.Mock;
+  // The mock's methods are shared by every ScrollView, so the calls of earlier tests are dropped.
+  scrollTo.mockClear();
+  const resized = () => ReactTestRenderer.act(async () => scroll().props.onContentSizeChange(360, 2000));
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Por seção').props.onPress());
+  await ReactTestRenderer.act(async () => scroll().props.onScroll({ nativeEvent: { contentOffset: { y: 420 }, layoutMeasurement: { height: 600 }, contentSize: { height: 2000 } } }));
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'B-10').props.onPress());
+  expect(scrollTo.mock.lastCall).toEqual([{ y: 0, animated: false }]);
+  await resized();
+  expect(scrollTo).toHaveBeenCalledTimes(1);
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Voltar às seções').props.onPress());
+  await resized();
+  await resized();
+  expect(scrollTo.mock.calls).toEqual([[{ y: 0, animated: false }], [{ y: 420, animated: false }]]);
+});
+
+// Opens a section and taps + three times and − once while the server takes its time, and checks each tap shows at once,
+// on the part and on the section's counts, with no notice of what waits moving the parts; the server gets the four moves in the order they were tapped, each once, and
+// the part stays as tapped once it answers.
+test('Mobile: the taps of − and + show at once and go to the server in order', async () => {
+  const stock = [...ITEMS];
+  const tree = await mount(stock);
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Por seção').props.onPress());
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'B-10').props.onPress());
+  const amount = () => tree.root.find((n) => n.props.testID === 'inventory.inventory-tab.quantity.value' && typeof n.type === 'string').props.children;
+  const answer = (fetch as jest.Mock).getMockImplementation()!;
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const sent: { id: string; type: string; delta: number }[] = [];
+  (fetch as jest.Mock).mockImplementation(async (url: string, init?: RequestInit) => {
+    if (new URL(url).pathname === '/sync/operations') {
+      sent.push(...JSON.parse(String(init?.body)).operations);
+      await held;
+    }
+    return answer(url, init);
+  });
+  for (const [name, shown] of [['Pôr mais uma de', 3], ['Pôr mais uma de', 4], ['Pôr mais uma de', 5], ['Tirar uma de', 4]] as const) {
+    await ReactTestRenderer.act(async () => pressableNamed(tree, `${name} Pastilha de freio BP-1020`).props.onPress());
+    expect(amount()).toBe(shown);
+    expect(texts(tree)).toContain(`1 item · ${shown} peças`);
+    expect(texts(tree).filter((text) => text.endsWith('esperando o servidor.'))).toEqual([]);
+  }
+  await ReactTestRenderer.act(async () => release());
+  expect(sent.map(({ type, delta }) => [type, delta])).toEqual([['moveStock', 1], ['moveStock', 1], ['moveStock', 1], ['moveStock', -1]]);
+  expect(new Set(sent.map(({ id }) => id)).size).toBe(4);
+  expect(stock[1].quantity).toBe(4);
+  expect(amount()).toBe(4);
+});
+
+// Away from the server, the view reads the phone's copy, and a tap of + stays on it, waiting with the other changes,
+// also when the tab opens again; with the server back, the move goes out and the notice goes.
+test('Mobile: away from the server, a + stays on the phone’s copy until it can be sent', async () => {
+  const stock = [...ITEMS];
+  const tree = await mount(stock);
+  const scroll = () => tree.root.find((n) => n.props.testID === 'inventory.inventory-tab.scroll' && n.type === ScrollView);
+  const notice = () => texts(tree).find((text) => text.endsWith('esperando o servidor.'));
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Por seção').props.onPress());
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'B-10').props.onPress());
+  (fetch as jest.Mock).mockImplementation(() => Promise.reject(new TypeError('Network request failed')));
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Pôr mais uma de Pastilha de freio BP-1020').props.onPress());
+  expect(texts(tree)).toContain('1 item · 3 peças');
+  expect(notice()).toMatch(/1 alteração esperando o servidor\.$/);
+  expect(JSON.parse(await NativeModules.InventoryCopy.read()).queue).toHaveLength(1);
+
+  answerItems(stock);
+  await ReactTestRenderer.act(async () => scroll().props.refreshControl.props.onRefresh());
+  expect(stock[1].quantity).toBe(3);
+  expect(texts(tree)).toContain('1 item · 3 peças');
+  expect(notice()).toBeUndefined();
+});
+
+// The server refuses a tap of +, and the part goes back to what the server holds, a toast naming the part and its code.
+test('Mobile: a + the server refuses is undone and says which part', async () => {
+  const tree = await mount([...ITEMS]);
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Por seção').props.onPress());
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'B-10').props.onPress());
+  const answer = (fetch as jest.Mock).getMockImplementation()!;
+  (fetch as jest.Mock).mockImplementation(async (url: string, init?: RequestInit) => {
+    if (new URL(url).pathname === '/sync/operations') {
+      const { operations } = JSON.parse(String(init?.body)) as { operations: { id: string }[] };
+      return { ok: true, status: 200, json: async () => ({ results: operations.map(({ id }) => ({ id, status: 'refused', statusCode: 404, reason: 'itemNotFound' })) }) };
+    }
+    return answer(url, init);
+  });
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Pôr mais uma de Pastilha de freio BP-1020').props.onPress());
+  expect(texts(tree)).toContain('1 item · 2 peças');
+  expect(texts(tree)).toContain('O servidor recusou a mudança de estoque de “Pastilha de freio BP-1020”: o item não existe mais no servidor.');
 });

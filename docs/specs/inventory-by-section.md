@@ -182,6 +182,7 @@ None of these is part of this spec. Each would be a task of its own, if it is ev
 - **The route:** it adds the change in the database itself (`quantity = quantity + delta`), so two devices tapping the same row at once both count.
 - **Totals:** the item's total (the sum of its brands) and its stock status update with each tap.
 - **A failure:** when the API refuses a tap, or can't be reached, that tap and the ones queued after it on the same row are undone. The row shows the quantity the server holds, and an error toast names the part and its code.
+- **In the phone app,** a tap goes into the app's own queue of changes as a stock move of 1, online or not, instead of calling the route. Away from the server it stays on the phone's copy and is sent later, in order, each tap counted once. Only a tap the server refuses is undone, with the same error toast.
 - **Who:** anyone signed in on a device the server accepts, the same people who can save the item form.
 - **Other devices** see the change through the change feed, as any change of the brand row.
 - **A known limit, not solved here:** an item form left open on another device still holds the quantity it loaded. Saving it writes that quantity back over the taps made in the meantime.
@@ -492,6 +493,7 @@ Nada disto faz parte desta spec. Cada item seria uma task própria, se um dia fo
 - **A rota:** ela soma a mudança no próprio banco (`quantity = quantity + delta`), então dois aparelhos tocando na mesma linha ao mesmo tempo contam os dois.
 - **Totais:** o total do item (a soma das suas marcas) e a situação do estoque dele mudam a cada toque.
 - **Uma falha:** quando a API recusa um toque, ou não responde, esse toque e os que estavam na fila depois dele na mesma linha são desfeitos. A linha mostra a quantidade que o servidor tem, e um aviso de erro diz o nome da peça e o código.
+- **No app do celular,** um toque entra na fila de mudanças do próprio app como uma movimentação de 1, com ou sem o servidor, em vez de chamar a rota. Longe do servidor ele fica na cópia do celular e é enviado depois, em ordem, cada toque contado uma vez. Só um toque que o servidor recusa é desfeito, com o mesmo aviso de erro.
 - **Quem:** qualquer pessoa conectada num aparelho que o servidor aceita, as mesmas pessoas que podem salvar o formulário do item.
 - **Os outros aparelhos** veem a mudança pelo feed de mudanças, como qualquer mudança da linha de marca.
 - **Um limite conhecido, não resolvido aqui:** um formulário de item aberto em outro aparelho ainda guarda a quantidade que carregou. Salvá-lo grava essa quantidade por cima dos toques feitos nesse meio-tempo.

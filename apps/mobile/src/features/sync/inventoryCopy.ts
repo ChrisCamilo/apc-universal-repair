@@ -134,14 +134,15 @@ function changed() {
 }
 
 /**
- * Adds changes to the queue, after the ones waiting, and keeps it on disk; the next sync sends them.
+ * Adds changes to the queue, after the ones waiting, which shows them at once, and keeps it on disk; the next sync sends
+ * them.
  * @param operations The changes, in order.
  */
 export async function enqueue(operations: readonly QueuedOperation[]): Promise<void> {
   await loadCopy();
   queue = [...queue, ...operations];
-  await save();
   changed();
+  await save();
 }
 
 /**
