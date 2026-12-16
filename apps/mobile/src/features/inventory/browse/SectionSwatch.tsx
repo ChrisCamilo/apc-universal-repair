@@ -6,7 +6,7 @@ import { swatchColor, useStyles } from './SectionSwatch.styles';
 // always written beside it, so screen readers skip it.
 
 /** The swatch of a section, beside its name. */
-export function SectionSwatch({ section }: { section: ItemSection }) {
+export function SectionSwatch({ section }: { section: Pick<ItemSection, 'label' | 'color'> }) {
   const { styles, ids } = useStyles();
   return (
     <View
