@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { INVENTORY_SCREEN_TEXTS } from "./inventoryTexts.ts";
 import type { ItemBrand } from "./items.ts";
 import { sectionTint } from "./itemSections.ts";
-import { cardsFileName, cardSheets, cardsSpan, estimatedSheets, sectionCards, stockSections, type CardHeights } from "./sectionCards.ts";
+import { CARD_COLUMNS, cardCell, cardsFileName, cardSheets, cardsSpan, estimatedSheets, sectionCards, stockSections, type CardHeights } from "./sectionCards.ts";
 import { testItem } from "./testItems.ts";
 
 /** Round heights: a sheet of 100 takes a header of 10, a table header of 5, rows of 10 and blank rows of 20. */
@@ -88,6 +88,15 @@ test("Shared: the cards hold the chosen sections, whole, their rows by name, bra
   assert.equal(cards[0].tint, sectionTint("Seção 02"));
   assert.equal(cardsSpan(cards, "pt-BR"), "2 seções, de Seção 02 a Sem local");
   assert.equal(cardsSpan(cards.slice(0, 1), "en-US"), "1 section, Seção 02");
+});
+
+// A row is written as the screen writes it, its code as typed; a position and a color that don't apply, and a
+// description never written, leave their cells empty.
+test("Shared: a card's row holds the values of the screen", () => {
+  const cells = (item: ReturnType<typeof testItem>) => CARD_COLUMNS.map((column) => cardCell({ item, brand: item.brands[0] }, column));
+  const full = testItem({ name: "Pára-choque", position: "Ambos", description: "2004/2010", brands: [{ ...brand("0168", "Seção 06", 2, "DTS"), color: "PRETO" }] });
+  assert.deepEqual(cells(full), ["Pára-choque", "D/T", "DTS", "0168", "PRETO", "2004/2010", "2"]);
+  assert.deepEqual(cells(testItem({ name: "Vela", position: "N/A", description: null, brands: [brand("BPR6ES", null, 0, "NGK")] })), ["Vela", "", "NGK", "BPR6ES", "", "", "0"]);
 });
 
 // With the switch off, the rows with no stock are left out, and a section left with none prints no card.
