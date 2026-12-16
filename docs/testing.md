@@ -333,6 +333,7 @@ What each E2E test checks, by area and by screen or flow, so a test that would r
 |  | a merged name keeps its items' filters | `inventory-lists` | both |  |
 | CSV | importing: preview, errors, updates | `inventory-import` | both |  |
 |  | exporting every page of the list as it is | `inventory-export` | both |  |
+|  | exporting two sections as a spreadsheet: their items on the stock sheet, whatever the search, and their totals on the summary | `inventory-sections-export.feature` | both | `@smoke` |
 |  | exporting for Mercado Livre: the zip with the listings and photos | `inventory-export` | both |  |
 | Tutorial | the guided tutorial at the first login, its three parts in a row | `inventory-tutorial` | both |  |
 |  | each of the three tutorials alone from Tutoriais, a part after the first making the test item | `inventory-tutorial` | both |  |
@@ -1001,6 +1002,7 @@ O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste q
 |  | um nome mesclado mantém os filtros dos itens | `inventory-lists` | ambos |  |
 | CSV | importar: prévia, erros, atualizações | `inventory-import` | ambos |  |
 |  | exportar todas as páginas da lista como está | `inventory-export` | ambos |  |
+|  | exportar duas seções como planilha: os itens delas na aba do estoque, qualquer que seja a busca, e os totais no resumo | `inventory-sections-export.feature` | ambos | `@smoke` |
 |  | exportar para o Mercado Livre: o zip com os anúncios e as fotos | `inventory-export` | ambos |  |
 | Tutorial | o tutorial guiado no primeiro login, as três partes seguidas | `inventory-tutorial` | ambos |  |
 |  | cada um dos três tutoriais sozinho pelo Tutoriais, uma parte depois da primeira criando o item de teste | `inventory-tutorial` | ambos |  |
