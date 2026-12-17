@@ -3870,7 +3870,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### @react-native/asset-utils 0.88.1
+### @react-native/asset-utils 0.88.2
 
 MIT
 
@@ -3880,7 +3880,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/asset-utils#readme
 ~~~~
 
-### @react-native/codegen 0.88.1
+### @react-native/codegen 0.88.2
 
 MIT
 
@@ -3890,7 +3890,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/react-native-codegen#readme
 ~~~~
 
-### @react-native/community-cli-plugin 0.88.1
+### @react-native/community-cli-plugin 0.88.2
 
 MIT
 
@@ -3900,7 +3900,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/community-cli-plugin#readme
 ~~~~
 
-### @react-native/debugger-frontend 0.88.1
+### @react-native/debugger-frontend 0.88.2
 
 BSD-3-Clause
 
@@ -3910,7 +3910,7 @@ License text: https://spdx.org/licenses/BSD-3-Clause.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/debugger-frontend#readme
 ~~~~
 
-### @react-native/debugger-shell 0.88.1
+### @react-native/debugger-shell 0.88.2
 
 MIT
 
@@ -3920,7 +3920,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/debugger-shell#readme
 ~~~~
 
-### @react-native/dev-middleware 0.88.1
+### @react-native/dev-middleware 0.88.2
 
 MIT
 
@@ -3930,7 +3930,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/dev-middleware#readme
 ~~~~
 
-### @react-native/gradle-plugin 0.88.1
+### @react-native/gradle-plugin 0.88.2
 
 MIT
 
@@ -3940,7 +3940,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/gradle-plugin#readme
 ~~~~
 
-### @react-native/normalize-colors 0.88.1
+### @react-native/normalize-colors 0.88.2
 
 MIT
 
@@ -3950,7 +3950,7 @@ License text: https://spdx.org/licenses/MIT.html
 Source: https://github.com/react/react-native/tree/HEAD/packages/normalize-color#readme
 ~~~~
 
-### @react-native/virtualized-lists 0.88.1
+### @react-native/virtualized-lists 0.88.2
 
 MIT
 
@@ -10068,7 +10068,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### react-native 0.88.1
+### react-native 0.88.2
 
 MIT
 
@@ -10124,7 +10124,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### react-native-keychain 10.0.0
+### react-native-keychain 11.0.0
 
 MIT
 
@@ -10293,7 +10293,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ~~~~
 
-### react-router 8.5.3
+### react-router 8.5.4
 
 MIT
 
@@ -12400,16 +12400,18 @@ Every library in the phone app's release, from its Gradle tree; each one's licen
 | androidx.core:core-ktx 1.13.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.cursoradapter:cursoradapter 1.0.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.customview:customview 1.0.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| androidx.datastore:datastore 1.1.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| androidx.datastore:datastore-android 1.1.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| androidx.datastore:datastore-core 1.1.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| androidx.datastore:datastore-core-android 1.1.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| androidx.datastore:datastore-core-okio 1.1.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| androidx.datastore:datastore-core-okio-jvm 1.1.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| androidx.datastore:datastore-preferences 1.1.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| androidx.datastore:datastore-preferences-android 1.1.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| androidx.datastore:datastore-preferences-core 1.1.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| androidx.datastore:datastore-preferences-core-jvm 1.1.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.datastore:datastore 1.2.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.datastore:datastore-android 1.2.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.datastore:datastore-core 1.2.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.datastore:datastore-core-android 1.2.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.datastore:datastore-core-okio 1.2.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.datastore:datastore-core-okio-jvm 1.2.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.datastore:datastore-preferences 1.2.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.datastore:datastore-preferences-android 1.2.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.datastore:datastore-preferences-core 1.2.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.datastore:datastore-preferences-core-android 1.2.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| androidx.datastore:datastore-preferences-external-protobuf 1.2.1 | BSD-3-Clause | https://opensource.org/licenses/BSD-3-Clause |
+| androidx.datastore:datastore-preferences-proto 1.2.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.documentfile:documentfile 1.0.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.drawerlayout:drawerlayout 1.0.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | androidx.emoji2:emoji2 1.3.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
@@ -12491,7 +12493,7 @@ Every library in the phone app's release, from its Gradle tree; each one's licen
 | com.facebook.fresco:vito-source 3.7.0 | MIT | https://github.com/facebook/fresco/blob/main/LICENSE |
 | com.facebook.hermes:hermes-android 260318099.0.5 | MIT | https://github.com/facebook/hermes/blob/HEAD/LICENSE |
 | com.facebook.infer.annotation:infer-annotation 0.18.0 | MIT | https://github.com/facebook/infer/blob/master/LICENSE |
-| com.facebook.react:react-android 0.88.1 | MIT | https://github.com/facebook/react-native/blob/HEAD/LICENSE |
+| com.facebook.react:react-android 0.88.2 | MIT | https://github.com/facebook/react-native/blob/HEAD/LICENSE |
 | com.facebook.soloader:annotation 0.12.1 | Apache-2.0 | https://github.com/facebook/soloader/blob/main/LICENSE |
 | com.facebook.soloader:nativeloader 0.12.1 | Apache-2.0 | https://github.com/facebook/soloader/blob/main/LICENSE |
 | com.facebook.soloader:soloader 0.12.1 | Apache-2.0 | https://github.com/facebook/soloader/blob/main/LICENSE |
@@ -12524,18 +12526,15 @@ Every library in the phone app's release, from its Gradle tree; each one's licen
 | com.parse.bolts:bolts-tasks 1.4.0 | BSD-3-Clause | https://github.com/BoltsFramework/Bolts-Android/blob/master/LICENSE |
 | com.squareup.okhttp3:okhttp 4.9.2 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | com.squareup.okhttp3:okhttp-urlconnection 4.9.2 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| com.squareup.okio:okio 3.4.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| com.squareup.okio:okio-jvm 3.4.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| com.squareup.okio:okio 3.9.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
+| com.squareup.okio:okio-jvm 3.9.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | io.github.react-native-async-storage:shared-storage-android 1.0.1 | MIT | https://github.com/react-native-async-storage/async-storage/blob/main/LICENSE |
 | jakarta.inject:jakarta.inject-api 2.0.1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | javax.inject:javax.inject 1 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.checkerframework:checker-qual 3.43.0 | MIT | http://opensource.org/licenses/MIT |
-| org.jetbrains.kotlin:kotlin-android-extensions-runtime 1.9.22 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlin:kotlin-annotations-jvm 1.3.72 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlin:kotlin-bom 1.8.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| org.jetbrains.kotlin:kotlin-parcelize-runtime 1.9.22 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlin:kotlin-stdlib 2.2.20 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
-| org.jetbrains.kotlin:kotlin-stdlib-common 2.2.20 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlin:kotlin-stdlib-jdk7 1.8.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlin:kotlin-stdlib-jdk8 1.8.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlinx:atomicfu 0.28.0 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
@@ -12544,5 +12543,10 @@ Every library in the phone app's release, from its Gradle tree; each one's licen
 | org.jetbrains.kotlinx:kotlinx-coroutines-bom 1.10.2 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlinx:kotlinx-coroutines-core 1.10.2 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm 1.10.2 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.jetbrains.kotlinx:kotlinx-serialization-bom 1.7.3 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.jetbrains.kotlinx:kotlinx-serialization-core 1.7.3 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.jetbrains.kotlinx:kotlinx-serialization-core-jvm 1.7.3 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.jetbrains.kotlinx:kotlinx-serialization-json 1.7.3 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
+| org.jetbrains.kotlinx:kotlinx-serialization-json-jvm 1.7.3 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jetbrains:annotations 23.0.0 | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0.txt |
 | org.jspecify:jspecify 1.0.0 | Apache-2.0 | http://www.apache.org/licenses/LICENSE-2.0.txt |
