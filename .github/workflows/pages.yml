@@ -50,9 +50,11 @@ jobs:
   # The CI run whose web E2E report goes on the site: main's latest that passed. It's looked up here, as the
   # Playwright image the build runs in has no gh. When CI finishes, only a green run on a push to main goes on.
   report:
+    # Skipped when Dependabot started the run: see "Dependabot's pull requests" in AGENTS.md.
     if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
     runs-on: ubuntu-latest
     outputs:
       run-id: ${{ steps.run.outputs.id }}

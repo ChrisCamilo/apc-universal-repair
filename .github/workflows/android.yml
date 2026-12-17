@@ -37,6 +37,8 @@ on:
 
 jobs:
   android:
+    # Skipped when Dependabot started the run: see "Dependabot's pull requests" in AGENTS.md.
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     # A new push to a pull request cancels the build of its older commit; a run by hand or a release's is never cut.
     concurrency:
