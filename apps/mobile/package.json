@@ -37,7 +37,7 @@
     "react-native-vision-camera-barcode-scanner": "^5.2.5"
   },
   "devDependencies": {
-    "@babel/core": "^7.25.2",
+    "@babel/core": "^8.1.5",
     "@babel/plugin-transform-export-namespace-from": "^7.29.7",
     "@babel/preset-env": "^7.25.3",
     "@babel/runtime": "^8.1.5",
