@@ -24,6 +24,16 @@ updates:
         versions: [">=0.89"]
       - dependency-name: "@react-native/*"
         versions: [">=0.89"]
+      # Babel 8 waits for the React Native preset: @react-native/babel-preset 0.88 asks for Babel 7, and with
+      # @babel/core 8 the Metro bundle fails ("Requires Babel ^7.0.0-0, but was loaded with 8.1.5") while the Jest
+      # suite still passes. Without the core, the preset and the plugin at 8 ask it as a peer. Remove these three
+      # when the preset supports Babel 8 and the bundle builds with it.
+      - dependency-name: "@babel/core"
+        versions: [">=8"]
+      - dependency-name: "@babel/preset-env"
+        versions: [">=8"]
+      - dependency-name: "@babel/plugin-transform-export-namespace-from"
+        versions: [">=8"]
     commit-message:
       prefix: chore
     # Packages released together come in one pull request, majors included, so none is bumped without the others.
