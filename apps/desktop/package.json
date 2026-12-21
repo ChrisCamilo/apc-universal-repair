@@ -23,7 +23,7 @@
     "@apc/api": "workspace:*",
     "@apc/domain": "workspace:*",
     "@apc/ui-spec": "workspace:*",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^22.20.2",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
