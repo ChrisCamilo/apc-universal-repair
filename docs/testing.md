@@ -300,6 +300,7 @@ What each E2E test checks, by area and by screen or flow, so a test that would r
 |  | sorting through the API | `inventory-list` | both |  |
 |  | the Colunas menu: columns shown and hidden, kept on the device | `inventory-list` | desktop |  |
 |  | loading, error and empty states | `inventory-list` | both |  |
+|  | − and + save an item's quantity, kept after a reload; an item brought to 0 shows out of stock | `inventory-list.feature` | both | `@smoke` |
 |  | paging: page, size, search, delete, new item | `inventory-list` | desktop |  |
 |  | another device's change shows when the window comes back, not under a form | `inventory-list` | both |  |
 |  | loads more as it scrolls, keeps its place | `inventory-list` | mobile |  |
@@ -985,6 +986,7 @@ O que cada teste E2E confere, por área e por tela ou fluxo, para que um teste q
 |  | ordenar pela API | `inventory-list` | ambos |  |
 |  | o menu Colunas: colunas mostradas e ocultas, guardadas no dispositivo | `inventory-list` | desktop |  |
 |  | estados de carregando, erro e vazio | `inventory-list` | ambos |  |
+|  | − e + salvam a quantidade de um item, mantida depois de recarregar; um item levado a 0 aparece esgotado | `inventory-list.feature` | ambos | `@smoke` |
 |  | paginação: página, tamanho, busca, exclusão, item novo | `inventory-list` | desktop |  |
 |  | carrega mais ao rolar, mantém o lugar | `inventory-list` | mobile |  |
 |  | item de várias marcas: uma linha por marca | `inventory-list` | desktop |  |
