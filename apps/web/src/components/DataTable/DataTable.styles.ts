@@ -1,20 +1,20 @@
 import { DISPLAY_LABEL } from '../../styles/shared.ts'
 import { recipe, tv } from '../../styles/tv.ts'
 
-// The look of the data table: headers in the muted display face, the sorted one in the accent with its arrow; rows on
-// a soft hairline that light up on hover, tinted with a bar on their first cell when they need attention (warn or
+// The look of the data table: headers in the muted display face, the sorted one in the accent with its arrow; rows on a
+// soft hairline that light up on hover, tinted with a bar on their first cell when they need attention (warn or
 // danger); numbers right-aligned in tabular mono figures. Below the card breakpoint each row becomes a card in a grid
-// (thumbnail | main | end and actions), the header hides and the "Ordenar" select takes its place. A row that opens on
-// a click gets the pointer and an accent outline inside its edges while focused by keyboard. A nested row, such as a
-// brand under its item, is indented on its first cell (after the lead column, when there is one), or on the card at
-// phone width; it fades in as it comes and out while it leaves, inert, in the motion's duration, at once with reduced
-// motion. A lead column, such as an item's chevron, is a narrow first column, and on the card a column at its
-// left. A table with no thumbnail column leaves the thumbnail's room off its cards. A table that fills its column (fill) takes the room left and scrolls inside it, both ways, with the header row
-// pinned on the panel's fill;
-// with no rows, the empty state is centered in that room. Below the card breakpoint it doesn't scroll on its own: the
-// screen scrolls the cards with what is above them. The scroll box holds the rows' status, written out only for screen
-// readers, so far down a long list it doesn't make the page scroll. The table's body only groups the rows, so it adds
-// no level to their ids, which are the same as on mobile.
+// (thumbnail | main | end and actions, with a foot, at the right, on a line of its own under them), the header hides
+// and the "Ordenar" select takes its place. A row that opens on a click gets the pointer and an accent outline inside
+// its edges while focused by keyboard. A nested row, such as a brand under its item, is indented on its first cell
+// (after the lead column, when there is one), or on the card at phone width; it fades in as it comes and out while it
+// leaves, inert, in the motion's duration, at once with reduced motion. A lead column, such as an item's chevron, is a
+// narrow first column, and on the card a column at its left. A table with no thumbnail column leaves the thumbnail's
+// room off its cards. A table that fills its column (fill) takes the room left and scrolls inside it, both ways, with
+// the header row pinned on the panel's fill; with no rows, the empty state is centered in that room. Below the card
+// breakpoint it doesn't scroll on its own: the screen scrolls the cards with what is above them. The scroll box holds
+// the rows' status, written out only for screen readers, so far down a long list it doesn't make the page scroll. The
+// table's body only groups the rows, so it adds no level to their ids, which are the same as on mobile.
 
 // A tinted row: its fill, its hover, and the bar on its first cell, or on the card at phone width.
 const TINT = {
@@ -84,9 +84,15 @@ export const dataTable = recipe(
         end: { cell: 'max-card:[grid-area:end] max-card:justify-self-end' },
         actions: { cell: 'max-card:[grid-area:actions] max-card:justify-self-end' },
         lead: { cell: 'pr-0 max-card:[grid-area:lead]' },
+        foot: { cell: 'max-card:[grid-area:foot] max-card:justify-self-end' },
       },
       thumb: {
         false: { row: "max-card:grid-cols-[minmax(0,1fr)_auto] max-card:[grid-template-areas:'main_end''main_actions']" },
+      },
+      foot: {
+        true: {
+          row: "max-card:gap-y-0 max-card:[grid-template-areas:'thumb_main_end''thumb_main_actions''thumb_foot_foot']",
+        },
       },
       lead: {
         true: {
@@ -95,8 +101,13 @@ export const dataTable = recipe(
       },
     },
     // With a lead column, a nested row is indented after it, so the lead column stays narrow.
-    compoundVariants: [{ nested: true, lead: true, class: { row: '[&>td:first-child]:pl-2.5 [&>td:nth-child(2)]:pl-8' } }],
-    defaultVariants: { numeric: false, sorted: false, tint: 'none', openable: false, nested: false, area: 'none', fill: false, thumb: true, lead: false },
+    // A foot adds its line to each of the card's shapes.
+    compoundVariants: [
+      { nested: true, lead: true, class: { row: '[&>td:first-child]:pl-2.5 [&>td:nth-child(2)]:pl-8' } },
+      { foot: true, thumb: false, class: { row: "max-card:[grid-template-areas:'main_end''main_actions''foot_foot']" } },
+      { foot: true, lead: true, class: { row: "max-card:[grid-template-areas:'lead_thumb_main_end''lead_thumb_main_actions''lead_thumb_foot_foot']" } },
+    ],
+    defaultVariants: { numeric: false, sorted: false, tint: 'none', openable: false, nested: false, area: 'none', fill: false, thumb: true, lead: false, foot: false },
   }),
   {
     base: '',

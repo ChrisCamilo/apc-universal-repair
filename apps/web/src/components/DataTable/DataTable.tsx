@@ -13,23 +13,22 @@ import { useLocale } from '../../app/useLocale.ts'
 // A list of rows with sortable columns, for the inventory and later data screens. The owner sorts the rows
 // (sortRows in @apc/ui-spec/table) and the table shows the sort: a click on a header sorts ascending, a second
 // click descending, with an arrow and aria-sort. Numeric columns are right-aligned with tabular figures.
-// A row's status (low stock, out of stock) tints the whole row with a stripe at its start, and is also
-// written out for screen readers, since color alone doesn't reach them; the cell text keeps the text color,
-// so it stays readable on every tint. Below TABLE_CARD_BREAKPOINT (720px) each row becomes a card
-// (thumbnail | main | end and actions), the header hides and a "Sort by" select takes its place, unless the owner sorts in
-// its own way. TableTitle is
-// the main cell: the name, the code under it and, on a card, a line with what the hidden columns said. With
-// onRowOpen, a click on a row opens it, except on its own buttons (thumbnail, actions), which keep their click; the
-// rows join the Tab order with a focus outline and open with Enter or Space. With fill, the table takes the room left
-// in its column and scrolls inside it, with the header pinned and the empty state centered. A nested row (rowNested)
-// belongs to the row above it, such as a brand of an item: it is indented and never tinted. A row that opens into
-// nested rows says whether it is open (rowExpanded), and a lead column, such as its chevron, comes first on the card.
-// Nested rows fade in as their row opens, and fade out in place as it closes (shownRows in @apc/ui-spec/table), inert
-// meanwhile; with reduced motion they show and go at once.
+// A row's status (low stock, out of stock) tints the whole row with a stripe at its start, and is also written out for
+// screen readers, since color alone doesn't reach them; the cell text keeps the text color, so it stays readable on
+// every tint. Below TABLE_CARD_BREAKPOINT (720px) each row becomes a card (thumbnail | main | end and actions, and a
+// foot under the main cell), the header hides and a "Sort by" select takes its place, unless the owner sorts in its own
+// way. TableTitle is the main cell: the name, the code under it and, on a card, a line with what the hidden columns
+// said. With onRowOpen, a click on a row opens it, except on its own buttons (thumbnail, actions), which keep their
+// click; the rows join the Tab order with a focus outline and open with Enter or Space. With fill, the table takes the
+// room left in its column and scrolls inside it, with the header pinned and the empty state centered. A nested row
+// (rowNested) belongs to the row above it, such as a brand of an item: it is indented and never tinted. A row that
+// opens into nested rows says whether it is open (rowExpanded), and a lead column, such as its chevron, comes first on
+// the card. Nested rows fade in as their row opens, and fade out in place as it closes (shownRows in
+// @apc/ui-spec/table), inert meanwhile; with reduced motion they show and go at once.
 
 const SORT_ARROWS = { ascending: '↑', descending: '↓', none: '↕' }
 
-type CardArea = 'lead' | 'thumb' | 'main' | 'end' | 'actions'
+type CardArea = 'lead' | 'thumb' | 'main' | 'end' | 'actions' | 'foot'
 type Column<Row> = {
   key: string
   header: string
@@ -137,6 +136,7 @@ export function DataTable<Row>({
   const { classes, ids } = dataTable({ fill })
   const lead = columns.some((column) => column.card === 'lead')
   const thumb = columns.some((column) => column.card === 'thumb')
+  const foot = columns.some((column) => column.card === 'foot')
   const body = useRef<HTMLTableSectionElement>(null)
   const [shown, setShown] = useState<ShownRow<Row>[]>(() => rows.map((row) => ({ row, leaving: false })))
   const [shownFor, setShownFor] = useState(rows)
@@ -242,7 +242,7 @@ export function DataTable<Row>({
                     data-status={status?.tone}
                     aria-expanded={leaving ? undefined : rowExpanded?.(row)}
                     tabIndex={onRowOpen ? 0 : undefined}
-                    className={dataTable({ tint: status?.tone ?? 'none', openable: Boolean(onRowOpen), nested, thumb, lead }).classes.row()}
+                    className={dataTable({ tint: status?.tone ?? 'none', openable: Boolean(onRowOpen), nested, thumb, lead, foot }).classes.row()}
                     data-testid={ids.row}
                     onClick={
                       onRowOpen &&
