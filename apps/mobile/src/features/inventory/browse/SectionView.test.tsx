@@ -189,8 +189,8 @@ test('Mobile: − and + step a part by one and stop at the limits', async () => 
     await ReactTestRenderer.act(async () => step.props.onPress());
     expect([stepped.mock.lastCall?.[0].brand.code, stepped.mock.lastCall?.[1]]).toEqual(['W 712/95', delta]);
   }
-  expect(drawn(tree.root, `${VIEW}.steps.amount`)[0].props.accessibilityLiveRegion).toBe('polite');
-  expect(tree.root.findAll((n) => n.props.testID === `${VIEW}.steps` && n.props.onStartShouldSetResponder?.() === true).length).toBeGreaterThan(0);
+  expect(drawn(tree.root, 'inventory.quantity-steps.amount')[0].props.accessibilityLiveRegion).toBe('polite');
+  expect(tree.root.findAll((n) => n.props.testID === 'inventory.quantity-steps' && n.props.onStartShouldSetResponder?.() === true).length).toBeGreaterThan(0);
 
   const limits = await mount({
     stock: [part(1, 'Arruela', 'A-1', { location: 'Caixa', quantity: 0 }), part(2, 'Porca', 'P-1', { location: 'Caixa', quantity: MAX_QUANTITY })],

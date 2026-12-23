@@ -1,11 +1,11 @@
 import { useId, useState, type ReactNode } from 'react'
-import { MAX_QUANTITY, NOT_APPLICABLE, type CheckField, type ItemBrand } from '@apc/domain/items'
+import { NOT_APPLICABLE, type CheckField, type ItemBrand } from '@apc/domain/items'
 import { rowChecks, titleCheck } from '@apc/domain/item-checks'
 import { SECTION_POSITIONS, sectionName, sectionRowTint, type ItemSection, type SectionRow } from '@apc/domain/item-sections'
 import { INVENTORY_SCREEN_TEXTS } from '@apc/domain/inventory-texts'
 import type { Sort } from '@apc/domain/list-query'
 import type { Locale } from '@apc/domain/locale'
-import { minusIcon, plusIcon, printerIcon } from '@apc/tokens/icons'
+import { printerIcon } from '@apc/tokens/icons'
 import { useLocale } from '../../../app/useLocale.ts'
 import { BackButton } from '../../../components/BackButton'
 import { Button } from '../../../components/Button'
@@ -14,18 +14,17 @@ import { DataTable, RowAction, TableTitle } from '../../../components/DataTable'
 import { EmptyState } from '../../../components/EmptyState'
 import { FilterChip } from '../../../components/FilterChip'
 import { usePhone } from '../../../components/usePhone.ts'
+import { QuantitySteps } from './QuantitySteps.tsx'
 import { SectionSwatch } from './SectionSwatch.tsx'
 import { sectionBox, sectionView } from './SectionView.styles.ts'
-import { StockQuantity } from './StockQuantity.tsx'
 
 // The Inventory by section (docs/specs/inventory-by-section.md), which the tab shows in place of its list. On the
 // desktop, the section bar has a chip for each section on screen, pressed while it shows, with its swatch, its name
 // when the swatch has no number or another section shares it, and its count; then "Todas", "Nenhuma" and what shows,
 // counted. Under it, a block per section shown, in section order, with its color, name and counts ("2 de 5 itens" when
 // the search or the filters leave some out) and a table of its parts, one row per brand: the name with the description
-// under it, the part brand, the code, the color, the position and the quantity between − and +, which take one piece
-// out or put one in (see useQuantitySteps): − stops at 0 and + at MAX_QUANTITY, a button held down doesn't repeat,
-// and the quantity is read out as it changes. A row is tinted by its own quantity, and opens the item's details on
+// under it, the part brand, the code, the color, the position and the quantity between − and + (see
+// QuantitySteps). A row is tinted by its own quantity, and opens the item's details on
 // that brand; the headers sort every block, as the list's do. A value still to check shows in danger, and a line under
 // the name says which are (see item-checks). On a phone (below
 // `card:`) the sections are a list of rows, each opening the section as a screen of its own, with the back arrow; a
@@ -296,7 +295,7 @@ function SectionTable({ label, rows, sort, onSortChange, onOpen, onStep, section
           sortable: true,
           numeric: true,
           card: 'end',
-          cell: (row) => <Steps row={row} onStep={(delta) => onStep(row, delta)} />,
+          cell: ({ item, brand }) => <QuantitySteps item={item} brand={brand} onStep={(stepped, delta) => onStep({ item, brand: stepped }, delta)} />,
         },
       ]}
       rows={rows}
@@ -309,24 +308,6 @@ function SectionTable({ label, rows, sort, onSortChange, onOpen, onStep, section
       sortSelect={false}
       empty={null}
     />
-  )
-}
-
-/** A row's quantity between its − and +, read out as it changes; a key held down on either presses it once. */
-function Steps({ row, onStep }: { row: SectionRow; onStep: (delta: number) => void }) {
-  const { locale } = useLocale()
-  const texts = INVENTORY_SCREEN_TEXTS[locale].sections
-  const { classes, ids } = sectionView()
-  const { item, brand } = row
-  const part = `${item.name} ${brand.code}`
-  return (
-    <span className={classes.steps()} data-testid={ids.steps} onKeyDown={(event) => event.repeat && event.preventDefault()}>
-      <RowAction icon={minusIcon} label={texts.decrease(part)} disabled={brand.quantity <= 0} onClick={() => onStep(-1)} />
-      <span aria-live="polite" className={classes.amount()} data-testid={ids.amount}>
-        <StockQuantity quantity={brand.quantity} minQuantity={item.minQuantity} tinted={false} check={has(brand, 'quantity')} />
-      </span>
-      <RowAction icon={plusIcon} label={texts.increase(part)} disabled={brand.quantity >= MAX_QUANTITY} onClick={() => onStep(1)} />
-    </span>
   )
 }
 

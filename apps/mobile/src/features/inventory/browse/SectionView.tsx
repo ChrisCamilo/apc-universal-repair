@@ -2,14 +2,14 @@ import { useEffect, type ComponentProps, type ReactNode } from 'react';
 import { BackHandler, Pressable, Text, View } from 'react-native';
 import { INVENTORY_SCREEN_TEXTS } from '@apc/domain/inventory-texts';
 import { rowChecks, titleCheck } from '@apc/domain/item-checks';
-import { MAX_QUANTITY, NOT_APPLICABLE } from '@apc/domain/items';
+import { NOT_APPLICABLE } from '@apc/domain/items';
 import { SECTION_POSITIONS, sectionName, sectionRowTint, type ItemSection, type SectionRow } from '@apc/domain/item-sections';
 import type { Locale } from '@apc/domain/locale';
-import { minusIcon, plusIcon } from '@apc/tokens/icons';
 import { useLocale } from '../../../app/locale';
 import { BackButton } from '../../../components/BackButton';
-import { DataTable, RowAction } from '../../../components/DataTable';
-import { CardTitle, StockQuantity } from './ItemCard';
+import { DataTable } from '../../../components/DataTable';
+import { CardTitle } from './ItemCard';
+import { QuantitySteps } from './QuantitySteps';
 import { SectionSwatch } from './SectionSwatch';
 import { useStyles } from './SectionView.styles';
 
@@ -17,9 +17,8 @@ import { useStyles } from './SectionView.styles';
 // the web's on a phone. The sections are a list of rows, in section order, each with its swatch, its name and its
 // counts; a row opens the section as a screen of its own, which the ← and Android's back leave. There its parts are
 // cards, one per brand: the name, the code and, whole however long, the description, the part brand, the color and the
-// position, with its quantity between its − and +, which add or take one piece, can't pass 0 or MAX_QUANTITY and are
-// named for the part; the quantity is read out as it changes. A card is tinted by its own quantity, and a tap on it
-// opens the item's details on that brand, while one on or around the − and + doesn't. A search shows the parts found as
+// position, with its quantity between its − and + (see QuantitySteps). A card is tinted by its own quantity, and a tap
+// on it opens the item's details on that brand. A search shows the parts found as
 // cards, each with its section's swatch and name, in place of the sections. Only the first cards are drawn, up to a
 // limit the tab raises as the list scrolls near its end, so a long section opens as fast as a short one; the counts are
 // of every part. A card's value still to check is in the danger color, and a line under its details says which are.
@@ -73,7 +72,7 @@ function cardColumns(
     key: 'quantity',
     header: texts.columns.quantity,
     card: 'end' as const,
-    cell: (row: SectionRow) => <Steps row={row} onStep={(delta) => onStep(row, delta)} />,
+    cell: ({ item, brand }: SectionRow) => <QuantitySteps item={item} brand={brand} onStep={(stepped, delta) => onStep({ item, brand: stepped }, delta)} />,
   };
   if (!sectionOf) {
     return [title, quantity];
@@ -207,23 +206,5 @@ function SectionCards({ label, rows, limit, onOpen, onStep, sectionOf }: Section
       sortSelect={false}
       empty={null}
     />
-  );
-}
-
-/** A row's quantity between its − and +, read out as it changes; a tap around them doesn't open the card. */
-function Steps({ row, onStep }: { row: SectionRow; onStep: (delta: number) => void }) {
-  const { locale } = useLocale();
-  const texts = INVENTORY_SCREEN_TEXTS[locale].sections;
-  const { styles, ids } = useStyles();
-  const { item, brand } = row;
-  const part = `${item.name} ${brand.code}`;
-  return (
-    <View onStartShouldSetResponder={() => true} style={styles.steps} testID={ids.steps}>
-      <RowAction icon={minusIcon} label={texts.decrease(part)} disabled={brand.quantity <= 0} onPress={() => onStep(-1)} />
-      <View accessibilityLiveRegion="polite" style={styles.amount} testID={ids.amount}>
-        <StockQuantity quantity={brand.quantity} minQuantity={item.minQuantity} tinted={false} check={brand.check?.includes('quantity')} />
-      </View>
-      <RowAction icon={plusIcon} label={texts.increase(part)} disabled={brand.quantity >= MAX_QUANTITY} onPress={() => onStep(1)} />
-    </View>
   );
 }

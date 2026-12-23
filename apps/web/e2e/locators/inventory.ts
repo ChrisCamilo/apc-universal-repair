@@ -116,7 +116,7 @@ export function inventory(page: Page, locale: Locale = DEFAULT_LOCALE) {
 /**
  * The Inventory by section: the choice of the view, the section bar's chips, each section's block by its name and the
  * sections' names in order (a block's heading on the desktop, a row of the list on a phone), a phone's row that opens
- * a section, and a part's − and +, its quantity and its row, by the part ("Amortecedor AM-501").
+ * a section, and a part's − and +, its quantity and its row, by the part ("Amortecedor AM-501"), which the list has too.
  * @param page The test's page.
  * @param locale The language the page is in; Portuguese unless given.
  * @returns The view's elements.
@@ -138,7 +138,7 @@ export function sectionView(page: Page, locale: Locale = DEFAULT_LOCALE) {
     increase: (part: string) => page.getByRole("button", { name: texts.increase(part) }),
     // The number between them; on a phone, followed by "un.".
     quantity: (part: string) =>
-      page.getByTestId("inventory.section-view.blocks.block.steps").filter({ has: page.getByRole("button", { name: texts.increase(part) }) }).getByTestId("inventory.section-view.blocks.block.steps.amount"),
+      page.getByTestId("inventory.quantity-steps").filter({ has: page.getByRole("button", { name: texts.increase(part) }) }).getByTestId("inventory.quantity-steps.amount"),
     row: (part: string) => page.getByTestId("common.data-table.table.row").filter({ has: page.getByRole("button", { name: texts.increase(part) }) }),
     // A section's own print button: on its header, or in the footer of the section a phone has open.
     print: (name: string) => page.getByRole("button", { name: texts.cards.printSection(name), exact: true }),

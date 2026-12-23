@@ -149,7 +149,7 @@ test('Web: − and + step a row’s quantity, named for the part', async () => {
   await plus.click()
   await plus.click()
   const row = screen.getByRole('table', { name: 'Peças de Seção 10' }).getByRole('row').filter({ hasText: 'W 712/95' })
-  const amount = row.getByTestId('inventory.section-view.blocks.block.steps.amount')
+  const amount = row.getByTestId('inventory.quantity-steps.amount')
   await expect.element(amount).toHaveTextContent('10')
   expect(amount.element().getAttribute('aria-live')).toBe('polite')
   await expect.element(screen.getByRole('region', { name: 'Seção 10' }).getByText('2 itens · 13 peças')).toBeVisible()
@@ -184,7 +184,7 @@ test('Web: a key held down on − or + presses it once', async () => {
   ;(plus.element() as HTMLElement).focus()
   await userEvent.keyboard('{Enter}')
   const row = screen.getByRole('table', { name: 'Peças de Seção 10' }).getByRole('row').filter({ hasText: 'W 712/95' })
-  await expect.element(row.getByTestId('inventory.section-view.blocks.block.steps.amount')).toHaveTextContent('9')
+  await expect.element(row.getByTestId('inventory.quantity-steps.amount')).toHaveTextContent('9')
 })
 
 // On a phone the − and + of an open section's cards are 44px.
