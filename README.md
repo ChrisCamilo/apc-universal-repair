@@ -21,13 +21,13 @@ A parts inventory and a vehicle catalog for car workshops: a Windows desktop app
 
 ### Test strategy
 
-Each layer catches what the one below can't, and all run on CI, the phone's E2E before each release. The numbers are from CI's runs, each linked: [CI](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49894613212) and [Pages](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49896543765) on main after [#720](https://github.com/ChrisCamilo/apc-universal-repair/pull/720), the [Desktop workflow](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49877554319) on [#720](https://github.com/ChrisCamilo/apc-universal-repair/pull/720), and the phone E2E's [latest run](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49877545826):
+Each layer catches what the one below can't, and all run on CI, the phone's E2E before each release. The numbers are from CI's runs, each linked: [CI](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/51237231925) and [Pages](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/51238697900) on main after [#745](https://github.com/ChrisCamilo/apc-universal-repair/pull/745), the [Desktop workflow](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/51194958754) on [#745](https://github.com/ChrisCamilo/apc-universal-repair/pull/745), and the phone E2E's [latest run](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49965826163):
 
 | Layer | Tool | Tests | Runs on |
 |---|---|---|---|
 | Unit: shared packages | Node test runner | 414 | CI, on every pull request and push to main |
 | Unit: API | Node test runner, through tsx | 95 | CI |
-| API against a database | Node test runner, on SQLite and on PostgreSQL | 93 on each | CI, one job per database |
+| API against a database | Node test runner, on SQLite and on PostgreSQL | 95 on each | CI, one job per database |
 | Desktop main process | Node test runner | 85 | CI |
 | Component (web) | Vitest Browser Mode, in Chromium | 913 | CI |
 | Screenshot (web) | Vitest's `toMatchScreenshot`, against references made in Playwright's image | 56 | CI |
@@ -38,14 +38,14 @@ Each layer catches what the one below can't, and all run on CI, the phone's E2E 
 | Desktop update | A script that installs the latest release, then the new build over it, on Windows | 1 | Desktop, before each release and on the pull requests that touch the installer or the data |
 | Phone E2E | Detox, on an Android emulator | 11 | Android, by hand and before each release |
 
-The counts include the few tests a run skips where they don't apply, and the web and demo E2E count each test once per screen size. On a pull request, CI takes about 8.5 minutes, and the Desktop workflow, when the pull request touches the desktop, 5 ([#720's CI](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49877553342), [#720's Desktop](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49877554319)). The [web E2E's report](https://chriscamilo.github.io/apc-universal-repair/report/) from main's latest green run is on the Pages site, with every test, its tags, screen size and duration. The main decisions:
+The counts include the few tests a run skips where they don't apply, and the web and demo E2E count each test once per screen size. On a pull request, CI takes about 9 minutes, and the Desktop workflow, when the pull request touches the desktop, 6.5 ([#745's CI](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/51194957954), [#745's Desktop](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/51194958754)). The [web E2E's report](https://chriscamilo.github.io/apc-universal-repair/report/) from main's latest green run is on the Pages site, with every test, its tags, screen size and duration. The main decisions:
 
 - **No real API in the web E2E:** a stand-in answers each call, and a test checks every stand-in against the API's route list and schemas. A call left unanswered gets a 501 from a guard that fails the test; only the health check reaches the real API.
 - **Shared fixtures, locators and tags:** a test starts from fixtures (`signedIn`, `stock`), finds elements by their role through one locator file per area, and carries an area tag and kind tags (`@smoke`, `@a11y`, `@layout`…) from one list, which pick what runs.
 - **Flaky tests fail the build:** `failOnFlakyTests` fails the job when a test passes only on a retry, keeping the retry's trace for the fix, and `forbidOnly` fails a `test.only` left behind.
 - **Accessibility:** every screen has an axe check of its labels, ARIA roles and contrast.
 - **Visual regression:** the base components are compared with reference screenshots in every style and mode, made in Playwright's Linux image so they hold on CI.
-- **Coverage:** each package's lines, branches and functions are in every CI run's summary, and CI fails when a package's lines fall under its floor, set less than a point under its share. Lines run by the unit and component tests, and in the API by its database tests too, without the code Prisma generates: `@apc/ui-spec` 100%, `@apc/tokens` 99.0%, `@apc/domain` 98.8%, `@apc/desktop` 98.0%, `@apc/api` 95.9%, `@apc/mobile` 95.9% and `@apc/web` 89.3% ([the summary of main's run after #720](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49894613212)).
+- **Coverage:** each package's lines, branches and functions are in every CI run's summary, and CI fails when a package's lines fall under its floor, set less than a point under its share. Lines run by the unit and component tests, and in the API by its database tests too, without the code Prisma generates: `@apc/ui-spec` 100%, `@apc/tokens` 99.0%, `@apc/domain` 98.8%, `@apc/desktop` 98.0%, `@apc/api` 95.9%, `@apc/mobile` 95.9% and `@apc/web` 89.3% ([the summary of main's run after #745](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/51237231925)).
 
 More in the [QA process](https://chriscamilo.github.io/apc-universal-repair/qa.html) page, [docs/testing.md](docs/testing.md) and [CI's latest runs on main](https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml?query=branch%3Amain).
 
@@ -73,7 +73,7 @@ The code is written with [Claude Code](https://claude.com/claude-code), in a pro
 
 **Catalog**
 
-- 📚 Vehicles by brand, model, generation, version, years and engine, kept on the server and edited in place on the computer and on the phone, starting with 13 researched models ([research](docs/catalog-research/README.md))
+- 📚 Vehicles by brand, model, generation, version, years and engine, kept on the server and edited in place on the computer and on the phone, starting with 30 researched models ([research](docs/catalog-research/README.md))
 - 🔎 Search by brand, model or the code of a part in stock, and *Só com peças* to show only the models some part fits
 - 🔗 The stock picks a part's generation and version from the Catalog's
 
@@ -99,10 +99,10 @@ The code is written with [Claude Code](https://claude.com/claude-code), in a pro
 
 | Epic | Tasks done | Left |
 |---|---|---|
-| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 44 of 44 | — |
+| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 46 of 48 | Holding Babel 8 back until React Native supports it, and proving whether the desktop app can move from Electron to Tauri |
 | [Design System](https://github.com/ChrisCamilo/apc-universal-repair/issues/2) | 30 of 30 | — |
 | [Auth](https://github.com/ChrisCamilo/apc-universal-repair/issues/3) | 6 of 6 | — |
-| [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), with the Catalog tab | 19 of 19 | — |
+| [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), with the Catalog tab | 20 of 20 | — |
 | [Inventory](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 52 of 54 | The stock's starting categories and part brands, and checking the vehicle lists against SENATRAN's fleet data |
 | [Mobile Redesign](https://github.com/ChrisCamilo/apc-universal-repair/issues/348) | 20 of 20 | — |
 | [Notifications & Toasts](https://github.com/ChrisCamilo/apc-universal-repair/issues/182) | 10 of 10 | — |
@@ -198,13 +198,13 @@ Um estoque de peças e um catálogo de veículos para oficinas mecânicas: um ap
 
 ### Estratégia de testes
 
-Cada camada pega o que a de baixo não pega, e todas rodam no CI, o E2E do celular antes de cada release. Os números são das execuções do CI, cada uma com o link: [CI](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49894613212) e [Pages](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49896543765) na main depois do [#720](https://github.com/ChrisCamilo/apc-universal-repair/pull/720), o [workflow Desktop](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49877554319) no [#720](https://github.com/ChrisCamilo/apc-universal-repair/pull/720), e a [última execução](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49877545826) do E2E do celular:
+Cada camada pega o que a de baixo não pega, e todas rodam no CI, o E2E do celular antes de cada release. Os números são das execuções do CI, cada uma com o link: [CI](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/51237231925) e [Pages](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/51238697900) na main depois do [#745](https://github.com/ChrisCamilo/apc-universal-repair/pull/745), o [workflow Desktop](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/51194958754) no [#745](https://github.com/ChrisCamilo/apc-universal-repair/pull/745), e a [última execução](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49965826163) do E2E do celular:
 
 | Camada | Ferramenta | Testes | Onde roda |
 |---|---|---|---|
 | Unitário: pacotes compartilhados | test runner do Node | 414 | CI, em todo pull request e push na main |
 | Unitário: API | test runner do Node, pelo tsx | 95 | CI |
-| API com banco de dados | test runner do Node, no SQLite e no PostgreSQL | 93 em cada | CI, um job por banco |
+| API com banco de dados | test runner do Node, no SQLite e no PostgreSQL | 95 em cada | CI, um job por banco |
 | Processo principal do desktop | test runner do Node | 85 | CI |
 | Componente (web) | Vitest Browser Mode, no Chromium | 913 | CI |
 | Screenshot (web) | O `toMatchScreenshot` do Vitest, contra referências feitas na imagem do Playwright | 56 | CI |
@@ -215,14 +215,14 @@ Cada camada pega o que a de baixo não pega, e todas rodam no CI, o E2E do celul
 | Atualização do desktop | Um script que instala a última release e depois o build novo por cima, no Windows | 1 | Desktop, antes de cada release e nos pull requests que mexem no instalador ou nos dados |
 | E2E do celular | Detox, num emulador Android | 11 | Android, à mão e antes de cada release |
 
-As contagens incluem os poucos testes que uma execução pula onde não se aplicam, e os E2E da web e da demo contam cada teste uma vez por tamanho de tela. Num pull request, o CI leva uns 8,5 minutos, e o workflow Desktop, quando o pull request mexe no desktop, 5 ([o CI do #720](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49877553342), [o Desktop do #720](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49877554319)). O [relatório do E2E da web](https://chriscamilo.github.io/apc-universal-repair/report/) da última execução verde da main está no site do Pages, com cada teste, as tags, o tamanho de tela e a duração. As principais decisões:
+As contagens incluem os poucos testes que uma execução pula onde não se aplicam, e os E2E da web e da demo contam cada teste uma vez por tamanho de tela. Num pull request, o CI leva uns 9 minutos, e o workflow Desktop, quando o pull request mexe no desktop, 6,5 ([o CI do #745](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/51194957954), [o Desktop do #745](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/51194958754)). O [relatório do E2E da web](https://chriscamilo.github.io/apc-universal-repair/report/) da última execução verde da main está no site do Pages, com cada teste, as tags, o tamanho de tela e a duração. As principais decisões:
 
 - **Nenhuma API de verdade no E2E da web:** um substituto responde cada chamada, e um teste confere cada substituto contra a lista de rotas e os schemas da API. Uma chamada sem resposta recebe um 501 de uma guarda que reprova o teste; só o health check chega na API de verdade.
 - **Fixtures, locators e tags compartilhados:** um teste parte das fixtures (`signedIn`, `stock`), acha os elementos pelo papel deles por um arquivo de locators por área, e leva uma tag de área e tags de tipo (`@smoke`, `@a11y`, `@layout`…) de uma lista só, que escolhem o que roda.
 - **Teste instável derruba o build:** o `failOnFlakyTests` reprova o job quando um teste só passa numa nova tentativa, guardando o trace dela para a correção, e o `forbidOnly` reprova um `test.only` esquecido.
 - **Acessibilidade:** cada tela tem uma conferência do axe dos rótulos, papéis ARIA e contraste.
 - **Regressão visual:** os componentes base são comparados com screenshots de referência em cada estilo e modo, feitos na imagem Linux do Playwright para valerem no CI.
-- **Cobertura:** as linhas, os branches e as funções de cada pacote estão no resumo de cada execução do CI, e o CI reprova quando as linhas de um pacote ficam abaixo do piso dele, definido menos de um ponto abaixo da sua parcela. As linhas que os testes unitários e de componente rodam, e na API também os testes de banco, sem o código que o Prisma gera: `@apc/ui-spec` 100%, `@apc/tokens` 99,0%, `@apc/domain` 98,8%, `@apc/desktop` 98,0%, `@apc/api` 95,9%, `@apc/mobile` 95,9% e `@apc/web` 89,3% ([o resumo da execução da main depois do #720](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/49894613212)).
+- **Cobertura:** as linhas, os branches e as funções de cada pacote estão no resumo de cada execução do CI, e o CI reprova quando as linhas de um pacote ficam abaixo do piso dele, definido menos de um ponto abaixo da sua parcela. As linhas que os testes unitários e de componente rodam, e na API também os testes de banco, sem o código que o Prisma gera: `@apc/ui-spec` 100%, `@apc/tokens` 99,0%, `@apc/domain` 98,8%, `@apc/desktop` 98,0%, `@apc/api` 95,9%, `@apc/mobile` 95,9% e `@apc/web` 89,3% ([o resumo da execução da main depois do #745](https://github.com/ChrisCamilo/apc-universal-repair/actions/runs/51237231925)).
 
 Mais na página do [Processo de QA](https://chriscamilo.github.io/apc-universal-repair/qa.html), no [docs/testing.md](docs/testing.md#-português-brasil) e nas [últimas execuções do CI na main](https://github.com/ChrisCamilo/apc-universal-repair/actions/workflows/ci.yml?query=branch%3Amain).
 
@@ -250,7 +250,7 @@ O código é escrito com o [Claude Code](https://claude.com/claude-code), num pr
 
 **Catálogo**
 
-- 📚 Veículos por marca, modelo, geração, versão, anos e motor, guardados no servidor e editados no lugar, no computador e no celular, começando com 13 modelos pesquisados ([pesquisa](docs/catalog-research/README.md))
+- 📚 Veículos por marca, modelo, geração, versão, anos e motor, guardados no servidor e editados no lugar, no computador e no celular, começando com 30 modelos pesquisados ([pesquisa](docs/catalog-research/README.md))
 - 🔎 Busca por marca, modelo ou código de uma peça do estoque, e o *Só com peças* para mostrar só os modelos em que alguma peça serve
 - 🔗 O estoque escolhe a geração e a versão de uma peça entre as do Catálogo
 
@@ -276,10 +276,10 @@ O código é escrito com o [Claude Code](https://claude.com/claude-code), num pr
 
 | Épico | Tasks concluídas | Falta |
 |---|---|---|
-| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 44 de 44 | — |
+| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 46 de 48 | Segurar o Babel 8 até o React Native ter suporte a ele, e provar se o app desktop pode trocar o Electron pelo Tauri |
 | [Design System](https://github.com/ChrisCamilo/apc-universal-repair/issues/2) | 30 de 30 | — |
 | [Auth](https://github.com/ChrisCamilo/apc-universal-repair/issues/3) | 6 de 6 | — |
-| [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), com a aba Catálogo | 19 de 19 | — |
+| [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), com a aba Catálogo | 20 de 20 | — |
 | [Estoque](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 52 de 54 | As categorias e marcas de peça iniciais do estoque, e conferir as listas de veículos com os dados da frota do SENATRAN |
 | [Redesign para celular](https://github.com/ChrisCamilo/apc-universal-repair/issues/348) | 20 de 20 | — |
 | [Notificações e avisos](https://github.com/ChrisCamilo/apc-universal-repair/issues/182) | 10 de 10 | — |
