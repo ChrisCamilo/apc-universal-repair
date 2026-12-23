@@ -5,6 +5,7 @@ import { dataTable } from "../../e2e/locators/common.ts";
 import { inventory, sectionView } from "../../e2e/locators/inventory.ts";
 import { SECTION_ITEMS } from "../../e2e/data/items.ts";
 import { serveItems } from "../../e2e/stubs/items.ts";
+import { stepsAnswered } from "../../e2e/support/inventory.ts";
 import { expect, Given, Then, When } from "./fixtures.ts";
 
 // The steps of the Inventory by section (inventory-sections.feature), over the stock by section (e2e/data/items.ts):
@@ -37,25 +38,6 @@ async function showSection(page: Page, name: string) {
   if (await view.open(name).isVisible()) {
     await view.open(name).click();
   }
-}
-
-/**
- * Waits for the API to answer a number of steps of − and +.
- * @param page The test's page.
- * @param count How many.
- * @returns Resolves once they are answered.
- */
-function stepsAnswered(page: Page, count: number): Promise<void> {
-  return new Promise((resolve) => {
-    let answered = 0;
-    const listen = (response: { url: () => string }) => {
-      if (new URL(response.url()).pathname.endsWith("/quantity") && ++answered === count) {
-        page.off("response", listen);
-        resolve();
-      }
-    };
-    page.on("response", listen);
-  });
 }
 
 Given("the Inventory is open with the stock by section", async ({ page }) => {
