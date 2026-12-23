@@ -5,10 +5,10 @@ import { ITEM_FORM_MESSAGES } from "@apc/domain/item-form";
 import { FILTER_LABELS } from "@apc/domain/item-filters";
 import { ITEM_MESSAGES, QUANTITY_UNIT, SIDE_NAMES, STOCK_STATUS_LABELS, STOCK_STATUS_SHORT, POSITION_NAMES } from "@apc/domain/items";
 import { dataTable, toasts } from "../../e2e/locators/common.ts";
-import { fillItem, inventory, itemForm } from "../../e2e/locators/inventory.ts";
+import { fillItem, inventory, itemForm, sectionView } from "../../e2e/locators/inventory.ts";
 import { ITEMS } from "../../e2e/data/items.ts";
 import { savedItem, serveItems } from "../../e2e/stubs/items.ts";
-import { openInventory } from "../../e2e/support/inventory.ts";
+import { openInventory, stepsAnswered } from "../../e2e/support/inventory.ts";
 import { expect, Given, Then, When } from "./fixtures.ts";
 
 // The Inventory's steps: its list (inventory-list.feature) and its item form (inventory-form.feature), over the test
@@ -17,6 +17,8 @@ import { expect, Given, Then, When } from "./fixtures.ts";
 
 const texts = INVENTORY_SCREEN_TEXTS["pt-BR"];
 const [IN_STOCK, BRAKE_PADS, WATER_PUMP, SHOCK_ABSORBER] = ITEMS;
+/** The shock absorber as its − and + name it. */
+const STEPPED = `${SHOCK_ABSORBER.name} ${SHOCK_ABSORBER.brands[0].code}`;
 
 /**
  * Finds an item's row, or its card on a phone, by the item's name.
@@ -95,6 +97,40 @@ Then("each card shows its stock status under its quantity", async ({ page }) => 
   await expect(status(row(page, IN_STOCK.name))).toHaveText(QUANTITY_UNIT["pt-BR"]);
   await expect(status(row(page, BRAKE_PADS.name))).toHaveText(STOCK_STATUS_SHORT["pt-BR"].low);
   await expect(status(row(page, WATER_PUMP.name))).toHaveText(STOCK_STATUS_SHORT["pt-BR"].out);
+});
+
+When("they press plus twice and minus once on an item of the list", async ({ page }) => {
+  const { increase, decrease } = sectionView(page);
+  const answered = stepsAnswered(page, 3);
+  await increase(STEPPED).click();
+  await increase(STEPPED).click();
+  await decrease(STEPPED).click();
+  await answered;
+});
+
+Then("the list shows it with one piece more, also after the Inventory loads again", async ({ page }) => {
+  const one = new RegExp(`^${SHOCK_ABSORBER.quantity + 1}(un\\.)?$`);
+  await expect(sectionView(page).quantity(STEPPED)).toHaveText(one);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await expect(sectionView(page).quantity(STEPPED)).toHaveText(one);
+});
+
+Given("an item with one piece in stock shows in the list", async ({ page }) => {
+  const last = { ...SHOCK_ABSORBER, quantity: 1, brands: [{ ...SHOCK_ABSORBER.brands[0], quantity: 1 }] };
+  await serveItems(page, [last]);
+  await page.reload();
+  await expect(sectionView(page).quantity(STEPPED)).toHaveText(/^1(Baixo)?$/);
+});
+
+When("they press minus on the item in the list", async ({ page }) => {
+  await sectionView(page).decrease(STEPPED).click();
+});
+
+Then("the list shows the item out of stock and its minus can't go lower", async ({ page }) => {
+  await expect(row(page, SHOCK_ABSORBER.name)).toHaveAttribute("data-status", "danger");
+  await expect(row(page, SHOCK_ABSORBER.name)).toContainText(`${STOCK_STATUS_LABELS["pt-BR"].out}:`);
+  await expect(sectionView(page).decrease(STEPPED)).toBeDisabled();
 });
 
 Given("the Inventory is open against an API that keeps what it is sent", async ({ page }) => {

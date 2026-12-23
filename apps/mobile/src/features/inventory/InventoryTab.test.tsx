@@ -856,7 +856,7 @@ test('Mobile: the filter sheet counts what its choice would show before applying
 });
 
 // Lists an item of two brands and checks its card shows its first code with "2 marcas", the quantity added up with
-// its stock status, and no chevron; a tap on it opens the item's details, not a card for each brand.
+// its stock status and no − and +, and no chevron; a tap on it opens the item's details, not a card for each brand.
 test('Mobile: an item of several brands opens its details', async () => {
   const pads = item(4, {
     name: 'Pastilha dianteira',
@@ -874,6 +874,7 @@ test('Mobile: an item of several brands opens its details', async () => {
   expect(cards()).toHaveLength(1);
   expect(texts(tree)).toEqual(expect.arrayContaining(['N-1210 · 2 marcas', '3', 'Baixo']));
   expect(tree.root.findAll((n) => n.props.testID === 'inventory.inventory-tab.chevron')).toHaveLength(0);
+  expect(tree.root.findAll((n) => /^(Tirar uma|Pôr mais uma) de/.test(n.props.accessibilityLabel ?? ''))).toHaveLength(0);
   expect(card.props.accessibilityState).toEqual({ expanded: undefined });
 
   await ReactTestRenderer.act(async () => card.props.onPress());
@@ -1052,6 +1053,44 @@ test('Mobile: a + the server refuses is undone and says which part', async () =>
   await ReactTestRenderer.act(async () => pressableNamed(tree, 'Pôr mais uma de Pastilha de freio BP-1020').props.onPress());
   expect(texts(tree)).toContain('1 item · 2 peças');
   expect(texts(tree)).toContain('O servidor recusou a mudança de estoque de “Pastilha de freio BP-1020”: o item não existe mais no servidor.');
+});
+
+// On the list narrowed to the low items, taps the + of the pads until they are no longer low: the
+// card changes at once and stays, with no notice of what waits, and the moves reach the server; the list pulled down
+// shows it is empty. A tap doesn't open the item.
+test('Mobile: − and + change a quantity on the list, whose card keeps its place until it loads again', async () => {
+  const stock = [...ITEMS];
+  const tree = await mount(stock);
+  const names = () => tree.root.findAll((n) => n.props.testID === 'inventory.inventory-tab.name' && typeof n.type === 'string').map((n) => n.props.children);
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Baixo · 1').props.onPress());
+  expect(names()).toEqual(['Pastilha de freio']);
+
+  const increase = () => pressableNamed(tree, 'Pôr mais uma de Pastilha de freio BP-1020');
+  for (const shown of [3, 4]) {
+    await ReactTestRenderer.act(async () => increase().props.onPress());
+    expect(tree.root.find((n) => n.props.testID === 'inventory.inventory-tab.quantity.value' && typeof n.type === 'string').props.children).toBe(shown);
+    expect(names()).toEqual(['Pastilha de freio']);
+  }
+  expect(texts(tree).filter((text) => text.endsWith('esperando o servidor.'))).toEqual([]);
+  expect(texts(tree)).toContain('un.');
+  expect(stock[1].quantity).toBe(4);
+  expect(tree.root.findAllByType(Modal).filter((modal) => modal.props.visible)).toHaveLength(0);
+
+  const scroll = tree.root.find((n) => n.props.testID === 'inventory.inventory-tab.scroll' && n.type === ScrollView);
+  await ReactTestRenderer.act(async () => scroll.props.refreshControl.props.onRefresh());
+  expect(names()).toEqual([]);
+});
+
+// Away from the server, a tap of − on the list shows on the card and waits on the phone; the last piece out shows the
+// item out of stock, its − taking no more taps.
+test('Mobile: away from the server, a quantity on the list goes to zero and waits to be sent', async () => {
+  const tree = await mount([item(1, { code: 'BP-1020', name: 'Pastilha de freio', quantity: 1 })]);
+  (fetch as jest.Mock).mockImplementation(() => Promise.reject(new TypeError('Network request failed')));
+  await ReactTestRenderer.act(async () => pressableNamed(tree, 'Tirar uma de Pastilha de freio BP-1020').props.onPress());
+  expect(texts(tree)).toEqual(expect.arrayContaining(['0', 'Esgotado']));
+  expect(pressableNamed(tree, 'Tirar uma de Pastilha de freio BP-1020').props.disabled).toBe(true);
+  expect(texts(tree).find((text) => text.endsWith('esperando o servidor.'))).toMatch(/1 alteração/);
+  expect(JSON.parse(await NativeModules.InventoryCopy.read()).queue).toHaveLength(1);
 });
 
 // With an item to check in stock, "A conferir" joins the status chips and lists it alone, its card saying what to check.

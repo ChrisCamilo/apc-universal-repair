@@ -12,18 +12,18 @@ import { Label } from '../Typography/Typography';
 import { useLocale } from '../../app/locale';
 import { COMPONENT_TEXTS } from '@apc/domain/app-texts';
 
-// The list of rows on a phone, the same as the web table below 720px: each row is a card (thumbnail |
-// main | end and actions) and a "Sort by" select takes the place of the header, unless the owner sorts in its own
-// way. The owner sorts the rows (sortRows in @apc/ui-spec/table). A row's status tints the card with a stripe at its start and is also
-// read out, since color alone doesn't reach screen readers; the text keeps the text color on every tint. With
-// onRowOpen, a tap on a card opens it, shown by the raised fill while pressed, except on its own buttons
-// (thumbnail, actions), which keep their tap. A nested row (rowNested) belongs to the row above it, such as a brand
-// of an item: it is indented and never tinted. A row that opens into nested rows says whether it is open
-// (rowExpanded), and a lead cell, such as its chevron, comes first on the card, at its left. Nested rows fade in as
-// their row opens, and fade out in place as it closes (shownRows in @apc/ui-spec/table), taking no taps and hidden from
-// screen readers meanwhile, as on the web; with reduced motion they show and go at once.
+// The list of rows on a phone, the same as the web table below 720px: each row is a card (thumbnail | main | end and
+// actions, with a foot on a line of its own under the main cell) and a "Sort by" select takes the place of the header,
+// unless the owner sorts in its own way. The owner sorts the rows (sortRows in @apc/ui-spec/table). A row's status
+// tints the card with a stripe at its start and is also read out, since color alone doesn't reach screen readers; the
+// text keeps the text color on every tint. With onRowOpen, a tap on a card opens it, shown by the raised fill while
+// pressed, except on its own buttons (thumbnail, actions), which keep their tap. A nested row (rowNested) belongs to
+// the row above it, such as a brand of an item: it is indented and never tinted. A row that opens into nested rows says
+// whether it is open (rowExpanded), and a lead cell, such as its chevron, comes first on the card, at its left. Nested
+// rows fade in as their row opens, and fade out in place as it closes (shownRows in @apc/ui-spec/table), taking no taps
+// and hidden from screen readers meanwhile, as on the web; with reduced motion they show and go at once.
 
-type CardArea = 'lead' | 'thumb' | 'main' | 'end' | 'actions';
+type CardArea = 'lead' | 'thumb' | 'main' | 'end' | 'actions' | 'foot';
 type Column<Row> = {
   key: string;
   header: string;
@@ -108,6 +108,8 @@ export function DataTable<Row>({
   const { locale } = useLocale();
   const { styles, ids } = useStyles();
   const sortable = columns.filter((column) => column.sortable);
+  const foot = columns.some((column) => column.card === 'foot');
+  const side = columns.some((column) => column.card === 'end' || column.card === 'actions');
   const reduced = useReducedMotion();
   const [shown, setShown] = useState<ShownRow<Row>[]>(() => rows.map((row) => ({ row, leaving: false })));
   const [shownFor, setShownFor] = useState(rows);
@@ -174,11 +176,18 @@ export function DataTable<Row>({
                 {cells(row, 'thumb')}
                 <View style={styles.main} testID={ids.main}>
                   {cells(row, 'main')}
+                  {foot && (
+                    <View style={styles.foot} testID={ids.foot}>
+                      {cells(row, 'foot')}
+                    </View>
+                  )}
                 </View>
-                <View style={styles.side} testID={ids.side}>
-                  {cells(row, 'end')}
-                  {cells(row, 'actions')}
-                </View>
+                {side && (
+                  <View style={styles.side} testID={ids.side}>
+                    {cells(row, 'end')}
+                    {cells(row, 'actions')}
+                  </View>
+                )}
               </>
             );
             const card = onRowOpen ? (

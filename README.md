@@ -63,7 +63,7 @@ The code is written with [Claude Code](https://claude.com/claude-code), in a pro
 **Inventory**
 
 - 📦 Parts with category, the vehicles they fit, position, side, minimum stock and original codes, each made by one or more part brands with its own code, color, location, quantity, price (R$) and up to 3 photos
-- 🧭 Search by name or code, filters, sorting, pagination and the columns each device shows; low and out-of-stock rows in color
+- 🧭 Search by name or code, filters, sorting, pagination and the columns each device shows; low and out-of-stock rows in color, and − and + beside each quantity
 - 🗂️ The stock by section: the parts grouped by their location, each section in its own color, with − and + to change a quantity, and colored A4 cards of the sections to print
 - 🔢 A part code already in use flagged while it is typed ("CB4500" is "CB-4500"), and *Duplicar* to start a part as a copy of another
 - 🏷️ Categories, part brands and vehicle models created from the form and renamed, merged or deleted in their own lists; the vehicle lists start with Brazil's 30 best-selling brands ([list](docs/vehicle-lists.md))
@@ -240,7 +240,7 @@ O código é escrito com o [Claude Code](https://claude.com/claude-code), num pr
 **Estoque**
 
 - 📦 Peças com categoria, os veículos em que servem, posição, lado, estoque mínimo e códigos originais, cada uma feita por uma ou mais marcas de peça com o próprio código, cor, local, quantidade, valor (R$) e até 3 fotos
-- 🧭 Busca por nome ou código, filtros, ordenação, paginação e as colunas que cada aparelho mostra; linhas com estoque baixo e esgotado em cor
+- 🧭 Busca por nome ou código, filtros, ordenação, paginação e as colunas que cada aparelho mostra; linhas com estoque baixo e esgotado em cor, e − e + ao lado de cada quantidade
 - 🗂️ O estoque por seção: as peças agrupadas pelo local, cada seção com a sua cor, com − e + para mudar uma quantidade, e cartões A4 coloridos das seções para imprimir
 - 🔢 Um código de peça já usado apontado enquanto é digitado ("CB4500" é "CB-4500"), e o *Duplicar* para começar uma peça como cópia de outra
 - 🏷️ Categorias, marcas de peça e modelos de veículo criados no formulário e renomeados, juntados ou excluídos nas próprias listas; as listas de veículos começam com as 30 marcas mais vendidas no Brasil ([lista](docs/vehicle-lists.md#-português-brasil))

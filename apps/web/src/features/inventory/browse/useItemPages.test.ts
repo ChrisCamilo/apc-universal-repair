@@ -16,7 +16,7 @@ const QUERY = `pageSize=${SCROLL_PAGE_SIZE}`
 const ITEMS: Item[] = Array.from({ length: SCROLL_PAGE_SIZE * 2 + 5 }, (_, index) => testItem({ name: `Peça ${index + 1}` }))
 
 /** What the hook last gave. */
-let shown: ItemPagesState & { reload: () => void }
+let shown: ItemPagesState & { reload: () => void; replace: (item: Item) => void }
 /** The pages the server was asked for, as "page" or "query · page" for another query. */
 let asked: string[]
 /** The items the server holds, which a test may change. */
@@ -139,6 +139,23 @@ test('Web: a reload keeps the pages shown until the new ones come', async () => 
   await expect.poll(names).toEqual(slice(0, SCROLL_PAGE_SIZE * 2))
   expect(names()[0]).toBe('Peça nova')
   expect(asked).toEqual(['1', '2', '1', '2'])
+})
+
+// An item changed takes its place on the page at once, asking the server for nothing; since the change may move it to
+// another page, the next page asked for loads the first again too, so no item shows twice or is left out.
+test('Web: an item replaced keeps its place until the next page loads the list again', async () => {
+  const screen = await render(createElement(Probe, { query: QUERY, pages: 1 }))
+  await expect.poll(names).toEqual(slice(0, SCROLL_PAGE_SIZE))
+
+  const changed = { ...ITEMS[0], name: 'Peça mudada' }
+  shown.replace(changed)
+  await expect.poll(names).toEqual(['Peça mudada', ...slice(1, SCROLL_PAGE_SIZE)])
+  expect(asked).toEqual(['1'])
+
+  held = [...ITEMS.slice(1), changed]
+  await screen.rerender(createElement(Probe, { query: QUERY, pages: 2 }))
+  await expect.poll(names).toEqual(slice(0, SCROLL_PAGE_SIZE * 2))
+  expect(asked).toEqual(['1', '1', '2'])
 })
 
 // A page the server fails to send shows the error; loading again shows as loading, then the pages.

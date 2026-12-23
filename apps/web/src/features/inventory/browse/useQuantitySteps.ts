@@ -3,12 +3,13 @@ import { apiFetch } from '@apc/domain/auth'
 import { itemSchema, type Item, type ItemBrand } from '@apc/domain/items'
 import { API_BASE } from '../../../app/api.ts'
 
-// The − and + of the view by section (docs/specs/inventory-by-section.md, "Quantity, in detail"). A tap shows at once:
-// it counts among the brand's steps not yet saved, which steppedStock adds to the stock. Each brand sends its taps to
-// POST /items/:id/brands/:brandId/quantity one at a time, in the order they were made, so none is lost however fast
-// they come; different brands send theirs independently. A step saved hands the item the API answered to the owner and
-// leaves the steps not yet saved. A step the API refuses, or can't be reached for, undoes it and the brand's taps
-// queued after it, which are never sent, and tells the owner, who loads the stock again to show what the server holds.
+// The − and + of the list and of the view by section (docs/specs/inventory-by-section.md, "Quantity, in detail"). A tap
+// shows at once: it counts among the brand's steps not yet saved, which steppedStock adds to the stock. Each brand
+// sends its taps to POST /items/:id/brands/:brandId/quantity one at a time, in the order they were made, so none is
+// lost however fast they come; different brands send theirs independently. A step saved hands the item the API answered
+// to the owner and leaves the steps not yet saved. A step the API refuses, or can't be reached for, undoes it and the
+// brand's taps queued after it, which are never sent, and tells the owner, who loads the stock again to show what the
+// server holds.
 
 /** A brand's queue: the taps being sent, one after another, and the round they belong to, which a failure ends. */
 type Queue = { sending: Promise<void>; round: number }

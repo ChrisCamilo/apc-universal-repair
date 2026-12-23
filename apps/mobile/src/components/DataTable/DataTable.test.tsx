@@ -163,6 +163,22 @@ test('Mobile: cards show their cells and read out the status', async () => {
   expect(out).toBe('Esgotado: |Amortecedor|0');
 });
 
+// A foot column sits inside the card's main part, under the main cell and at its right, and a card with neither an end nor
+// actions keeps no room for them, so the main cell has the card's width.
+test('Mobile: a card’s foot sits under its main cell, with no room kept at the side', async () => {
+  const columns = COLUMNS.map((column) => (column.card === 'end' ? { ...column, card: 'foot' as const } : column));
+  const tree = await mount(
+    'eighties',
+    'night',
+    <DataTable label="Itens" columns={columns} rows={ITEMS} rowKey={(it) => it.code} sort={null} onSortChange={() => {}} unsortedLabel="Ordem de cadastro" empty={null} />,
+  );
+  const [card] = cards(tree);
+  const part = (name: string) => card.findAll((node) => node.props.testID === `common.data-table.table.row.${name}` && typeof node.type === 'string');
+  expect(part('main')[0].findAllByType(Text).map((text) => text.props.children)).toEqual(['Pastilha de freio', 12]);
+  expect(StyleSheet.flatten(part('main.foot')[0].props.style).alignItems).toBe('flex-end');
+  expect(part('side')).toHaveLength(0);
+});
+
 // Sorts with the "Ordenar" select, ascending then descending, and checks the cards follow.
 test('Mobile: the sort select orders the cards', async () => {
   const tree = await mount('gt4', 'day', <Inventory />);

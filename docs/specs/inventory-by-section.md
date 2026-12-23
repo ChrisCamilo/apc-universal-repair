@@ -269,7 +269,7 @@ None of these is part of this spec. Each would be a task of its own, if it is ev
 
 ### What doesn't change
 
-- The list view, its columns, its sort and its pages.
+- The list view, its columns, its sort and its pages. Its quantities got the same − and + later, in [#748](https://github.com/ChrisCamilo/apc-universal-repair/issues/748).
 - The item form, and `PATCH /items/:id`.
 - The CSV import and export, and their format. The `location` column already exists.
 - The Mercado Livre export.
@@ -580,7 +580,7 @@ Nada disto faz parte desta spec. Cada item seria uma task própria, se um dia fo
 
 ### O que não muda
 
-- A visão em lista, as colunas, a ordenação e as páginas dela.
+- A visão em lista, as colunas, a ordenação e as páginas dela. As quantidades dela ganharam o mesmo − e + depois, na [#748](https://github.com/ChrisCamilo/apc-universal-repair/issues/748).
 - O formulário do item e o `PATCH /items/:id`.
 - A importação e a exportação de CSV, e o formato delas. A coluna `location` já existe.
 - A exportação para o Mercado Livre.

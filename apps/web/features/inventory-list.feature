@@ -27,3 +27,15 @@ Feature: Inventory list
     Then the items show as cards, with no table header
     And the shock absorber's card shows its code and brand, its vehicle and its price
     And each card shows its stock status under its quantity
+
+  # Presses + twice and − once on the shock absorber, waiting for each to be saved, and checks the list shows one piece
+  # more than before without opening the item, also once the Inventory loads again.
+  Scenario: Web: plus and minus change a quantity in the list
+    When they press plus twice and minus once on an item of the list
+    Then the list shows it with one piece more, also after the Inventory loads again
+
+  # Presses − on an item with one piece left and checks its row shows it out of stock and its − can't be pressed.
+  Scenario: Web: an item brought to zero in the list shows out of stock
+    Given an item with one piece in stock shows in the list
+    When they press minus on the item in the list
+    Then the list shows the item out of stock and its minus can't go lower

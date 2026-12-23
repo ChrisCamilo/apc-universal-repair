@@ -3,10 +3,10 @@ import { createStyles } from '../../styles/createStyles';
 import { softHairline, withAlpha } from '../../app/theme';
 
 // The look of the list of rows on a phone, the same as the web table below the card breakpoint: each row is a card
-// (lead | thumbnail | main | end and actions) on a soft hairline, the raised fill while pressed; a row that needs
-// attention (warn or danger) is tinted with a stripe at its start, a stronger tint while pressed; a nested row, such
-// as a brand under its item, is indented, inside the box it fades in and out in (see DataTable.tsx). The "Ordenar"
-// select takes the place of the header.
+// (lead | thumbnail | main | end and actions, with a foot at the right under the main cell) on a soft hairline, the
+// raised fill while pressed; a row that needs attention (warn or danger) is tinted with a stripe at its start, a
+// stronger tint while pressed; a nested row, such as a brand under its item, is indented, inside the box it fades in
+// and out in (see DataTable.tsx). The "Ordenar" select takes the place of the header.
 
 /** The width of a tinted row's stripe, in px (the web's spacing × 0.75). */
 export const STRIPE_WIDTH = scales.space.s1 * 0.75;
@@ -27,6 +27,7 @@ export const useStyles = createStyles(
     row: 'table.row',
     status: 'table.row.status',
     main: 'table.row.main',
+    foot: 'table.row.main.foot',
     side: 'table.row.side',
     cell: 'table.row.cell',
   },
@@ -41,6 +42,7 @@ export const useStyles = createStyles(
       base: { gap: scales.space.s3 },
       cell: {},
       fade: {},
+      foot: { alignItems: 'flex-end' },
       main: { flex: 1, minWidth: 0 },
       row: {
         flexDirection: 'row',
