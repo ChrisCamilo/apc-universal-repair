@@ -303,6 +303,39 @@ test('Web: at phone width rows become cards sorted by a select', async () => {
   }
 })
 
+// A foot column, on a phone, has a line of its own under the main cell, at the card's right, beside the thumbnail, so the
+// main cell keeps the card's width.
+test('Web: a card’s foot sits on a line of its own under the main cell', async () => {
+  await page.viewport(MIN_MOBILE_WIDTH, MIN_MOBILE_HEIGHT)
+  try {
+    const screen = await render(
+      <DataTable
+        label="Itens"
+        columns={[
+          { key: 'photo', header: 'Foto', card: 'thumb', cell: () => <TableThumbnail label="Foto" /> },
+          { key: 'name', header: 'Nome', card: 'main', cell: (row) => row.name },
+          { key: 'qty', header: 'Qtd.', card: 'foot', cell: (row) => row.qty },
+        ]}
+        rows={ITEMS}
+        rowKey={(row) => row.code}
+        sort={null}
+        onSortChange={() => {}}
+        unsortedLabel="Ordem de cadastro"
+        empty={null}
+      />,
+    )
+    const card = screen.container.querySelector('tbody tr')!
+    const [thumb, main, foot] = [...card.children].map((cell) => cell.getBoundingClientRect())
+    const right = card.getBoundingClientRect().right - parseFloat(getComputedStyle(card).paddingRight)
+    expect(foot.top).toBeGreaterThanOrEqual(main.bottom)
+    expect(foot.left).toBeGreaterThan(thumb.right)
+    expect(foot.right).toBeCloseTo(right, 0)
+    expect(main.right).toBeCloseTo(right - parseFloat(getComputedStyle(card).columnGap), 0)
+  } finally {
+    await page.viewport(MIN_DESKTOP_WIDTH, MIN_DESKTOP_HEIGHT)
+  }
+})
+
 // A table with no thumbnail column leaves the thumbnail's room off its cards: the main cell starts at the card's
 // left padding.
 test('Web: a card with no thumbnail column has no room for one', async () => {
