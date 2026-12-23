@@ -102,6 +102,7 @@ import { useItemLists } from './lists/useItemLists.ts'
 import { useItemPages } from './browse/useItemPages.ts'
 import { useHiddenColumns } from './browse/useHiddenColumns.ts'
 import { useInventoryView } from './browse/useInventoryView.ts'
+import { QuantitySteps } from './browse/QuantitySteps.tsx'
 import { useQuantitySteps } from './browse/useQuantitySteps.ts'
 import { SectionView } from './browse/SectionView.tsx'
 import { useItems } from './browse/useItems.ts'
@@ -111,7 +112,6 @@ import { useCatalog } from '../catalog/useCatalog.ts'
 import { useTutorials } from '../dashboard/tutorialsContext.ts'
 import { inventoryTab, LOADING_LINES, LOADING_QUANTITY, LOADING_THUMB } from './InventoryTab.styles.ts'
 import { InventoryTutorial } from './tutorial/InventoryTutorial.tsx'
-import { StockQuantity } from './browse/StockQuantity.tsx'
 import { useInventoryLink } from '../dashboard/inventoryLinkContext.ts'
 import { useMoreActions } from '../dashboard/moreActionsContext.ts'
 import { usePageSize } from '../dashboard/pageSizeContext.ts'
@@ -165,6 +165,10 @@ import { samplePhotos } from './tutorial/samplePhotos.ts'
 // status off (see inventoryLinkContext.ts). What another device changes shows by itself: the list and the lists load
 // again when the window comes back to the foreground and every 30 seconds, while nothing is open over the list (see
 // useAutoReload.ts); an item another device deleted says so when it is saved or deleted.
+// Each quantity sits between a − and a + (see QuantitySteps), which take one piece out or put one in without opening the
+// row: an item of several brands has them on its brands' rows, and only its total on its own, or on a phone's card. A
+// row keeps its place while it is tapped, also when the sort or the stock status would move it, until the list loads
+// again.
 // A value still to check shows in danger, and a line under the name says which are, until someone confirms it in the
 // details or changes it in the form (see item-checks); the "A conferir" chip lists the items with any, and shows only
 // while there are some.
@@ -246,18 +250,35 @@ const COLUMNS = perLocale((locale): ComponentProps<typeof DataTable<InventoryRow
       numeric: true,
       cell: (row) => <PriceRange item={rowItem(row)} />,
     },
-    {
-      key: 'quantity',
-      header: texts.quantityShort,
-      sortLabel: headers.quantity,
-      sortable: true,
-      numeric: true,
-      card: 'end',
-      // A brand's row is never tinted, since the stock status is the item's.
-      cell: (row) => <StockQuantity {...rowItem(row)} tinted={!row.brand} check={isCheck(rowItem(row), 'quantity')} />,
-    },
   ]
 })
+
+/**
+ * Builds the quantity column, the last one: an item's quantity between its − and +, or its total when several brands
+ * make it, whose rows have them. On a phone's card it has a line of its own, so the name keeps the card's width.
+ * @param onStep Takes a piece out of an item's brand (-1) or puts one in (1).
+ * @param locale The language.
+ * @returns The column.
+ */
+function quantityColumn(onStep: (item: Item, brand: ItemBrand, delta: number) => void, locale: Locale): ComponentProps<typeof DataTable<InventoryRow>>['columns'][number] {
+  return {
+    key: 'quantity',
+    header: INVENTORY_SCREEN_TEXTS[locale].quantityShort,
+    sortLabel: FILTER_LABELS[locale].columns.quantity,
+    sortable: true,
+    numeric: true,
+    card: 'foot',
+    // A brand's row is never tinted, since the stock status is the item's.
+    cell: ({ item, brand }) => (
+      <QuantitySteps
+        item={item}
+        brand={brand ?? (item.brands.length === 1 ? item.brands[0] : undefined)}
+        tinted={!brand}
+        onStep={(stepped, delta) => onStep(item, stepped, delta)}
+      />
+    ),
+  }
+}
 
 /**
  * Names the stock status chips, outside the menu: one at a time, none for every item; on a phone in short, each with how
@@ -397,19 +418,27 @@ export function InventoryTab() {
   // The items opened into their brands' rows, by id.
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set())
   const items = state.status === 'ready' ? state.items : []
-  const shown = listed.status === 'ready' ? listed.items : []
+  const failed = state.status === 'error' || (!bySection && listed.status === 'error')
+  // The − and + of the list and of the view by section: a tap shows at once, a step saved replaces its item with what the
+  // API answered, in the place it has on the list until that loads again, and a step refused says so, naming the part,
+  // and loads the stock again, to show what the server holds.
+  const { steps, step } = useQuantitySteps(
+    (item) => {
+      state.replace(item)
+      listed.replace(item)
+    },
+    (item, brand) => {
+      toast.error(texts.sections.stepFailed(`${item.name} ${brand.code}`))
+      state.reload()
+      listed.reload()
+    },
+  )
+  // The list's items, with the taps of − and + not yet saved, and their rows.
+  const shown = steppedStock(listed.status === 'ready' ? listed.items : [], steps)
   const rows = shown.flatMap((item): InventoryRow[] => [
     { item },
     ...(opened.has(item.id) && item.brands.length > 1 ? item.brands.map((brand) => ({ item, brand })) : []),
   ])
-  const failed = state.status === 'error' || (!bySection && listed.status === 'error')
-  // The − and + of the view by section: a tap shows at once, a step saved replaces its item with what the API answered,
-  // and a step refused says so, naming the part, and loads the stock again, to show what the server holds.
-  const { steps, step } = useQuantitySteps(state.replace, (item, brand) => {
-    toast.error(texts.sections.stepFailed(`${item.name} ${brand.code}`))
-    state.reload()
-    listed.reload()
-  })
   // The stock by section, every item the search, the filters and the stock status let through, in the list's sort, with
   // the taps of − and + not yet saved.
   const stock = steppedStock(items, steps)
@@ -1019,7 +1048,7 @@ export function InventoryTab() {
                     ),
                 },
                 // A phone's cards show no columns but the quantity, which hiding them on the desktop leaves there.
-                ...(phone ? COLUMNS[locale] : COLUMNS[locale].filter((column) => !hidden.includes(column.key as ItemSortKey))),
+                ...[...COLUMNS[locale], quantityColumn(step, locale)].filter((column) => phone || !hidden.includes(column.key as ItemSortKey)),
                 {
                   key: 'actions',
                   header: texts.actions,
