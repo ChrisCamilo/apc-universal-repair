@@ -83,7 +83,7 @@ import { Spinner } from '../../components/Spinner';
 import { useStoredTab } from '../../components/Tabs';
 import { useToast } from '../../components/Toast';
 import { SearchField } from '../../components/TextField';
-import { perLocale, type Locale } from '@apc/domain/locale';
+import type { Locale } from '@apc/domain/locale';
 import { newId } from '../../app/ids';
 import { useLocale, useMessages } from '../../app/locale';
 import { useTheme } from '../../app/theme';
@@ -91,7 +91,9 @@ import { ToolButton } from '../../components/ToolButton';
 import { tourTarget } from '../../components/Tour';
 import { NumericReadout, Text } from '../../components/Typography';
 import { useTutorials } from '../dashboard/tutorialsContext';
-import { CardTitle, StockQuantity } from './browse/ItemCard';
+import { CardTitle } from './browse/ItemCard';
+import { QuantitySteps } from './browse/QuantitySteps';
+import { useKeptOrder } from './browse/useKeptOrder';
 import { SectionView } from './browse/SectionView';
 import { LOADING_LINES, LOADING_QUANTITY, LOADING_THUMB, useStyles } from './InventoryTab.styles';
 import { InventoryTutorial } from './tutorial/InventoryTutorial';
@@ -125,8 +127,9 @@ import { PHONE_TEXTS } from '../../app/phoneTexts';
 // and Duplicar at the bottom and Excluir at the top right, which asks to confirm over them and, once the item is gone,
 // closes them too. A card is an item: its
 // name, its first code with its part brand or how many brands make it, and where it fits, what it is made of and its price;
-// its quantity, added up over its brands, has its stock status under it (un., Baixo or Esgotado) in the card's tone. A
-// tap on a card opens the item's details. "Gerenciar listas" renames, merges and deletes the
+// its quantity, on a line of its own, has its stock status under it (un., Baixo or Esgotado) in the card's tone, and sits
+// between a − and a + (see browse/QuantitySteps.tsx), unless several brands make the item, whose card shows their total.
+// A tap on a card opens the item's details. "Gerenciar listas" renames, merges and deletes the
 // categories, brands and models the form picks from; the list loads again after each change, the filters following a
 // name renamed or merged, and a name in use leads to its items. "Importar Peças" adds and updates many items at once from a spreadsheet, and the list and the lists load again;
 // "Exportar Peças" hands every item of the list as it is, on every page, to the share sheet in the same format.
@@ -148,21 +151,19 @@ import { PHONE_TEXTS } from '../../app/phoneTexts';
 // inventoryLinkContext.ts). Gerenciar listas, Importar Peças, Exportar Peças
 // and Tutorial do estoque sit in a bottom sheet the header's "⋯" opens (the Mais ações mockup), as the web does on a
 // phone.
-// "Lista | Por seção" under the search switches to the stock by section (see browse/SectionView.tsx), a choice the phone
-// keeps, with the same search, filters, stock status and sort. A tap on a − or + there is queued as a stock move of one
-// piece, as a save's change of quantity is: it shows at once, the taps go to the server in order, each counted once even
-// when an answer is lost, and away from the server they wait with the other changes. While a tour runs, the tab shows
-// the list, which its steps point at. "Imprimir cartões", in the same bottom sheet, prints the sections of the stock as
-// cards on A4 (see transfer/PrintCardsDialog.tsx), and an open section has its own button, fixed beside the round "+".
+// "Lista | Por seção" under the search switches to the stock by section (see browse/SectionView.tsx), a choice the
+// phone keeps, with the same search, filters, stock status and sort. A tap on a − or +, there or on the list, is queued
+// as a stock move of one piece, as a save's change of quantity is: it shows at once, the taps go to the server in
+// order, each counted once even when an answer is lost, and away from the server they wait with the other changes. A
+// card of the list keeps its place while it is tapped, until the list loads again (see browse/useKeptOrder.ts). While a
+// tour runs, the tab shows the list, which its steps point at. "Imprimir cartões", in the same bottom sheet, prints the
+// sections of the stock as cards on A4 (see transfer/PrintCardsDialog.tsx), and an open section has its own button,
+// fixed beside the round "+".
 
 /** How often the copy syncs while the tab is on screen, in ms. */
 export const AUTO_SYNC_MS = 30_000;
-// The column after the item's name: its quantity, at the card's end.
-const COLUMNS = perLocale((locale): ComponentProps<typeof DataTable<InventoryRow>>['columns'] => {
-  return [
-    { key: 'quantity', header: INVENTORY_SCREEN_TEXTS[locale].quantityShort, numeric: true, card: 'end', cell: (row) => <StockQuantity {...row.item} check={itemChecks(row.item).includes('quantity')} /> },
-  ];
-});
+/** The items while the copy loads, the same list on every render. */
+const NO_ITEMS: Item[] = [];
 /**
  * Names the stock status chips, outside the menu (one at a time, none for every item), in short, each with how many
  * items it finds; "A conferir" only while there is something to check (see statusFilters).
@@ -226,6 +227,25 @@ function photoColumn(
 }
 
 /**
+ * Builds the column of each card's quantity, on a line of its own under the name: an item's quantity between its − and
+ * +, or its total when several brands make it.
+ * @param onStep Takes a piece out of an item's brand (-1) or puts one in (1).
+ * @param locale The language of its header.
+ * @returns The quantity column.
+ */
+function quantityColumn(onStep: (row: SectionRow, delta: number) => void, locale: Locale): ComponentProps<typeof DataTable<InventoryRow>>['columns'][number] {
+  return {
+    key: 'quantity',
+    header: INVENTORY_SCREEN_TEXTS[locale].quantityShort,
+    numeric: true,
+    card: 'foot',
+    cell: ({ item }) => (
+      <QuantitySteps tinted item={item} brand={item.brands.length === 1 ? item.brands[0] : undefined} onStep={(brand, delta) => onStep({ item, brand }, delta)} />
+    ),
+  };
+}
+
+/**
  * Marks the card of the import tour's first test item, which its "Na lista" points at.
  * @param item The card's item.
  * @returns The mark, or none for any other item.
@@ -273,7 +293,8 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
   // The photos kept on the phone, which the cards and the viewer show once kept.
   usePhotoCache();
   const state = copy.items ? { status: 'ready' as const, items: copy.items } : { status: copy.offline ? ('error' as const) : ('loading' as const) };
-  const listed = useCopyPages(copy, itemListQuery(filters, status, { search, pageSize: SCROLL_PAGE_SIZE, sort }), pages);
+  const listQuery = itemListQuery(filters, status, { search, pageSize: SCROLL_PAGE_SIZE, sort });
+  const listed = useCopyPages(copy, listQuery, pages);
   // Each time the stock loads, warn about the items newly at or below their minimum.
   useLowStockAlerts(state.status === 'ready' ? state.items : null, userId);
   // The lists the item form picks from and creates names in, from the copy, with the names queued.
@@ -342,8 +363,9 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
   if (settling && copy.conflicts.length === 0) {
     setSettling(false);
   }
-  const items = state.status === 'ready' ? state.items : [];
-  const shown = listed.status === 'ready' ? listed.items : [];
+  const items = state.status === 'ready' ? state.items : NO_ITEMS;
+  // The items listed, which keep their places from a tap on a − or + until the list loads again.
+  const { shown, kept, keep, release } = useKeptOrder(listed.status === 'ready' ? listed.items : NO_ITEMS, items, listQuery);
   const rows = shown.map((item): InventoryRow => ({ item }));
   const failed = state.status === 'error' || listed.status === 'error';
   // The stock by section, every item the search, the filters and the stock status let through, in the list's sort.
@@ -357,9 +379,11 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
   // The error and the empty states sit centered in the list's room.
   const centered = failed || (listed.status === 'ready' && (bySection ? sections.length === 0 : shown.length === 0));
 
-  // Whether the notice says changes wait: by section, only away from the server, as each tap waits for the moment it takes
-  // to be sent, and the notice coming and going would move the parts under the finger.
-  const waits = copy.waiting > 0 && (!bySection || copy.offline);
+  // Whether taps of − and + may be on their way: by section, and on the list since one. Each waits for the moment it takes
+  // to be sent, and the notice of what waits and the spinner coming and going would move the parts under the finger, so
+  // the notice then shows only away from the server and the spinner only at a pull down.
+  const stepping = bySection || kept;
+  const waits = copy.waiting > 0 && (!stepping || copy.offline);
 
   /** Changes the search, the filters, the stock status or the sort, starting the list over. */
   const narrow = (change: () => void) => {
@@ -413,7 +437,13 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
    */
   const stepRow = ({ item, brand }: SectionRow, delta: number) => {
     const label = `${item.name} ${brand.code}`;
-    enqueue([{ id: newId(), type: 'moveStock', itemId: item.id, brandId: brand.id, delta, at: new Date().toISOString(), label }]).then(reload, () => {});
+    enqueue([{ id: newId(), type: 'moveStock', itemId: item.id, brandId: brand.id, delta, at: new Date().toISOString(), label }]).then(copy.sync, () => {});
+  };
+
+  /** Queues a tap on the − or + of a card of the list, which stays in its place. */
+  const stepListed = (row: SectionRow, delta: number) => {
+    keep();
+    stepRow(row, delta);
   };
 
   // The sections chosen as the print and the export dialogs open: by section, those the view shows, as the web does; from
@@ -432,6 +462,7 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
 
   /** Brings the copy up to date with the server, after an item was saved or deleted, or as the list is pulled down. */
   const reload = () => {
+    release();
     copy.sync();
   };
   // What another device changed shows by itself: besides when the app comes back to the foreground and at a pull down,
@@ -460,11 +491,12 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
     }
     const timer = setInterval(() => {
       if (AppState.currentState === 'active') {
+        release();
         sync();
       }
     }, AUTO_SYNC_MS);
     return () => clearInterval(timer);
-  }, [overlaid, sync]);
+  }, [overlaid, sync, release]);
 
   /**
    * Queues the photos the viewer changed, showing them at once and going back to the ones before if they can't be queued.
@@ -710,9 +742,10 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
         onContentSizeChange={sectionsDrawn}
         refreshControl={
           <RefreshControl
-            refreshing={copy.syncing && copy.items !== null && (!bySection || pulled)}
+            refreshing={copy.syncing && copy.items !== null && (!stepping || pulled)}
             onRefresh={() => {
               setPulled(true);
+              release();
               copy.sync().finally(() => setPulled(false));
             }}
           />
@@ -832,7 +865,7 @@ export function InventoryTab({ userId = '' }: InventoryTabProps) {
                     setViewer({ item, brand, photos: heldPhotos(brand.photos) });
                   }, locale),
                   nameColumn(locale),
-                  ...COLUMNS[locale],
+                  quantityColumn(stepListed, locale),
                 ]}
                 rows={rows}
                 rowKey={(row) => row.item.id}
