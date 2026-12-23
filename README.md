@@ -73,7 +73,7 @@ The code is written with [Claude Code](https://claude.com/claude-code), in a pro
 
 **Catalog**
 
-- 📚 Vehicles by brand, model, generation, version, years and engine, kept on the server and edited in place on the computer and on the phone, starting with 13 researched models ([research](docs/catalog-research/README.md))
+- 📚 Vehicles by brand, model, generation, version, years and engine, kept on the server and edited in place on the computer and on the phone, starting with 30 researched models ([research](docs/catalog-research/README.md))
 - 🔎 Search by brand, model or the code of a part in stock, and *Só com peças* to show only the models some part fits
 - 🔗 The stock picks a part's generation and version from the Catalog's
 
@@ -99,10 +99,10 @@ The code is written with [Claude Code](https://claude.com/claude-code), in a pro
 
 | Epic | Tasks done | Left |
 |---|---|---|
-| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 44 of 44 | — |
+| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 46 of 48 | Holding Babel 8 back until React Native supports it, and proving whether the desktop app can move from Electron to Tauri |
 | [Design System](https://github.com/ChrisCamilo/apc-universal-repair/issues/2) | 30 of 30 | — |
 | [Auth](https://github.com/ChrisCamilo/apc-universal-repair/issues/3) | 6 of 6 | — |
-| [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), with the Catalog tab | 19 of 19 | — |
+| [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), with the Catalog tab | 20 of 20 | — |
 | [Inventory](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 52 of 54 | The stock's starting categories and part brands, and checking the vehicle lists against SENATRAN's fleet data |
 | [Mobile Redesign](https://github.com/ChrisCamilo/apc-universal-repair/issues/348) | 20 of 20 | — |
 | [Notifications & Toasts](https://github.com/ChrisCamilo/apc-universal-repair/issues/182) | 10 of 10 | — |
@@ -250,7 +250,7 @@ O código é escrito com o [Claude Code](https://claude.com/claude-code), num pr
 
 **Catálogo**
 
-- 📚 Veículos por marca, modelo, geração, versão, anos e motor, guardados no servidor e editados no lugar, no computador e no celular, começando com 13 modelos pesquisados ([pesquisa](docs/catalog-research/README.md))
+- 📚 Veículos por marca, modelo, geração, versão, anos e motor, guardados no servidor e editados no lugar, no computador e no celular, começando com 30 modelos pesquisados ([pesquisa](docs/catalog-research/README.md))
 - 🔎 Busca por marca, modelo ou código de uma peça do estoque, e o *Só com peças* para mostrar só os modelos em que alguma peça serve
 - 🔗 O estoque escolhe a geração e a versão de uma peça entre as do Catálogo
 
@@ -276,10 +276,10 @@ O código é escrito com o [Claude Code](https://claude.com/claude-code), num pr
 
 | Épico | Tasks concluídas | Falta |
 |---|---|---|
-| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 44 de 44 | — |
+| [Setup](https://github.com/ChrisCamilo/apc-universal-repair/issues/1) | 46 de 48 | Segurar o Babel 8 até o React Native ter suporte a ele, e provar se o app desktop pode trocar o Electron pelo Tauri |
 | [Design System](https://github.com/ChrisCamilo/apc-universal-repair/issues/2) | 30 de 30 | — |
 | [Auth](https://github.com/ChrisCamilo/apc-universal-repair/issues/3) | 6 de 6 | — |
-| [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), com a aba Catálogo | 19 de 19 | — |
+| [Dashboard](https://github.com/ChrisCamilo/apc-universal-repair/issues/4), com a aba Catálogo | 20 de 20 | — |
 | [Estoque](https://github.com/ChrisCamilo/apc-universal-repair/issues/20) | 52 de 54 | As categorias e marcas de peça iniciais do estoque, e conferir as listas de veículos com os dados da frota do SENATRAN |
 | [Redesign para celular](https://github.com/ChrisCamilo/apc-universal-repair/issues/348) | 20 de 20 | — |
 | [Notificações e avisos](https://github.com/ChrisCamilo/apc-universal-repair/issues/182) | 10 de 10 | — |
