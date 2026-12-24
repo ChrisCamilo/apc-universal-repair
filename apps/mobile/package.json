@@ -52,7 +52,7 @@
     "@react-native/metro-config": "0.88.2",
     "@react-native/typescript-config": "0.88.2",
     "@types/jest": "^30.0.0",
-    "@types/node": "^22.20.2",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-test-renderer": "^19.3.1",
     "cross-env": "^10.1.0",
